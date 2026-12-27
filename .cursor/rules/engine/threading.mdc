@@ -1,0 +1,38 @@
+---
+description: Threading rules for Blackfrost
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
+alwaysApply: false
+---
+
+# Threading
+
+**Governs:** all C++ in the engine and games.
+
+## Where
+
+| | Here, in the vault | In the engine repository |
+|---|---|---|
+| This rule | `rules/cursor-rules/threading.mdc` | `.cursor/rules/threading.mdc` |
+| Design behind it | [app design](../../../docs/design/lld/app.md) | `docs/design/lld/app.md` |
+
+## Must
+
+| # | Rule | Checked by |
+|---|---|---|
+| 1 | Touch the scene, renderer, graphics device and platform only on the main thread | thread sanitiser, review |
+| 2 | Use `jobs`; a job reads and writes only what it was given | `engine.py check`, review |
+| 3 | Prefer no sharing, then immutable data, then a mutex, then an atomic | review |
+| 4 | Lock with a scoped guard and annotate what the mutex protects | `-Wthread-safety` |
+| 5 | Give the same result with zero workers | test |
+| 6 | Keep waits short, and test threads in a real browser | review |
+
+## Never
+
+`std::thread`, `std::async` or `detach` outside `jobs`; a lock held while calling unknown code, waiting on a job or logging; a weaker atomic ordering without a measurement and a comment; `volatile` for threads.
+
+```cpp
+jobs::Group group;
+auto work = [&](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };
+scheduler.ParallelFor(group, count, 64, work);
+scheduler.Wait(group);          // good: work and out outlive the wait
+```

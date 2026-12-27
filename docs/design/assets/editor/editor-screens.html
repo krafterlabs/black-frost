@@ -1,0 +1,220 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Blackfrost editor</title>
+<!-- Design mockup, not the editor. ?theme=dark|light &mode=edit|play &sel=player|camera
+     Rounded tiles and our own splitters, which Dear ImGui can draw with child windows. Drag the dividers. -->
+<style>
+:root{--gap:#161618;--head:#242427;--bar:#2b2b2f;--panel:#242427;--field:#1a1a1d;--raise:#343438;--pick:#424248;--line:#333337;--edge:#3b3b40;--text:#ececee;--dim:#9f9fa6;--off:#777;--on:#ececee;--on-text:#161618;--mark:#ececee;--play:#4cc26a;--playbar:#22332a;--stop:#ee6a60;--x:#8f4744;--y:#4f7343}
+[data-theme=light]{--gap:#c8c8c8;--head:#dedede;--bar:#ebebeb;--panel:#f5f5f5;--field:#fff;--raise:#e2e2e2;--pick:#dcdcdc;--line:#d6d6d6;--edge:#c4c4c4;--text:#1a1a1a;--dim:#555;--off:#888;--on:#262626;--on-text:#fff;--mark:#111;--play:#1b742d;--playbar:#d5ecd9;--stop:#b52d25}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--gap);color:var(--text);font:13px/1.3 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;user-select:none;cursor:default}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.i.fill{fill:currentColor}
+button{font:inherit;color:inherit;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:focus-visible,.split:focus-visible{outline:2px solid var(--mark);outline-offset:-2px}
+.titlebar{height:28px;flex:none;display:grid;grid-template-columns:80px 1fr 80px;align-items:center;padding:0 8px;background:var(--head);font-weight:600;text-align:center}.playing .titlebar,.playing header,.playing footer{background:var(--playbar)}
+header{height:36px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 10px;background:var(--bar);border-bottom:1px solid var(--line)}
+header>div{display:flex;align-items:center;gap:10px}header>div:last-child{justify-content:flex-end}
+.lights{display:flex;gap:8px;margin:0 4px}.lights i{width:12px;height:12px;border-radius:6px;background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.set{display:flex;gap:1px}
+.set button{height:26px;min-width:32px;padding:0 10px;background:var(--raise)}
+.set button:first-child{border-radius:5px 0 0 5px}.set button:last-child{border-radius:0 5px 5px 0}
+.set button.on{background:var(--on);color:var(--on-text)}.set button.on.play{background:var(--pick);color:var(--play)}
+.set button:disabled{color:var(--off)}
+.transport button{min-width:44px}.play{color:var(--play)}.stop{color:var(--stop)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:var(--l,220px) 4px 1fr 4px var(--r,288px);grid-template-rows:1fr 4px var(--b,200px);grid-template-areas:"tree a view c insp" "tree a d c insp" "tree a bot c insp"}
+.panel{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--panel);overflow:hidden}
+.split{grid-area:a;cursor:col-resize;touch-action:none}.split.h{cursor:row-resize}.split:hover,.split.drag{background:var(--pick)}
+.tabs{height:28px;flex:none;display:flex;align-items:stretch;background:var(--head);padding:0 4px 0 0}
+.tabs button{padding:0 14px;color:var(--dim)}
+.tabs button.on{background:var(--panel);color:var(--text);font-weight:600;box-shadow:inset 0 2px var(--mark)}
+.tabs .end{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--dim);padding-right:6px;font-size:12px}
+.tool{height:36px;flex:none;display:flex;align-items:center;gap:8px;padding:0 6px;border-bottom:1px solid var(--line)}
+.tool .end{margin-left:auto}
+.search{flex:1;height:24px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--field);border:1px solid var(--edge);border-radius:5px;color:var(--dim);white-space:nowrap}
+.btn{height:24px;padding:0 10px;background:var(--raise);border-radius:5px}
+.scroll{flex:1;min-height:0;overflow:auto}
+.row{height:26px;display:flex;align-items:center;gap:8px;padding:0 10px;white-space:nowrap;border-left:2px solid transparent}
+.row.sel{background:var(--pick);border-left-color:var(--mark)}
+.row .i{color:var(--dim)}.row.sel .i{color:var(--text)}
+.d1{padding-left:26px}
+.view{grid-area:view}
+.stage{flex:1;min-height:0;position:relative;background:#14232a;overflow:hidden}.stage.game{background:#000;container-type:size;display:flex;align-items:center;justify-content:center}.stage.game svg{position:static;width:min(100cqw,177.8cqh);height:auto;aspect-ratio:16/9;overflow:hidden}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.playing .stage::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--play);pointer-events:none}
+.tag{position:absolute;right:8px;bottom:8px;background:#000c;color:#fff;border-radius:4px;padding:4px 8px;white-space:nowrap}
+.name{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.name .v{flex:1;font-weight:600}
+h3{height:28px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--bar);border-block:1px solid var(--line);font-size:13px;font-weight:600}
+h3 button{margin-left:auto;width:24px;color:var(--dim)}
+.f{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;align-items:center;min-height:30px;padding:0 8px 0 24px}
+.f label{color:var(--dim);white-space:nowrap;overflow:visible;text-overflow:ellipsis}
+.f>div{display:flex;gap:6px;min-width:0}
+.v{flex:1;min-width:0;height:24px;display:flex;align-items:center;gap:6px;padding:0 8px;background:var(--field);border:1px solid var(--edge);border-radius:4px;white-space:nowrap;overflow:hidden}
+.v.ax{padding-left:0}.v.ax i{align-self:stretch;width:18px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;font-size:11px;color:#fff}
+.x i{background:var(--x)}.y i{background:var(--y)}
+.v.dd::after{content:"▾";margin-left:auto;color:var(--dim)}
+.check{width:16px;height:16px;border-radius:3px;background:var(--field);border:1px solid var(--edge);display:flex;align-items:center;justify-content:center;font-size:11px}
+.f.mod{background:var(--playbar)}.f.mod label{color:var(--text);font-weight:700}.f.mod label::before{content:"";display:inline-block;width:6px;height:6px;border-radius:3px;background:var(--play);margin:0 6px 1px -12px}
+.hint{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 24px;color:var(--dim);font-size:12px}.hint button{margin-left:auto}
+.bottom{grid-area:bot}
+.browser{flex:1;min-height:0;display:grid;grid-template-columns:140px 1fr}
+.folders{border-right:1px solid var(--line);overflow:auto;padding-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,96px);grid-auto-rows:max-content;gap:8px;padding:8px;overflow:auto}
+.asset{padding:4px;border-radius:5px;text-align:center;border:1px solid transparent}
+.asset.sel{background:var(--pick);border-color:var(--mark)}
+.asset svg{display:block;width:100%;height:60px;border-radius:3px;background:#1c1c1c;margin-bottom:4px}
+.asset span{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.log{display:grid;grid-template-columns:72px 1fr;font:12px/22px ui-monospace,"SF Mono",Menlo,monospace;padding:0 10px}.log b{font-weight:400;color:var(--dim)}.log:nth-child(odd){background:#00000018}
+footer{height:24px;flex:none;display:flex;align-items:center;gap:16px;padding:0 10px;background:var(--head);border-top:1px solid var(--line);color:var(--dim);font-size:12px}
+footer span:last-child{margin-left:auto}footer button{color:var(--text)}.badge{margin-left:6px;min-width:16px;height:16px;border-radius:8px;background:var(--on);color:var(--on-text);font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+/* Bento: rounded tiles, compact. */
+body{font-size:12px}
+.titlebar,footer{display:none}
+header{height:40px;background:none;border:0;padding:0 8px}
+.playing header{background:none}
+.lights{margin-right:6px}.lights i{width:11px;height:11px}
+.doc{font-weight:600;white-space:nowrap}
+main{padding:0 6px 6px;grid-template-columns:var(--l,212px) 6px 1fr 6px var(--r,272px);grid-template-rows:1fr 6px var(--b,184px)}
+.panel{border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.split{border-radius:3px}
+.tabs{height:34px;background:none;padding:5px 6px 0;gap:2px}
+.tabs button{height:24px;align-self:center;padding:0 10px;border-radius:7px}
+.tabs button.on{background:var(--pick);box-shadow:none}
+.tool{height:34px;border:0;gap:6px}
+.set{gap:2px;padding:2px;border-radius:9px;background:var(--field)}
+.set button,.set button:first-child,.set button:last-child{height:22px;min-width:26px;padding:0 8px;border-radius:7px;background:none}
+.set button.on{background:var(--on)}.set button.on.play{background:var(--pick)}
+.transport button{min-width:36px}
+.btn{height:22px;border-radius:7px}
+.search{height:24px;border-radius:8px;border-color:transparent}
+.scroll,.folders{padding:0 5px 5px}
+.row{height:24px;border:0;border-radius:7px;padding:0 8px;gap:7px}
+.d1{padding-left:22px}
+.stage{margin:0 5px 5px;border-radius:9px}
+.playing .stage::after{border-radius:9px;box-shadow:inset 0 0 0 2px var(--play)}
+.playing .view{box-shadow:inset 0 0 0 1px var(--play)}
+.name{border:0;padding:6px 8px;gap:7px}
+h3{height:26px;margin:4px 6px 0;padding:0 6px;border:0;background:none;font-size:12px;border-top:1px solid var(--line);border-radius:0}
+.f{min-height:26px;padding:0 8px 0 18px;grid-template-columns:88px minmax(0,1fr);border-radius:7px}
+.v{height:22px;border-radius:7px;border-color:transparent;padding:0 7px}
+.v.ax{padding-left:0;overflow:hidden}
+.browser{grid-template-columns:128px 1fr}
+.folders{border-color:var(--line)}
+.grid{grid-template-columns:repeat(auto-fill,82px);gap:4px;padding:2px 6px 6px}
+.asset{border-radius:9px}.asset svg{height:50px;border-radius:7px;background:var(--field)}
+.asset span{font-size:11px}
+[data-theme=light] .asset svg{background:#2b2b2b}
+.log{border-radius:6px}
+</style>
+<body>
+<div class="titlebar"></div>
+<header></header>
+<main>
+<section class="panel" style="grid-area:tree"></section>
+<div class="split" style="grid-area:a" data-var="--l" data-sign="1" data-def="212" data-min="180" data-max="420" tabindex="0" role="separator" aria-label="Resize hierarchy"></div>
+<section class="panel view"></section>
+<div class="split" style="grid-area:c" data-var="--r" data-sign="-1" data-def="272" data-min="260" data-max="480" tabindex="0" role="separator" aria-label="Resize inspector"></div>
+<section class="panel" style="grid-area:insp"></section>
+<div class="split h" style="grid-area:d" data-var="--b" data-sign="-1" data-def="184" data-min="140" data-max="460" tabindex="0" role="separator" aria-label="Resize assets and console"></div>
+<section class="panel bottom"></section>
+</main>
+<footer></footer>
+<script>
+const q = new URLSearchParams(location.search);
+const state = { theme: q.get('theme') || 'dark', mode: q.get('mode') || 'edit', sel: q.get('sel') || 'player', view: q.get('mode') === 'play' ? 'Game' : 'Scene', bottom: 'Assets', tool: 'Move' };
+const P = { play:'M5 3l8 5-8 5z', pause:'M5.5 3v10M10.5 3v10', step:'M4 3l7 5-7 5zM13 3v10', stop:'M4 4h8v8H4z', undo:'M6 3L3 6l3 3M3 6h6a4 4 0 0 1 0 8H7', redo:'M10 3l3 3-3 3M13 6H7a4 4 0 0 0 0 8h2', move:'M8 2v12M2 8h12M6 4l2-2 2 2M6 12l2 2 2-2M4 6L2 8l2 2M12 6l2 2-2 2', rotate:'M13 8a5 5 0 1 1-2-4M11 1v3h3', scale:'M3 13L13 3M8 3h5v5M3 9v4h4', box:'M8 2l5.5 3v6L8 14l-5.5-3V5zM2.5 5L8 8l5.5-3M8 8v6', cam:'M2 5h8v7H2zM10 8l4-3v7l-4-3', note:'M6 12V3l7-1v9M6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M13 11a2 2 0 1 1-4 0 2 2 0 0 1 4 0', folder:'M2 4h4l2 2h6v7H2z', search:'M7 12A5 5 0 1 0 7 2a5 5 0 0 0 0 10zM11 11l3 3', down:'M4 6l4 4 4-4' };
+const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 16 16"><path d="${P[n]}"/></svg>`;
+const btn = (inner, label, act = '', cls = '', off = false) => `<button class="${cls}" aria-label="${label}" title="${label}" data-act="${act}" ${off ? 'disabled' : ''}>${inner}</button>`;
+const set = (cls, ...b) => `<div class="set ${cls}">${b.join('')}</div>`;
+const tabs = (names, on, key, end = '') => `<div class="tabs">${names.map(n => btn(n === 'Console' ? 'Console<span class="badge">1</span>' : n, n, key ? key + '-' + n : '', n === on ? 'on' : '')).join('')}<span class="end">${end}</span></div>`;
+const v = (t, c = '') => `<span class="v ${c}">${t}</span>`;
+const xy = (a, b) => v(`<i>X</i>${a}`, 'ax x') + v(`<i>Y</i>${b}`, 'ax y');
+const f = (label, val, mod) => `<div class="f ${mod ? 'mod' : ''}"><label>${label}</label><div>${val}</div></div>`;
+const sec = (title, ...rows) => `<h3>${ic('down')}${title}${btn('⋯', title + ' menu')}</h3>${rows.join('')}`;
+
+// Sample level. It has its own colour so the game never looks like part of the editor.
+function level() {
+  let t = '';
+  const game = state.view === 'Game';
+  for (let x = -600; x < 1600; x += 50) t += `<rect x="${x}" y="452" width="49" height="600" fill="#4a3f46"/><rect x="${x}" y="452" width="49" height="12" fill="#5fae6e"/>`;
+  for (let x = 560; x < 760; x += 50) t += `<rect x="${x}" y="300" width="49" height="30" fill="#4a3f46"/><rect x="${x}" y="300" width="49" height="9" fill="#5fae6e"/>`;
+  let over = '';
+  if (state.view === 'Scene') {
+    for (let x = -600; x <= 1600; x += 50) over += `<path d="M${x} -400V900" stroke="#fff" opacity=".07"/>`;
+    for (let y = -398; y <= 900; y += 50) over += `<path d="M-600 ${y}H1600" stroke="#fff" opacity=".07"/>`;
+    over += '<rect x="70" y="150" width="660" height="348" fill="none" stroke="#fff" stroke-width="1.5" opacity=".5"/><text x="76" y="144" fill="#fff" opacity=".7" font-size="13">Camera</text>';
+    if (state.sel === 'camera') over += '<rect x="255" y="330" width="140" height="140" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 5"/>';
+    else if (state.sel === 'player') over += '<g stroke-width="3" fill="none"><rect x="298" y="374" width="50" height="80" stroke="#fff" stroke-width="1.5"/><path d="M323 414h72" stroke="#ff5b50"/><path d="M323 414v-72" stroke="#6ddb6d"/><path d="M395 407l14 7-14 7z" fill="#ff5b50"/><path d="M316 342l7-14 7 14z" fill="#6ddb6d"/><rect x="317" y="408" width="12" height="12" fill="#fff"/></g>';
+  }
+  return `<svg viewBox="${game ? '90 150 619 348' : '40 110 920 420'}" preserveAspectRatio="xMidYMid meet" style="${game ? '' : 'overflow:visible'}"><rect x="-600" y="-400" width="2200" height="1300" fill="#14232a"/><path d="M-600 340L130 180L230 300L380 120L520 330L660 200L820 340L930 210L1600 330V452H-600z" fill="#1b3138"/><path d="M-600 400L170 300L300 420L450 290L600 430L780 340L1600 430V452H-600z" fill="#234048"/>${t}
+  <g transform="translate(300 376)"><rect x="6" y="28" width="34" height="42" rx="8" fill="#e5565b"/><circle cx="23" cy="18" r="18" fill="#e9c4ab"/><path d="M5 14q18-26 36 0z" fill="#31303a"/><path d="M10 68h10v9H10zM28 68h10v9H28z" fill="#17171c"/></g>
+  <g transform="translate(770 332)"><path d="M0 120V38Q45-22 90 38V120z" fill="#8a7f8c"/><path d="M12 120V44Q45 4 78 44V120z" fill="#0d1418"/></g><circle cx="650" cy="264" r="14" fill="#a6f0d8"/>${over}</svg>`;
+}
+
+function inspector() {
+  const playing = state.mode === 'play';
+  if (state.sel === 'camera') return sec('Camera', f('View height', v('5.6 m')), f('Zoom', v('1.00'))) + sec('Follow', f('Target', v('Player', 'dd')), f('Dead zone', xy('1.4', '1.5'))) + sec('Bounds', f('Min', xy('0.0', '0.0')), f('Max', xy('9.7', '4.8'))) + sec('Shake', f('Strength', v('0.15 m')), f('Duration', v('0.20 s')));
+  return sec('Transform', f('Position', xy('3.23', '1.10')), f('Rotation', v('0.0°')), f('Scale', xy('1.00', '1.00'))) + sec('Player movement', f('Run speed', v(playing ? '7.5 m/s' : '6.0 m/s'), playing), f('Jump height', v('2.0 m')), playing ? `<div class="hint">Reverts on Stop ${btn('Copy', 'Copy values', '', 'btn')}</div>` : '') + sec('Sprite', f('Texture', v('player.png', 'dd')), f('Layer', v('2')))
+    + `<div style="padding:10px;display:flex"><button class="btn" style="flex:1;height:28px">Add component</button></div>`;
+}
+
+const names = { camera: ['Camera', 'cam'], player: ['Player', 'box'] };
+function render() {
+  const playing = state.mode === 'play';
+  document.documentElement.dataset.theme = state.theme;
+  document.body.className = playing ? 'playing' : '';
+  document.querySelector('.titlebar').innerHTML = `<span class="lights"><i></i><i></i><i></i></span><span>Cave game — cave.scene${playing ? '' : ' •'}</span><span></span>`;
+  document.querySelector('header').innerHTML = `<div><span class="lights"><i></i><i></i><i></i></span><span class="doc">cave${playing ? '' : ' •'}</span>${set('', btn('Save', 'Save', '', '', playing))}${set('', btn(ic('undo') + 'Undo', 'Undo'), btn(ic('redo') + 'Redo', 'Redo'))}</div>
+    <div>${set('transport', btn(ic('play', 'fill'), 'Play', 'play', 'play' + (playing ? ' on' : '')), btn(ic('pause'), 'Pause', '', '', !playing), btn(ic('step'), 'Step one frame', '', '', !playing), btn(ic('stop', 'fill'), 'Stop', 'stop', 'stop', !playing))}</div>`;
+
+  const rows = [[0,'folder','cave.scene',''],[1,'cam','Camera','camera'],[1,'box','Player','player'],[1,'box','Ground',''],[1,'box','Ledge',''],[1,'box','Door',''],[1,'box','Crystal',''],[1,'note','Music','']];
+  document.querySelector('[style*="tree"]').innerHTML = `${tabs(['Hierarchy'], 'Hierarchy')}<div class="tool">${btn('+ Add', 'Add entity', '', 'btn')}<span class="search">${ic('search')}Search</span></div><div class="scroll">${rows.map(([d, i, n, k]) => `<div class="row d${d} ${k === state.sel ? 'sel' : ''}" ${k ? `data-act="sel-${k}"` : ''}>${d ? '' : ic('down')}${ic(i)}${n}</div>`).join('')}</div>`;
+
+  const scene = state.view === 'Scene';
+  document.querySelector('.view').innerHTML = tabs(['Scene', 'Game'], state.view, 'view') + (scene
+    ? `<div class="tool">${set('', ...['Move', 'Rotate', 'Scale'].map(n => btn(ic(n.toLowerCase()) + n, n, 'tool-' + n, state.tool === n ? 'on' : '')))}<span class="end"></span>${'<span style="color:var(--dim)">100%</span>' + set('', btn('Grid 0.5 m ▾', 'Grid size')) + set('', btn('Snap: On', 'Snap to grid', '', 'on'))}</div>`
+    : `<div class="tool">${set('', btn('16:9 ▾', 'Aspect ratio'))}<span class="end" style="color:var(--dim)">${playing ? 'Esc takes the keyboard back' : 'Press Play to run the game'}</span></div>`)
+    + `<div class="stage ${scene ? '' : 'game'}">${level()}${scene ? '<span class="tag">F frames the selection</span>' : ''}</div>`;
+
+  const [name, icon] = names[state.sel];
+  document.querySelector('[style*="insp"]').innerHTML = `${tabs(['Inspector'], 'Inspector')}<div class="name">${ic(icon)}${v(name)}</div><div class="scroll">${inspector()}</div>`;
+
+  const art = { player: '<circle cx="46" cy="20" r="10" fill="#e9c4ab"/><path d="M36 30h20v24H36z" fill="#e5565b"/>', ground: '<path d="M28 12h36v36H28z" fill="#4a3f46"/><path d="M28 12h36v9H28z" fill="#5fae6e"/>', door: '<path d="M30 54V28q16-24 32 0v26z" fill="#8a7f8c"/><path d="M36 54V30q10-12 20 0v24z" fill="#0d1418"/>', crystal: '<circle cx="46" cy="30" r="13" fill="#a6f0d8"/>', cave: '<path d="M40 40V16l18-4v24" stroke="#e0e0e0" stroke-width="3" fill="none"/><circle cx="36" cy="40" r="5" fill="#e0e0e0"/><circle cx="54" cy="36" r="5" fill="#e0e0e0"/>' };
+  const log = [['00:12.40','Crystal collected, total 3'],['00:13.02','entity.set Player runSpeed 7.5'],['00:15.10','Reloaded sprites/player.png'],['00:15.32','Warning: cave.ogg has no loop point']];
+  const body = state.bottom === 'Assets'
+    ? `<div class="browser"><div class="folders">${['sprites','tiles','audio','scenes'].map(n => `<div class="row ${n === 'sprites' ? 'sel' : ''}">${ic('folder')}${n}</div>`).join('')}</div><div class="grid">${['player.png','ground.png','door.png','crystal.png','cave.ogg'].map(n => `<div class="asset ${n === 'player.png' ? 'sel' : ''}"><svg viewBox="0 0 92 60">${art[n.split('.')[0]]}</svg><span>${n}</span></div>`).join('')}</div></div>`
+    : `<div class="scroll">${log.map(([t, m]) => `<div class="log"><b>${t}</b><span>${m}</span></div>`).join('')}</div>`;
+  document.querySelector('.bottom').innerHTML = tabs(['Assets', 'Console'], state.bottom, 'bottom', '') + (state.bottom === 'Assets' ? `<div class="tool">${btn('+ Import', 'Import files', '', 'btn')}<span style="color:var(--dim)">sprites</span></div>` : '') + body;
+
+  document.querySelector('footer').innerHTML = `<span>${playing ? 'Playing' : 'Unsaved changes'}</span>${btn('Warning: cave.ogg has no loop point', 'Open console', 'bottom-Console')}<span>60 fps</span>`;
+}
+
+addEventListener('click', e => {
+  const t = e.target.closest('[data-act]'); if (!t || !t.dataset.act) return;
+  const [a, b] = t.dataset.act.split('-');
+  if (a === 'play') Object.assign(state, { mode: 'play', view: 'Game', sel: 'player' });
+  else if (a === 'stop') Object.assign(state, { mode: 'edit', view: 'Scene' });
+  else state[a] = b;
+  render();
+});
+
+const main = document.querySelector('main');
+for (const s of document.querySelectorAll('.split')) {
+  const d = s.dataset, horiz = s.classList.contains('h');
+  const get = () => parseInt(main.style.getPropertyValue(d.var)) || +d.def;
+  const put = px => main.style.setProperty(d.var, Math.min(+d.max, Math.max(+d.min, px)) + 'px');
+  s.onpointerdown = e => {
+    const from = horiz ? e.clientY : e.clientX, size = get();
+    s.setPointerCapture(e.pointerId); s.classList.add('drag');
+    s.onpointermove = m => put(size + +d.sign * ((horiz ? m.clientY : m.clientX) - from));
+    s.onpointerup = () => { s.onpointermove = null; s.classList.remove('drag'); };
+  };
+  s.ondblclick = () => put(+d.def);
+  s.onkeydown = e => { const i = (horiz ? ['ArrowUp', 'ArrowDown'] : ['ArrowLeft', 'ArrowRight']).indexOf(e.key); if (i >= 0) { e.preventDefault(); put(get() + +d.sign * (i ? 16 : -16)); } };
+}
+render();
+</script>
+</body>
