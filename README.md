@@ -17,3 +17,17 @@ Our own C++20 game engine: web and macOS first, a small 2.5D game first. Private
 ## Stack
 
 C++20, CMake with a Python front script, WebGPU behind one GPU boundary (Dawn on native), SDL3, Emscripten for the web. Details and pins are in [libraries](docs/design/build/libraries.md).
+
+## Layout
+
+```text
+.claude/        rules and skills for agents
+.cursor/        the same rules for Cursor
+docs/
+  adr/          decision records
+  design/       architecture, module designs, build plan, research, history, assets
+  architecture.md
+  TODO.md
+```
+
+No code folders yet. Where they will go is in [layout](docs/design/architecture/layout.md).
