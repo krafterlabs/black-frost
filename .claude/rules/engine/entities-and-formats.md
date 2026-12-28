@@ -67,8 +67,8 @@ public:
 
 ```cpp
 static SystemRegistrar gMove{&MoveSystem};                  // Bad
-void MyGame::FixedUpdate(GameContext& context, f32 dt) {    // Good
-    MoveSystem(context.SceneWorld, dt);
+void MyGame::FixedUpdate(GameContext& context, f32 deltaSeconds) {    // Good
+    MoveSystem(context.SceneWorld, deltaSeconds);
 }
 ```
 

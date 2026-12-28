@@ -65,6 +65,7 @@ Readability comes before brevity.
 | Write | Not |
 |---|---|
 | `public:` and `private:` in every class and struct | the language default |
+| full descriptive names, such as `enemy` and `widthPixels` | `e`, `w` |
 | one statement per line, braces on every `if`, `for` and `while` | packed one-liners |
 | `: public Base` | `: Base` |
 | `explicit` on single-argument constructors | implicit conversion |

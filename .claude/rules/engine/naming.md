@@ -186,6 +186,23 @@ u32 bodyCount = 0;    // Good
 
 **Checked by:** review. **Source:** [components](../../../docs/design/architecture/components.md#main-classes)
 
+### NAM-13 · SHOULD name every variable, parameter and function for what it holds or does, in full words
+
+**Why:** a reader understands the line without searching for where the name was set.
+
+```cpp
+for (const Enemy& e : enemies) {                     // Bad
+}
+
+for (const Enemy& enemy : enemies) {                 // Good
+}
+
+void Resize(u32 w, u32 h);                           // Bad
+void Resize(u32 widthPixels, u32 heightPixels);      // Good
+```
+
+**Checked by:** review.
+
 ## Exceptions
 
 | Rule | Who | The code must carry |

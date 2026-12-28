@@ -69,9 +69,9 @@ public:
 
 ```cpp
 // Bad: Remove moves the last item into the gap
-Transform* at = transforms.Find(player);
+Transform* playerTransform = transforms.Find(player);
 transforms.Remove(enemy);
-at->Position = spawn;
+playerTransform->Position = spawn;
 
 // Good: change the store first, then find
 transforms.Remove(enemy);
@@ -99,8 +99,8 @@ public:
     EntityId Target{};
 };
 
-if (const Transform* at = world.Find<Transform>(turret.Target)) {
-    PointAt(*at);
+if (const Transform* targetTransform = world.Find<Transform>(turret.Target)) {
+    PointAt(*targetTransform);
 }
 ```
 

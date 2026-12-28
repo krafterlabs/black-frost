@@ -56,8 +56,8 @@ std::span<Sprite> visible = frameArena.Array<Sprite>(count);    // Good
 
 ```cpp
 // Bad
-for (const Enemy& e : enemies) {
-    names.push_back(std::format("{}", e.Id));
+for (const Enemy& enemy : enemies) {
+    names.push_back(std::format("{}", enemy.Id));
 }
 metrics.Add(EnemyCount, static_cast<u64>(enemies.size()));                     // Good
 ```
@@ -98,7 +98,7 @@ std::span<BodyName> names;
 
 ```cpp
 // Bad
-for (const Sprite& s : sprites) {
+for (const Sprite& sprite : sprites) {
     commands.SetPipeline(pipeline);
     commands.Draw(6, 1);
 }

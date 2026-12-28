@@ -93,10 +93,10 @@ if (header.Count > MAX_ENTITIES) {
 
 ```cpp
 // Bad: no bound
-Result<void> ReadNode(const JsonValue& v) {
-    return ReadNode(v);
+Result<void> ReadNode(const JsonValue& value) {
+    return ReadNode(value);
 }
-Result<void> ReadNode(const JsonValue& v, u32 depth);   // Good: fails past 32
+Result<void> ReadNode(const JsonValue& value, u32 depth);   // Good: fails past 32
 ```
 
 **Checked by:** broken-input test. **Source:** [reflect](../../../docs/design/lld/reflect.md#module-contract)
