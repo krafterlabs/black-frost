@@ -31,15 +31,9 @@ Under `engine/foundation/formats/include/engine/formats/`: `ids/`, `pack/`, `man
 
 ## Cooking
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    S[source and .meta] --> I[import and validate]
-    I --> C[cook per platform]
-    C --> H[cache by hash]
-    H --> P[pack]
-    P --> M[manifest]
-```
+![Cooking](../../diagrams/cooking-pipeline.svg)
+
+Edit: [`cooking-pipeline.drawio`](../../diagrams/cooking-pipeline.drawio)
 
 The cache key is the source, the settings, the builder version and the target, so only real changes rebuild. A bad source fails the build with its file name.
 

@@ -184,14 +184,9 @@ C++ wins on your experience and wanted libraries, at the cost of compiler-checke
 
 The engine is native C++; Emscripten is only the compiler for the browser target, not a second language or framework. A browser runs only JavaScript and WebAssembly in a [sandbox](https://webassembly.org/docs/security/), so no Mac or Windows programs.
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    S[One C++ source] --> N[Apple clang]
-    S --> E[Emscripten clang]
-    N --> M[Mac program, Dawn on Metal]
-    E --> W[WebAssembly, the browser's WebGPU]
-```
+![One C++ source, two targets](../../diagrams/one-source-two-targets.svg)
+
+Edit: [`one-source-two-targets.drawio`](../../diagrams/one-source-two-targets.drawio)
 
 Not a later port: both builds come from the same files every build. Differences: `EMSCRIPTEN` blocks in build files, the two window folders in `platform`, the frame loop in `application.cpp`, and `shell.html`.
 
@@ -246,17 +241,9 @@ From Emscripten's [portability page](https://emscripten.org/docs/porting/guideli
 
 API means application programming interface.
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    R[our renderer, WebGPU C++] --> B[browser WebGPU]
-    R --> D[Dawn]
-    B --> OS[the operating system's API]
-    D --> Metal
-    D --> Vulkan
-    D --> D3D12
-    D --> OpenGL
-```
+![One API, several back ends](../../diagrams/webgpu-back-ends.svg)
+
+Edit: [`webgpu-back-ends.drawio`](../../diagrams/webgpu-back-ends.drawio)
 
 We write **one** graphics back end, against [WebGPU](https://gpuweb.github.io/gpuweb/). [Dawn](https://dawn.googlesource.com/dawn/) and the browser translate it. We do not write our own layer over Metal, Vulkan and D3D12: that is a large project which these two have already done.
 
@@ -287,13 +274,9 @@ There is no WebGL2 fallback. Players without WebGPU see a message. In [one game'
 > [!IMPORTANT]
 > glslang [deprecated its HLSL input](https://github.com/KhronosGroup/glslang#readme) in April 2026 and will remove it at its next major version, at least 18 months after the notice. Pin it with `brew pin glslang` and trial a replacement. See [principal review](../history/reviews.md).
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    H[HLSL] -->|glslang| S[SPIR-V]
-    S -->|naga| W[WGSL]
-    W --> Hdr[C++ header in the program]
-```
+![HLSL pipeline](../../diagrams/hlsl-pipeline.svg)
+
+Edit: [`hlsl-pipeline.drawio`](../../diagrams/hlsl-pipeline.drawio)
 
 `tools/shaders/build_shaders.py` lists every entry point, and the build fails on a shader error.
 

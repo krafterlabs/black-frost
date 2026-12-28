@@ -28,6 +28,7 @@ C++20, CMake with a Python front script, WebGPU behind one GPU boundary (Dawn on
 docs/
   adr/          decision records
   design/       architecture, module designs, build plan, research, history, assets
+  diagrams/     draw.io sources and SVG exports
   architecture.md
   TODO.md
 ```

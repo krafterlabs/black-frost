@@ -15,15 +15,9 @@ None of this is built. The trial generates all its content in code.
 
 ### Asset manager
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    Src[assetsSrc: blend, glb, png, wav, lua] --> B[asset builder]
-    B --> C[(cache by content hash)]
-    C --> P[packages and manifest]
-    P --> L[runtime loader]
-    L --> H[handle, placeholder until loaded]
-```
+![Asset manager](../../diagrams/asset-manager-pipeline.svg)
+
+Edit: [`asset-manager-pipeline.drawio`](../../diagrams/asset-manager-pipeline.drawio)
 
 | Part | Decision | Why |
 |---|---|---|

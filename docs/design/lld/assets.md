@@ -36,17 +36,9 @@ void Pump();                                     // finished loads become visibl
 
 ## Assets at run time
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    E[empty] --> Q[queued]
-    Q --> R[reading]
-    R --> D[decoding on a job]
-    D --> Y[ready]
-    R --> F[failed]
-    D --> F
-    Y --> U[unloaded]
-```
+![Assets at run time](../../diagrams/asset-states.svg)
+
+Edit: [`asset-states.drawio`](../../diagrams/asset-states.drawio)
 
 - `Request` returns a handle at once, and asking twice returns the same one.
 - A dependency, such as a material's textures, is requested first.

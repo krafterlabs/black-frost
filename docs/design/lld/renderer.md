@@ -253,15 +253,9 @@ struct ImageData {                                  // RGBA8, top row first
 
 ## Inside one frame
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    U[drain uploads] --> C[cull per view]
-    C --> S[sort by key]
-    S --> P[path builds pass list]
-    P --> E[encode]
-    E --> Q[submit]
-```
+![Inside one frame](../../diagrams/renderer-frame-passes.svg)
+
+Edit: [`renderer-frame-passes.drawio`](../../diagrams/renderer-frame-passes.drawio)
 
 | Step | Data in | Data out |
 |---|---|---|

@@ -43,15 +43,9 @@ C++ (now C++20) is compiled to WebAssembly by Emscripten. Shaders are written in
 
 ### One frame in the normal view
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    A[Physics steps] --> B[Particles on the graphics processor]
-    B --> C[Shadow map]
-    C --> D[Terrain, trees, balls, sky, particles]
-    D --> E[Bloom]
-    E --> F[Colour grade to screen]
-```
+![One frame in the normal view](../../diagrams/web-trial-frame.svg)
+
+Edit: [`web-trial-frame.drawio`](../../diagrams/web-trial-frame.drawio)
 
 The world is generated on worker threads at start. Chunks outside the view are skipped. Resolution drops automatically when frames are late.
 

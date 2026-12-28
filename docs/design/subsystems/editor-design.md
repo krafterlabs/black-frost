@@ -76,15 +76,9 @@ Closing the editor or opening another scene with unsaved changes asks: Save, Dis
 
 ## Talking to the engine
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    P[editor panel] -->|posts command| Q[control command queue]
-    A[agent] --> R[remote server] --> Q
-    Q -->|drained between frames| W[scene world]
-    W -->|const read| P
-    Q --> H[undo history]
-```
+![Talking to the engine](../../diagrams/editor-engine-commands.svg)
+
+Edit: [`editor-engine-commands.drawio`](../../diagrams/editor-engine-commands.drawio)
 
 - **Reads** are `const` calls on the main thread while nothing else writes.
 - **Writes** are commands, always. A panel never holds a `World&` it can write through.

@@ -363,11 +363,9 @@ Keep determinism flags (`-ffp-contract=off`) the same in all kinds, or replays d
 
 ### Production pipeline
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    T[tests] --> A[build assets] --> C[compile release] --> P[package] --> S[smoke test] --> U[upload]
-```
+![Production pipeline](../../diagrams/production-pipeline.svg)
+
+Edit: [`production-pipeline.drawio`](../../diagrams/production-pipeline.drawio)
 
 | Step | Done today |
 |---|---|

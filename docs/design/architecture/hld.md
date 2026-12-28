@@ -33,31 +33,17 @@ All six goals with their checks are in [goals and graphics](../plan/goals-and-gr
 
 ## System context
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    You[you and agents] -->|engine.py| Tools[build and asset tools]
-    Game[game project] --> Engine[engine library]
-    Tools --> Packs[program and data packs]
-    Engine --> Packs
-    Packs --> Web[browser]
-    Packs --> Mac[macOS]
-    Engine --> Dawn[Dawn or browser WebGPU]
-    Engine --> SDL[SDL3]
-```
+![System context](../../diagrams/system-context.svg)
+
+Edit: [`system-context.drawio`](../../diagrams/system-context.drawio)
 
 A game links the engine from source and supplies `CreateGame`.
 
 ## Layers and modules
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart TD
-    P[player, editor, games] --> F[framework: app, project, bindings, control, services, debug]
-    F --> S[systems: gpu, renderer, assets, scene, physics, audio, animation]
-    S --> D[foundation: core, math, jobs, platform, formats, reflect]
-    T[tools] --> D
-```
+![Layers and modules](../../diagrams/layers-and-modules.svg)
+
+Edit: [`layers-and-modules.drawio`](../../diagrams/layers-and-modules.drawio)
 
 | Layer | Holds | Rule |
 |---|---|---|
@@ -71,18 +57,9 @@ The full table is in [who may depend on whom](layout.md#who-may-depend-on-whom),
 
 ### Start-up
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    B[platform ready] --> D[device requested]
-    D --> P[project and manifest]
-    P --> S[start pack]
-    S --> R[running]
-    R --> H[hidden]
-    H --> R
-    R --> L[device lost]
-    L --> V[save, then reload]
-```
+![Start-up](../../diagrams/start-up-states.svg)
+
+Edit: [`start-up-states.drawio`](../../diagrams/start-up-states.drawio)
 
 No arrow blocks, as a browser cannot. A lost graphics device saves and reloads; any other failure shows one message and stops.
 
@@ -100,54 +77,25 @@ The order is fixed.
 
 The loop also pauses on a hidden tab, and defines resize and pixel ratio.
 
-```mermaid
-sequenceDiagram
-    participant E as Engine
-    participant G as Game
-    participant B as Bindings
-    participant R as Renderer
-    E->>E: drain commands
-    E->>G: FixedUpdate, then Update
-    E->>B: build the RenderFrame
-    E->>R: Render(frame, views)
-```
+![What happens in one frame](../../diagrams/one-frame-sequence.svg)
+
+Edit: [`one-frame-sequence.drawio`](../../diagrams/one-frame-sequence.drawio)
 
 The code is [the loop](../lld/app.md#the-loop).
 
 ### Asset load
 
-```mermaid
-sequenceDiagram
-    participant C as Caller
-    participant A as AssetManager
-    participant J as job
-    participant B as Bindings
-    participant R as Renderer
-    C->>A: Request(id)
-    A-->>C: handle at once
-    A->>J: read, then decode
-    J-->>A: ready or failed
-    A->>A: Pump makes it visible
-    B->>R: upload
-```
+![Asset load](../../diagrams/asset-load-sequence.svg)
+
+Edit: [`asset-load-sequence.drawio`](../../diagrams/asset-load-sequence.drawio)
 
 Until it is ready, and after a failure, the handle shows a placeholder. States are in [assets](../lld/assets.md#assets-at-run-time).
 
 ### Save
 
-```mermaid
-sequenceDiagram
-    participant G as Game
-    participant A as app
-    participant S as SaveStore
-    participant P as Platform
-    G->>A: ask to save at a checkpoint
-    A->>G: Save(writer)
-    A->>S: the bytes
-    S->>P: Write, keeping the old file
-    S->>P: Commit
-    P-->>S: done when durable
-```
+![Save](../../diagrams/save-sequence.svg)
+
+Edit: [`save-sequence.drawio`](../../diagrams/save-sequence.drawio)
 
 The order that keeps a good file is [safe write](../lld/services.md#safe-write).
 
