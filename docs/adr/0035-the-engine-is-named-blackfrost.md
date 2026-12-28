@@ -22,7 +22,7 @@
 | [splash image](../design/assets/png/splash-1920x1080.png), [logo on dark](../design/assets/png/logo-on-dark.png), [on light](../design/assets/png/logo-on-light.png), [transparent](../design/assets/png/logo-transparent-for-dark.png) | finished images with the right lettering |
 | [emblem](../design/assets/png/emblem-1024.png) and [icons](../design/assets/png/icon-1024.png) in `assets/png/` | 16 to 1024 pixels |
 | `assets/splash/` | the separate pieces the engine draws the splash from |
-| `assets/app-icons/`: [macOS](../design/assets/app-icons/macos/blackfrost.icns), [Windows](../design/assets/app-icons/windows/blackfrost.ico), `linux/`, `web/`, `ios/`, `android/` | the engine's desktop, phone and web app icons |
+| `assets/appIcons/`: [macOS](../design/assets/appIcons/macos/blackfrost.icns), [Windows](../design/assets/appIcons/windows/blackfrost.ico), `linux/`, `web/`, `ios/`, `android/` | the engine's desktop, phone and web app icons |
 | [identity board](../design/assets/identity-board.html) | the whole design on one page |
 | everything in one zip | a copy of `assets/` |
 

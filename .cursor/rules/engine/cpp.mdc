@@ -1,0 +1,7 @@
+---
+description: C++ classes, functions, memory, errors, types and containers.
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/cpp.md.

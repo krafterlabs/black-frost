@@ -272,7 +272,7 @@ Audio, scripting, asset loading, streaming a large world, networking and adverti
 
 ## Native against web benchmark
 
-Source: terrain and physics, one thread. Built with `-std=c++23 -O3 -flto` against `code/src` (the layout before the move) and GLM, natively with clang and for the web with `em++ -msimd128`, run with Node. Results are in [stack](../research/stack.md#native-c-or-emscripten).
+[Source](benchmark/bench.cpp): terrain and physics, one thread. Built with `-std=c++23 -O3 -flto` against `code/src` (the layout before the move) and GLM, natively with clang and for the web with `em++ -msimd128`, run with Node. Results are in [stack](../research/stack.md#native-c-or-emscripten).
 
 ## Code snapshot
 

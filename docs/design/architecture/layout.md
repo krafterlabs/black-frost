@@ -77,7 +77,7 @@ flowchart TD
 | Link | each `DEPENDS` entry is linked, which also gives its `include/` folder |
 | Include | `#include <engine/<module>/File.h>` for a public header; `src/` is visible only inside the module |
 
-The code is in [build system](../build/build-system.md#cmakeenginemodulecmake) and the include forms in [files and modules](../../../.claude/rules/engine/files-and-modules.md#includes-and-dependencies).
+The code is in [build system](../build/build-system.md#cmakeenginemodulecmake) and the include forms in [files and modules](../../../.claude/rules/engine/files-and-naming.md#includes-and-dependencies).
 
 ## Top level
 

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>web-3d-engine</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+    canvas { display: block; width: 100vw; height: 100dvh; touch-action: none; }
+    #mode { position: fixed; bottom: 12px; right: 12px; min-width: 44px; min-height: 44px; padding: 8px 14px; }
+    #status { position: fixed; top: 8px; left: 8px; right: 8px; width: fit-content; color: #fff; font: 13px monospace;
+              background: rgba(0, 0, 0, .55); padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="canvas" aria-label="3D scene"></canvas>
+  <div id="status" role="status">Loading…</div>
+  <button id="mode" type="button">Next mode: raster → ray → path</button>
+  <script>
+    // Sends device details, console output and errors to the local server (build/traces.jsonl).
+    const session = Math.random().toString(36).slice(2, 8);
+    const trace = (type, data) => fetch('/trace', {
+      method: 'POST', keepalive: true,
+      body: JSON.stringify({ session, type, at: new Date().toISOString(), query: location.search, data })
+    }).catch(() => {});
+    addEventListener('error', (e) => trace('error', String(e.message || e)));
+    addEventListener('unhandledrejection', (e) => trace('error', String(e.reason)));
+    for (const level of ['log', 'warn', 'error']) {
+      const original = console[level].bind(console);
+      console[level] = (...parts) => { original(...parts); trace(level, parts.join(' ')); };
+    }
+    (async () => {
+      const device = {
+        userAgent: navigator.userAgent, platform: navigator.userAgentData?.platform ?? navigator.platform,
+        mobile: navigator.userAgentData?.mobile, cores: navigator.hardwareConcurrency,
+        memoryGb: navigator.deviceMemory, screen: [screen.width, screen.height], pixelRatio: devicePixelRatio,
+        touch: navigator.maxTouchPoints, isolated: crossOriginIsolated, webgpu: !!navigator.gpu
+      };
+      if (navigator.userAgentData?.getHighEntropyValues) {
+        Object.assign(device, await navigator.userAgentData.getHighEntropyValues(
+          ['model', 'platformVersion', 'architecture']));
+      }
+      const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
+      if (adapter) {
+        const { vendor, architecture, device: chip, description } = adapter.info;
+        device.gpu = { vendor, architecture, chip, description };
+        device.features = [...adapter.features];
+        device.limits = { maxBufferSize: adapter.limits.maxBufferSize,
+          maxStorageBufferBindingSize: adapter.limits.maxStorageBufferBindingSize,
+          maxTextureDimension2D: adapter.limits.maxTextureDimension2D };
+      }
+      trace('device', device);
+    })().catch((e) => trace('error', 'device probe: ' + e));
+    document.getElementById('mode').addEventListener('click', () => {
+      for (const type of ['keydown', 'keyup']) {
+        dispatchEvent(new KeyboardEvent(type, { key: 'p', code: 'KeyP', keyCode: 80, bubbles: true }));
+      }
+    });
+    if (!navigator.gpu) {
+      document.getElementById('status').textContent = 'This browser has no WebGPU support.';
+    }
+    // ?grid=24&res=96&fixed=1 becomes the program's --grid 24 --res 96 --fixed.
+    let query = new URLSearchParams(location.search);
+    // ?ramp=1 raises the load every 25 s. The last level in the log is where the device gave up.
+    const levels = [
+      'balls=1000&particles=200000',
+      'balls=2000&particles=500000&grid=20&res=48&props=12&sides=12',
+      'balls=3000&particles=1000000&grid=20&res=64&props=16&sides=16',
+      'balls=4000&particles=1500000&grid=24&res=96&props=24&sides=24',
+      'balls=5000&particles=2000000&grid=24&res=96&props=40&sides=32'
+    ];
+    const level = Math.min(Number(query.get('ramp')) || 0, levels.length);
+    if (level > 0) {
+      query = new URLSearchParams('fixed=1&' + levels[level - 1]);
+      if (level < levels.length) setTimeout(() => location.replace('?ramp=' + (level + 1)), 25000);
+    }
+    const args = [];
+    for (const name of ['grid', 'res', 'props', 'sides', 'particles', 'shadow', 'balls', 'gravity', 'bounce', 'trace']) {
+      if (query.has(name)) args.push('--' + name, query.get(name));
+    }
+    for (const name of ['live-shadows', 'fixed', 'ray', 'path']) {
+      if (query.has(name)) args.push('--' + name);
+    }
+    // Test remote control: when control.json on the server changes, load the settings it names.
+    // Only someone with access to the server's files can write it.
+    let command = null;
+    const poll = async () => {
+      try {
+        const next = await (await fetch('control.json', { cache: 'no-store' })).json();
+        if (command !== null && next.id !== command) location.replace('?' + next.query);
+        command = next.id;
+      } catch { /* no control file: nothing to do */ }
+    };
+    poll();
+    setInterval(poll, 3000);
+    navigator.wakeLock?.request('screen').catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      trace('visibility', document.visibilityState);
+      if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {});
+    });
+    var Module = { canvas: document.getElementById('canvas'), arguments: args };
+  </script>
+  {{{ SCRIPT }}}
+</body>
+</html>

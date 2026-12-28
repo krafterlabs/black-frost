@@ -265,7 +265,7 @@ The renderer only draws textured sprites with alpha blending, so the splash uses
 
 ### App icons
 
-The files are in `assets/app-icons/` (`assets/appIcons/` in the engine repository). The editor, tools and sample programs use the Blackfrost icon. A game supplies its own icon in its manifest; with none, the packager uses the Blackfrost one. Step 10.
+The files are in `assets/appIcons/`. The editor, tools and sample programs use the Blackfrost icon. A game supplies its own icon in its manifest; with none, the packager uses the Blackfrost one. Step 10.
 
 | Target | Files |
 |---|---|

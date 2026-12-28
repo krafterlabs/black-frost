@@ -1,0 +1,7 @@
+---
+description: Logging, threading and frame performance.
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp,**/*.hlsl
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/runtime.md.

@@ -1,0 +1,7 @@
+---
+description: File layout, module boundaries, size limits and naming.
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp,**/CMakeLists.txt,cmake/**,**/README.md,**/*.py,**/*.hlsl
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/files-and-naming.md.
