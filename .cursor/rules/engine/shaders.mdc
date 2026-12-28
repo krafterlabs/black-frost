@@ -1,7 +1,0 @@
----
-description: HLSL layout, colour and bindings; use when writing or changing shaders.
-globs: **/*.hlsl
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/shaders.md.

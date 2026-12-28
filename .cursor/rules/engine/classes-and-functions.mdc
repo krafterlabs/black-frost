@@ -1,7 +1,0 @@
----
-description: Class layout and function signatures; use when writing or changing C++ types and functions.
-globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/classes-and-functions.md.

@@ -1,7 +1,0 @@
----
-description: What a change is tested with; use when changing engine or game behaviour or writing tests.
-globs: tests/**,engine/**,samples/**,src/**
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/testing.md.

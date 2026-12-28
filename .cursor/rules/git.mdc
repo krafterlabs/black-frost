@@ -1,6 +1,0 @@
----
-description: Branches, commits, pull requests and tickets.
-alwaysApply: true
----
-
-Follow @.claude/rules/git.md.

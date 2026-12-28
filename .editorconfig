@@ -1,6 +1,23 @@
+# What every editor applies while typing. C++ layout beyond this is in .clang-format.
 root = true
 
 [*]
 charset = utf-8
 end_of_line = lf
 insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+tab_width = 4
+
+[*.{h,cpp,hlsl}]
+max_line_length = 120
+
+[{CMakeLists.txt,*.cmake,*.py}]
+max_line_length = 120
+
+[{*.json,*.yml,*.yaml,*.md,*.sh,.clang-format,.clang-tidy,.clangd,.githooks/*}]
+indent_size = 2
+
+[.gitmodules]
+indent_style = tab

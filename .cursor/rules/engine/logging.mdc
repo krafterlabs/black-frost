@@ -1,7 +1,0 @@
----
-description: Log lines, metrics and profile scopes; use when adding output, counters or timing.
-globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/logging.md.

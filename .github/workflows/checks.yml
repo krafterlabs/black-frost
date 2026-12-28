@@ -2,15 +2,21 @@ name: checks
 
 on:
   pull_request:
-    types: [opened, edited, synchronize, reopened]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
   push:
     branches: [master]
 
 permissions:
   contents: read
 
+concurrency:
+  group: checks-${{ github.ref }}-${{ github.event.action }}
+  cancel-in-progress: true
+
 jobs:
   repository:
+    name: Repository checks
+    if: github.event_name == 'push' || (!github.event.pull_request.draft && github.event.action != 'edited')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -20,7 +26,9 @@ jobs:
       - run: python3 .github/scripts/check.py
 
   pull-request:
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    name: Pull request format
+    if: >-
+      github.event_name == 'pull_request' && !github.event.pull_request.draft && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -39,7 +47,7 @@ jobs:
             echo "::error::Branch must be <type>/<ticket>-<slug>"; fail=1
           fi
           for heading in What Why Impact "Release notes"; do
-            if ! tr -d '\r' <<<"$BODY" | grep -qx "## $heading"; then
+            if ! grep -qx "## $heading" < <(tr -d '\r' <<<"$BODY"); then
               echo "::error::Body is missing '## $heading'"; fail=1
             fi
           done

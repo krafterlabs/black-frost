@@ -1,22 +1,22 @@
 ---
-title: "Safety, Testing and Checks"
-description: "How mistakes and leaks are caught at compile and run time, what is tested, and what each rule of engine.py check fails on (check rules)."
-updatedAt: 2026-12-27
-tags: [type/lld, topic/game-engine, topic/architecture]
-status: active
+title: "Safety and testing: how mistakes are caught"
+description: "What stops a mistake at compile time and at run time, how leaks are found, what is tested, and what each check fails on."
+updatedAt: 2026-12-28
 ---
 
-# Safety, Testing and Checks
+# Safety and testing: how mistakes are caught
 
-> **Context**: How mistakes and leaks are caught at compile and run time, what is tested, and what each rule of `engine.py check` fails on (check rules). Up: [Blackfrost](../overview.md).
-
-Built at step 1 of the [build plan](../plan/build-plan.md#step-1-core-math-jobs-and-checks).
+> **Context**: What stops a mistake at compile time and at run time, how leaks are found, what is tested, and what each check fails on. Up: [start here](../start-here.md).
 
 ## The short answer
 
-Catch mistakes as early as possible: type, compiler, assertion, sanitiser, test. Single ownership prevents leaks, counters prove it. Apple's compiler lacks leak detection and fuzzing, so use the web build or Linux.
+Catch each mistake as early as possible, in this order: a type that forbids it, the compiler, an assertion, a sanitiser, a test. A sanitiser is a special build that stops at a memory or thread fault. Giving every object one owner prevents leaks, and counters prove there are none. Apple's compiler cannot find leaks or feed random input (fuzzing), so those run in the web build or on Linux.
 
-The check reads what Git would track, `git ls-files --cached --others --exclude-standard`, so the root's `/build/` and `/thirdParty/` are never read. Each rule has its own file set and named exceptions. The code is in `tools/checks/`, and any finding exits 4.
+The check script, `.github/scripts/check.py`, will look for broken rules in the source text. It reads the files Git would track, `git ls-files --cached --others --exclude-standard`, so the root's `/build/` and the files inside `vendor/` submodules are never read. Any finding fails the run. Today it checks documents, secrets, rule IDs and submodules; the code rules below are not built.
+
+Each rule has its own set of files and named exceptions. Every rule has a fixture, a small wrong file: a green check means nothing until it has failed on purpose. Every exception is a named path or form; a new one is added here with the file that needed it.
+
+It is built at step 1 of the [build plan](../plan/build-plan.md#step-1-base-math-jobs-and-checks).
 
 ## Compile time
 
@@ -31,15 +31,9 @@ The check reads what Git would track, `git ls-files --cached --others --exclude-
 | Forbidden dependency | [configure fails](build-system.md#how-you-know-a-build-is-right) |
 | Header that needs another first | header verification |
 
-Warnings, as errors in the engine's own build:
+Warnings are errors in the engine's own build. The list is in [`clang.cmake`](build-system.md#cmake-files).
 
-```text
--Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wold-style-cast
--Wnon-virtual-dtor -Woverloaded-virtual -Wimplicit-fallthrough -Wnull-dereference
--Wdouble-promotion -Wundef -Wthread-safety -Wframe-larger-than=16384
-```
-
-Every platform builds with Clang, `clang-cl` on Windows, so one warning list serves. The `clang-cl` spelling of it is not written. Third-party code is included as `SYSTEM`. `-Wpadded` is for [layout files](../rules/cpp-rules.md#layout-padding-and-alignment) only. To silence a warning, narrow the pragma to one line and say why.
+Every platform builds with Clang, `clang-cl` on Windows, so one warning list serves. The `clang-cl` spelling of it is not written. Third-party code is included as `SYSTEM`. `-Wpadded` is for [layout files](../../coding-conventions.md#layout-padding-and-alignment) only. To silence a warning, narrow the pragma to one line and say why.
 
 For thread-safety analysis, `std::mutex` is already annotated on Apple clang 21 and Emscripten 7.0.5, so no define is needed.
 
@@ -47,17 +41,17 @@ For thread-safety analysis, `std::mutex` is already annotated on Apple clang 21 
 
 | Layer | On in | Catches |
 |---|---|---|
-| `ENGINE_VERIFY` | every kind | states that must never continue |
+| `BFROST_VERIFY` | every kind | states that must never continue |
 | libc++ hardening, fast mode | every kind | out-of-range on standard containers |
-| `ENGINE_ASSERT` | debug, development, sanitize | broken contracts |
+| `BFROST_ASSERT` | develop, sanitize | broken contracts |
 | handle generation check | every kind | use after destroy |
-| GPU validation | debug, development | wrong graphics calls |
+| GPU validation | develop | wrong graphics calls |
 | sanitisers | sanitize | memory and undefined behaviour |
 | `Result` at boundaries | every kind | bad files and messages |
 
-Hardening stays on for players because it costs little and turns silent corruption into a clean stop. Automatic variables are filled with a pattern in debug and sanitize builds (`-ftrivial-auto-var-init=pattern`) and with zero in shipping.
+Hardening stays on for players because it costs little and turns silent corruption into a clean stop. Automatic variables are filled with a pattern in develop and sanitize builds (`-ftrivial-auto-var-init=pattern`) and with zero in release builds.
 
-Every file and message is [untrusted](../architecture/03-decision-scenes-are-versioned-json-shipped.md#decision-every-file-and-message-is-untrusted): check the magic number, version, total size, each offset and count before use. Compute `offset + size` in 64 bits so it cannot wrap.
+Every file and message is [untrusted](#decision-every-file-and-message-is-untrusted): check the magic number, version, total size, each offset and count before use. Compute `offset + size` in 64 bits so it cannot wrap.
 
 ## Memory leaks
 
@@ -101,10 +95,10 @@ This means information that reaches someone who should not have it.
 | Source files shipped | the package is built from a list, not a folder copy | compare with the manifest |
 | Player data in logs | log ids and counts, never names, text or tokens | review; log fields are typed |
 | Data sent home | nothing without consent | one module, `services`, may send |
-| Developer server | local address, a token per run, origin check, not in shipping | symbol scan |
+| Developer server | local address, a token per run, origin check, not in release builds | symbol scan |
 | Old memory in saves and packets | padding is explicit and zeroed | layout asserts |
 
-[Asset protection](../lld/formats.md#what-can-and-cannot-be-protected) covers extraction of your own content.
+[Asset protection](../modules/formats.md#what-can-and-cannot-be-protected) covers extraction of your own content.
 
 ## Sanitisers
 
@@ -115,18 +109,18 @@ This means information that reaches someone who should not have it.
 | Thread | data races | macOS, Linux; not with Address, not on the web |
 | Leak | lost blocks | Linux, web |
 
-Address and Thread are two separate runs: `ENGINE_SANITIZER` chooses. Run the thread build with real workers and the job system's stress test.
+Address and Thread are two separate runs: `BFROST_SANITIZER` chooses. Run the thread build with real workers and the job system's stress test.
 
 ## Static analysis
 
 | Tool | Runs | State |
 |---|---|---|
 | compiler warnings | every build | ready |
-| `clang-format` | `engine.py check` | installed; check not built |
+| `clang-format` | `.githooks/pre-commit`, `.github/scripts/format.sh` | built |
 | `clang-tidy` | changed files per change, all files nightly | installed at `/opt/homebrew/opt/llvm/bin/clang-tidy`, not on `PATH`; not wired in |
 | `clang --analyze` | nightly | ships with Apple clang; not tried |
 
-Start `.clang-tidy` with `bugprone-*`, `performance-*`, `cppcoreguidelines-owning-memory`, `modernize-use-nullptr` and `readability-identifier-naming`. Add a check after it has found a real fault; a noisy list gets ignored.
+[`.clang-tidy`](../../../.clang-tidy) holds a short list: `bugprone-*`, `performance-*`, and the checks that enforce a written rule, such as naming, braces, `explicit` and `override`. A finding fails the run. Add a check after it has found a real fault or for a new rule; a noisy list gets ignored. [`.clang-format`](../../../.clang-format) holds the layout and [`.editorconfig`](../../../.editorconfig) what any editor applies while typing.
 
 ## Tests
 
@@ -142,26 +136,20 @@ Start `.clang-tidy` with `bugprone-*`, `performance-*`, `cppcoreguidelines-ownin
 | Fuzz | parsers survive random bytes | saved inputs every change; random nightly on Linux |
 | Performance | [budgets](performance.md) hold | before a merge, on one fixed machine |
 | Browser | the web build runs in a real browser | before a release |
-| Device and soak | heat, memory, 30 minutes of play | before a release |
+| Device | 60 frames a second and heat, 10 minutes of play | before a release |
+| Soak | memory growth, 30 minutes of play | before a release |
 
 - Tests are deterministic: fixed seed, fixed time step, no network, no sleeping.
-- Use doctest, built with `DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS`.
+- Use doctest, built with `DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS`. `cmake/programs.cmake` gives each test program doctest's `main`, so a test file holds only cases.
 - Fix a fault by first adding the test that fails.
 - A fuzz target is one function taking bytes. Locally a normal test feeds it the saved inputs, because Apple clang has no libFuzzer library.
 
-## Decision: prove each check with a planted fault
+### Where tests run
 
-- **What:** a canary per check: a false assertion, an out-of-bounds read, a data race, a wrong dependency.
-- **Why:** the trial's sanitiser build passed while its assertions were removed. Rejected: trusting that a flag did what its name says.
-- **How:** `engine_add_test(... EXPECT_CRASH "text")`.
-- **Impact:** a few tiny programs in the test list.
-
-## Decision: counters catch leaks, sanitisers confirm
-
-- **What:** named memory resources and object counts, checked by the load loop test.
-- **Why:** it works on all four platforms and finds kept memory. Rejected: leak detection alone, which is missing on your Mac.
-- **How:** allocations go through `TrackedResource`; libraries get its allocator where they allow it.
-- **Impact:** every module names its memory.
+- Unit tests also run in web builds under Node. Keep `-sENVIRONMENT` on the game program only.
+- Node lets the main thread block and a browser does not, so add a headless browser test before relying on threads.
+- Image tests use a tolerance, with one set of pictures per graphics back end.
+- Both workflow presets are the gate. Checks before a merge need a remote, which does not exist yet.
 
 ## What is read
 
@@ -172,36 +160,77 @@ Start `.clang-tidy` with `bugprone-*`, `performance-*`, `cppcoreguidelines-ownin
 | test folder | any folder named `tests` or `bench` |
 | stripped text | comments, string literals and `#include <new>` removed |
 
-`tools/checks/fixtures/` holds one planted fault per rule. The repository run skips it; each rule's own test reads it and must fail.
+`.github/scripts/check.py` holds one planted fault per rule, and every run fails if a rule misses its own.
 
 ## Rules from step 1
 
 | Rule | Reads | Fails when | Passes on purpose |
 |---|---|---|---|
-| includes | C++ inside a module | `<engine/x/...>` where `x` is not the module or in its `DEPENDS`; tests may add their `engine_add_test` `DEPENDS` | `player/`, `editor/`, `tools/`, top `tests/`, which are not modules |
-| file length | source | over 500 lines, unless line 1 says it is generated | copied notes in `docs/design/`, some over 500 lines |
+| includes | C++ inside a module | `<x/...>` where `x` is a module that is not the module or in its `DEPENDS`; tests may add their `bfrost_add_test` `DEPENDS` | `source/runtime/`, `source/editor/`, `source/tools/`, top `tests/`, which are not modules |
+| file length | source | over 500 lines, unless line 1 says it is generated | none |
 | function length | C++ | over 80 lines from `{` to `}`, where the head ends a parameter list and is not `if`, `for`, `while` or `switch` | |
 | secrets | every file | a private key header; `AKIA` and 16 characters; a `gh?_` or `xox?-` token; `key`, `secret`, `token` or `password` assigned a quoted string of 8 or more. Prints file and line, never the value | the rule's description in `docs/design/`, which holds no value |
-| allocation | C++, stripped | the word `new` or `delete`, or a call to `malloc`, `calloc`, `realloc` or `free` | `= delete`; `operator new` and `operator delete`; a method call such as `pool.free(`; `SDL_free`; `core/include/engine/core/memory/`, `core/src/memory/`; test folders (`canary-asan`, the allocation test) |
-| shared ownership | C++ under `engine/`, `player/`, `samples/`, `src/` | `shared_ptr` or `weak_ptr` | `editor/`, `tools/` |
-| vector member | C++, stripped, with comments kept for the marker | a `.h` declaration of a `vector<` member (no `(` on the line) and no `// limit:` on that line | plain struct fields, reviewed; test folders |
-| slow containers | C++ | `std::list` or `std::deque` with no `// measured:` | |
-| threads | C++, stripped | `std::thread`, `std::async` or `.detach()` | `engine/foundation/jobs/`; `std::this_thread`; a method named `Detach` that takes arguments |
-| output | C++, stripped | `printf`, `fprintf`, `puts`, `std::cout` or `std::cerr` | `snprintf`; `tools/`; `core/src/Assert.cpp`; `core/src/Log.cpp`, the default sink; test folders (`canary_bounds` prints) |
-| names | every path, file and folders | a `.cpp`, `.h` or `.hlsl` file that is not `PascalCase`; a Python file or folder that is not `snake_case`; any other folder or `.cmake` file that is not `camelCase`; any other file that is not `kebab-case` | `README.md`, `CLAUDE.md`, `AGENTS.md`, `CMakeLists.txt`, `CMakePresets.json`, `CMakeUserPresets.json`, `main.cpp`; any part starting with `.`; `__init__.py`, `__main__.py`; anything inside a game's `assetsSrc/`, named by artists |
-| cmake place | every path | a `CMakeLists.txt` below the root, or a `.cmake` file outside `cmake/` | `samples/*/` and the game template folder, each a game project with its own root `CMakeLists.txt` and `cmake/`; its test writes the planted file into a temporary folder, not into `tools/checks/fixtures/` |
-| job names | every path | a file or folder named `utils`, `common`, `misc` or `helpers` | `shaders/common/`, shared shader code in the [layout](../architecture/layout.md#systems) |
-| headers | `.h` | `using namespace`; under `include/`, a `<...>` include that has a `/` or ends `.h`, other than `engine/` and `glm/` | standard headers, which have neither |
+| allocation | C++, stripped | the word `new` or `delete`, or a call to `malloc`, `calloc`, `realloc` or `free` | `= delete`; `operator new` and `operator delete`; a method call such as `pool.free(`; `SDL_free`; `base/include/base/memory/`, `base/src/memory/`; test folders (`canary-asan`, the allocation test) |
+| shared ownership | C++ under `source/engine/`, `source/runtime/`, `samples/`, `src/` | `shared_ptr` or `weak_ptr` | `source/editor/`, `source/tools/`; `base/src/log/`, where spdlog's interface needs it |
+| threads | C++, stripped | `std::thread`, `std::async` or `.detach()` | `source/engine/core/jobs/`; `std::this_thread`; a method named `Detach` that takes arguments |
+| output | C++, stripped | `printf`, `fprintf`, `puts`, `std::cout` or `std::cerr` | `snprintf`; `source/tools/`; `base/src/assert.cpp`; `base/src/log/`, the sinks; test folders (`canary_bounds` prints) |
+| names | every path, file and folders | a `.cpp`, `.h` or `.hlsl` file that is not `camelCase`; a Python file or folder that is not `snake_case`; any other folder or `.cmake` file that is not `camelCase`; any other file that is not `kebab-case` | `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SKILL.md`, `TODO.md`, `CODEOWNERS`, `CMakeLists.txt`, `CMakePresets.json`, `CMakeUserPresets.json`, `main.cpp`; any part starting with `.`; `__init__.py`, `__main__.py`; anything inside a game's `assetsSrc/`, named by artists |
+| cmake place | every path | a `CMakeLists.txt` below the root, or a `.cmake` file outside `cmake/` | `samples/*/` and the game template folder, each a game project with its own root `CMakeLists.txt` and `cmake/`; its test writes the planted file into a temporary folder, not into `source/tools/checks/fixtures/` |
+| job names | every path | a file or folder named `utils`, `common`, `misc` or `helpers` | `shaders/common/`, shared shader code in the [layout](layout.md#systems) |
+| headers | `.h` | `using namespace`; under `include/`, a `<...>` include that has a `/` or ends `.h`, other than an engine module's folder and `glm/` | standard headers, which have neither |
 | format, static analysis | C++ | a finding | a missing `clang-format` or `clang-tidy` reports `skipped` |
 
 ## Rules added at step 7
 
 | Rule | Reads | Fails when |
 |---|---|---|
-| overlay isolation | C++ in `engine/framework/debug/` | an include of `<engine/gpu/`, `<webgpu` or `<dawn/` |
-| shipping scan | link maps and demangled symbols | the [four proofs](../lld/debug.md#proof-that-shipping-cannot-enable-it) do not hold |
+| overlay isolation | C++ in `source/engine/application/debug/` | an include of `<gpu/`, `<webgpu` or `<dawn/` |
+| release scan | link maps and demangled symbols | the [four proofs](../modules/debug.md#proof-that-release-cannot-enable-it) do not hold |
 
-## Key takeaways
+## How each rule is enforced
 
-- A green check means nothing until it has failed on purpose (its fixture).
-- Every exception is a named path or form; a new one is added here with the file that needed it.
+| Rule | Enforced by | State |
+|---|---|---|
+| Layer direction and no cycles | `bfrost_add_module` at configure time | not built |
+| Declared includes | `tests/layers`, which also scans `#include <...>` lines | not built |
+| No compiler warnings | warnings as errors | not built |
+| 500 lines a file, 80 a function | check script, approximate for functions | built; `make check` |
+| Memory and undefined behaviour | a sanitize build and `ctest`, assertions on | built; run by hand |
+| Format and naming | `.clang-format`, `clang-tidy` | built; `make check` and the pre-commit hook |
+| Principles, patterns, comments | review | by hand |
+| All tests on four platforms | continuous integration | none; the repository has no remote |
+
+## Decision: no check asks for a marker comment
+
+- **What:** no rule requires a comment such as `// limit:` or `// measured:`.
+- **Why:** you chose this on 2026-12-28; code here carries no explanatory comments. Rejected: the two rules that did.
+- **How:** review checks that a list has a known maximum and that a slow container has a reason.
+- **Impact:** those two points are no longer checked by a tool.
+
+## Decision: prove each check with a planted fault
+
+- **What:** a canary per check: a false assertion, an out-of-bounds read, a data race, a wrong dependency.
+- **Why:** the trial's sanitiser build passed while its assertions were removed. Rejected: trusting that a flag did what its name says.
+- **How:** `bfrost_add_test(... EXPECT_CRASH "text")`.
+- **Impact:** a few tiny programs in the test list.
+
+## Decision: counters catch leaks, sanitisers confirm
+
+- **What:** named memory resources and object counts, checked by the load loop test.
+- **Why:** it works on all four platforms and finds kept memory. Rejected: leak detection alone, which is missing on your Mac.
+- **How:** allocations go through `TrackedResource`; libraries get its allocator where they allow it.
+- **Impact:** every module names its memory.
+
+## Decision: clang on every platform
+
+- **What:** Apple clang, Emscripten's clang, clang on Linux and `clang-cl` on Windows. MSVC is not a target compiler.
+- **Why:** one warning list, one set of sanitisers and one meaning for the flags. The notes record no rejected option beyond MSVC being untried.
+- **How:** `cmake/clang.cmake` holds the only compiler settings.
+- **Impact:** Windows needs `clang-cl`, which is untried.
+
+## Decision: every file and message is untrusted
+
+- **What:** check packs, scenes, saves, scripts, network messages and remote commands before use.
+- **Why:** anyone can change a web game's files. Rejected: trusting files the engine wrote.
+- **How:** loaders check sizes, versions and ranges and return a `Result`, never `assert`; scripts get no file or network access; fuzz each parser; no secret goes into a game, as players can read it.
+- **Impact:** more checking code. The [remote server rules](../modules/editor.md#agents-and-mcp) stand.

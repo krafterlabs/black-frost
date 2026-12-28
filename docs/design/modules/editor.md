@@ -1,0 +1,396 @@
+---
+title: "editor: commands, panels and agents"
+description: "The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it."
+updatedAt: 2026-12-28
+---
+
+# editor: commands, panels and agents
+
+> **Context**: The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it. Up: [start here](../start-here.md).
+
+The editor is not in the minimal engine; `control` is, from step 7. What each module may use is in [layout](../build/layout.md#who-may-depend-on-whom); shared limits are in [memory and limits](memory-and-limits.md).
+
+## control: every outside edit
+
+The editor, the overlay and agents never change the scene directly. Each change is a command on one queue, and the engine applies the queue between frames. Reading needs no command.
+
+| Item | Design |
+|---|---|
+| Responsibility | one queue through which outside edits reach the scene; later queries, schema and undo |
+| Main types and ownership | `CommandQueue` owns queued commands and later the undo history |
+| Lifecycle | `Commands.Drain` is the first edit point of each frame |
+| Errors | `CommandResult` with `Done`, `Pending` or `Failed`; past `MAX_QUEUED_COMMANDS` the request is refused |
+| Threading | applied on the main thread; posting from another thread is not designed |
+| Tests | not listed beyond the step 7 queue |
+| Built at | queue at [step 7](../plan/build-plan.md#steps-2-to-11); undo and schema later |
+
+### Public headers
+
+`source/engine/application/control/`: `commands/`, `queries/`, `schema/`, `undo/`. `Command` and `CommandResult` are below. The undo rules are in [the editor design](#undo-and-redo).
+
+### Commands
+
+A command may finish now or later, so it returns a ticket.
+
+```cpp
+struct CommandResult {
+public:
+    enum class Status : u8 { Done, Pending, Failed };
+    Status State = Status::Done;
+    Value ResultValue;    // when done
+    Error Failure;        // when failed
+    Ticket PendingTicket; // when pending
+};
+
+class Command {
+public:
+    virtual ~Command() = default;
+    [[nodiscard]] virtual CommandResult Apply(CommandContext&) = 0;
+    virtual void Undo(CommandContext&) {}
+};
+```
+
+Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback completes. Callers poll the ticket between frames.
+
+### Not designed
+
+- `CommandContext`, `CommandRegistry`, `Value`, `CommandQueue` and query signatures.
+- Thread safety of posting, needed by `remote`.
+- The access levels (read, mutate) as types.
+
+## The editor
+
+The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug`, `development` and `sanitize` kinds.
+
+Nothing is built, and it is not in the minimal engine. Work on it starts when editing scenes by hand slows you.
+
+Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
+
+### Screens
+
+Design mockups, not screenshots: nothing is built. Panels, sizes, colours and controls are in the [UI spec](#how-the-editor-looks).
+
+**Edit.**
+
+![Editor in edit mode](../assets/editor/editor-edit.png)
+
+**Play.** The Game view takes input; the inspector stays live and marks what you changed.
+
+![Editor playing the game, with live values](../assets/editor/editor-play.png)
+
+**Camera selected, light theme.**
+
+![Camera settings and dead zone in the light theme](../assets/editor/editor-light.png)
+
+### UI library
+
+| Option | For | Against | Verdict |
+|---|---|---|---|
+| **Dear ImGui** with [ImGuizmo](https://github.com/CedricGuillemet/ImGuizmo) | MIT; same renderer on web and Mac; panels in days; already used by the overlay | plain look; weak text layout | **chosen** |
+| Qt | mature widgets, native feel | large; licence conditions; no useful web build | rejected |
+| Web page editor | rich interface | a second code base and a protocol | rejected |
+| RmlUi | HTML-like styling | built for game menus; we would write docking and trees | rejected for tools |
+
+The layout does not use docking: see [built in Dear ImGui](#built-in-dear-imgui). [Step 7 already pins](debug.md#where-the-code-sits) the `docking` branch for the overlay, and the editor shares it. Which release is not yet checked. The editor hosts the overlay's panels through `debug`'s public headers.
+
+### Making it ours
+
+One `source/editor/src/shell/theme.cpp` sets every colour and size; panels never set their own.
+
+Limits of ImGui to accept: no screen-reader support, weak complex-script text, little animation, and no system menu bar or hidden title bar without [platform code](#feels-native). If any becomes a need, revisit the library. The **player's** interface is separate and never ImGui: see [Game UI](app.md#game-ui).
+
+### Window layout
+
+A toolbar over four resizable rounded tiles: hierarchy left, viewport with `Scene` and `Game` in the middle, inspector right, assets or console below. `Scene` uses the editor camera; `Game` uses the game's camera. Sizes are saved per user, outside the project: [UI spec](#layout).
+
+### Panels
+
+| Panel | Job | Data source | Changes through | Code |
+|---|---|---|---|---|
+| Toolbar | play controls, save, gizmo mode | editor state, `application::Clock` | `play.*`, `scene.save` | `source/editor/src/shell/` |
+| Hierarchy | entities as a tree; select, rename, reparent, delete | `scene::World` | `entity.create`, `entity.destroy`, `entity.parent` | `source/editor/src/panels/hierarchy/` |
+| Viewport | see and pick; move with gizmos | renderer offscreen target; pick pass of the editor render path | `entity.set` | `source/editor/src/viewport/`, `gizmos/` |
+| Inspector | edit components of the selection | `reflect` type descriptions | `entity.set`, `component.add`, `component.remove` | shared, `application/debug` |
+| Assets | browse sources, import, drag into the scene | `assetsSrc/`, `.meta` files, builder reports | `asset.import`, `entity.create` | `source/editor/src/panels/assets/`, `import/` |
+| Console | log and typed commands | log ring, command registry | any command | shared |
+| Profiler, Memory, Variables (later; the overlay shows them now) | as in the overlay | as in the overlay | `var.set` | shared |
+
+The inspector builds widgets from the type description: number, checkbox, enum list, vector, colour, asset slot. A new component needs no editor code.
+
+### Shortcuts and unsaved changes
+
+| Keys (`Cmd` on Mac, `Ctrl` elsewhere) | Does |
+|---|---|
+| `Cmd+S`, `Cmd+Z`, `Shift+Cmd+Z` | save, undo, redo |
+| `Cmd+D`, `Delete` | duplicate, delete selection |
+| `W`, `E`, `R`, `F` | move, rotate, scale, frame selection |
+| `Cmd+P`, `Cmd+.` | play or stop, pause |
+
+Closing the editor or opening another scene with unsaved changes asks: Save, Discard or Cancel.
+
+### Talking to the engine
+
+- **Reads** are `const` calls on the main thread while nothing else writes.
+- **Writes** are commands, always. A panel never holds a `World&` it can write through.
+- A slow command returns a ticket ([commands](#commands)), and the toolbar shows it.
+- There is no editor protocol: it is one process. Agents use `application/remote` into the same queue, so every editor action can be scripted.
+- Commands name a saved entity by `PersistentId`, so history survives a reload. One spawned while playing has none, so it is named by its live `EntityId`, checked by generation. A live name is never stored, and play edits are not in history.
+- Every entity made in the editor while stopped gets a `PersistentId` at creation.
+
+### Views
+
+The editor is an [`application::Layer`](app.md#the-loop). Before Play the game exists but is not running, so the scene loads and draws with no steps. In `ContributeViews` it:
+
+1. points the game's view at its **Game** target;
+2. adds a **Scene** view with the editor camera and its own target;
+3. adds the screen view last, holding only the ImGui draw lists, which show both targets through `ColourOf`.
+
+A hidden tab's view is left out. That is at most three of the [`MAX_VIEWS`](memory-and-limits.md#the-limits-table) four.
+
+### Camera and camera events
+
+The camera is a [game component](world.md#camera-tiles-and-sprite-animation), so the Inspector edits it like any other, and the Scene view draws its frame and dead zone. **Later, proposed:**
+
+| Need | Design |
+|---|---|
+| See it | the Scene view draws the camera frame, dead zone and bounds; dragging an edge posts `entity.set` |
+| More fields | zoom, follow smoothing, shake falloff |
+| Events | game code and the editor use the same commands: `camera.shake`, `camera.zoom`, `camera.follow` |
+| Timeline | a panel listing the last events by fixed step, read from a small ring in the game component; it records, it does not author cutscenes |
+
+Cutscene authoring (keyframes on a timeline) is deferred until a game needs it.
+
+### Materials and lights
+
+Not part of game one. It arrives with [3D stage 2](../plan/goals-and-graphics.md#what-comes-later-for-3d): a Material tab over `MaterialDesc` (base colour, metallic, roughness, then textures), sun direction and intensity, and a view switch for lit, base colour, normals and roughness. Values apply on the next frame. A node-graph material editor is not planned.
+
+### Play, pause and stop
+
+| Button | What happens |
+|---|---|
+| Play | serialise the edit scene to memory, call `StartGame()`, start fixed steps from the saved seed |
+| Pause | clock stops; inspector and hierarchy stay live |
+| Step | one fixed step |
+| Stop | call `StopGame()`, reload the serialised scene, restore the selection by its `PersistentId`; clear it if the entity was made during play |
+
+- Edits made while playing are **discarded** at Stop. The inspector says so beside changed values, and the viewport gets a green frame.
+- To keep a value, copy the component while paused and paste it after Stop.
+- Save is disabled while playing, so a mid-game state never reaches the scene file.
+- A crash in game code takes the editor with it. So the editor writes the edit scene to a recovery file before Play and every two minutes while it has unsaved changes.
+
+### Undo and redo
+
+| Rule | Detail |
+|---|---|
+| Unit | one user action: a whole gizmo drag or typed value is one entry |
+| Stores | the command, with old and new values, and serialised entities for a delete |
+| Size | 256 entries or 16 MB, oldest dropped |
+| Scope | the open scene; cleared on scene change |
+| Play mode | edits are not recorded |
+| Dirty mark | `*` when the history position differs from the last save |
+| Not undoable | import, build, save, package; each says so |
+
+`control/src/undo/` owns the history, so an agent has the same undo.
+
+### Build order
+
+Each phase is useful alone, and none starts before hand-editing scenes slows you.
+
+| Phase | Adds | Needs |
+|---|---|---|
+| 1 | panels, read-only hierarchy and inspector, console | the overlay (step 7) |
+| 2 | editing with undo, theme | commands |
+| 3 | viewport picking, gizmos, save | Scene view |
+| 4 | play, pause, step, stop, live values | scene serialiser |
+| 5 | camera frame and dead zone | camera component (step 8) |
+| 6 | asset browser and import | builder |
+| later | camera events, profiler tab, tile painting, materials and lights | a game that needs them |
+
+## How the editor looks
+
+**Final** design, approved on 2026-12-27; nothing is built.
+
+One window in the shape Unity, [Hazel](https://hazelengine.com/) and [O3DE](https://docs.o3de.org/docs/welcome-guide/tours/editor-tour/) (the successor to Amazon Lumberyard) share: hierarchy left, viewport centre, inspector right, assets and console below. Each panel is a compact rounded tile, the dark theme is **Graphite**, and colour is only for the game, Play, Stop and the axes. Open [editor-screens.html](../assets/editor/editor-screens.html) to drag the gaps and press Play. It has only today's features. An AI UI/UX reviewer saw the earlier square version, not this one.
+
+### Only what the first game needs
+
+| In | Later, when a game needs it |
+|---|---|
+| Hierarchy, Scene and Game views, move, rotate, scale | materials and lights (3D) |
+| Inspector: transform, sprite, body, camera | camera event timeline |
+| Assets (sprites, tiles, sound), console | profiler tab (the [overlay](debug.md) already shows it) |
+| Play, pause, step, stop, undo, redo, save | preferences window, layout presets, theme files, tile painting |
+
+### Layout
+
+```text
+ (o)(o)(o) cave*  Save  Undo Redo      Play Pause Step Stop          toolbar, 40
+ (Hierarchy   ) (Scene|Game                        ) (Inspector   )
+ (+Add  search) (Move Rotate Scale   zoom grid snap) (name        )
+ (cave.scene  ) (             viewport             ) (v Transform )
+ (  Player    ) (Assets|Console (1)                ) (v Movement  )
+ (            ) (+Import | folders | files         ) (Add component)
+```
+
+| Panel | Default | Smallest | Largest |
+|---|---|---|---|
+| Hierarchy, width | 212 px | 180 | 420 |
+| Inspector, width | 272 px | 260 | 480 |
+| Assets and console, height | 184 px | 140 | 460 |
+| Viewport | takes the rest | | |
+
+- The 6 px gap between tiles resizes them; double click restores the default, arrow keys move it 16 px.
+- Sizes are saved per user. Smallest window: 1280 by 720.
+- **Game** shows only what the camera sees, letterboxed to the chosen aspect. **Scene** shows the grid, the faint camera box and the gizmo.
+
+### Feels native
+
+| Point | macOS | Linux |
+|---|---|---|
+| Title bar | hidden; the toolbar holds the window buttons and the scene name | system title bar, toolbar below it |
+| Menu | the system menu bar (File, Edit, View, Window) | a menu button in the toolbar |
+| Font | Inter and one icon font, shipped with the editor | same |
+| Keys | `Cmd` | `Ctrl` |
+| Theme | follows the system light or dark setting | same |
+
+Dear ImGui gives neither the system menu bar nor a hidden title bar; both need a small platform file. The mockup uses the system font and its own drawn icons, and draws no menu. None of this is tried.
+
+### Colour tokens
+
+| Token | Dark (Graphite) | Light | Used for |
+|---|---|---|---|
+| `gap` | `#161618` | `#c8c8c8` | window behind the tiles |
+| `panel` | `#242427` | `#f5f5f5` | tile |
+| `field`, `edge` | `#1a1a1d`, `#3b3b40` | `#ffffff`, `#c4c4c4` | inputs, segmented controls |
+| `line` | `#333337` | `#d6d6d6` | tile outline, section rule |
+| `raise`, `pick` | `#343438`, `#424248` | `#e2e2e2`, `#dcdcdc` | button; selected row and tab |
+| `on`, `on-text` | `#ececee`, `#161618` | `#262626`, `#ffffff` | active tool and toggle |
+| `text`, `dim`, `off` | `#ececee`, `#9f9fa6`, `#777777` | `#1a1a1a`, `#555555`, `#888888` | values; labels; disabled |
+| `play`, `stop` | `#4cc26a`, `#ee6a60` | `#1b742d`, `#b52d25` | transport; play frame |
+| `axis-x`, `axis-y` | `#8f4744`, `#4f7343` | same | axis tags |
+| `gizmo-x`, `gizmo-y` | `#ff5b50`, `#6ddb6d` | same | gizmo arrows |
+| `changed` | `#22332a` | `#d5ecd9` | row changed while playing |
+| `tile` | `#1a1a1d` | `#2b2b2b` | ground behind an asset picture |
+
+`text` and `dim` on `panel` pass 4.5:1 in both themes. `off` is for disabled controls only. Other pairs are not checked.
+
+### Sizes and text
+
+| Item | Value |
+|---|---|
+| Text; small text | 12 px; 11 px (asset names) |
+| Row in a list; inspector row; field | 24, 26, 22 px |
+| Toolbar, tab strip | 40, 34 px |
+| Corner radius | 12 px tile; 9 px viewport and segmented control; 7 px button, tab, row, field |
+| Gap between tiles | 6 px |
+
+- Sentence case, plain words: `Run speed`, not `runSpeed`. Units sit in the field: `7.5 m/s`, `0.0°`.
+- A button is a verb, and an action keeps one name everywhere.
+- Errors say what failed and what to do: "Import failed: door.png is larger than 4096 px. Resize it."
+- No shadows, blur or gradients.
+
+### Controls
+
+| Control | Rules and states |
+|---|---|
+| Transport | Pause, Step and Stop use `off` until playing; while playing the viewport gets a `play` frame |
+| Tool and toggle | the active one is inverted (`on`), unlike a selected row or tab (`pick`) |
+| Hierarchy row | icon and name, 14 px indent; the scene is the root |
+| Inspector section | one per component, a rule and title with a `...` menu |
+| Field | drag a number to scrub, double click to type; changed while playing shows a tinted row and dot, with "Reverts on Stop" and Copy under the section |
+| Asset tile | picture on a neutral ground, then name; drag into the scene |
+| Console tab | badge counts warnings; there is no status bar |
+| Empty states | say what to do: "Click an entity to see it here." |
+
+### Built in Dear ImGui
+
+Checked against the [`v1.93.1-docking`](https://github.com/ocornut/imgui/tree/v1.93.1-docking) release line's header (read from the `docking` branch). **Not built or run.**
+
+**Tiles.** Each frame the editor works out five rectangles from the window size and three saved numbers, `left`, `right` and `bottom`. With `W` by `H` the window, `g` = 6 and `T` = 40 (toolbar):
+
+| Tile | x | y | width | height |
+|---|---|---|---|---|
+| Hierarchy | g | T | left | H - T - g |
+| Viewport | left + 2g | T | W - left - right - 4g | H - T - bottom - 2g |
+| Inspector | W - right - g | T | right | H - T - g |
+| Assets, console | left + 2g | H - bottom - g | as viewport | bottom |
+
+One root window without title bar or padding holds them. Each tile is `SetCursorPos` then `BeginChild(id, size, ImGuiChildFlags_AlwaysUseWindowPadding)`, with `ChildRounding` 12 and a `line` outline drawn by us.
+
+| Part | How in ImGui | Limit to accept |
+|---|---|---|
+| Resizing | an `InvisibleButton` over each gap, `SetMouseCursor` `ResizeEW` or `ResizeNS`, clamp to the limits | `ImGuiChildFlags_ResizeX` only drags a right edge, so it cannot serve the inspector or bottom tile |
+| Saved sizes | three numbers in a small file of ours in the user's settings folder | set `io.IniFilename` to that folder too; the default writes to the working directory |
+| Pill tabs, segmented controls | our own buttons with `FrameRounding` 7 on a rounded rectangle | `TabRounding` rounds only the top corners, so `BeginTabBar` is not used |
+| Viewport picture | `AddImageRounded` with the game's texture, radius 9 | overlays and gizmos draw inside a rectangle |
+| Rows inside a tile | inset 5 px, `FrameRounding` 7 | content clips to a rectangle, so it must stay clear of the rounded corners |
+| Hierarchy, inspector | `TreeNodeEx`, two-column tables, `DragFloat`; `ImGuiListClipper` for long lists | |
+| Text and icons | Inter plus an icon font; `style.FontScaleDpi` for the display | |
+| Theme | `ImGuiStyle` set once from the tokens, in `source/editor/src/shell/theme.cpp` | |
+| Toolbar in the macOS title bar, system menu | a small Cocoa file and an SDL drag area | `BeginMainMenuBar` draws ImGui's own menu, not the system one |
+
+Panels cannot be torn off or rearranged. Add docking only if that is missed.
+
+**Prove first**, in a throwaway window before any panel: rounded tiles with draggable gaps, the rounded game picture, and the title bar on macOS.
+
+### Done means
+
+- The screens match the mockup at 1440 by 900 in dark and light.
+- Every gap drags, stops at its limits and survives a restart.
+- Nothing is cut off at 1280 by 720.
+
+## Agents and MCP
+
+CMake presets and CTest are the main agent interface and come first. State tests run without graphics (CI machines may have none); screenshots may need a software graphics driver.
+
+An agent needs text scenes with a published schema, stable IDs, seeded generation, errors with file and line, a windowless run, screenshots, state dumps and input replay.
+
+Every editor action is a command in `application/control`, so agents never need the editor. The MCP (Model Context Protocol) server is an adapter on top.
+
+A browser page cannot accept connections, so a web game connects out to the server. The server listens on the local address only, wants a token for each run, checks the request origin and starts read-only. `application` does not depend on `remote`; the Blackfrost runtime or editor `main` attaches it. The packaging step fails if a release binary contains it.
+
+Agent play in release is an option, `bfrost_add_game(... REMOTE_IN_RELEASE)`, with a compiled-in allow-list. It is designed, and not built until a game needs it.
+
+### Where each part goes
+
+AI-native: an agent can do and check everything ([list](#agents-and-mcp)). MCP is only the adapter on top.
+
+| Need | Where |
+|---|---|
+| Type descriptions | `core/reflect/` |
+| Commands, queries, schema | `commandRegistry.cpp`, `commandQueue.cpp`, `queries.cpp`, `schema.cpp` in `application/control/` |
+| Local server and token | `application/remote/` |
+| Server for agents | `source/tools/mcp_server/`; fixed project tools (build, test, run, package) plus the running game's registry |
+| Editor-only commands | `source/editor/src/commands/register.cpp` |
+| A game's own commands | `Game::RegisterCommands` |
+| Turning it on for a game | `"remote": "develop"` in `game.json`, plus an allow-list in `application/remote` |
+
+Each command has a name, typed arguments and an access level, read or mutate.
+
+## Decision: the editor runs the game in its own process
+
+- **What:** one process links engine, game and editor.
+- **Why:** live inspection with no protocol, and it works on the web. Rejected: a separate game process, which survives game crashes but needs a protocol, shared textures and two builds to match.
+- **How:** commands and `const` reads; recovery file for crashes.
+- **Impact:** a game crash closes the editor. Reopen this if that happens often.
+
+## Decision: play restores a snapshot
+
+- **What:** Stop reloads the scene captured at Play.
+- **Why:** it reuses scene save and load, with one world. Rejected: a second copy of the world, which needs every system to copy itself; keeping play edits, which saves half-simulated state.
+- **How:** the serialiser used for files, into memory.
+- **Impact:** every component must round-trip, which step 6 already tests.
+
+## Decision: the editor is built with Dear ImGui
+
+- **What:** the editor uses Dear ImGui, the library the debug overlay already uses.
+- **Why:** one renderer on web and Mac, and panels in days. Rejected: Qt, which is large, has licence conditions and no useful web build; a web page editor, which is a second code base and a protocol; RmlUi, which is built for game menus.
+- **How:** one theme file sets every colour and size. The player's interface never uses ImGui.
+- **Impact:** no screen-reader support, weak complex-script text and a plain look.
+
+## Decision: commands and type descriptions sit below the editor
+
+- **What:** `core/reflect` describes types, and `application/control` runs commands.
+- **Why:** scenes, inspector, undo, scripting and agents all need both. Rejected: commands inside the editor, because agents would have to link it.
+- **How:** the editor, command line and agent server are clients.
+- **Impact:** both must exist before scenes or the editor.

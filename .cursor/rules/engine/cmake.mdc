@@ -1,7 +1,0 @@
----
-description: Build files, targets, presets and dependencies; use when changing any CMake file.
-globs: CMakeLists.txt,**/*.cmake,CMakePresets.json,cmake/**
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/cmake.md.

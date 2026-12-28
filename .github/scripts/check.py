@@ -7,8 +7,6 @@ import subprocess
 import sys
 import urllib.parse
 
-# Remove CODE when the owner starts build step 0 (AGENTS.md).
-CODE = {".c", ".cc", ".cpp", ".h", ".hpp", ".hlsl", ".cmake"}
 SECRET = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36}|\bgithub_pat_\w{60}"
     r"|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32}"
@@ -38,17 +36,13 @@ def front_matter(text):
 
 def check(path):
     name = path.as_posix()
-    if path.suffix in CODE or path.name == "CMakeLists.txt":
-        yield "code is not allowed yet: documentation only"
     if path.suffix == ".drawio" and not path.with_suffix(".svg").exists():
         yield "diagram has no .svg export"
     try:
         text = path.read_text("utf-8")
     except UnicodeDecodeError:
         return
-    if SECRET.search(text):
-        yield "looks like a secret"
-    if path.suffix not in {".md", ".mdc", ".html"}:
+    if path.suffix not in {".md", ".html"}:
         return
     if name.startswith("docs/") and path.suffix == ".md":
         if missing := {"title", "description", "updatedAt"} - front_matter(text):
@@ -58,12 +52,9 @@ def check(path):
     if name.startswith(".claude/rules/"):
         if "description" not in front_matter(text):
             yield "rule has no description"
-        pointer = pathlib.Path(".cursor/rules", path.relative_to(".claude/rules")).with_suffix(".mdc")
-        if pointer.name == "engine.mdc":
-            pointer = pointer.with_name("engine-core.mdc")
-        if not pointer.exists():
-            yield f"no Cursor pointer at {pointer}"
-    for first, second in re.findall(r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"', prose(text)):
+    for first, second in re.findall(
+        r'\]\(([^)\s]+)\)|(?:src|href)="([^"]+)"', prose(text)
+    ):
         link = first or second
         if re.match(r"[a-z]+:", link):
             continue
@@ -75,10 +66,370 @@ def check(path):
             yield f"broken anchor {link}"
 
 
+def rule_ids(paths):
+    texts = {
+        path: path.read_text("utf-8")
+        for path in paths
+        if path.suffix == ".md" and path.exists()
+    }
+    defined = [
+        name
+        for path, text in texts.items()
+        if path.as_posix().startswith(".claude/rules/")
+        for name in re.findall(r"(?m)^- \*\*([A-Z]+-\d+) ·", text)
+    ]
+    for name in sorted({name for name in defined if defined.count(name) > 1}):
+        yield f"rule {name} is defined twice"
+    prefixes = "|".join(sorted({name.split("-")[0] for name in defined}))
+    for path, text in texts.items():
+        for name in sorted(
+            set(re.findall(rf"\b(?:{prefixes})-\d+\b", text)) - set(defined)
+        ):
+            yield f"{path}: no rule {name}"
+
+
+CAMEL = re.compile(r"[a-z][a-zA-Z0-9]*")
+KEBAB = re.compile(r"[a-z0-9]+([-.][a-z0-9]+)*")
+NAMED_BY_TOOLS = {
+    "README.md",
+    "CLAUDE.md",
+    "AGENTS.md",
+    "CONTRIBUTING.md",
+    "SECURITY.md",
+    "SKILL.md",
+    "TODO.md",
+    "CODEOWNERS",
+    "CMakeLists.txt",
+    "CMakePresets.json",
+    "CMakeUserPresets.json",
+    "Makefile",
+    "main.cpp",
+    "ISSUE_TEMPLATE",
+}
+JUNK_NAMES = {"utils", "common", "misc", "helpers"}
+CONTROL = re.compile(r"\s*(if|for|while|switch|catch)\b")
+HEAD_END = re.compile(
+    r"\)\s*((const|noexcept|override|final)\b\s*|->[^;{}]*|:(?!:)[^;{}]*)*$"
+)
+
+
+def stripped(text):
+    pattern = (
+        r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#include <new>'
+    )
+    return re.sub(pattern, lambda match: "\n" * match[0].count("\n"), text, flags=re.S)
+
+
+def in_tests(path):
+    return bool({"tests", "bench"} & set(path.parts))
+
+
+def is_cpp(path):
+    return path.suffix in {".cpp", ".h"}
+
+
+def is_source(path):
+    return (
+        path.suffix in {".cpp", ".h", ".py", ".hlsl", ".cmake"}
+        or path.name == "CMakeLists.txt"
+    )
+
+
+def modules():
+    text = pathlib.Path("cmake/engine.cmake").read_text("utf-8")
+    found = {}
+    for name, rest in re.findall(
+        r"(?m)^bfrost_add_module\((\w+) LAYER \w+([^)]*)\)", text
+    ):
+        depends, mode = {name}, ""
+        for word in rest.split():
+            if word in {"DEPENDS", "PUBLIC_DEPENDS", "PRIVATE_DEPENDS", "SOURCES"}:
+                mode = word
+            elif mode == "DEPENDS":
+                depends.add(word)
+        found[name] = depends
+    return found
+
+
+def includes(path, text):
+    parts = path.parts
+    if not is_cpp(path) or parts[:2] != ("source", "engine") or len(parts) < 5:
+        return
+    known = modules()
+    module = parts[2] if parts[2] == "application" else parts[3]
+    allowed = known.get(module, {module})
+    for name in re.findall(r"(?m)^\s*#include <(\w+)/", text):
+        if name in known and name not in allowed:
+            yield f"{module} includes {name}, which is not in its DEPENDS"
+
+
+def file_length(path, text):
+    lines = text.splitlines()
+    if is_source(path) and len(lines) > 500 and "generated" not in lines[0].lower():
+        yield f"{len(lines)} lines, over 500"
+
+
+def function_length(path, text):
+    if not is_cpp(path):
+        return
+    code, opened, head_start = stripped(text), [], 0
+    for position, character in enumerate(code):
+        if character in ";{}":
+            head = code[head_start:position]
+            if character == "{":
+                is_function = bool(HEAD_END.search(head)) and not CONTROL.match(head)
+                opened.append((position, is_function))
+            elif character == "}" and opened:
+                start, is_function = opened.pop()
+                length = code.count("\n", start, position) + 1
+                if is_function and length > 80:
+                    yield f"function of {length} lines, over 80"
+            head_start = position + 1
+
+
+def secrets(path, text):
+    if path.as_posix().startswith("docs/design/"):
+        return
+    assigned = (
+        r"""(?i)(key|secret|token|password)\w*["']?\s*[:=]\s*["'][^"'\s]{8,}["']"""
+    )
+    for pattern in (SECRET.pattern, r"\bxox[abposr]-[A-Za-z0-9-]{10,}", assigned):
+        for match in re.finditer(pattern, text):
+            yield f"line {text.count(chr(10), 0, match.start()) + 1} looks like a secret"
+
+
+def allocation(path, text):
+    name = path.as_posix()
+    if not is_cpp(path) or in_tests(path) or "/memory/" in name:
+        return
+    code = re.sub(
+        r"=\s*delete\b|\boperator\s+(new|delete)\b|(\.|->)free\s*\(", "", stripped(text)
+    )
+    if match := re.search(
+        r"\b(new|delete)\b|\b(malloc|calloc|realloc|free)\s*\(", code
+    ):
+        yield f"raw allocation: {match[0].strip('( ')}"
+
+
+def shared_ownership(path, text):
+    name = path.as_posix()
+    if (
+        not is_cpp(path)
+        or name.startswith(("source/editor/", "source/tools/"))
+        or "base/src/log/" in name
+    ):
+        return
+    if name.startswith(("source/engine/", "source/runtime/", "samples/", "src/")):
+        if re.search(r"\b(shared_ptr|weak_ptr)\b", stripped(text)):
+            yield "shared ownership"
+
+
+def threads(path, text):
+    if is_cpp(path) and not path.as_posix().startswith("source/engine/core/jobs/"):
+        if re.search(r"\bstd::(thread|async)\b|\.detach\(\)", stripped(text)):
+            yield "a thread outside jobs"
+
+
+def output(path, text):
+    name = path.as_posix()
+    if not is_cpp(path) or in_tests(path) or name.startswith("source/tools/"):
+        return
+    if name.endswith("base/src/assert.cpp") or "base/src/log/" in name:
+        return
+    if re.search(r"\b(printf|fprintf|puts)\s*\(|\bstd::(cout|cerr)\b", stripped(text)):
+        yield "prints directly; log instead"
+
+
+def names(path, text):
+    if path.parts[0].startswith(".") or path.parts[:4] == (
+        "docs",
+        "design",
+        "assets",
+        "appIcons",
+    ):
+        return
+    for index, part in enumerate(path.parts):
+        if (
+            part.startswith((".", "__"))
+            or part in NAMED_BY_TOOLS
+            or "assetsSrc" in path.parts[:index]
+        ):
+            continue
+        is_file = index == len(path.parts) - 1
+        suffix = pathlib.Path(part).suffix
+        stem = part[: len(part) - len(suffix)] if suffix else part
+        if not is_file or suffix == ".cmake":
+            if not CAMEL.fullmatch(stem):
+                yield f"{part} is not camelCase"
+        elif suffix in {".cpp", ".h", ".hlsl"}:
+            if not CAMEL.fullmatch(stem):
+                yield f"{part} is not camelCase"
+        elif suffix == ".py":
+            if not re.fullmatch(r"[a-z0-9_]+", stem):
+                yield f"{part} is not snake_case"
+        elif not KEBAB.fullmatch(part):
+            yield f"{part} is not kebab-case"
+
+
+def cmake_place(path, text):
+    if path.parts[0] in {"samples", "cmake"}:
+        return
+    if (
+        path.name == "CMakeLists.txt" and len(path.parts) > 1
+    ) or path.suffix == ".cmake":
+        yield "CMake files live at the root or in cmake/"
+
+
+def job_names(path, text):
+    for part in path.parts:
+        if (
+            pathlib.Path(part).stem in JUNK_NAMES
+            and "shaders/common/" not in path.as_posix()
+        ):
+            yield f"{part} names no job"
+
+
+def headers(path, text):
+    if path.suffix != ".h":
+        return
+    if re.search(r"\busing\s+namespace\b", stripped(text)):
+        yield "using namespace in a header"
+    if "include" in path.parts:
+        for name in re.findall(r"(?m)^\s*#include <([^>]+)>", text):
+            if ("/" in name or name.endswith(".h")) and not name.startswith(
+                tuple(f"{folder}/" for folder in [*modules(), "glm"])
+            ):
+                yield f"public header includes {name}"
+
+
+INTERNAL_HEADERS = {
+    "base/assert.h",
+    "platform/mainLoop.h",
+}
+
+
+def umbrella(path, text):
+    if path.as_posix() != "source/engine/application/include/engine.h":
+        return
+    for header in sorted(pathlib.Path("source/engine").rglob("include/**/*.h")):
+        name = header.as_posix().split("/include/")[1]
+        if (
+            name != "engine.h"
+            and name not in INTERNAL_HEADERS
+            and f"<{name}>" not in text
+        ):
+            yield f"engine.h does not include {name}"
+
+
+CODE_RULES = (
+    umbrella,
+    includes,
+    file_length,
+    function_length,
+    secrets,
+    allocation,
+    shared_ownership,
+    threads,
+    output,
+    names,
+    cmake_place,
+    job_names,
+    headers,
+)
+FAKE = "abcd" + "efgh1234"
+PLANTS = {
+    includes: (
+        "source/engine/core/base/src/planted.cpp",
+        "#include <math/types/types.h>\n",
+    ),
+    file_length: ("source/long.cpp", "int x;\n" * 501),
+    function_length: ("source/long.cpp", "void Long() {\n" + "    x();\n" * 80 + "}\n"),
+    secrets: ("source/planted.cpp", f'const auto api_key = "{FAKE}";\n'),
+    allocation: ("source/planted.cpp", "int* x = new int;\n"),
+    shared_ownership: (
+        "source/engine/core/base/src/planted.cpp",
+        "std::shared_ptr<int> x;\n",
+    ),
+    threads: ("source/planted.cpp", "std::thread worker;\n"),
+    output: ("source/planted.cpp", 'std::printf("x");\n'),
+    names: ("source/Bad_Name.cpp", ""),
+    cmake_place: ("source/engine/CMakeLists.txt", ""),
+    job_names: ("source/utils/a.cpp", ""),
+    headers: ("source/planted.h", "using namespace std;\n"),
+    umbrella: ("source/engine/application/include/engine.h", "#pragma once\n"),
+}
+
+
+def broken_rules():
+    for rule in CODE_RULES:
+        path, text = PLANTS[rule]
+        if not list(rule(pathlib.Path(path), text)):
+            yield f"the {rule.__name__} rule misses its planted fault"
+
+
+def code_rules(paths):
+    for path in paths:
+        if path.parts[0] == "vendor" or not path.is_file():
+            continue
+        try:
+            text = path.read_text("utf-8")
+        except UnicodeDecodeError:
+            text = ""
+        for rule in CODE_RULES:
+            for error in rule(path, text):
+                yield f"{path}: {error}"
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True).stdout
+
+
+def third_party():
+    for line in git("ls-files", "-s", "-z", "--", "vendor").split("\0"):
+        if not line:
+            continue
+        info, path = line.split("\t", 1)
+        if not info.startswith("160000"):
+            yield f"{path}: vendor/ holds git submodules only"
+            continue
+        key = f"submodule.{path}.shallow"
+        if git("config", "-f", ".gitmodules", "--get", key).strip() != "true":
+            yield f"{path}: set shallow = true in .gitmodules"
+    for path in [
+        pathlib.Path("CMakeLists.txt"),
+        *pathlib.Path("cmake").glob("*.cmake"),
+    ]:
+        if re.search(
+            r"(?i)fetchcontent|externalproject|file\(\s*download",
+            path.read_text("utf-8"),
+        ):
+            yield f"{path}: third-party code comes from vendor/, not a download"
+
+
+def test_layout():
+    for path in pathlib.Path("tests").rglob("*Test.cpp"):
+        text = path.read_text("utf-8")
+        counts = [text.count(f"// {part}\n") for part in ("Arrange", "Act", "Assert")]
+        if not counts[0] or len(set(counts)) != 1:
+            yield f"{path}: every test case needs // Arrange, // Act and // Assert"
+
+
 def main():
-    listed = subprocess.run(["git", "ls-files", "-z"], check=True, capture_output=True, text=True)
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "-co", "--exclude-standard"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     paths = [pathlib.Path(name) for name in listed.stdout.split("\0") if name]
-    errors = [f"{path}: {error}" for path in paths if path.exists() for error in check(path)]
+    errors = [
+        f"{path}: {error}" for path in paths if path.is_file() for error in check(path)
+    ]
+    errors += rule_ids(paths)
+    errors += third_party()
+    errors += test_layout()
+    errors += broken_rules()
+    errors += code_rules(paths)
     print("\n".join(errors) or f"{len(paths)} files, all checks passed")
     return 1 if errors else 0
 
