@@ -80,9 +80,9 @@ If shipping matters more than owning an engine, use [Godot](https://godotengine.
 | [splash image](assets/png/splash-1920x1080.png), [logo on dark](assets/png/logo-on-dark.png), [on light](assets/png/logo-on-light.png), [transparent](assets/png/logo-transparent-for-dark.png) | finished images with the right lettering |
 | [emblem](assets/png/emblem-1024.png) and [icons](assets/png/icon-1024.png) in `assets/png/` | 16 to 1024 pixels |
 | `assets/splash/` | the separate pieces the engine draws the splash from |
-| `assets/app-icons/`: [macOS](assets/app-icons/macos/blackfrost.icns), [Windows](assets/app-icons/windows/blackfrost.ico), `linux/`, `web/`, `ios/`, `android/` | the engine's desktop, phone and web app icons |
+| `assets/appIcons/`: [macOS](assets/appIcons/macos/blackfrost.icns), [Windows](assets/appIcons/windows/blackfrost.ico), `linux/`, `web/`, `ios/`, `android/` | the engine's desktop, phone and web app icons |
 | [identity board](assets/identity-board.html) | the whole design on one page |
-| everything in one zip | a copy of `assets/` |
+| [everything in one zip](blackfrost-brand.zip) | a copy of `assets/` as first exported; `assets/` is newer |
 
 Colours: black ice `#03060b`, frost white `#f4fbff`, ice blue `#8fd0f2`, deep ice `#1d6597`. Typeface: Archivo, width 125, weights 800 and 500 (Open Font License).
 

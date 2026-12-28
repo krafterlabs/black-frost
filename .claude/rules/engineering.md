@@ -1,3 +1,7 @@
+---
+description: How to change code.
+---
+
 # Engineering
 
 - One reason to change per module. Extend by adding a module, not by adding branches to an existing one.

@@ -1,7 +1,5 @@
 ---
-date: 2026-12-27
-tags: [type/reference, topic/game-engine, topic/architecture]
-status: active
+description: What an engine or game change must be tested with.
 paths:
   - "tests/**"
   - "engine/**"
@@ -11,16 +9,9 @@ paths:
 
 # Testing
 
-> **Context**: What a change must be tested with. Part of the [engine rules](engine.md).
-
 **Governs:** `tests/`, each module's `tests/` and `bench/`, and any change in `engine/`, `samples/` or a game.
 
-## Where
-
-| | Here, in the vault | In the engine repository |
-|---|---|---|
-| This rule | `rules/claude-rules/rules/testing.md` | `.claude/rules/testing.md` |
-| Design behind it | [safety and testing](../../../docs/design/build/safety-and-testing.md) | `docs/design/build/safety-and-testing.md` |
+Design: [safety and testing](../../../docs/design/build/safety-and-testing.md).
 
 ## Must
 

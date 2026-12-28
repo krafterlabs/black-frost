@@ -1,7 +1,5 @@
 ---
-date: 2026-12-27
-tags: [type/reference, topic/game-engine, topic/architecture]
-status: active
+description: Debug overlay and editor.
 paths:
   - "engine/framework/debug/**"
   - "editor/**"
@@ -10,16 +8,9 @@ paths:
 
 # Editor and Debug Layer
 
-> **Context**: Rules for the overlay and the editor. Part of the [engine rules](engine.md).
-
 **Governs:** `engine/framework/debug/`, `editor/` and `player/src/`.
 
-## Where
-
-| | Here, in the vault | In the engine repository |
-|---|---|---|
-| This rule | `rules/claude-rules/rules/editor-and-debug.md` | `.claude/rules/editor-and-debug.md` |
-| Design behind it | [debug layer](../../../docs/design/lld/debug.md#turning-it-on), [editor design](../../../docs/design/subsystems/editor-design.md) | `docs/design/lld/debug.md`, `docs/design/subsystems/editor-design.md` |
+Design: [debug layer](../../../docs/design/lld/debug.md#turning-it-on), [editor design](../../../docs/design/subsystems/editor-design.md).
 
 | Must | Never | Checked by |
 |---|---|---|

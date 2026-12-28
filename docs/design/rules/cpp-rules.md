@@ -16,11 +16,11 @@ C++20, no exceptions, no run-time type information (RTTI), no raw `new`, public 
 
 | Topic | Rules |
 |---|---|
-| Header and source split, size limits | [files and modules](../../../.claude/rules/engine/files-and-modules.md) |
-| Names | [naming](../../../.claude/rules/engine/naming.md) |
-| Class order, functions | [classes and functions](../../../.claude/rules/engine/classes-and-functions.md) |
-| Primitive types, array or vector | [types and containers](../../../.claude/rules/engine/types-and-containers.md) |
-| Ownership, errors | [memory and errors](../../../.claude/rules/engine/memory-and-errors.md), [variables and memory](../subsystems/memory-and-limits.md) |
+| Header and source split, size limits | [files and modules](../../../.claude/rules/engine/files-and-naming.md) |
+| Names | [naming](../../../.claude/rules/engine/files-and-naming.md) |
+| Class order, functions | [classes and functions](../../../.claude/rules/engine/cpp.md) |
+| Primitive types, array or vector | [types and containers](../../../.claude/rules/engine/cpp.md) |
+| Ownership, errors | [memory and errors](../../../.claude/rules/engine/cpp.md), [variables and memory](../subsystems/memory-and-limits.md) |
 | Containers and maximums | [limits](../subsystems/memory-and-limits.md#which-container) |
 | Overlay and editor | [editor and debug](../../../.claude/rules/engine/editor-and-debug.md) |
 
@@ -55,7 +55,7 @@ A macro is allowed only when a function cannot do the job: it needs the call sit
 | `ENGINE_TRY_ASSIGN(var, expr)` | returns the error from the calling function |
 | `ENGINE_REFLECT(Type, fields...)` | describes a type beside it |
 
-Banned: constants, values or short functions as macros; macros that open a namespace or class; hidden `return` or `break` other than `ENGINE_TRY_ASSIGN`; and `#ifdef` outside `platform`, `gpu` and `core/base`. Compiler platform macros are read only in `platform` ([files and modules](../../../.claude/rules/engine/files-and-modules.md#inside-a-module)).
+Banned: constants, values or short functions as macros; macros that open a namespace or class; hidden `return` or `break` other than `ENGINE_TRY_ASSIGN`; and `#ifdef` outside `platform`, `gpu` and `core/base`. Compiler platform macros are read only in `platform` ([files and modules](../../../.claude/rules/engine/files-and-naming.md#inside-a-module)).
 
 Feature switches are compile-time constants, so both branches are always checked by the compiler:
 
@@ -122,7 +122,7 @@ A `vec3` is the usual GPU trap: shader languages align it to 16 bytes and C++ do
 
 ## Decision: PascalCase names, no prefixes
 
-- **What:** types, concepts, enum values, template parameters, functions and all class and struct members are `PascalCase`; locals and parameters `camelCase`; constants `UPPER_CASE`; macros `ENGINE_` upper case. No `m_`, `s_` or `k` prefix and no trailing underscore. Booleans are questions. The [naming rule](../../../.claude/rules/engine/naming.md) has the forms.
+- **What:** types, concepts, enum values, template parameters, functions and all class and struct members are `PascalCase`; locals and parameters `camelCase`; constants `UPPER_CASE`; macros `ENGINE_` upper case. No `m_`, `s_` or `k` prefix and no trailing underscore. Booleans are questions. The [naming rule](../../../.claude/rules/engine/files-and-naming.md) has the forms.
 - **Why:** you chose it on 2026-12-27, for readable code. Rejected: `camelCase` functions with `m_`, `s_` and `k` prefixes.
 - **How:** `readability-identifier-naming` in `.clang-tidy`, once the build runs it; until then, review.
 - **Impact:** a member cannot share its name with a type or method it sits beside, so some take a longer name: `ViewCamera`, `DenseValues`.
@@ -150,14 +150,14 @@ Supersedes: the folder part of [PascalCase C++ files and module folders](#decisi
 
 - **What:** headers are `.h`. A header holds declarations, types and constants; bodies are in `.cpp`, except templates and functions that must be `constexpr`.
 - **Why:** you chose it on 2026-12-27: you include the `.h` to read the contract, never the implementation. Rejected: `.hpp`, and one-line accessors in headers.
-- **How:** [files and modules](../../../.claude/rules/engine/files-and-modules.md#must), reviewed.
+- **How:** [files and modules](../../../.claude/rules/engine/files-and-naming.md#must), reviewed.
 - **Impact:** `math` is no longer header-only unless all of it is `constexpr` or templates; a tool that reads `.h` as C must be told it is C++. Without link-time optimisation a small accessor costs a call. The [code snapshot](../history/web-trial.md#code-snapshot) keeps `.hpp`.
 
 ## Decision: the log is the one singleton
 
 - **What:** `Log::Instance()` is the only singleton and the only mutable global.
 - **Why:** you chose it on 2026-12-27; a log must work before anything is built and from any module. Rejected: passing a log to every constructor, and singletons for the renderer or assets, which tests cannot replace.
-- **How:** [logging](../../../.claude/rules/engine/logging.md#the-log-is-a-singleton).
+- **How:** [logging](../../../.claude/rules/engine/runtime.md#the-log-is-a-singleton).
 - **Impact:** it is the named exception to "no mutable globals". Its state is shared by every test case in a program, so tests reset it, and two cases that check the log cannot run in parallel in one program.
 
 ## Rule sources
@@ -190,11 +190,7 @@ The notices for the MIT source are in its repository; the files here are rewritt
 
 ## The Cursor copy of the rules
 
-The `.mdc` files are the Cursor form of the [engine rules for Claude](../../../.claude/rules/engine/engine.md).
-
-Copy the `.mdc` files to `.cursor/rules/` in the engine repository. They were generated from the Claude rule files on 2026-12-27. Each body matches its Claude file, apart from the Context line and link depth. Change the Claude file first, then copy the same change.
-
-`engine-core.mdc` always applies. The others apply by file pattern. They have not been tried in Cursor.
+The `.mdc` files in `.cursor/rules/` only point to the [rules for Claude](../../../.claude/rules/engine/engine.md) and repeat their file patterns. Change the Claude file; change the `.mdc` only when the patterns change. They have not been tried in Cursor.
 
 ## Key takeaways
 

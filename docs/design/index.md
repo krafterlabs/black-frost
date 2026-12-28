@@ -25,7 +25,7 @@ Blackfrost, your own game engine in C++20: web and macOS first, then Windows, Li
 
 ## Conventions
 
-C++20; `.h` holds the contract and `.cpp` the bodies. Types, functions, members and C++ and shader files are `PascalCase`; locals and folders `camelCase`; constants `UPPER_CASE`; no `m_` or `k` prefix. One `CMakeLists.txt`, at the root; every other CMake file is in `cmake/`. The log is the only singleton. The [naming rule](../../.claude/rules/engine/naming.md) has every form.
+C++20; `.h` holds the contract and `.cpp` the bodies. Types, functions, members and C++ and shader files are `PascalCase`; locals and folders `camelCase`; constants `UPPER_CASE`; no `m_` or `k` prefix. One `CMakeLists.txt`, at the root; every other CMake file is in `cmake/`. The log is the only singleton. The [naming rule](../../.claude/rules/engine/files-and-naming.md) has every form.
 
 ## Read in this order
 
@@ -79,6 +79,6 @@ C++20; `.h` holds the contract and `.cpp` the bodies. Types, functions, members 
 | Note | What it does | Reviewed |
 |---|---|---|
 | [C++ rules](rules/cpp-rules.md) | the decisions behind the rules, their sources and the Cursor copy | no |
-| [rules for Claude](../../.claude/rules/engine/engine.md) | the rules an agent follows; [each rule file](../../.claude/rules/engine/index.md) | no |
+| [rules for Claude](../../.claude/rules/engine/engine.md) | the rules an agent follows; [each rule file](../../.claude/rules/engine) | no |
 
-Cursor copies: [classes-and-functions](../../.cursor/rules/engine/classes-and-functions.mdc), [editor-and-debug](../../.cursor/rules/engine/editor-and-debug.mdc), [engine-core](../../.cursor/rules/engine/engine-core.mdc), [entities-and-formats](../../.cursor/rules/engine/entities-and-formats.mdc), [files-and-modules](../../.cursor/rules/engine/files-and-modules.mdc), [logging](../../.cursor/rules/engine/logging.mdc), [memory-and-errors](../../.cursor/rules/engine/memory-and-errors.mdc), [naming](../../.cursor/rules/engine/naming.mdc), [performance](../../.cursor/rules/engine/performance.mdc), [security](../../.cursor/rules/engine/security.mdc), [testing](../../.cursor/rules/engine/testing.mdc), [threading](../../.cursor/rules/engine/threading.mdc), [types-and-containers](../../.cursor/rules/engine/types-and-containers.mdc).
+Cursor reads the same rules through the pointers in [.cursor/rules](../../.cursor/rules).

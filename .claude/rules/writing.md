@@ -1,3 +1,7 @@
+---
+description: How to write anything people read.
+---
+
 # Writing
 
 - Lead with the answer. Add depth only when asked.

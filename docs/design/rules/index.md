@@ -8,9 +8,7 @@ tags: [type/index]
 
 > **Context**: What is in `personal/projects/game-engines/rules`. Up: [game-engines](../index.md).
 
-| Folder | Notes |
-| --- | ---: |
-| [claude-rules/](../../../.claude/rules/engine/kit-index.md) | 13 |
+Engine rules for agents: [.claude/rules/engine](../../../.claude/rules/engine/engine.md).
 
 | Note | Date | What it covers |
 | --- | --- | --- |

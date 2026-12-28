@@ -1,7 +1,5 @@
 ---
-date: 2026-12-27
-tags: [type/reference, topic/game-engine, topic/architecture]
-status: active
+description: File layout, module boundaries, size limits and naming.
 paths:
   - "engine/**/*.{h,cpp}"
   - "editor/**/*.{h,cpp}"
@@ -13,22 +11,19 @@ paths:
   - "**/CMakeLists.txt"
   - "cmake/**"
   - "**/README.md"
+  - "**/*.py"
+  - "**/*.hlsl"
 ---
 
-# Files and Modules
+# Files and Naming
 
-> **Context**: What each file is for, where it goes and how big it may be. Part of the [engine rules](engine.md).
+## Files and modules
 
 **Governs:** `engine/`, `editor/`, `player/`, `tools/`, `tests/`, `samples/`, `cmake/` and a game's `src/`.
 
-## Where
+Design: [layout](../../../docs/design/architecture/layout.md).
 
-| | Here, in the vault | In the engine repository |
-|---|---|---|
-| This rule | `rules/claude-rules/rules/files-and-modules.md` | `.claude/rules/files-and-modules.md` |
-| Design behind it | [layout](../../../docs/design/architecture/layout.md) | `docs/design/architecture/layout.md` |
-
-## Must
+### Must
 
 | # | Rule | Checked by |
 |---|---|---|
@@ -40,7 +35,7 @@ paths:
 | 6 | Keep a header to the contract: declarations, types and constants. Put every body in a `.cpp`, except templates and functions that must be `constexpr` | review |
 | 7 | Give each module a `cmake/modules/<module>.cmake` that names its sources, and a `README.md` with job, public types and threading rule | review |
 
-## Never
+### Never
 
 | # | Rule | Checked by |
 |---|---|---|
@@ -53,7 +48,7 @@ paths:
 
 Good: `engine/systems/scene/src/serialise/SceneReader.cpp`. Bad: `engine/utils/scene_helpers.cpp`.
 
-## Includes and dependencies
+### Includes and dependencies
 
 | What | Form |
 |---|---|
@@ -64,7 +59,7 @@ Good: `engine/systems/scene/src/serialise/SceneReader.cpp`. Bad: `engine/utils/s
 
 How folders and targets link: [layout](../../../docs/design/architecture/layout.md#how-folders-and-targets-link).
 
-## Inside a module
+### Inside a module
 
 | What | Where |
 |---|---|
@@ -76,7 +71,7 @@ How folders and targets link: [layout](../../../docs/design/architecture/layout.
 
 Never add an empty or one-line file just to fill this pattern. A type or a constant that one class uses, or one or two constants, stays in that class's header.
 
-## Size limits
+### Size limits
 
 | Thing | Aim | Hard limit | Checked by |
 |---|---|---|---|
@@ -88,3 +83,48 @@ Never add an empty or one-line file just to fill this pattern. A type or a const
 | Public methods of a class | 10 | 20 | review |
 
 At a limit, split by job, never into `part-2`. A generated file is exempt and says so on its first line.
+
+## Naming
+
+**Governs:** every C++, Python, shader and CMake file, and folder names, in the engine and game repositories.
+
+Design: [cpp rules](../../../docs/design/rules/cpp-rules.md).
+
+### Forms
+
+| Thing | Must be | Good | Bad |
+|---|---|---|---|
+| C++ and shader file | `PascalCase`; header `.h` and source `.cpp` named after the main type | `PackReader.cpp` | `pack-reader.cpp` |
+| Python file, folder | `snake_case` | `engine_cli` | `engine-cli` |
+| Folder, `.cmake` file | `camelCase`, starting lower case | `shaderCompiler`, `engineModule.cmake` | `ShaderCompiler`, `engine-module.cmake` |
+| Other file | `kebab-case` | `phone-budgets.json` | `phoneBudgets.json` |
+| Class, struct, enum, type alias, concept, template parameter, enum value | `PascalCase` | `PackReader`, `BlobType::Mesh` | `pack_reader`, `BLOB_MESH` |
+| Function, method | `PascalCase` | `FindEntry` | `findEntry` |
+| Class and struct member | `PascalCase` | `Entries` | `m_entries`, `entries_`, `s_nextId` |
+| Local, parameter | `camelCase` | `entryCount` | `EntryCount` |
+| Constant, at namespace or class scope | `UPPER_CASE` | `MAX_VIEWS` | `kMaxViews` |
+| Static data member | `UPPER_CASE` if constant; a mutable one is a global, so not allowed | `MAX_LINES` | `s_count` |
+| `const` or `constexpr` inside a function | `camelCase`, as a local | `lineCount` | `LINE_COUNT` |
+| CMake function, target | `snake_case`; target `engine_<module>`, alias `engine::<module>` | `engine_add_module`, `engine::physics` | `Engine::Physics` |
+| CMake variable, option | `ENGINE_` upper case | `ENGINE_KIND` | `EngineKind` |
+| Test file | the type, then `Test.cpp` | `PackReaderTest.cpp` | `test_pack.cpp` |
+| Namespace | lower case: `engine::<module>`; `core`'s everyday types and the `math` types in `engine` | `engine::assets`, `engine::Result` | `AssetNS` |
+| Macro | `ENGINE_` upper case | `ENGINE_VERIFY` | `Verify` |
+
+Every folder starts lower case and uses `camelCase` for more than one word: `core`, `webGpu`, `shaderCompiler`, `thirdParty`. Include paths follow: `<engine/core/base/Types.h>`. Python folders stay `snake_case`. `main.cpp`, `CMakeLists.txt`, `CMakePresets.json`, `README.md`, `.claude` and `engine.py` keep the names their tools need.
+
+The identifier rows are for C++ and shaders; Python names follow PEP 8. A name the language or a library requires keeps its form: `begin`, `end`, `main`, `operator`, SDL names. A local `const` is a local.
+
+### Meaning
+
+| Must | Never |
+|---|---|
+| name a type with a noun and a function with a verb: `LoadPack` | a function named `Pack` that loads |
+| make a boolean a question: `IsReady`, `HasAlpha`, `canResize` | `Ready`, `flag` |
+| give a member a name no type or method beside it has: `ViewCamera`, `DenseValues` beside `Values()` | `Camera Camera` |
+| end a count in `Count`, an index in `Index`; use a plural for a collection | `num`, `idx2` |
+| put the unit in the name when the type does not: `timeoutMs`, `SizeBytes` | `timeout`, `size2` |
+| use `Create` and `Destroy` for handles, `Load` and `Unload` for data, `Find` if it may fail | a `Get` that may return nothing |
+| use one word for one idea: always `Handle` | `Ref` or `Pointer` for the same thing |
+
+Abbreviations allowed: `id`, `gpu`, `ui`, `min`, `max`, and `i`, `j` in short loops. No type in a name, and no `Manager`, `Helper` or `Data` unless nothing more exact exists. `clang-tidy` checks forms once the build runs it; meaning is reviewed.

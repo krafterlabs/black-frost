@@ -150,7 +150,7 @@ rm assets/README.txt
 ```
 
 ```bash
-sed -i '' 's#](assets/app-icons/#](assets/appIcons/#g; s#](assets/#](../../assets/#g' docs/design/overview.md
+sed -i '' 's#](assets/appIcons/#](assets/appIcons/#g; s#](assets/#](../../assets/#g' docs/design/overview.md
 sed -i '' 's#](\.\./assets/#](../../../assets/#g' docs/design/lld/app.md
 ```
 

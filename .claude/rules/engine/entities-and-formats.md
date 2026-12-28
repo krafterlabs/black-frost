@@ -1,7 +1,5 @@
 ---
-date: 2026-12-27
-tags: [type/reference, topic/game-engine, topic/architecture]
-status: active
+description: Components, systems, scenes, saves and file formats.
 paths:
   - "engine/systems/scene/**"
   - "engine/foundation/{reflect,formats}/**"
@@ -15,16 +13,9 @@ paths:
 
 # Entities and File Formats
 
-> **Context**: Rules for components, systems, scenes and saves. Part of the [engine rules](engine.md).
-
 **Governs:** `engine/systems/scene/`, `engine/foundation/{reflect,formats}/`, `engine/framework/{bindings,project,services}/`, `tests/compat/`, and the `src/components/`, `src/systems/` and `scenes/` of a game or sample.
 
-## Where
-
-| | Here, in the vault | In the engine repository |
-|---|---|---|
-| This rule | `rules/claude-rules/rules/entities-and-formats.md` | `.claude/rules/entities-and-formats.md` |
-| Design behind it | [scene](../../../docs/design/lld/scene.md), [save files](../../../docs/design/lld/formats.md#common-header) | `docs/design/lld/scene.md`, `docs/design/lld/formats.md` |
+Design: [scene](../../../docs/design/lld/scene.md), [save files](../../../docs/design/lld/formats.md#common-header).
 
 ## Entities
 

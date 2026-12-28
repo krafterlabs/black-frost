@@ -6,5 +6,5 @@
 
 - **What:** headers are `.h`. A header holds declarations, types and constants; bodies are in `.cpp`, except templates and functions that must be `constexpr`.
 - **Why:** you chose it on 2026-12-27: you include the `.h` to read the contract, never the implementation. Rejected: `.hpp`, and one-line accessors in headers.
-- **How:** [files and modules](../../.claude/rules/engine/files-and-modules.md#must), reviewed.
+- **How:** [files and modules](../../.claude/rules/engine/files-and-naming.md#must), reviewed.
 - **Impact:** `math` is no longer header-only unless all of it is `constexpr` or templates; a tool that reads `.h` as C must be told it is C++. Without link-time optimisation a small accessor costs a call. The [code snapshot](../design/history/web-trial.md#code-snapshot) keeps `.hpp`.
