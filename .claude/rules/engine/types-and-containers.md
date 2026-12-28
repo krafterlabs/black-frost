@@ -43,8 +43,15 @@ paths:
 **Why:** `long` differs on Windows, so a file written on one platform reads wrong on another.
 
 ```cpp
-struct Section { long Offset = 0; };   // Bad
-struct Section { u32 Offset = 0; };    // Good
+struct Section {   // Bad
+public:
+    long Offset = 0;
+};
+
+struct Section {   // Good
+public:
+    u32 Offset = 0;
+};
 ```
 
 **Checked by:** `static_assert` on size; review. **Source:** [formats design](../../../docs/design/lld/formats.md#cooked-formats)
@@ -118,8 +125,15 @@ GPU structs are `alignas(16)` with no `vec3`. Never `#pragma pack`.
 **Why:** the compiler and the shader place fields differently, and the draw reads garbage.
 
 ```cpp
-struct Light { Vec3 Position; f32 Range; Vec3 Colour; };   // Bad
+struct Light {   // Bad
+public:
+    Vec3 Position;
+    f32 Range;
+    Vec3 Colour;
+};
+
 struct alignas(16) Light {                                 // Good
+public:
     std::array<f32, 4> PositionRange{};
     std::array<f32, 4> Colour{};
 };
@@ -259,8 +273,6 @@ const u32 roll = random.Below(6);       // Good
 | one of several types | `std::variant`, not inheritance |
 | an engine object | a typed id, never a stored pointer |
 
-Write `auto` only when the type is on the same line or is an iterator.
-
 ### TYP-16 · MUST NOT use iostream, `std::regex`, or `std::function` called per frame
 
 Use `std::format_to_n`, a small parser, and a template parameter or function reference.
@@ -303,13 +315,37 @@ constexpr u32 MAX_VIEWS = 4;             // Good
 ### TYP-19 · SHOULD order struct members from largest to smallest
 
 ```cpp
-struct Bad  { bool Live; u64 Key; bool Seen; };   // 24 bytes
-struct Good { u64 Key; bool Live; bool Seen; };   // 16 bytes
+struct Bad {   // 24 bytes
+public:
+    bool Live;
+    u64 Key;
+    bool Seen;
+};
+
+struct Good {   // 16 bytes
+public:
+    u64 Key;
+    bool Live;
+    bool Seen;
+};
 ```
 
 **Why:** less padding, so more items per cache line.
 
 **Checked by:** review. **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#layout-padding-and-alignment)
+
+### TYP-20 · SHOULD write the type instead of `auto`
+
+`auto` is fine when the type is on the same line, for an iterator, and for a lambda.
+
+**Why:** the reader sees what a value is without opening another file.
+
+```cpp
+auto count = world.Count();    // Bad
+u32 count = world.Count();     // Good
+```
+
+**Checked by:** review.
 
 ## Exceptions
 

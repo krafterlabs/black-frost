@@ -166,7 +166,10 @@ Otherwise add a folder, at the third related file.
 **Why:** the next game inherits rules it cannot remove.
 
 ```cpp
-struct CoinComponent { u32 Value = 1; };   // Bad in engine/systems/scene; Good in myGame/src/components
+struct CoinComponent {   // Bad in engine/systems/scene; Good in myGame/src/components
+public:
+    u32 Value = 1;
+};
 ```
 
 **Checked by:** review. **Source:** [HLD decision](../../../docs/design/architecture/02-assets-and-content-tools.md#decision-games-are-separate-projects)

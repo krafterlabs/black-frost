@@ -152,7 +152,11 @@ Double only what is slow or outside the process.
 
 ```cpp
 struct FakeSlotMap {};                      // Bad
-struct FakeClock : TimeSource { Ticks Now() const override { return Value; } Ticks Value{}; };  // Good
+struct FakeClock : public TimeSource {   // Good
+public:
+    Ticks Now() const override { return Value; }
+    Ticks Value{};
+};
 ```
 
 **Checked by:** review. **Source:** [core](../../../docs/design/lld/core.md#public-surface-and-acceptance)

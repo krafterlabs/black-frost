@@ -46,8 +46,17 @@ No virtual functions, owning pointers or logic.
 **Why:** `AddLater` queues the bytes, and saving and the inspector read the fields.
 
 ```cpp
-struct Door { virtual void Open(); std::string Name; };                 // Bad
-struct Door { bool IsOpen = false; FixedVector<char, 32> Name; };       // Good
+struct Door {   // Bad
+public:
+    virtual void Open();
+    std::string Name;
+};
+
+struct Door {   // Good
+public:
+    bool IsOpen = false;
+    FixedVector<char, 32> Name;
+};
 ```
 
 **Checked by:** `static_assert(std::is_trivially_copyable_v<Door>)`; review. **Source:** [scene](../../../docs/design/lld/scene.md#rules)

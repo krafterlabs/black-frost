@@ -46,8 +46,17 @@ References, and members every constructor sets from an argument, are the only on
 **Why:** the fill flag covers stack variables only, so a member of a heap object stays garbage until something writes it.
 
 ```cpp
-struct Camera { Vec2 Centre; f32 Height; };               // Bad
-struct Camera { Vec2 Centre{}; f32 Height = 7.2F; };      // Good
+struct Camera {   // Bad
+public:
+    Vec2 Centre;
+    f32 Height;
+};
+
+struct Camera {   // Good
+public:
+    Vec2 Centre{};
+    f32 Height = 7.2F;
+};
 ```
 
 **Checked by:** `cppcoreguidelines-pro-type-member-init` (installed, not wired in). **Source:** [memory design], [^1]
@@ -76,8 +85,15 @@ A file or network message holds a `PersistentId` or `AssetId`, never a run-time 
 **Why:** the target can be destroyed while the holder lives. A stale id is refused by `Find`; a stale pointer is not.
 
 ```cpp
-struct Turret { Transform* Target = nullptr; };   // Bad
-struct Turret { EntityId Target{}; };             // Good
+struct Turret {   // Bad
+public:
+    Transform* Target = nullptr;
+};
+
+struct Turret {   // Good
+public:
+    EntityId Target{};
+};
 
 if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); }
 ```
@@ -89,7 +105,7 @@ if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); 
 **Why:** the frame or scope ends first and the job writes into reused memory.
 
 ```cpp
-auto work = [&](u32 first, u32 last) { Build(chunks.subspan(first, last - first)); };
+auto work = [&chunks](u32 first, u32 last) { Build(chunks.subspan(first, last - first)); };
 
 scheduler.ParallelFor(Pending, count, 4, work);   // Bad: a member group, locals captured, no wait
 
@@ -184,7 +200,10 @@ Delete move too when something holds its address, such as a system in `Engine` o
 **Why:** two copies release one GPU object or file twice.
 
 ```cpp
-class Group { u32 Pending = 0; };   // Bad: a copy waits for work it was never given
+class Group {   // Bad: a copy waits for work it was never given
+private:
+    u32 Pending = 0;
+};
 
 class Group {                       // Good
 public:

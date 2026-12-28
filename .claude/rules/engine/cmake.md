@@ -288,6 +288,17 @@ include(${PROJECT_SOURCE_DIR}/cmake/warnings.cmake)   # Good
 
 **Checked by:** CI builds `samples/minimal` from outside (needs a remote). **Source:** [using the engine](../../../docs/design/build/build-and-ship.md#how-a-game-uses-the-engine)
 
+### CMK-18 · MUST write `PUBLIC`, `PRIVATE` or `INTERFACE` on every `target_` command
+
+**Why:** without it the reader cannot tell who receives the setting.
+
+```cmake
+target_link_libraries(player engine::app)            # Bad
+target_link_libraries(player PRIVATE engine::app)    # Good
+```
+
+**Checked by:** review.
+
 ## Exceptions
 
 | Rule | Who | The code must carry |

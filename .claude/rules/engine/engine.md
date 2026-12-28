@@ -40,6 +40,7 @@ A folder exists when its first file arrives. The first game needs these.
 5. You MUST treat every file, message, save and network byte as untrusted.
 6. You MUST NOT allocate, build a string or make a virtual call per object in a frame.
 7. You MUST NOT write a secret, a player's data or a machine's paths into code, logs or packages.
+8. You MUST be explicit: access specifiers, `explicit`, `override`, named lambda captures and CMake link scope.
 
 ## How you work
 

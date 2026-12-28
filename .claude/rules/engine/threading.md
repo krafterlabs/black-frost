@@ -32,8 +32,8 @@ paths:
 **Why:** none of them is safe to share, and the web APIs exist only there.
 
 ```cpp
-auto work = [&](u32, u32) { world.Create(); };                 // Bad
-auto work = [&](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };   // Good
+auto work = [&world](u32, u32) { world.Create(); };                 // Bad
+auto work = [&out](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };   // Good
 ```
 
 **Checked by:** thread sanitiser (once workers exist); review. **Source:** [HLD threading](../../../docs/design/architecture/hld.md#threading)
@@ -76,9 +76,9 @@ Hand the job memory it owns or a span allocated before it started.
 **Why:** the arena is single-threaded and resets at the end of the frame.
 
 ```cpp
-auto work = [&](u32 first, u32 last) { frameArena.Array<u32>(last - first); };   // Bad
+auto work = [&frameArena](u32 first, u32 last) { frameArena.Array<u32>(last - first); };   // Bad
 std::span<u32> out = frameArena.Array<u32>(count);                              // Good: before the job
-auto work = [&](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };
+auto work = [&out](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };
 ```
 
 **Checked by:** thread sanitiser; review. **Source:** [jobs](../../../docs/design/lld/jobs.md#running-jobs)

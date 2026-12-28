@@ -140,8 +140,18 @@ std::array<char, 32> name{}; std::format_to_n(name.data(), name.size() - 1, "{}"
 **Why:** old memory, possibly a token, goes into the save or packet.
 
 ```cpp
-struct Entry { u8 Codec; u32 Size; };                               // Bad: hidden padding
-struct Entry { u8 Codec = 0; std::array<u8, 3> Reserved{}; u32 Size = 0; };   // Good
+struct Entry {   // Bad: hidden padding
+public:
+    u8 Codec;
+    u32 Size;
+};
+
+struct Entry {   // Good
+public:
+    u8 Codec = 0;
+    std::array<u8, 3> Reserved{};
+    u32 Size = 0;
+};
 ```
 
 **Checked by:** layout `static_assert`; `-Wpadded` on format files. **Source:** [data leaks](../../../docs/design/build/safety-and-testing.md#data-leaks), [^5]

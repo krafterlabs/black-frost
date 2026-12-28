@@ -76,7 +76,11 @@ Move rarely read fields elsewhere.
 **Why:** a cache miss costs more than the work.
 
 ```cpp
-struct Body { Vec2 Position{}; char Name[64]{}; };              // Bad: the name rides along
+struct Body {   // Bad: the name rides along
+public:
+    Vec2 Position{};
+    char Name[64]{};
+};
 std::span<Vec2> positions;  std::span<BodyName> names;          // Good
 ```
 
