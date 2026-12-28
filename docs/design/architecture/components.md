@@ -97,99 +97,33 @@ Nineteen modules and a few programs make the minimal engine. Each has one reason
 
 ## Who owns what
 
-```mermaid
-classDiagram
-    direction LR
-    Engine *-- Platform
-    Engine *-- Scheduler
-    Engine *-- Device
-    Engine *-- Renderer
-    Engine *-- AssetManager
-    Engine *-- World
-    Engine *-- Bindings
-    Engine *-- CommandQueue
-    Engine *-- Game
-    Engine o-- Layer : optional
-    World *-- ComponentStore
-    Renderer *-- RenderPath
-    Renderer --> Device : uses
-```
+![Who owns what](../../diagrams/engine-ownership.svg)
+
+Edit: [`engine-ownership.drawio`](../../diagrams/engine-ownership.drawio)
 
 `World2d` and `Mixer` are also members of `Engine`. Members are destroyed in the reverse of the order they are built.
 
 ## What your game writes
 
-```mermaid
-classDiagram
-    class Module {
-        +Name()
-        +RegisterTypes(registry)
-        +RegisterCommands(registry)
-    }
-    class Game {
-        +Start(context)
-        +FixedUpdate(context, dt)
-        +Update(context, dt)
-        +Save(writer)
-        +Load(reader, version)
-    }
-    class MyGame
-    Module <|-- Game
-    Game <|-- MyGame
-```
+![What your game writes](../../diagrams/game-classes.svg)
+
+Edit: [`game-classes.drawio`](../../diagrams/game-classes.drawio)
 
 You write `MyGame` and one function, `CreateGame`. [`GameContext`](../lld/app.md#gamecontext) hands the game the few services it may use. `Save` and `Load` keep [what the game chooses](../lld/services.md#save-files).
 
 ## One frame
 
-```mermaid
-sequenceDiagram
-    participant E as Engine
-    participant G as Game
-    participant W as World
-    participant B as Bindings
-    participant R as Renderer
-    E->>W: apply queued commands
-    E->>G: FixedUpdate, then Update
-    G->>W: move, spawn, remove
-    E->>B: collect what to draw
-    B->>W: read components
-    B-->>E: RenderFrame
-    E->>R: Render(frame, views)
-```
+![One frame: who calls whom](../../diagrams/one-frame-component-calls.svg)
+
+Edit: [`one-frame-component-calls.drawio`](../../diagrams/one-frame-component-calls.drawio)
 
 Full order: [one frame](hld.md#what-happens-in-one-frame).
 
 ## What goes to the renderer
 
-```mermaid
-classDiagram
-    class RenderFrame {
-        Meshes
-        Sprites
-        Lights
-        Texts
-        DebugLines
-        SkinMatrices
-        SceneEnvironment
-    }
-    class View {
-        ViewCamera
-        ViewArea
-        Target
-        Path
-        Layers
-        Overlays
-    }
-    class Renderer {
-        +CreateMesh(view)
-        +CreateTexture(view)
-        +Render(frame, views)
-        +FrameStats()
-    }
-    Renderer ..> RenderFrame : draws
-    Renderer ..> View : once per view
-```
+![What goes to the renderer](../../diagrams/renderer-inputs.svg)
+
+Edit: [`renderer-inputs.drawio`](../../diagrams/renderer-inputs.drawio)
 
 ## Key takeaways
 

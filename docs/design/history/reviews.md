@@ -254,28 +254,15 @@ It checked the trial's build files and main headers, and parts of four engines. 
 
 ### The system on one page
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    Src[source art and text] --> Tools[tools: cook and pack]
-    Tools --> Packs[(packs and manifest)]
-    Game[game project] --> Exe[player or editor]
-    Engine[engine modules] --> Exe
-    Packs --> Exe
-    Exe --> Os[browser, macOS, Windows, Linux]
-```
+![The system on one page: build](../../diagrams/review-system-overview.svg)
+
+Edit: [`review-system-overview.drawio`](../../diagrams/review-system-overview.drawio)
 
 Tools turn source files into packs. The engine and a game link into one program, which reads the packs.
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    In[input and commands] --> Sim[fixed steps]
-    Sim --> Upd[update]
-    Upd --> Bind[bindings fill RenderFrame]
-    Bind --> Draw[renderer]
-    Draw --> Gpu[gpu]
-```
+![The system on one page: a frame](../../diagrams/review-frame-flow.svg)
+
+Edit: [`review-frame-flow.drawio`](../../diagrams/review-frame-flow.drawio)
 
 One frame moves in one direction, so each stage can be measured, replaced and tested alone.
 

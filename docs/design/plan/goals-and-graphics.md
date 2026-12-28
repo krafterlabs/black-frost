@@ -37,13 +37,9 @@ The trial's web build took 6 s after a one-file change ([build times](../build/b
 
 Game one uses the raster path with the `sprite` and `text` features ([what exists first](../architecture/layout.md#what-exists-first)). Lighting, particles and post effects are further [features](../architecture/layout.md#systems), so each can be switched off or deleted alone. The order in a frame follows [the drawing design](../architecture/01-today-the-trial-is-not-this.md#how-drawing-stays-apart-from-the-scene):
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart LR
-    O[opaque and cut-out sprites] --> T[sorted transparent sprites and particles]
-    T --> P[bloom and tone map]
-    P --> U[2D layers, text and UI]
-```
+![What the first game draws](../../diagrams/first-game-draw-order.svg)
+
+Edit: [`first-game-draw-order.drawio`](../../diagrams/first-game-draw-order.drawio)
 
 The [build plan](build-plan.md#in-and-out) leaves lights out of the minimal engine. Sprites, textures and text arrive at steps 4 and 5. **Proposed:** lighting and effects follow step 10, when a phone can measure them.
 

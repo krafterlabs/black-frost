@@ -58,16 +58,9 @@ Systems never depend on `scene`, except `script`, as the table allows. Only `bin
 
 ## How folders and targets link
 
-```mermaid
-%%{init: {"flowchart": {"curve": "linear"}} }%%
-flowchart TD
-    programs["editor, player, samples"] --> framework["engine/framework"]
-    framework --> systems["engine/systems"]
-    systems --> foundation["engine/foundation"]
-    tools["tools"] --> foundation
-    tests["tests"] --> programs
-    tests --> framework
-```
+![How folders and targets link](../../diagrams/folder-target-links.svg)
+
+Edit: [`folder-target-links.drawio`](../../diagrams/folder-target-links.drawio)
 
 | Step | What happens |
 |---|---|
