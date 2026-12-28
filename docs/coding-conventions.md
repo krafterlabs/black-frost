@@ -58,6 +58,22 @@ private:
 - Every collection has a named maximum.
 - Comments say why, never what.
 
+## Be explicit
+
+Readability comes before brevity.
+
+| Write | Not |
+|---|---|
+| `public:` and `private:` in every class and struct | the language default |
+| full descriptive names, such as `enemy` and `widthPixels` | `e`, `w` |
+| one statement per line, braces on every `if`, `for` and `while` | packed one-liners |
+| `: public Base` | `: Base` |
+| `explicit` on single-argument constructors | implicit conversion |
+| `override` on every override | silence |
+| `[&total]` | `[&]` or `[=]` |
+| the type, such as `u32 count` | `auto count`, unless the type is on the line |
+| `PUBLIC`, `PRIVATE` or `INTERFACE` in CMake | a bare link |
+
 ## Folders
 
 ```text

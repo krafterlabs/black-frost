@@ -73,7 +73,10 @@ Declarations, types and constants. Bodies go in `.cpp`, except templates and fun
 **Why:** a reader includes the header to learn the contract, and a body there recompiles every user when it changes.
 
 ```cpp
-u32 Count() const { return Used; }   // Bad: in the .h
+// Bad: in the .h
+u32 Count() const {
+    return Used;
+}
 u32 Count() const;                   // Good: body in the .cpp
 ```
 
@@ -129,7 +132,7 @@ struct Impl;                 // Good: World2d holds std::unique_ptr<Impl>
 
 ```cpp
 using namespace engine::renderer;                 // Bad
-void Draw(const engine::renderer::Sprite& s);     // Good
+void Draw(const engine::renderer::Sprite& sprite);     // Good
 ```
 
 **Checked by:** `engine.py check` headers rule (not built). **Source:** [check rules](../../../docs/design/build/safety-and-testing.md#rules-from-step-1), [^1]
@@ -166,7 +169,10 @@ Otherwise add a folder, at the third related file.
 **Why:** the next game inherits rules it cannot remove.
 
 ```cpp
-struct CoinComponent { u32 Value = 1; };   // Bad in engine/systems/scene; Good in myGame/src/components
+struct CoinComponent {   // Bad in engine/systems/scene; Good in myGame/src/components
+public:
+    u32 Value = 1;
+};
 ```
 
 **Checked by:** review. **Source:** [HLD decision](../../../docs/design/architecture/02-assets-and-content-tools.md#decision-games-are-separate-projects)
@@ -185,7 +191,7 @@ struct CoinComponent { u32 Value = 1; };   // Bad in engine/systems/scene; Good 
 **Why:** past these, review misses faults. Split by job, never into `part-2`.
 
 ```cpp
-void Draw(TextureHandle t, f32 x, f32 y, f32 w, f32 h, f32 angle, Color tint);   // Bad
+void Draw(TextureHandle texture, f32 left, f32 top, f32 width, f32 height, f32 angle, Color tint);   // Bad
 void Draw(const Sprite& sprite);                                                  // Good
 ```
 

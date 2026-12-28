@@ -55,7 +55,10 @@ std::span<Sprite> visible = frameArena.Array<Sprite>(count);    // Good
 **Why:** 20,000 sprites turn a few nanoseconds into a missed frame.
 
 ```cpp
-for (const Enemy& e : enemies) { names.push_back(std::format("{}", e.Id)); }   // Bad
+// Bad
+for (const Enemy& enemy : enemies) {
+    names.push_back(std::format("{}", enemy.Id));
+}
 metrics.Add(EnemyCount, static_cast<u64>(enemies.size()));                     // Good
 ```
 
@@ -76,8 +79,15 @@ Move rarely read fields elsewhere.
 **Why:** a cache miss costs more than the work.
 
 ```cpp
-struct Body { Vec2 Position{}; char Name[64]{}; };              // Bad: the name rides along
-std::span<Vec2> positions;  std::span<BodyName> names;          // Good
+struct Body {   // Bad: the name rides along
+public:
+    Vec2 Position{};
+    char Name[64]{};
+};
+
+// Good
+std::span<Vec2> positions;
+std::span<BodyName> names;
 ```
 
 **Checked by:** benchmark. **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#layout-padding-and-alignment)
@@ -87,8 +97,15 @@ std::span<Vec2> positions;  std::span<BodyName> names;          // Good
 **Why:** each state change and upload costs main-thread time.
 
 ```cpp
-for (const Sprite& s : sprites) { commands.SetPipeline(pipeline); commands.Draw(6, 1); }   // Bad
-commands.SetPipeline(pipeline); commands.Draw(6, static_cast<u32>(sprites.size()));        // Good
+// Bad
+for (const Sprite& sprite : sprites) {
+    commands.SetPipeline(pipeline);
+    commands.Draw(6, 1);
+}
+
+// Good
+commands.SetPipeline(pipeline);
+commands.Draw(6, static_cast<u32>(sprites.size()));
 ```
 
 **Checked by:** draw-call gate: any rise over the baseline fails (not built). **Source:** [regressions](../../../docs/design/build/performance.md#how-regressions-are-caught)
@@ -106,7 +123,9 @@ Cooked meshes, compressed textures, prebuilt trees.
 **Why:** the two drift, and replays differ between platforms.
 
 ```cpp
-TEST_CASE("cull simd matches-plain") { CHECK(CullSimd(boxes) == CullPlain(boxes)); }
+TEST_CASE("cull simd matches-plain") {
+    CHECK(CullSimd(boxes) == CullPlain(boxes));
+}
 ```
 
 **Checked by:** the equality test. **Source:** [sameness](../../../docs/design/architecture/02-assets-and-content-tools.md#speed-sameness-and-lost-graphics)
@@ -117,7 +136,10 @@ TEST_CASE("cull simd matches-plain") { CHECK(CullSimd(boxes) == CullPlain(boxes)
 
 ```cpp
 Mat4 Cached{};                          // Bad: who updates it?
-Mat4 Cached{};  u32 BuiltFromVersion = 0;   // Good: rebuilt when the version moves
+
+// Good: rebuilt when the version moves
+Mat4 Cached{};
+u32 BuiltFromVersion = 0;
 ```
 
 **Checked by:** review.

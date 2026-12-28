@@ -33,7 +33,9 @@ paths:
 **Why:** a path that skips the later assignment reads garbage, and the result differs between build kinds.
 
 ```cpp
-u32 count; count = entities.Size();   // Bad
+// Bad
+u32 count;
+count = entities.Size();
 const u32 count = entities.Size();    // Good
 ```
 
@@ -46,8 +48,17 @@ References, and members every constructor sets from an argument, are the only on
 **Why:** the fill flag covers stack variables only, so a member of a heap object stays garbage until something writes it.
 
 ```cpp
-struct Camera { Vec2 Centre; f32 Height; };               // Bad
-struct Camera { Vec2 Centre{}; f32 Height = 7.2F; };      // Good
+struct Camera {   // Bad
+public:
+    Vec2 Centre;
+    f32 Height;
+};
+
+struct Camera {   // Good
+public:
+    Vec2 Centre{};
+    f32 Height = 7.2F;
+};
 ```
 
 **Checked by:** `cppcoreguidelines-pro-type-member-init` (installed, not wired in). **Source:** [memory design], [^1]
@@ -58,13 +69,15 @@ struct Camera { Vec2 Centre{}; f32 Height = 7.2F; };      // Good
 
 ```cpp
 // Bad: Remove moves the last item into the gap
-Transform* at = transforms.Find(player);
+Transform* playerTransform = transforms.Find(player);
 transforms.Remove(enemy);
-at->Position = spawn;
+playerTransform->Position = spawn;
 
 // Good: change the store first, then find
 transforms.Remove(enemy);
-if (Transform* current = transforms.Find(player)) { current->Position = spawn; }
+if (Transform* current = transforms.Find(player)) {
+    current->Position = spawn;
+}
 ```
 
 **Checked by:** sanitiser run (catches freed memory, not a moved item); review. **Source:** [memory design], [^2], [^13]
@@ -76,10 +89,19 @@ A file or network message holds a `PersistentId` or `AssetId`, never a run-time 
 **Why:** the target can be destroyed while the holder lives. A stale id is refused by `Find`; a stale pointer is not.
 
 ```cpp
-struct Turret { Transform* Target = nullptr; };   // Bad
-struct Turret { EntityId Target{}; };             // Good
+struct Turret {   // Bad
+public:
+    Transform* Target = nullptr;
+};
 
-if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); }
+struct Turret {   // Good
+public:
+    EntityId Target{};
+};
+
+if (const Transform* targetTransform = world.Find<Transform>(turret.Target)) {
+    PointAt(*targetTransform);
+}
 ```
 
 **Checked by:** review; the id generation check at run time. **Source:** [memory design], [^14]
@@ -89,7 +111,9 @@ if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); 
 **Why:** the frame or scope ends first and the job writes into reused memory.
 
 ```cpp
-auto work = [&](u32 first, u32 last) { Build(chunks.subspan(first, last - first)); };
+auto work = [&chunks](u32 first, u32 last) {
+    Build(chunks.subspan(first, last - first));
+};
 
 scheduler.ParallelFor(Pending, count, 4, work);   // Bad: a member group, locals captured, no wait
 
@@ -171,7 +195,9 @@ TextureHandle Atlas{};            // Good: the renderer owns it
 SDL_Window* window = SDL_CreateWindow(title, width, height, 0);   // Bad
 
 using Window = std::unique_ptr<SDL_Window,
-    decltype([](SDL_Window* held) { SDL_DestroyWindow(held); })>;
+    decltype([](SDL_Window* held) {
+        SDL_DestroyWindow(held);
+    }) > ;
 Window window{SDL_CreateWindow(title, width, height, 0)};         // Good
 ```
 
@@ -184,7 +210,10 @@ Delete move too when something holds its address, such as a system in `Engine` o
 **Why:** two copies release one GPU object or file twice.
 
 ```cpp
-class Group { u32 Pending = 0; };   // Bad: a copy waits for work it was never given
+class Group {   // Bad: a copy waits for work it was never given
+private:
+    u32 Pending = 0;
+};
 
 class Group {                       // Good
 public:
@@ -216,8 +245,13 @@ Mesh(Mesh&& other) noexcept;   // Good
 **Why:** its value is unspecified, so code that works today can find it empty tomorrow.
 
 ```cpp
-SetName(std::move(name)); Announce(name);    // Bad
-Announce(name); SetName(std::move(name));    // Good
+// Bad
+SetName(std::move(name));
+Announce(name);
+
+// Good
+Announce(name);
+SetName(std::move(name));
 ```
 
 **Checked by:** `bugprone-use-after-move` (installed, not wired in). **Source:** [memory design], [^9], [^17]
@@ -233,8 +267,15 @@ Announce(name); SetName(std::move(name));    // Good
 **Why:** otherwise each call copies, and a kept value copies twice.
 
 ```cpp
-void SetName(const std::string& name) { Name = name; }           // Bad: always copies
-void SetName(std::string name) { Name = std::move(name); }       // Good
+// Bad: always copies
+void SetName(const std::string& name) {
+    Name = name;
+}
+
+// Good
+void SetName(std::string name) {
+    Name = std::move(name);
+}
 ```
 
 **Checked by:** `performance-*`; review. **Source:** [memory design], [^10]

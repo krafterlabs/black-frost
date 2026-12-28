@@ -46,8 +46,17 @@ No virtual functions, owning pointers or logic.
 **Why:** `AddLater` queues the bytes, and saving and the inspector read the fields.
 
 ```cpp
-struct Door { virtual void Open(); std::string Name; };                 // Bad
-struct Door { bool IsOpen = false; FixedVector<char, 32> Name; };       // Good
+struct Door {   // Bad
+public:
+    virtual void Open();
+    std::string Name;
+};
+
+struct Door {   // Good
+public:
+    bool IsOpen = false;
+    FixedVector<char, 32> Name;
+};
 ```
 
 **Checked by:** `static_assert(std::is_trivially_copyable_v<Door>)`; review. **Source:** [scene](../../../docs/design/lld/scene.md#rules)
@@ -58,8 +67,8 @@ struct Door { bool IsOpen = false; FixedVector<char, 32> Name; };       // Good
 
 ```cpp
 static SystemRegistrar gMove{&MoveSystem};                  // Bad
-void MyGame::FixedUpdate(GameContext& context, f32 dt) {    // Good
-    MoveSystem(context.SceneWorld, dt);
+void MyGame::FixedUpdate(GameContext& context, f32 deltaSeconds) {    // Good
+    MoveSystem(context.SceneWorld, deltaSeconds);
 }
 ```
 
@@ -72,8 +81,15 @@ Use `AddLater` and `DestroyLater`. `Create` is allowed: it only reserves an id.
 **Why:** the store moves items under the loop.
 
 ```cpp
-for (auto [id, health] : world.Each<Health>()) { world.Remove<Health>(id); }   // Bad
-for (auto [id, health] : world.Each<Health>()) { world.DestroyLater(id); }     // Good
+// Bad
+for (auto [id, health] : world.Each<Health>()) {
+    world.Remove<Health>(id);
+}
+
+// Good
+for (auto [id, health] : world.Each<Health>()) {
+    world.DestroyLater(id);
+}
 ```
 
 **Checked by:** sanitiser run; review. **Source:** [scene](../../../docs/design/lld/scene.md#rules)
@@ -141,8 +157,15 @@ enum class BlobType : u16 { Mesh = 1, Font = 3 };   // Good: 2 stays retired
 **Why:** a half-loaded world cannot be undone.
 
 ```cpp
-world.Clear(); LoadInto(world, bytes);                 // Bad (names illustrative)
-auto next = ReadScene(bytes);  if (!next.IsOk()) { return next.TakeFailure(); }   // Good
+// Bad (names illustrative)
+world.Clear();
+LoadInto(world, bytes);
+
+// Good
+auto next = ReadScene(bytes);
+if (!next.IsOk()) {
+    return next.TakeFailure();
+}
 ```
 
 **Checked by:** broken-scene test. **Source:** [scene files](../../../docs/design/lld/scene.md#scene-files)

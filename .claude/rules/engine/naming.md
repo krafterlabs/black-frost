@@ -62,8 +62,19 @@ tools/build/engine_cli/      Good: Python
 **Why:** one form means a reader never checks which style a module chose.
 
 ```cpp
-class pack_reader { u32 m_entryCount; void find_entry(); };   // Bad
-class PackReader { u32 EntryCount; void FindEntry(); };       // Good
+class pack_reader {   // Bad
+public:
+    void find_entry();
+private:
+    u32 m_entryCount = 0;
+};
+
+class PackReader {   // Good
+public:
+    void FindEntry();
+private:
+    u32 EntryCount = 0;
+};
 ```
 
 **Checked by:** `readability-identifier-naming` (not wired in). **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#decision-pascalcase-names-no-prefixes)
@@ -174,6 +185,23 @@ u32 bodyCount = 0;    // Good
 **Why:** a name is read many more times than it is typed.
 
 **Checked by:** review. **Source:** [components](../../../docs/design/architecture/components.md#main-classes)
+
+### NAM-13 · SHOULD name every variable, parameter and function for what it holds or does, in full words
+
+**Why:** a reader understands the line without searching for where the name was set.
+
+```cpp
+for (const Enemy& e : enemies) {                     // Bad
+}
+
+for (const Enemy& enemy : enemies) {                 // Good
+}
+
+void Resize(u32 w, u32 h);                           // Bad
+void Resize(u32 widthPixels, u32 heightPixels);      // Good
+```
+
+**Checked by:** review.
 
 ## Exceptions
 

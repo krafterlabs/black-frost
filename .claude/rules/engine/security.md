@@ -45,7 +45,11 @@ Untrusted: packs, scenes, saves, settings, scripts, network messages, remote com
 
 ```cpp
 const u32 count = header.SectionCount;                                     // Bad: first
-if (header.Magic != EBLB || header.Size != bytes.size()) { return Invalid(path); }   // Good
+
+// Good
+if (header.Magic != EBLB || header.Size != bytes.size()) {
+    return Invalid(path);
+}
 ```
 
 **Checked by:** broken-input and fuzz tests. **Source:** [run time](../../../docs/design/build/safety-and-testing.md#run-time)
@@ -55,8 +59,15 @@ if (header.Magic != EBLB || header.Size != bytes.size()) { return Invalid(path);
 **Why:** 32-bit arithmetic wraps to a small number that passes the check.
 
 ```cpp
-if (offset + count * size > length) { return Fail(); }                             // Bad
-if (u64{offset} + u64{count} * u64{size} > u64{length}) { return Fail(); }         // Good
+// Bad
+if (offset + count * size > length) {
+    return Fail();
+}
+
+// Good
+if (u64{offset} + u64{count} * u64{size} > u64{length}) {
+    return Fail();
+}
 ```
 
 **Checked by:** undefined-behaviour sanitiser does not catch unsigned wrap; fuzz tests and review. **Source:** [formats](../../../docs/design/lld/formats.md#pack-file), [^1]
@@ -67,7 +78,11 @@ if (u64{offset} + u64{count} * u64{size} > u64{length}) { return Fail(); }      
 
 ```cpp
 names.resize(header.Count);                                            // Bad
-if (header.Count > MAX_ENTITIES) { return OutOfBudget(path, header.Count); }   // Good
+
+// Good
+if (header.Count > MAX_ENTITIES) {
+    return OutOfBudget(path, header.Count);
+}
 ```
 
 **Checked by:** broken-input test. **Source:** [at a limit](../../../docs/design/subsystems/memory-and-limits.md#at-a-limit)
@@ -77,8 +92,11 @@ if (header.Count > MAX_ENTITIES) { return OutOfBudget(path, header.Count); }   /
 **Why:** deeply nested input overflows a 64 KB web stack.
 
 ```cpp
-Result<void> ReadNode(const JsonValue& v) { return ReadNode(v); }              // Bad: no bound
-Result<void> ReadNode(const JsonValue& v, u32 depth);   // Good: fails past 32
+// Bad: no bound
+Result<void> ReadNode(const JsonValue& value) {
+    return ReadNode(value);
+}
+Result<void> ReadNode(const JsonValue& value, u32 depth);   // Good: fails past 32
 ```
 
 **Checked by:** broken-input test. **Source:** [reflect](../../../docs/design/lld/reflect.md#module-contract)
@@ -91,7 +109,11 @@ A `..` part or a leading `/` fails with `InvalidData`.
 
 ```cpp
 platform.Read(scene.ImagePath);                                        // Bad: unchecked in a new reader
-if (!IsInsideRoot(path)) { return InvalidData(path); }                 // Good (name illustrative)
+
+// Good (name illustrative)
+if (!IsInsideRoot(path)) {
+    return InvalidData(path);
+}
 ```
 
 **Checked by:** path test: `../x` and `/x` fail. **Source:** [platform](../../../docs/design/lld/platform.md#rules-and-limits)
@@ -104,7 +126,11 @@ Return a `Result`.
 
 ```cpp
 ENGINE_ASSERT(offset < bytes.size());                        // Bad
-if (offset >= bytes.size()) { return Invalid(path); }        // Good
+
+// Good
+if (offset >= bytes.size()) {
+    return Invalid(path);
+}
 ```
 
 **Checked by:** fuzz tests under sanitisers. **Source:** [architecture](../../../docs/design/architecture/03-decision-scenes-are-versioned-json-shipped.md#decision-every-file-and-message-is-untrusted), [^2]
@@ -129,8 +155,13 @@ Use `std::string_view`, `std::format_to_n` and `std::span`.
 **Why:** they write past the buffer when the input is long.
 
 ```cpp
-char name[32]; strcpy(name, input);                             // Bad
-std::array<char, 32> name{}; std::format_to_n(name.data(), name.size() - 1, "{}", input);   // Good
+// Bad
+char name[32];
+strcpy(name, input);
+
+// Good
+std::array<char, 32> name{};
+std::format_to_n(name.data(), name.size() - 1, "{}", input);
 ```
 
 **Checked by:** review; address sanitiser. **Source:** [^4]
@@ -140,8 +171,18 @@ std::array<char, 32> name{}; std::format_to_n(name.data(), name.size() - 1, "{}"
 **Why:** old memory, possibly a token, goes into the save or packet.
 
 ```cpp
-struct Entry { u8 Codec; u32 Size; };                               // Bad: hidden padding
-struct Entry { u8 Codec = 0; std::array<u8, 3> Reserved{}; u32 Size = 0; };   // Good
+struct Entry {   // Bad: hidden padding
+public:
+    u8 Codec;
+    u32 Size;
+};
+
+struct Entry {   // Good
+public:
+    u8 Codec = 0;
+    std::array<u8, 3> Reserved{};
+    u32 Size = 0;
+};
 ```
 
 **Checked by:** layout `static_assert`; `-Wpadded` on format files. **Source:** [data leaks](../../../docs/design/build/safety-and-testing.md#data-leaks), [^5]

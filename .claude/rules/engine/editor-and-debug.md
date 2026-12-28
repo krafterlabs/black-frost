@@ -59,7 +59,11 @@ commands.Post(std::make_unique<SetPosition>(persistentId, dragged));    // Good 
 
 ```cpp
 panels.DrawEditors(commands);                                  // Bad
-if constexpr (core::HAS_DEV_TOOLS) { panels.DrawEditors(commands); }   // Good
+
+// Good
+if constexpr (core::HAS_DEV_TOOLS) {
+    panels.DrawEditors(commands);
+}
 ```
 
 **Checked by:** configure test of the shipping preset (not built). **Source:** [build kinds](../../../docs/design/lld/debug.md#build-kinds)
@@ -95,8 +99,15 @@ void AttachOverlay(app::Engine&);      // Good: declared in player/src
 **Why:** an `EntityId` or pointer dies at reload, and undo then edits another object.
 
 ```cpp
-struct SetPosition { EntityId Target; };         // Bad in history
-struct SetPosition { PersistentId Target; };     // Good
+struct SetPosition {   // Bad in history
+public:
+    EntityId Target;
+};
+
+struct SetPosition {   // Good
+public:
+    PersistentId Target;
+};
 ```
 
 **Checked by:** undo-after-reload test. **Source:** [talking to the engine](../../../docs/design/subsystems/editor-design.md#talking-to-the-engine)

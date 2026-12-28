@@ -50,7 +50,12 @@ private:
 ### CLS-02 · SHOULD use `struct` for plain data and `class` when there is an invariant
 
 ```cpp
-struct Camera { Vec2 Centre{}; f32 Height = 7.2F; };   // Good: any value is legal
+struct Camera {   // Good: any value is legal
+public:
+    Vec2 Centre{};
+    f32 Height = 7.2F;
+};
+
 class SlotMap;                                          // Good: must keep its free list right
 ```
 
@@ -84,6 +89,7 @@ A factory using `std::make_unique` cannot call a private constructor. Make it pu
 class Device {
 public:
     class Key {
+    private:
         friend class Device;
         Key() = default;
     };
@@ -98,7 +104,11 @@ public:
 **Why:** declaring one silently changes what the compiler generates for the others.
 
 ```cpp
-struct Sprite { Rect Source; };          // Good: none
+struct Sprite {   // Good: none
+public:
+    Rect Source;
+};
+
 class Group {                            // Good: states that it is not copyable
 public:
     Group(const Group&) = delete;
@@ -166,7 +176,11 @@ The interface needs a second implementation or a test double.
 
 ```cpp
 class Door : public Entity, public Damageable {};   // Bad
-struct Door {};  struct Health { i32 Points = 3; };  // Good: components
+struct Door {};
+struct Health {   // Good: components
+public:
+    i32 Points = 3;
+};
 ```
 
 **Checked by:** review. **Source:** [scene design](../../../docs/design/lld/scene.md#why-not-a-class-tree), [^7]
@@ -191,7 +205,10 @@ Call it after the factory has built the object.
 **Why:** the derived part does not exist yet, so the base version runs.
 
 ```cpp
-Layer::Layer() { Update(context); }    // Bad
+// Bad
+Layer::Layer() {
+    Update(context);
+}
 layer->Update(context);                // Good: after construction
 ```
 
@@ -202,8 +219,17 @@ layer->Update(context);                // Good: after construction
 **Why:** they are destroyed in reverse, so a member built from an earlier one must come after it.
 
 ```cpp
-struct Bad  { std::unique_ptr<Renderer> Draw; std::unique_ptr<gpu::Device> Gpu; };   // Gpu dies first
-struct Good { std::unique_ptr<gpu::Device> Gpu; std::unique_ptr<Renderer> Draw; };
+struct Bad {   // Gpu dies first
+public:
+    std::unique_ptr<Renderer> Draw;
+    std::unique_ptr<gpu::Device> Gpu;
+};
+
+struct Good {
+public:
+    std::unique_ptr<gpu::Device> Gpu;
+    std::unique_ptr<Renderer> Draw;
+};
 ```
 
 **Checked by:** `-Wall` for initialiser order; review. **Source:** [app design](../../../docs/design/lld/app.md#engine-ownership)
@@ -211,8 +237,17 @@ struct Good { std::unique_ptr<gpu::Device> Gpu; std::unique_ptr<Renderer> Draw; 
 ### CLS-14 · SHOULD return early instead of nesting
 
 ```cpp
-if (body) { if (body->IsAwake) { Step(*body); } }   // Bad
-if (!body || !body->IsAwake) { return; }            // Good
+// Bad
+if (body) {
+    if (body->IsAwake) {
+        Step(*body);
+    }
+}
+
+// Good
+if (!body || !body->IsAwake) {
+    return;
+}
 Step(*body);
 ```
 
@@ -232,6 +267,61 @@ void Remove(EntityId entity);       // moves the last item into the gap   Good
 **Why:** a comment that repeats the code goes stale and misleads.
 
 **Checked by:** review. **Source:** [^10]
+
+### CLS-16 · MUST write `public:`, `protected:` or `private:` in every class and struct, and on every base
+
+Leave nothing to the language default.
+
+**Why:** the reader should not have to remember that `class` and `struct` default differently.
+
+```cpp
+struct Door : Openable {     // Bad: both defaults are silent
+    bool IsOpen = false;
+};
+
+struct Door : public Openable {   // Good
+public:
+    bool IsOpen = false;
+};
+```
+
+**Checked by:** review.
+
+### CLS-17 · MUST name each lambda capture
+
+Never `[=]` or `[&]`.
+
+**Why:** a blanket capture hides what the lambda can change or outlive.
+
+```cpp
+// Bad
+auto reset = [&] {
+    total = 0;
+};
+
+// Good
+auto reset = [&total] {
+    total = 0;
+};
+```
+
+**Checked by:** review.
+
+### CLS-18 · MUST write one statement per line and brace every `if`, `for` and `while`
+
+**Why:** a packed line hides a second action, and a missing brace lets a new line fall outside the branch.
+
+```cpp
+// Bad
+if (!body) return;
+
+// Good
+if (!body) {
+    return;
+}
+```
+
+**Checked by:** review; `.clang-format` once it exists.
 
 ## Exceptions
 
