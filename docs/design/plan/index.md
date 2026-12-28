@@ -1,7 +1,10 @@
 ---
-date: 2026-12-27
+title: "plan"
+description: "Index of the plan pages."
+updatedAt: 2026-12-27
 tags: [type/index]
 ---
+
 <!-- generated: do not edit -->
 
 # plan

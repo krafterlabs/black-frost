@@ -1,3 +1,9 @@
+---
+title: "ADR 0008: Small 2.5D game first"
+description: "Decision record 0008: Small 2.5D game first."
+updatedAt: 2026-12-28
+---
+
 # ADR 0008: Small 2.5D game first
 
 - **Status:** Accepted

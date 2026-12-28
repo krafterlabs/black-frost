@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Build Plan"
+description: "The exact scope of the minimal engine, the order to build it in and how each step is accepted."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

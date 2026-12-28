@@ -1,3 +1,9 @@
+---
+title: "ADR 0030: PascalCase C++ files and module folders"
+description: ".cpp, .h and .hlsl files are PascalCase, named after their main type. main.cpp and tool-required names stay. Python stays snake_case."
+updatedAt: 2026-12-28
+---
+
 # ADR 0030: PascalCase C++ files and module folders
 
 - **Status:** Accepted for files; folders superseded by 33

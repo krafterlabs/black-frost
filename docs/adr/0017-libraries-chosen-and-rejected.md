@@ -1,3 +1,9 @@
+---
+title: "ADR 0017: Libraries chosen and rejected"
+description: "Add a library only when a game needs it, from the chosen list."
+updatedAt: 2026-12-28
+---
+
 # ADR 0017: Libraries chosen and rejected
 
 - **Status:** Accepted

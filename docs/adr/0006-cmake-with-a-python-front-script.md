@@ -1,3 +1,9 @@
+---
+title: "ADR 0006: CMake with a Python front script"
+description: "Engine.py runs build, run, test and package over CMake presets."
+updatedAt: 2026-12-28
+---
+
 # ADR 0006: CMake with a Python front script
 
 - **Status:** Accepted

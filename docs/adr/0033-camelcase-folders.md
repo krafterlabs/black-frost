@@ -1,3 +1,9 @@
+---
+title: "ADR 0033: camelCase folders"
+description: "Every folder in the engine and game repositories starts lower case, with camelCase for more than one word, and so do .cmake file names. Include paths follow. Python stays snake_case; tool-required names stay."
+updatedAt: 2026-12-28
+---
+
 # ADR 0033: camelCase folders
 
 - **Status:** Accepted

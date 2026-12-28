@@ -1,3 +1,9 @@
+---
+title: "ADR 0024: No shared ownership in the engine"
+description: "Shared_ptr and weak_ptr are allowed only in editor/ and tools/."
+updatedAt: 2026-12-28
+---
+
 # ADR 0024: No shared ownership in the engine
 
 - **Status:** Accepted

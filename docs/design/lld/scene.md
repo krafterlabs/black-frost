@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Entities and Components"
+description: "Low-level design of Entities and Components."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

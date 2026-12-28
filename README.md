@@ -24,9 +24,11 @@ C++20, CMake with a Python front script, WebGPU behind one GPU boundary (Dawn on
 ```text
 .claude/        rules and skills for agents
 .cursor/        the same rules for Cursor
-.github/        code owners and the issue template
+.github/        code owners, the issue template and the checks
+.githooks/      the pre-push hook
 docs/
   adr/          decision records
+  diagrams/     draw.io sources and their SVG exports
   design/       architecture, module designs, build plan, research, history, assets
   diagrams/     draw.io sources and SVG exports
   architecture.md

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Stack"
+description: "Every technology choice, why it was made, what else there was and the sources."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 ---

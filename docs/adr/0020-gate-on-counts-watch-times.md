@@ -1,3 +1,9 @@
+---
+title: "ADR 0020: Gate on counts, watch times"
+description: "Exact gates for counts and sizes; tolerant gates for times."
+updatedAt: 2026-12-28
+---
+
 # ADR 0020: Gate on counts, watch times
 
 - **Status:** Accepted

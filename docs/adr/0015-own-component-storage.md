@@ -1,3 +1,9 @@
+---
+title: "ADR 0015: Own component storage"
+description: "Sparse sets inside scene::World, about 300 lines."
+updatedAt: 2026-12-28
+---
+
 # ADR 0015: Own component storage
 
 - **Status:** Accepted

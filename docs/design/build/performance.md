@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Performance and Scaling"
+description: "Budgets, how they are measured, how slowdowns are caught, and what must be right from the first game to scale."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/performance]
 status: active
 ---

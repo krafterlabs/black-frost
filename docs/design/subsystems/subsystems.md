@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Game UI and Other Subsystems"
+description: "Parts no other note covers: what game one gets and what waits. Status of every topic: coverage."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

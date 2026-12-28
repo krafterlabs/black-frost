@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "math: vectors, shapes and projection"
+description: "Low-level design of math: vectors, shapes and projection."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

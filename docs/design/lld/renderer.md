@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Renderer Design"
+description: "Low-level design of Renderer Design."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

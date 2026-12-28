@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "C++ Coding Rules"
+description: "How C++ is written in the engine: files, classes, names, what is banned, macros, types and memory layout."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Decision Records"
+description: "Every major architecture decision, its state and where the full record is."
+updatedAt: 2026-12-27
 tags: [type/overview, topic/game-engine, topic/architecture]
 status: active
 ---

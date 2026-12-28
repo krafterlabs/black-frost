@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "audio: sound and music"
+description: "Low-level design of audio: sound and music."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

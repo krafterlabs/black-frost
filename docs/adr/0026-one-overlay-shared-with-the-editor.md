@@ -1,3 +1,9 @@
+---
+title: "ADR 0026: One overlay, shared with the editor"
+description: "Panels live in framework/debug; the editor uses the same ones and adds its own."
+updatedAt: 2026-12-28
+---
+
 # ADR 0026: One overlay, shared with the editor
 
 - **Status:** Accepted

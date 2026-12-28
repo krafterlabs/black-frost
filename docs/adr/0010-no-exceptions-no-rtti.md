@@ -1,3 +1,9 @@
+---
+title: "ADR 0010: No exceptions, no RTTI"
+description: "Compile with -fno-exceptions -fno-rtti."
+updatedAt: 2026-12-28
+---
+
 # ADR 0010: No exceptions, no RTTI
 
 - **Status:** Accepted

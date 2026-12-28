@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "GPU device: design"
+description: "Low-level design of GPU device: design."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

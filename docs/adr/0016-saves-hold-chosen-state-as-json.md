@@ -1,3 +1,9 @@
+---
+title: "ADR 0016: Saves hold chosen state, as JSON"
+description: "The game writes what it needs; the engine adds header, step, seed and random state."
+updatedAt: 2026-12-28
+---
+
 # ADR 0016: Saves hold chosen state, as JSON
 
 - **Status:** Accepted

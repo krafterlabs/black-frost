@@ -1,5 +1,7 @@
 ---
-date: 2026-12-26
+title: "Earlier Reviews and Plan"
+description: "History: the principal review, the architecture review and the plan that the build plan replaced. Kept for their findings."
+updatedAt: 2026-12-26
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 ---

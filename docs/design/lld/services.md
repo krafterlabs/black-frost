@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "services: saves and settings"
+description: "Low-level design of services: saves and settings."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

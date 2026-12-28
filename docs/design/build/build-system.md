@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Build System"
+description: "The engine.py commands, what each CMake file holds, the presets and how you know a build is right."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

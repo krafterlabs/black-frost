@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "bindings: scene to systems"
+description: "Low-level design of bindings: scene to systems."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

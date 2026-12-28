@@ -1,3 +1,9 @@
+---
+title: "ADR 0023: Rules before features"
+description: "Step 0 is only build rules and checks."
+updatedAt: 2026-12-28
+---
+
 # ADR 0023: Rules before features
 
 - **Status:** Accepted

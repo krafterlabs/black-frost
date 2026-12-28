@@ -1,3 +1,9 @@
+---
+title: "ADR 0011: kebab-case files"
+description: "C++, shader and folder names use kebab-case."
+updatedAt: 2026-12-28
+---
+
 # ADR 0011: kebab-case files
 
 - **Status:** Superseded by 30

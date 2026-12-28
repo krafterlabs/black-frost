@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Build and Ship"
+description: "Set up, build, run and share the trial, then the build kinds, shipping and ads."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 ---

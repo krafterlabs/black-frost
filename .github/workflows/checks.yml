@@ -1,0 +1,46 @@
+name: checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  repository:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - run: python3 .github/scripts/check.py
+
+  pull-request:
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Title, branch and body follow the rules
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          fail=0
+          types='feat|fix|docs|refactor|test|chore|ci|build|perf'
+          if ! grep -Eq "^($types|revert)(\([a-z0-9-]+\))?!?: .+" <<<"$TITLE" || [ "${#TITLE}" -gt 72 ]; then
+            echo "::error::Title must be a Conventional Commit of at most 72 characters"; fail=1
+          fi
+          if ! grep -Eq "^(($types)/[a-z0-9-]+|claude/.+|dependabot/.+)$" <<<"$BRANCH"; then
+            echo "::error::Branch must be <type>/<ticket>-<slug>"; fail=1
+          fi
+          for heading in What Why Impact "Release notes"; do
+            if ! tr -d '\r' <<<"$BODY" | grep -qx "## $heading"; then
+              echo "::error::Body is missing '## $heading'"; fail=1
+            fi
+          done
+          exit $fail

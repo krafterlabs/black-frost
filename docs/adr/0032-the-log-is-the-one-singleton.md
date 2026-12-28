@@ -1,3 +1,9 @@
+---
+title: "ADR 0032: The log is the one singleton"
+description: "Log::Instance() is the only singleton and the only mutable global."
+updatedAt: 2026-12-28
+---
+
 # ADR 0032: The log is the one singleton
 
 - **Status:** Accepted

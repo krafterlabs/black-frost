@@ -1,3 +1,9 @@
+---
+title: "ADR 0002: The renderer receives a render frame"
+description: "Each frame bindings fills a plain RenderFrame that the renderer draws."
+updatedAt: 2026-12-28
+---
+
 # ADR 0002: The renderer receives a render frame
 
 - **Status:** Accepted

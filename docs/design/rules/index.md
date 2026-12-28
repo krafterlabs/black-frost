@@ -1,7 +1,10 @@
 ---
-date: 2026-12-27
+title: "rules"
+description: "Index of the rules pages."
+updatedAt: 2026-12-27
 tags: [type/index]
 ---
+
 <!-- generated: do not edit -->
 
 # rules

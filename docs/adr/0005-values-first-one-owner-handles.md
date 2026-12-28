@@ -1,3 +1,9 @@
+---
+title: "ADR 0005: Values first, one owner, handles"
+description: "Hold values by default. unique_ptr owns, raw pointers never own, and shared_ptr is banned in engine and game code."
+updatedAt: 2026-12-28
+---
+
 # ADR 0005: Values first, one owner, handles
 
 - **Status:** Accepted
