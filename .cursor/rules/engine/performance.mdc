@@ -1,0 +1,7 @@
+---
+description: Frame budgets and hot-code rules; use when writing per-frame code or optimising.
+globs: engine/**/*.h,engine/**/*.cpp,player/**/*.h,player/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/performance.md.

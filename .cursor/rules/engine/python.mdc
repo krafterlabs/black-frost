@@ -1,0 +1,7 @@
+---
+description: Rules for engine.py and the tools; use when writing Python.
+globs: **/*.py
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/python.md.

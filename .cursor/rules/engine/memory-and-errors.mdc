@@ -1,0 +1,7 @@
+---
+description: Ownership, lifetimes, Result and asserts; use for any C++ that allocates, keeps references or can fail.
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/memory-and-errors.md.

@@ -1,0 +1,7 @@
+---
+description: Untrusted input, secrets and the dev server; use when code reads files, messages or network data.
+globs: engine/foundation/formats/**,engine/foundation/reflect/**,engine/foundation/platform/**,engine/framework/remote/**,engine/framework/services/**,engine/framework/project/**,engine/framework/control/**,engine/systems/assets/**,engine/systems/scene/**,tools/**,player/**,**/scenes/**/*.json,**/game.json
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/security.md.

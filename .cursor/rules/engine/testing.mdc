@@ -1,5 +1,5 @@
 ---
-description: What an engine or game change must be tested with.
+description: What a change is tested with; use when changing engine or game behaviour or writing tests.
 globs: tests/**,engine/**,samples/**,src/**
 alwaysApply: false
 ---

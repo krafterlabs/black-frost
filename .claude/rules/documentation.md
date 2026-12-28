@@ -12,6 +12,8 @@ description: Docs, decision records and diagrams.
 - A decision that is costly to reverse gets an ADR in `docs/adr/`, copied from `0000-template.md`. Accepted ADRs are superseded, not rewritten.
 - Open work goes in `docs/TODO.md`.
 - Update the docs in the same pull request as the behaviour they describe.
+- Say "designed" or "not built" for what does not exist yet.
+- Mark a choice made for the owner as not confirmed.
 
 ## Diagrams
 

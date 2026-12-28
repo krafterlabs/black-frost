@@ -1,5 +1,5 @@
 ---
-description: Debug overlay and editor.
+description: Debug overlay and editor rules; use when changing the overlay, editor or player.
 globs: engine/framework/debug/**,editor/**,player/src/**
 alwaysApply: false
 ---
