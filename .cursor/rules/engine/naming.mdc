@@ -1,0 +1,7 @@
+---
+description: Names of files, folders and identifiers; use when creating or renaming anything in C++, HLSL, Python or CMake.
+globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp,**/*.py,**/*.hlsl,CMakeLists.txt,**/*.cmake
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/naming.md.

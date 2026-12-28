@@ -1,0 +1,7 @@
+---
+description: GPU and renderer boundaries and resources; use when changing gpu or renderer code.
+globs: engine/systems/gpu/**,engine/systems/renderer/**
+alwaysApply: false
+---
+
+Follow @.claude/rules/engine/rendering.md.

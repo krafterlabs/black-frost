@@ -27,7 +27,7 @@ Blackfrost, your own game engine in C++20: web and macOS first, then Windows, Li
 
 ## Conventions
 
-C++20; `.h` holds the contract and `.cpp` the bodies. Types, functions, members and C++ and shader files are `PascalCase`; locals and folders `camelCase`; constants `UPPER_CASE`; no `m_` or `k` prefix. One `CMakeLists.txt`, at the root; every other CMake file is in `cmake/`. The log is the only singleton. The [naming rule](../../.claude/rules/engine/files-and-naming.md) has every form.
+C++20; `.h` holds the contract and `.cpp` the bodies. Types, functions, members and C++ and shader files are `PascalCase`; locals and folders `camelCase`; constants `UPPER_CASE`; no `m_` or `k` prefix. One `CMakeLists.txt`, at the root; every other CMake file is in `cmake/`. The log is the only singleton. The [naming rule](../../.claude/rules/engine/naming.md) has every form.
 
 ## Read in this order
 
