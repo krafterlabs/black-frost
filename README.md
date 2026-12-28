@@ -12,6 +12,7 @@ Our own C++20 game engine: web and macOS first, a small 2.5D game first. Private
 | [Build plan](docs/design/plan/build-plan.md) | Steps 0 to 11 and how each is accepted |
 | [Libraries and stack](docs/design/build/libraries.md) | Tech stack and pinned libraries |
 | [Decisions](docs/adr/README.md) | What is chosen and what is open |
+| [Brand rules](.claude/rules/brand.md) | Name, colours, type, which logo file to use |
 | [Brand assets](docs/design/assets) | Logo, icons, splash, editor screens |
 
 ## Stack
@@ -23,6 +24,7 @@ C++20, CMake with a Python front script, WebGPU behind one GPU boundary (Dawn on
 ```text
 .claude/        rules and skills for agents
 .cursor/        the same rules for Cursor
+.github/        code owners and the issue template
 docs/
   adr/          decision records
   design/       architecture, module designs, build plan, research, history, assets
