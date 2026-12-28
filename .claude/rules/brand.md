@@ -2,19 +2,18 @@
 description: Name, logo, colours, type and splash rules for anything a person sees.
 paths:
   - "docs/design/assets/**"
-  - "editor/**"
-  - "player/**"
+  - "source/editor/**"
+  - "source/runtime/**"
   - "**/*.{html,css,svg}"
 ---
 
 # Brand
 
-Source: [decision and file list](../../docs/design/overview.md#decision-the-engine-is-named-blackfrost).
+Source: [decision and file list](../../docs/design/assets/brand.md#decision-the-engine-is-named-blackfrost).
 
 ## Name
 
-- Write **Blackfrost** in documents and on anything a person sees.
-- Code keeps `engine::`, `ENGINE_` and `engine.py`.
+- **BRD-01 · MUST** write **Blackfrost** on anything a person sees, and `bfrost` in every code name: namespaces, macros, CMake names and tools. Include paths are `<module/file.h>`, without it.
 
 ## Colours and type
 
@@ -39,11 +38,12 @@ All in `docs/design/assets/`.
 | favicon, 16 to 32 px | `blackfrost-icon-small.svg` |
 | platform app icons | `appIcons/` |
 
-- Use these files. Never redraw, recolour or retype the logo.
-- SVG lettering is live text and falls back to Helvetica without Archivo. Where lettering must be exact, use `png/`.
+- **BRD-02 · MUST NOT** redraw, recolour or retype the logo. Copies drift apart, and retyped lettering changes shape.
+
+  - SVG lettering is live text and falls back to Helvetica without Archivo. Where lettering must be exact, use `png/`.
 
 ## Splash
 
-Every game built with Blackfrost starts with the splash, and nothing may skip or replace it. See [splash screen](../../docs/design/lld/app.md#splash-screen-and-version-stamp).
+- **BRD-03 · MUST NOT** let a game skip or replace the splash. Every game built with Blackfrost starts with it. See [splash screen](../../docs/design/modules/app.md#splash-screen-and-version-stamp).
 
 Trademarks and domains are not checked. Check them before anything is public.

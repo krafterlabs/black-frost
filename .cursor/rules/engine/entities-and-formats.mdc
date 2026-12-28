@@ -1,7 +1,0 @@
----
-description: Components, systems, scenes, assets and saves; use when changing entities or stored formats.
-globs: engine/systems/scene/**,engine/systems/assets/**,engine/foundation/reflect/**,engine/foundation/formats/**,engine/framework/bindings/**,engine/framework/project/**,engine/framework/services/**,tests/compat/**,src/components/**,src/systems/**,scenes/**/*.json,samples/*/src/components/**,samples/*/src/systems/**,samples/*/scenes/**/*.json
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/entities-and-formats.md.

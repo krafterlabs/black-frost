@@ -1,7 +1,0 @@
----
-description: Jobs, shared data and locks; use for any concurrent code.
-globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/threading.md.

@@ -1,7 +1,0 @@
----
-description: Name, logo, colours, type and splash rules for anything a person sees.
-globs: docs/design/assets/**,editor/**,player/**,**/*.html,**/*.css,**/*.svg
-alwaysApply: false
----
-
-Follow @.claude/rules/brand.md.

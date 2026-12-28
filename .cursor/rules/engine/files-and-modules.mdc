@@ -1,7 +1,0 @@
----
-description: Where files go, header contents and size limits; use when adding or moving C++ files or modules.
-globs: engine/**/*.h,engine/**/*.cpp,editor/**/*.h,editor/**/*.cpp,player/**/*.h,player/**/*.cpp,tools/**/*.h,tools/**/*.cpp,tests/**/*.h,tests/**/*.cpp,samples/**/*.h,samples/**/*.cpp,src/**/*.h,src/**/*.cpp,**/README.md
-alwaysApply: false
----
-
-Follow @.claude/rules/engine/files-and-modules.md.

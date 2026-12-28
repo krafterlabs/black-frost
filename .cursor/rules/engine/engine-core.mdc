@@ -1,6 +1,0 @@
----
-description: Rules every Blackfrost engine or game task needs; always applied.
-alwaysApply: true
----
-
-Follow @.claude/rules/engine/engine.md.

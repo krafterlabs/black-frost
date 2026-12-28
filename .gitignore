@@ -1,4 +1,34 @@
+# Build output
 /build/
-/thirdParty/
+/out/
+compile_commands.json
+
+# Written by a configure in the wrong folder
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+Testing/
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Personal presets and editor state
+CMakeUserPresets.json
+/config/user.ini
+/.cache/
+.idea/
+.vs/
+*.swp
+
+# Run output
+/logs/
 __pycache__/
+
+# Operating system
 .DS_Store
+Thumbs.db
+
+# Secrets
+.env
+.env.*

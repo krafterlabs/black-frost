@@ -1,22 +1,25 @@
 ---
-title: "Performance and Scaling"
-description: "Budgets, how they are measured, how slowdowns are caught, and what must be right from the first game to scale."
-updatedAt: 2026-12-27
-tags: [type/lld, topic/game-engine, topic/performance]
-status: active
+title: "Performance: budgets, measuring and growth"
+description: "The limits, how they are measured, how a regression is caught, and what grows later behind the same boundary."
+updatedAt: 2026-12-28
 ---
 
-# Performance and Scaling
+# Performance: budgets, measuring and growth
 
-> **Context**: Budgets, how they are measured, how slowdowns are caught, and what must be right from the first game to scale. Up: [Blackfrost](../overview.md). See [diagnostics](../lld/debug.md) and [what exists first](../architecture/layout.md#what-exists-first).
-
-The first limits are in [budgets](../architecture/03-decision-scenes-are-versioned-json-shipped.md#decision-budgets-are-set-before-features); module rules in [how it scales](../architecture/01-today-the-trial-is-not-this.md#how-it-scales).
+> **Context**: The limits, how they are measured, how a regression is caught, and what grows later behind the same boundary. Up: [start here](../start-here.md).
 
 ## The short answer
 
-60 FPS on the weakest supported phone (16.7 ms). Counts and sizes are checked exactly on every change; times are compared on one fixed machine, as shared ones are noisy. All limits are proposals until measured on a phone. **Default, not yet confirmed by the owner:** the weakest phone is the iPhone already measured ([defaults](../plan/coverage.md#defaults-for-open-technical-choices)).
+The goal is 60 frames a second on the weakest supported phone, which leaves 16.7 ms for each frame. Counts and sizes are checked exactly on every change. Times are compared on one fixed machine, because shared machines give noisy results. All limits are proposals until measured on a phone. **Default, not yet confirmed by the owner:** the weakest phone is the iPhone already measured ([defaults](../decisions.md#defaults-for-open-technical-choices)).
 
-Fix early only what is costly to change (boundaries, ids, formats, units), keep first implementations simple, add large systems on a measured trigger. Changes that would still be rewrites are named below.
+How to work with it:
+
+- Settle early only what is costly to change: boundaries, ids, formats and units.
+- Keep first versions simple, and add a large system only when a measurement asks for it.
+- Let counts find most slowdowns, since they are cheap. The phone decides, not the Mac.
+- Decide on multiplayer early. It is the one thing that cannot be added cheaply.
+
+What would still need a rewrite is listed at the end.
 
 ## Budgets
 
@@ -69,7 +72,7 @@ Benchmark scenes live in `tests/perf`: a fixed seed, a scripted camera and no in
 | churn | create and destroy every frame |
 
 ```bash
-python3 tools/engine.py bench --scene sprites --frames 1000
+cmake --build --preset bfrost-release --target bench
 ```
 
 The first 100 frames are dropped as warm-up. The report gives median, 95th and 99th percentile, worst frame, counts and bytes.
@@ -86,27 +89,7 @@ Baselines are files in `tests/perf/baselines/<machine>.json`. Changing one is it
 
 ## Rules for hot code
 
-1. Measure first; keep a change only if the number moved.
-2. Keep data used together in one array, walked in order.
-3. No allocation, virtual call or string work per object.
-4. Sort by state, then draw; instance repeats.
-5. Upload once; update only what changed.
-6. Move work to build time: cooked meshes, compressed textures, prebuilt trees.
-7. SIMD only after a profile, with a plain version and an equality test.
-
-## Decision: gate on counts, watch times
-
-- **What:** exact gates for counts and sizes; tolerant gates for times.
-- **Why:** counts do not vary between runs, so they never cry wolf. Rejected: timing gates on shared CI machines.
-- **How:** `engine.py bench` writes JSON; `tools/perf` compares.
-- **Impact:** timing checks need your machine or a dedicated one.
-
-## Decision: web memory is fixed per platform
-
-- **What:** one initial size equal to the maximum.
-- **Why:** predictable speed and an early failure. Rejected: growth up to 2 GB, as the trial does.
-- **How:** set it in `engine_web_link`, in `cmake/platforms/web.cmake`, from the game's budget.
-- **Impact:** a small game reserves more than it needs unless it lowers the value.
+Measure first, and keep a change only if the number moved. The rules are [PERF-01 to PERF-10](../../../.claude/rules/bfrost/runtime.md#performance).
 
 ## Cheap now, expensive later
 
@@ -146,6 +129,20 @@ Baselines are files in `tests/perf/baselines/<machine>.json`. Changing one is it
 | Hardware ray tracing or consoles | a second `gpu` back end and shader target | keep WebGPU types inside `gpu` |
 | A different language or a general engine | everything | do not |
 
+## Decision: gate on counts, watch times
+
+- **What:** exact gates for counts and sizes; tolerant gates for times.
+- **Why:** counts do not vary between runs, so they never cry wolf. Rejected: timing gates on shared CI machines.
+- **How:** a `bench` target writes JSON; `source/tools/perf` compares.
+- **Impact:** timing checks need your machine or a dedicated one.
+
+## Decision: web memory is fixed per platform
+
+- **What:** one initial size equal to the maximum.
+- **Why:** predictable speed and an early failure. Rejected: growth up to 2 GB, as the trial does.
+- **How:** set it in the program's web link options, in `cmake/programs.cmake`, from the game's budget.
+- **Impact:** a small game reserves more than it needs unless it lowers the value.
+
 ## Decision: positions are a cell and an offset
 
 - **What:** the simulation and renderer use 32-bit offsets from an origin. Scene files may add a whole-number cell, which is zero at first.
@@ -160,7 +157,9 @@ Baselines are files in `tests/perf/baselines/<machine>.json`. Changing one is it
 - **How:** contract tests describe the boundary, so a new implementation must pass the old tests.
 - **Impact:** some code is deliberately replaced later.
 
-## Key takeaways
+## Decision: budgets are set before features
 
-- Counts find most regressions cheaply; the phone decides, not the Mac.
-- Multiplayer is the one thing that cannot be added cheaply, so decide it early.
+- **What:** 60 frames a second on the weakest supported phone, so 16.7 ms a frame. Proposed limits: 8 ms of main-thread work, 3 MB of engine download (Brotli), a 10 MB first package and 512 MB of memory on a phone.
+- **Why:** a limit found after building forces rework. Rejected: optimising at the end.
+- **How:** the frame overlay shows time against each limit, and the packager fails over the size limits. Measure on the phone before trusting the numbers.
+- **Impact:** only the frame rate has been measured against a real device; the other four limits are proposals. **Default, not yet confirmed by the owner.** See [defaults](../decisions.md#defaults-for-open-technical-choices).

@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+if command -v xcrun >/dev/null 2>&1; then
+    format=$(xcrun --find clang-format)
+else
+    format=$(command -v clang-format)
+fi
+
+git diff --cached --name-only --diff-filter=ACMR -- '*.h' '*.cpp' | {
+    status=0
+    while IFS= read -r file; do
+        if ! git show ":$file" | "$format" --dry-run -Werror --assume-filename="$file" >/dev/null 2>&1; then
+            echo "not formatted: $file (fix: \"$format\" -i $file && git add $file)" >&2
+            status=1
+        fi
+    done
+    exit "$status"
+}

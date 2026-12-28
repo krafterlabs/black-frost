@@ -1,20 +1,18 @@
 ---
-title: "Research and Verification"
-description: "What studios use, what multiplayer would need, and which unproven points of the design were checked against sources."
-updatedAt: 2026-12-27
-tags: [type/research, topic/game-engine, topic/architecture]
-status: active
+title: "Research: what studios use and what was checked"
+description: "What studios use, what multiplayer would need, and which points of the design were checked against sources."
+updatedAt: 2026-12-28
 ---
 
-# Research and Verification
+# Research: what studios use and what was checked
 
-> **Context**: What studios use, what multiplayer would need, and which unproven points of the design were checked against sources. Up: [Blackfrost](../overview.md).
+> **Context**: What studios use, what multiplayer would need, and which points of the design were checked against sources. Up: [start here](../start-here.md).
 
 ## The short answer
 
-Large studios mostly use C++, own or bought engines. Multiplayer: server decides, clients predict. Much rests on search summaries, not cross-checked.
+Large studios mostly use C++, in an engine they own or buy. In multiplayer games the server decides what happened, and each player's machine predicts it until the answer arrives. Much of this rests on search summaries that were not cross-checked, so treat a studio claim without a source as unverified.
 
-Most points hold. Six were wrong, now fixed: preset sharing, top-project detection, the waiting rule, global exceptions, "builds never download", one dependency sentence. Nothing checked on Windows, Linux, Android or iOS hardware.
+The design was then checked against sources. Most points hold. Six were wrong and are fixed: preset sharing, top-project detection, the waiting rule, global exceptions, "builds never download" and one dependency sentence. Nothing was checked on Windows, Linux, Android or iOS hardware, and threads still need a test in a real browser.
 
 ## Studio engines
 
@@ -84,7 +82,7 @@ Official docs and source read 2026-12-27; throwaway CMake projects ran on this M
 
 | Point | Verdict | Finding |
 |---|---|---|
-| A game's presets include the engine's preset file | **wrong** | An `include` may expand only `$penv{}`.<sup>[1](https://cmake.org/cmake/help/v3.28/manual/cmake-presets.7.html "cmake-presets 3.28")</sup> Tested: without `ENGINE_DIR` in the environment, configure fails |
+| A game's presets include the engine's preset file | **wrong** | An `include` may expand only `$penv{}`.<sup>[1](https://cmake.org/cmake/help/v3.28/manual/cmake-presets.7.html "cmake-presets 3.28")</sup> Tested: without `BFROST_DIR` in the environment, configure fails |
 | A tracked preset inherits from a file the untracked user file includes | **wrong** | Not allowed.<sup>[1](https://cmake.org/cmake/help/v3.28/manual/cmake-presets.7.html "cmake-presets 3.28")</sup> Tested: "not reachable". The fix is in [build and ship](../build/build-and-ship.md#how-a-game-uses-the-engine) |
 | Warnings are errors when the engine is the top project | **wrong as written** | Tested: inside a game, `PROJECT_IS_TOP_LEVEL` stays true until the engine calls `project()` itself |
 | The include comes before the game's targets | confirmed | Tested: a target declared earlier kept `NDEBUG` and lost its assertions |
@@ -97,7 +95,7 @@ Official docs and source read 2026-12-27; throwaway CMake projects ran on this M
 | Point | Verdict | Finding |
 |---|---|---|
 | The web main thread cannot sleep | confirmed | `Atomics.wait` throws there,<sup>[3](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait "MDN Atomics.wait")</sup> so Emscripten busy-waits<sup>[4](https://emscripten.org/docs/porting/pthreads.html "Emscripten pthreads")</sup> |
-| "Inside a frame a thread never sleeps" | **wrong** | Jolt's wait sleeps on a semaphore.<sup>[5](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/Semaphore.cpp "Jolt Semaphore.cpp")</sup> [Rule 3](../architecture/hld.md#threading) is rewritten |
+| "Inside a frame a thread never sleeps" | **wrong** | Jolt's wait sleeps on a semaphore.<sup>[5](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/semaphore.cpp "Jolt semaphore.cpp")</sup> [Rule 3](../../architecture.md#threading) is rewritten |
 | Thread pool made at start, sized from the cores | confirmed | New workers start only after a return to the event loop.<sup>[4](https://emscripten.org/docs/porting/pthreads.html "Emscripten pthreads")</sup> The pool size takes `navigator.hardwareConcurrency`<sup>[6](https://emscripten.org/docs/tools_reference/settings_reference.html "Emscripten settings")</sup> |
 | Waiting for a graphics result | confirmed: poll | The web port's timed wait exists only with `ASYNCIFY`, read in its source. The design polls, so it needs none |
 | Default limits: 8 storage buffers and 16 sampled textures per stage, 256 array layers | confirmed | Also 4 bind groups, 128 MiB per storage binding and 256 MiB per buffer<sup>[7](https://gpuweb.github.io/gpuweb/#limits "WebGPU limits")</sup> |
@@ -110,12 +108,12 @@ Official docs and source read 2026-12-27; throwaway CMake projects ran on this M
 
 | Point | Verdict | Finding |
 |---|---|---|
-| Jolt needs counted dependencies and barriers | confirmed | Your adapter gives it job creation with a dependency count, queueing, barriers and a concurrency number<sup>[10](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/JobSystem.h "Jolt JobSystem.h")</sup> |
+| Jolt needs counted dependencies and barriers | confirmed | Your adapter gives it job creation with a dependency count, queueing, barriers and a concurrency number<sup>[10](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/jobSystem.h "Jolt jobSystem.h")</sup> |
 | Jolt builds for the web | confirmed | SIMD and threads are both off by default; threads need the two isolation headers<sup>[11](https://github.com/jrouwe/JoltPhysics/blob/master/Build/README.md "Jolt build notes")</sup> |
 | Same physics on every platform | possible, opt-in | `CROSS_PLATFORM_DETERMINISTIC`, about 8% slower<sup>[12](https://github.com/jrouwe/JoltPhysics/blob/master/Docs/Architecture.md "Jolt architecture")</sup> |
 | Jolt fits the engine's global flags | **not by default** | It defaults to the static Windows runtime, no RTTI and warnings as errors<sup>[13](https://github.com/jrouwe/JoltPhysics/blob/master/Build/CMakeLists.txt "Jolt CMakeLists")</sup> |
 | Box2D can use the engine's jobs | confirmed | It takes task callbacks<sup>[14](https://github.com/erincatto/box2d/blob/main/include/box2d/types.h "box2d types.h")</sup> |
-| "Exceptions are off everywhere" with Luau | **wrong** | Its virtual machine throws by default, with a `longjmp` switch;<sup>[15](https://github.com/luau-lang/luau/blob/master/VM/include/luaconf.h "luaconf.h")</sup> its parser always throws<sup>[16](https://github.com/luau-lang/luau/blob/master/Ast/src/Parser.cpp "Parser.cpp")</sup> |
+| "Exceptions are off everywhere" with Luau | **wrong** | Its virtual machine throws by default, with a `longjmp` switch;<sup>[15](https://github.com/luau-lang/luau/blob/master/VM/include/luaconf.h "luaconf.h")</sup> its parser always throws<sup>[16](https://github.com/luau-lang/luau/blob/master/Ast/src/parser.cpp "parser.cpp")</sup> |
 | Exception flags on the web | confirmed global | The flag goes on compile and link<sup>[17](https://emscripten.org/docs/porting/exceptions.html "Emscripten exceptions")</sup> |
 | RmlUi licence and web build | confirmed | MIT; its Emscripten sample draws with OpenGL 3, so you write the WebGPU renderer<sup>[18](https://github.com/mikke89/RmlUi#readme "RmlUi README")</sup> |
 | Dear ImGui works with Dawn on the web | confirmed | The backend has that path<sup>[19](https://github.com/ocornut/imgui/blob/master/backends/imgui_impl_wgpu.cpp "imgui_impl_wgpu.cpp")</sup> |
@@ -165,18 +163,18 @@ Dawn's support page gives the level;<sup>[20](https://github.com/google/dawn/blo
 | 2 | [CMAKE_BUILD_TYPE](https://cmake.org/cmake/help/v3.28/variable/CMAKE_BUILD_TYPE.html) | official doc | single-configuration use | CMake |
 | 3 | [MDN Atomics.wait](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Atomics/wait) | reference | main-thread blocking | Browser |
 | 4 | [Emscripten pthreads](https://emscripten.org/docs/porting/pthreads.html) | official doc | busy-wait, pool | Browser |
-| 5 | [Jolt Semaphore](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/Semaphore.cpp) | source | sleeping wait | Browser |
+| 5 | [Jolt Semaphore](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/semaphore.cpp) | source | sleeping wait | Browser |
 | 6 | [Emscripten settings](https://emscripten.org/docs/tools_reference/settings_reference.html) | official doc | pool size | Browser |
 | 7 | [WebGPU limits](https://gpuweb.github.io/gpuweb/#limits) | specification | default limits | Browser |
 | 8 | [Implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) | project wiki | browser support | Browser |
 | 9 | [Emdawnwebgpu README](https://dawn.googlesource.com/dawn/+/refs/heads/main/src/emdawnwebgpu/pkg/README.md) | project doc | closure, port downloads | Browser |
-| 10 | [Jolt JobSystem](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/JobSystem.h) | source | job system interface | Libraries |
+| 10 | [Jolt JobSystem](https://github.com/jrouwe/JoltPhysics/blob/master/Jolt/Core/jobSystem.h) | source | job system interface | Libraries |
 | 11 | [Jolt build notes](https://github.com/jrouwe/JoltPhysics/blob/master/Build/README.md) | project doc | web build | Libraries |
 | 12 | [Jolt architecture](https://github.com/jrouwe/JoltPhysics/blob/master/Docs/Architecture.md) | project doc | determinism | Libraries |
 | 13 | [Jolt CMakeLists](https://github.com/jrouwe/JoltPhysics/blob/master/Build/CMakeLists.txt) | source | default options | Libraries |
 | 14 | [Box2D types](https://github.com/erincatto/box2d/blob/main/include/box2d/types.h) | source | task callbacks | Libraries |
 | 15 | [Luau configuration](https://github.com/luau-lang/luau/blob/master/VM/include/luaconf.h) | source | `longjmp` switch | Libraries |
-| 16 | [Luau parser](https://github.com/luau-lang/luau/blob/master/Ast/src/Parser.cpp) | source | parser throws | Libraries |
+| 16 | [Luau parser](https://github.com/luau-lang/luau/blob/master/Ast/src/parser.cpp) | source | parser throws | Libraries |
 | 17 | [Emscripten exceptions](https://emscripten.org/docs/porting/exceptions.html) | official doc | flags | Libraries |
 | 18 | [RmlUi README](https://github.com/mikke89/RmlUi#readme) | project doc | licence, web | Libraries |
 | 19 | [ImGui WebGPU backend](https://github.com/ocornut/imgui/blob/master/backends/imgui_impl_wgpu.cpp) | source | web path | Libraries |
@@ -188,8 +186,3 @@ Dawn's support page gives the level;<sup>[20](https://github.com/google/dawn/blo
 | 25 | [MDN COEP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cross-Origin-Embedder-Policy) | reference | ad loading | Ads |
 | 26 | [CrazyGames ads](https://docs.crazygames.com/requirements/ads/) | official doc | ad rule | Ads |
 | 27 | [Poki sharing](https://developers.poki.com/guide/share) | official page | nothing on exclusivity | Ads |
-
-## Key takeaways
-
-- Treat unsourced studio claims as unverified.
-- Test threads in a real browser.

@@ -1,0 +1,78 @@
+# C++ layout, as Visual Studio writes it. Check: clang-format --dry-run --Werror <files>. Fix: clang-format -i <files>.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+LineEnding: LF
+InsertNewlineAtEOF: true
+
+# Width and indentation
+ColumnLimit: 120
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+ConstructorInitializerIndentWidth: 4
+AccessModifierOffset: -4
+IndentCaseLabels: false
+IndentPPDirectives: BeforeHash
+AlignEscapedNewlines: Left
+IndentRequiresClause: true
+NamespaceIndentation: All
+
+# Pointers and references: u32* value, const Mesh& mesh
+DerivePointerAlignment: false
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+# One statement per line, braces on every body (CLS-18)
+InsertBraces: true
+AllowShortBlocksOnASingleLine: Empty
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: Inline
+AllowShortLoopsOnASingleLine: false
+
+# Wrapping
+BreakBeforeBraces: Attach
+BreakTemplateDeclarations: Yes
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: CurrentLine
+BinPackArguments: true
+BinPackParameters: BinPack
+AlignAfterOpenBracket: Align
+AlignOperands: Align
+AlignTrailingComments:
+  Kind: Always
+
+# Blank lines
+EmptyLineBeforeAccessModifier: LogicalBlock
+SeparateDefinitionBlocks: Always
+MaxEmptyLinesToKeep: 1
+KeepEmptyLines:
+  AtStartOfBlock: false
+  AtEndOfFile: false
+
+# Namespaces and comments
+FixNamespaceComments: true
+ShortNamespaceLines: 0
+CompactNamespaces: false
+SpacesBeforeTrailingComments: 2
+
+# Include order (FIL-05): own header, engine, third party, standard library
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  # private headers of this module: "graph/PassList.h"
+  - Regex: '^"'
+    Priority: 1
+  - Regex: "^<(application|base|math|platform|renderer|runtime|scene)/"
+    Priority: 2
+  # third party: <SDL3/SDL.h>, <imgui.h>
+  - Regex: '^<.*(/|\.h>)'
+    Priority: 3
+  # standard library: <vector>, <cstdio>
+  - Regex: "^<"
+    Priority: 4
+SortUsingDeclarations: LexicographicNumeric

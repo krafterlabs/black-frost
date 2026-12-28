@@ -1,0 +1,95 @@
+{
+  "version": 8,
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "bfrost-develop",
+      "inherits": "base",
+      "cacheVariables": {
+        "BFROST_KIND": "develop",
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+    {
+      "name": "bfrost-release",
+      "inherits": "base",
+      "cacheVariables": {
+        "BFROST_KIND": "release",
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "bfrost-develop",
+      "configurePreset": "bfrost-develop"
+    },
+    {
+      "name": "bfrost-release",
+      "configurePreset": "bfrost-release"
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "bfrost-develop",
+      "configurePreset": "bfrost-develop",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "bfrost-release",
+      "configurePreset": "bfrost-release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "bfrost-develop",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "bfrost-develop"
+        },
+        {
+          "type": "build",
+          "name": "bfrost-develop"
+        },
+        {
+          "type": "test",
+          "name": "bfrost-develop"
+        }
+      ]
+    },
+    {
+      "name": "bfrost-release",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "bfrost-release"
+        },
+        {
+          "type": "build",
+          "name": "bfrost-release"
+        },
+        {
+          "type": "test",
+          "name": "bfrost-release"
+        }
+      ]
+    }
+  ]
+}

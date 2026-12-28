@@ -1,0 +1,9 @@
+# Tells editors where the build settings are. Run `make dev` once, and `make web` for web files.
+CompileFlags:
+  CompilationDatabase: build/.cache/dev
+---
+If:
+  PathMatch: .*/web/.*
+CompileFlags:
+  CompilationDatabase: build/.cache/web
+  Remove: [-msimd128, -msse2]
