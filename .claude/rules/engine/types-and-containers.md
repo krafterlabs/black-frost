@@ -247,6 +247,70 @@ const u32 roll = random.Below(6);       // Good
 
 **Checked by:** replay test; review. **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#never-use), [^7]
 
+## Text, choices and banned tools
+
+| Need | Use |
+|---|---|
+| owned text | `std::string`, with a maximum length if it came from a file |
+| borrowed text | `std::string_view`, never stored past its source |
+| a key known at build time | hashed `StringId` |
+| maybe a value | `std::optional` |
+| value or failure | `Result<T>` |
+| one of several types | `std::variant`, not inheritance |
+| an engine object | a typed id, never a stored pointer |
+
+Write `auto` only when the type is on the same line or is an iterator.
+
+### TYP-16 · MUST NOT use iostream, `std::regex`, or `std::function` called per frame
+
+Use `std::format_to_n`, a small parser, and a template parameter or function reference.
+
+**Why:** they add code size and allocate where you cannot see it.
+
+```cpp
+void Each(std::function<void(Body&)> visit);            // Bad: may allocate
+template <class Visit> void Each(Visit&& visit);        // Good
+```
+
+**Checked by:** review; `engine.py check` output rule for iostream (not built). **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#never-use)
+
+### TYP-17 · SHOULD NOT use `std::unordered_map` in a hot loop
+
+Use a sorted array or a `SlotMap`.
+
+**Why:** each lookup chases a pointer and allocation is per node.
+
+```cpp
+std::unordered_map<u32, Body> bodies;    // Bad: walked every step
+SlotMap<Body, BodyTag> bodies;           // Good
+```
+
+**Checked by:** review; benchmark. **Source:** [which container](../../../docs/design/subsystems/memory-and-limits.md#which-container)
+
+### TYP-18 · MUST NOT add a macro outside the allowed set, or use `#ifdef` outside `platform`, `gpu` and `core/base`
+
+Allowed: `ENGINE_ASSERT`, `ENGINE_VERIFY`, `ENGINE_LOG_*`, `ENGINE_PROFILE_SCOPE`, `ENGINE_TRY_ASSIGN`, `ENGINE_REFLECT`. Use `constexpr` values and `if constexpr` for switches.
+
+**Why:** macros ignore scope and types, and code in a dead `#ifdef` stops compiling unnoticed.
+
+```cpp
+#define MAX_VIEWS 4                      // Bad
+constexpr u32 MAX_VIEWS = 4;             // Good
+```
+
+**Checked by:** review. **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#macros)
+
+### TYP-19 · SHOULD order struct members from largest to smallest
+
+```cpp
+struct Bad  { bool Live; u64 Key; bool Seen; };   // 24 bytes
+struct Good { u64 Key; bool Live; bool Seen; };   // 16 bytes
+```
+
+**Why:** less padding, so more items per cache line.
+
+**Checked by:** review. **Source:** [C++ rules](../../../docs/design/rules/cpp-rules.md#layout-padding-and-alignment)
+
 ## Exceptions
 
 | Rule | Who | The code must carry |

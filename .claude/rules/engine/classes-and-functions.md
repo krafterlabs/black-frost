@@ -171,6 +171,8 @@ struct Door {};  struct Health { i32 Points = 3; };  // Good: components
 
 **Checked by:** review. **Source:** [scene design](../../../docs/design/lld/scene.md#why-not-a-class-tree), [^7]
 
+Multiple inheritance of implementations is not allowed.
+
 ### CLS-11 · MUST mark an override `override`
 
 **Why:** a changed base signature then fails to compile instead of adding a new function.
