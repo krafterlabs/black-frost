@@ -205,7 +205,10 @@ Call it after the factory has built the object.
 **Why:** the derived part does not exist yet, so the base version runs.
 
 ```cpp
-Layer::Layer() { Update(context); }    // Bad
+// Bad
+Layer::Layer() {
+    Update(context);
+}
 layer->Update(context);                // Good: after construction
 ```
 
@@ -234,8 +237,17 @@ public:
 ### CLS-14 · SHOULD return early instead of nesting
 
 ```cpp
-if (body) { if (body->IsAwake) { Step(*body); } }   // Bad
-if (!body || !body->IsAwake) { return; }            // Good
+// Bad
+if (body) {
+    if (body->IsAwake) {
+        Step(*body);
+    }
+}
+
+// Good
+if (!body || !body->IsAwake) {
+    return;
+}
 Step(*body);
 ```
 
@@ -282,11 +294,34 @@ Never `[=]` or `[&]`.
 **Why:** a blanket capture hides what the lambda can change or outlive.
 
 ```cpp
-auto reset = [&] { total = 0; };        // Bad
-auto reset = [&total] { total = 0; };   // Good
+// Bad
+auto reset = [&] {
+    total = 0;
+};
+
+// Good
+auto reset = [&total] {
+    total = 0;
+};
 ```
 
 **Checked by:** review.
+
+### CLS-18 · MUST write one statement per line and brace every `if`, `for` and `while`
+
+**Why:** a packed line hides a second action, and a missing brace lets a new line fall outside the branch.
+
+```cpp
+// Bad
+if (!body) return;
+
+// Good
+if (!body) {
+    return;
+}
+```
+
+**Checked by:** review; `.clang-format` once it exists.
 
 ## Exceptions
 

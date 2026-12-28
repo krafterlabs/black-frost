@@ -112,7 +112,10 @@ CHECK_FALSE(items.TryPush(3));
 **Why:** each kind of fault has one test that sees it.
 
 ```cpp
-bool FuzzScene(std::span<const std::byte> bytes) { return ReadScene(bytes).IsOk(); }   // names illustrative
+// names illustrative
+bool FuzzScene(std::span<const std::byte> bytes) {
+    return ReadScene(bytes).IsOk();
+}
 ```
 
 **Checked by:** review. **Source:** [tests](../../../docs/design/build/safety-and-testing.md#tests)
@@ -154,7 +157,9 @@ Double only what is slow or outside the process.
 struct FakeSlotMap {};                      // Bad
 struct FakeClock : public TimeSource {   // Good
 public:
-    Ticks Now() const override { return Value; }
+    Ticks Now() const override {
+        return Value;
+    }
     Ticks Value{};
 };
 ```

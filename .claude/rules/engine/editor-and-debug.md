@@ -59,7 +59,11 @@ commands.Post(std::make_unique<SetPosition>(persistentId, dragged));    // Good 
 
 ```cpp
 panels.DrawEditors(commands);                                  // Bad
-if constexpr (core::HAS_DEV_TOOLS) { panels.DrawEditors(commands); }   // Good
+
+// Good
+if constexpr (core::HAS_DEV_TOOLS) {
+    panels.DrawEditors(commands);
+}
 ```
 
 **Checked by:** configure test of the shipping preset (not built). **Source:** [build kinds](../../../docs/design/lld/debug.md#build-kinds)

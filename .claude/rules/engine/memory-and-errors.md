@@ -33,7 +33,9 @@ paths:
 **Why:** a path that skips the later assignment reads garbage, and the result differs between build kinds.
 
 ```cpp
-u32 count; count = entities.Size();   // Bad
+// Bad
+u32 count;
+count = entities.Size();
 const u32 count = entities.Size();    // Good
 ```
 
@@ -73,7 +75,9 @@ at->Position = spawn;
 
 // Good: change the store first, then find
 transforms.Remove(enemy);
-if (Transform* current = transforms.Find(player)) { current->Position = spawn; }
+if (Transform* current = transforms.Find(player)) {
+    current->Position = spawn;
+}
 ```
 
 **Checked by:** sanitiser run (catches freed memory, not a moved item); review. **Source:** [memory design], [^2], [^13]
@@ -95,7 +99,9 @@ public:
     EntityId Target{};
 };
 
-if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); }
+if (const Transform* at = world.Find<Transform>(turret.Target)) {
+    PointAt(*at);
+}
 ```
 
 **Checked by:** review; the id generation check at run time. **Source:** [memory design], [^14]
@@ -105,7 +111,9 @@ if (const Transform* at = world.Find<Transform>(turret.Target)) { PointAt(*at); 
 **Why:** the frame or scope ends first and the job writes into reused memory.
 
 ```cpp
-auto work = [&chunks](u32 first, u32 last) { Build(chunks.subspan(first, last - first)); };
+auto work = [&chunks](u32 first, u32 last) {
+    Build(chunks.subspan(first, last - first));
+};
 
 scheduler.ParallelFor(Pending, count, 4, work);   // Bad: a member group, locals captured, no wait
 
@@ -187,7 +195,9 @@ TextureHandle Atlas{};            // Good: the renderer owns it
 SDL_Window* window = SDL_CreateWindow(title, width, height, 0);   // Bad
 
 using Window = std::unique_ptr<SDL_Window,
-    decltype([](SDL_Window* held) { SDL_DestroyWindow(held); })>;
+    decltype([](SDL_Window* held) {
+        SDL_DestroyWindow(held);
+    }) > ;
 Window window{SDL_CreateWindow(title, width, height, 0)};         // Good
 ```
 
@@ -235,8 +245,13 @@ Mesh(Mesh&& other) noexcept;   // Good
 **Why:** its value is unspecified, so code that works today can find it empty tomorrow.
 
 ```cpp
-SetName(std::move(name)); Announce(name);    // Bad
-Announce(name); SetName(std::move(name));    // Good
+// Bad
+SetName(std::move(name));
+Announce(name);
+
+// Good
+Announce(name);
+SetName(std::move(name));
 ```
 
 **Checked by:** `bugprone-use-after-move` (installed, not wired in). **Source:** [memory design], [^9], [^17]
@@ -252,8 +267,15 @@ Announce(name); SetName(std::move(name));    // Good
 **Why:** otherwise each call copies, and a kept value copies twice.
 
 ```cpp
-void SetName(const std::string& name) { Name = name; }           // Bad: always copies
-void SetName(std::string name) { Name = std::move(name); }       // Good
+// Bad: always copies
+void SetName(const std::string& name) {
+    Name = name;
+}
+
+// Good
+void SetName(std::string name) {
+    Name = std::move(name);
+}
 ```
 
 **Checked by:** `performance-*`; review. **Source:** [memory design], [^10]

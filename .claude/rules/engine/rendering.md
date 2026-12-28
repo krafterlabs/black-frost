@@ -62,9 +62,13 @@ Poll a state or a ticket.
 **Why:** a browser cannot block.
 
 ```cpp
-while (device.State() == gpu::DeviceState::Requesting) {}             // Bad
+// Bad
+while (device.State() == gpu::DeviceState::Requesting) {
+}
 device.Poll();                                                        // Good: once a frame
-if (device.State() != gpu::DeviceState::Ready) { return; }
+if (device.State() != gpu::DeviceState::Ready) {
+    return;
+}
 ```
 
 **Checked by:** web run. **Source:** [asynchronous creation](../../../docs/design/lld/gpu.md#asynchronous-creation)
@@ -75,7 +79,11 @@ if (device.State() != gpu::DeviceState::Ready) { return; }
 
 ```cpp
 const gpu::BufferId early = device.CreateBuffer(desc);     // Bad: in the constructor
-if (device.State() == gpu::DeviceState::Ready) { Buffer = device.CreateBuffer(desc); }   // Good
+
+// Good
+if (device.State() == gpu::DeviceState::Ready) {
+    Buffer = device.CreateBuffer(desc);
+}
 ```
 
 **Checked by:** GPU validation in debug. **Source:** [gpu](../../../docs/design/lld/gpu.md#asynchronous-creation)
@@ -87,7 +95,9 @@ if (device.State() == gpu::DeviceState::Ready) { Buffer = device.CreateBuffer(de
 ```cpp
 device.WriteBuffer(device.CreateBuffer(desc), 0, bytes);     // Bad
 const gpu::BufferId buffer = device.CreateBuffer(desc);      // Good
-if (!buffer.IsValid()) { return false; }
+if (!buffer.IsValid()) {
+    return false;
+}
 ```
 
 **Checked by:** a test that fills the table. **Source:** [limits](../../../docs/design/lld/gpu.md#module-contract)

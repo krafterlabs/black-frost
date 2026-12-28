@@ -73,7 +73,10 @@ Declarations, types and constants. Bodies go in `.cpp`, except templates and fun
 **Why:** a reader includes the header to learn the contract, and a body there recompiles every user when it changes.
 
 ```cpp
-u32 Count() const { return Used; }   // Bad: in the .h
+// Bad: in the .h
+u32 Count() const {
+    return Used;
+}
 u32 Count() const;                   // Good: body in the .cpp
 ```
 

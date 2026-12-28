@@ -99,8 +99,15 @@ Use integer ticks for time and a tolerance for computed values.
 **Why:** rounding drifts, and a long session misses the moment.
 
 ```cpp
-if (elapsedSeconds == 1.0F) { Fire(); }      // Bad
-if (elapsedSteps >= 60) { Fire(); }          // Good
+// Bad
+if (elapsedSeconds == 1.0F) {
+    Fire();
+}
+
+// Good
+if (elapsedSteps >= 60) {
+    Fire();
+}
 ```
 
 **Checked by:** review; replay tests. **Source:** [architecture](../../../docs/design/architecture/03-decision-scenes-are-versioned-json-shipped.md#decision-fixed-time-steps-and-one-seeded-generator)
@@ -180,7 +187,12 @@ std::pmr::vector<Body> Bodies{&Memory};   // limit: MAX_BODIES      Good
 
 ```cpp
 (void)bodies.TryPush(body);                                  // Bad: lost in silence
-if (!bodies.TryPush(body)) { metrics.Add(LimitHit, 1); return false; }   // Good
+
+// Good
+if (!bodies.TryPush(body)) {
+    metrics.Add(LimitHit, 1);
+    return false;
+}
 ```
 
 **Checked by:** fill, add one, expect the class's result. **Source:** [at a limit](../../../docs/design/subsystems/memory-and-limits.md#at-a-limit)
@@ -236,15 +248,30 @@ void Draw(std::span<const Sprite> sprites);       // Good
 **Why:** a new value then warns at every switch that forgot it.
 
 ```cpp
-switch (state) { case DeviceState::Ready: Run(); break; default: break; }   // Bad
+// Bad
+switch (state) {
+case DeviceState::Ready:
+    Run();
+    break;
+default:
+    break;
+}
 ```
 
 ```cpp
-switch (state) {                              // Good
-    case DeviceState::Requesting: break;
-    case DeviceState::Ready: Run(); break;
-    case DeviceState::Failed: Stop(); break;
-    case DeviceState::Lost: Reload(); break;
+// Good
+switch (state) {
+case DeviceState::Requesting:
+    break;
+case DeviceState::Ready:
+    Run();
+    break;
+case DeviceState::Failed:
+    Stop();
+    break;
+case DeviceState::Lost:
+    Reload();
+    break;
 }
 ```
 

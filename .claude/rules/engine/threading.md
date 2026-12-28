@@ -32,8 +32,15 @@ paths:
 **Why:** none of them is safe to share, and the web APIs exist only there.
 
 ```cpp
-auto work = [&world](u32, u32) { world.Create(); };                 // Bad
-auto work = [&out](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };   // Good
+// Bad
+auto work = [&world](u32, u32) {
+    world.Create();
+};
+
+// Good
+auto work = [&out](u32 first, u32 last) {
+    Fill(out.subspan(first, last - first));
+};
 ```
 
 **Checked by:** thread sanitiser (once workers exist); review. **Source:** [HLD threading](../../../docs/design/architecture/hld.md#threading)
@@ -58,7 +65,11 @@ An owner of background work cancels and waits in its destructor. `Cancel` is not
 **Why:** a group destroyed with work pending stops the program.
 
 ```cpp
-void Run(jobs::Scheduler& scheduler) { jobs::Group group; scheduler.ParallelFor(group, 8, 1, Pending); }  // Bad
+// Bad
+void Run(jobs::Scheduler& scheduler) {
+    jobs::Group group;
+    scheduler.ParallelFor(group, 8, 1, Pending);
+}
 ```
 
 ```cpp
@@ -76,9 +87,14 @@ Hand the job memory it owns or a span allocated before it started.
 **Why:** the arena is single-threaded and resets at the end of the frame.
 
 ```cpp
-auto work = [&frameArena](u32 first, u32 last) { frameArena.Array<u32>(last - first); };   // Bad
+// Bad
+auto work = [&frameArena](u32 first, u32 last) {
+    frameArena.Array<u32>(last - first);
+};
 std::span<u32> out = frameArena.Array<u32>(count);                              // Good: before the job
-auto work = [&out](u32 first, u32 last) { Fill(out.subspan(first, last - first)); };
+auto work = [&out](u32 first, u32 last) {
+    Fill(out.subspan(first, last - first));
+};
 ```
 
 **Checked by:** thread sanitiser; review. **Source:** [jobs](../../../docs/design/lld/jobs.md#running-jobs)
@@ -110,7 +126,10 @@ u32 hits = 0;  /* per chunk, summed after Wait */   // Good
 **Why:** a manual unlock is skipped by an early return.
 
 ```cpp
-mutex.lock(); queue.push_back(item); mutex.unlock();    // Bad
+// Bad
+mutex.lock();
+queue.push_back(item);
+mutex.unlock();
 const std::scoped_lock guard{mutex};                    // Good
 queue.push_back(item);
 ```
@@ -124,8 +143,17 @@ Copy what you need, unlock, then call.
 **Why:** the callee may take the same lock, and the program stops moving.
 
 ```cpp
-{ const std::scoped_lock guard{mutex}; callback(item); }        // Bad
-{ const std::scoped_lock guard{mutex}; item = pending; }        // Good
+// Bad
+{
+    const std::scoped_lock guard{mutex};
+    callback(item);
+}
+
+// Good
+{
+    const std::scoped_lock guard{mutex};
+    item = pending;
+}
 callback(item);
 ```
 

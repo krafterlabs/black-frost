@@ -72,7 +72,9 @@ ENGINE_LOG_INFO(Scene, "loaded level={}", name);   // Good
 **Why:** logging and also returning it prints one fault several times up the chain.
 
 ```cpp
-ENGINE_LOG_ERROR(Assets, "read failed"); return error;     // Bad: the caller logs again
+// Bad: the caller logs again
+ENGINE_LOG_ERROR(Assets, "read failed");
+return error;
 return error;                                              // Good: the handler logs
 ```
 
@@ -98,7 +100,10 @@ Count, then log once.
 **Why:** thousands of lines push everything useful out of the 4,096-line ring.
 
 ```cpp
-for (const Body& body : bodies) { ENGINE_LOG_DEBUG(Physics, "step"); }   // Bad
+// Bad
+for (const Body& body : bodies) {
+    ENGINE_LOG_DEBUG(Physics, "step");
+}
 ENGINE_LOG_DEBUG(Physics, "stepped bodies={}", bodies.size());           // Good
 ```
 
