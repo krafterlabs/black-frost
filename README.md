@@ -2,7 +2,7 @@
 
 Our own C++20 game engine: web and macOS first, a small 2.5D game first. Private.
 
-**Status:** designed, mostly not built. This repository holds documentation only; no engine code yet. The old web trial's source is kept in [history](docs/design/history).
+**Status:** designed, mostly not built. This repository holds documentation only; no code yet.
 
 | Read | For |
 |---|---|
@@ -25,7 +25,7 @@ C++20, CMake with a Python front script, WebGPU behind one GPU boundary (Dawn on
 .cursor/        the same rules for Cursor
 docs/
   adr/          decision records
-  design/       architecture, module designs, build plan, research, history (with the old trial's source), assets
+  design/       architecture, module designs, build plan, research, history, assets
   architecture.md
   TODO.md
 ```
