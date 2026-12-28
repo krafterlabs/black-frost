@@ -1,3 +1,9 @@
+---
+title: "ADR 0012: Dependency table as code"
+description: "Cmake/moduleRules.cmake lists what each module may use."
+updatedAt: 2026-12-28
+---
+
 # ADR 0012: Dependency table as code
 
 - **Status:** Accepted

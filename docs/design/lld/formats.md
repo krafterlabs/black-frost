@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "formats: cooked files, packs and data views"
+description: "Low-level design of formats: cooked files, packs and data views."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

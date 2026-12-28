@@ -1,3 +1,9 @@
+---
+title: "ADR 0004: Games are separate projects"
+description: "The engine keeps only samples/minimal."
+updatedAt: 2026-12-28
+---
+
 # ADR 0004: Games are separate projects
 
 - **Status:** Accepted

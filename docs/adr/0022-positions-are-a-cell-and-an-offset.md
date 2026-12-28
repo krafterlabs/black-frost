@@ -1,3 +1,9 @@
+---
+title: "ADR 0022: Positions are a cell and an offset"
+description: "The simulation and renderer use 32-bit offsets from an origin. Scene files may add a whole-number cell, which is zero at first."
+updatedAt: 2026-12-28
+---
+
 # ADR 0022: Positions are a cell and an offset
 
 - **Status:** Accepted

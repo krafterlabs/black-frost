@@ -1,3 +1,9 @@
+---
+title: "ADR 0025: Everything has a maximum"
+description: "Named constants, a stated behaviour at each, a test for each."
+updatedAt: 2026-12-28
+---
+
 # ADR 0025: Everything has a maximum
 
 - **Status:** Accepted

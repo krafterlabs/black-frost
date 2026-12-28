@@ -1,3 +1,9 @@
+---
+title: "ADR 0019: No encryption or DRM"
+description: "Integrity checks only."
+updatedAt: 2026-12-28
+---
+
 # ADR 0019: No encryption or DRM
 
 - **Status:** Accepted

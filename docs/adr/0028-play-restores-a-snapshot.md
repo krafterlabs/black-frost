@@ -1,3 +1,9 @@
+---
+title: "ADR 0028: Play restores a snapshot"
+description: "Stop reloads the scene captured at Play."
+updatedAt: 2026-12-28
+---
+
 # ADR 0028: Play restores a snapshot
 
 - **Status:** Accepted

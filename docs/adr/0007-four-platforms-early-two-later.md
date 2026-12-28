@@ -1,3 +1,9 @@
+---
+title: "ADR 0007: Four platforms early, two later"
+description: "Web, macOS, Windows and Linux must build and run. Android and iOS come later."
+updatedAt: 2026-12-28
+---
+
 # ADR 0007: Four platforms early, two later
 
 - **Status:** Accepted

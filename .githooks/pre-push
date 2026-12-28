@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stops pushes to master and runs the repository checks. Enable: git config core.hooksPath .githooks
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = refs/heads/master ]; then
+    echo "Do not push to master. Open a pull request." >&2
+    exit 1
+  fi
+done
+cd "$(git rev-parse --show-toplevel)" && exec python3 .github/scripts/check.py

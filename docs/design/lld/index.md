@@ -1,8 +1,11 @@
 ---
-date: 2026-12-27
+title: "Module designs"
+description: "Index of the module designs pages."
+updatedAt: 2026-12-27
 tags: [type/index, topic/game-engine, topic/architecture]
 status: active
 ---
+
 # Module designs
 
 > **Context**: One low-level design per engine module, and what is covered. Up: [Blackfrost](../index.md). Shape of the whole: [high-level design](../architecture/hld.md).

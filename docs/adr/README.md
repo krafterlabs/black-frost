@@ -1,3 +1,9 @@
+---
+title: "Decision records"
+description: "Index of the decision records pages."
+updatedAt: 2026-12-28
+---
+
 # Decision records
 
 Each record links to its full text in the design notes. Open choices are listed in [decisions](../design/decisions.md).

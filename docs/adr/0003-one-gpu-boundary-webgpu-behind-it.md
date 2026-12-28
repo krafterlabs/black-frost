@@ -1,3 +1,9 @@
+---
+title: "ADR 0003: One GPU boundary, WebGPU behind it"
+description: "Only the gpu module includes WebGPU. An ordered pass list and registered paths sit above it."
+updatedAt: 2026-12-28
+---
+
 # ADR 0003: One GPU boundary, WebGPU behind it
 
 - **Status:** Accepted

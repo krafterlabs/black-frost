@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Folder and File Layout"
+description: "Every folder of the engine and a game, what it holds and what it may depend on."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "The Web Trial"
+description: "What the first web build does, what it measured, what its traces record, what is weak and where the code snapshot is (engine code snapshot)."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/performance]
 status: active
 ---

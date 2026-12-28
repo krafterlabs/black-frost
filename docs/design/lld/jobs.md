@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "jobs: work on other threads, or inline"
+description: "Low-level design of jobs: work on other threads, or inline."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

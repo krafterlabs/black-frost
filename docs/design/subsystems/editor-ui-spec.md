@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Editor UI Spec"
+description: "How the first editor looks and behaves: panels, resizing, colours, sizes, controls and what to check. Behaviour of play, undo and commands is in Editor Design. Final design, approved on 2026-12-27; nothing is built."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

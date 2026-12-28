@@ -1,3 +1,9 @@
+---
+title: "ADR 0013: Renderer knows data, not assets"
+description: "Renderer no longer depends on assets. bindings/assetUpload listens for loaded assets and calls CreateMesh and CreateTexture."
+updatedAt: 2026-12-28
+---
+
 # ADR 0013: Renderer knows data, not assets
 
 - **Status:** Accepted

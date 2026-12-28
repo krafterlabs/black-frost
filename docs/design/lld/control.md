@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "control: commands, queries and undo"
+description: "Low-level design of control: commands, queries and undo."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

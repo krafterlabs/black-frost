@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Coverage"
+description: "Every topic an engine design must settle, where this one settles it, and the choices you still have to make."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 ---

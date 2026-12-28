@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Memory and Limits"
+description: "Variables and memory (initialise, copy, move, own, point), containers and limits, and what happens at each maximum."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

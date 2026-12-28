@@ -1,3 +1,9 @@
+---
+title: "ADR 0001: Three layers, one target per module"
+description: "Foundation, systems and framework, with a dependency table."
+updatedAt: 2026-12-28
+---
+
 # ADR 0001: Three layers, one target per module
 
 - **Status:** Accepted

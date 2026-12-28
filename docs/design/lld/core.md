@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "core: types, errors, ids, memory, containers, diagnostics"
+description: "Low-level design of core: types, errors, ids, memory, containers, diagnostics."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

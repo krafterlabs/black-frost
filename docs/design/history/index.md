@@ -1,7 +1,10 @@
 ---
-date: 2026-12-27
+title: "history"
+description: "Index of the history pages."
+updatedAt: 2026-12-27
 tags: [type/index]
 ---
+
 <!-- generated: do not edit -->
 
 # history

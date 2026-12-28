@@ -1,3 +1,9 @@
+---
+title: "ADR 0029: PascalCase names, no prefixes"
+description: "Types, concepts, enum values, template parameters, functions and all class and struct members are PascalCase; locals and parameters camelCase; constants UPPER_CASE; macros ENGINE_ upper case. No m_, s_ or k prefix and no trailing underscore. Booleans are questions. The naming rule has the forms."
+updatedAt: 2026-12-28
+---
+
 # ADR 0029: PascalCase names, no prefixes
 
 - **Status:** Accepted

@@ -1,8 +1,11 @@
 ---
-date: 2026-12-27
+title: "Blackfrost: high-level design"
+description: "The whole engine: goals, shape, flows, platforms, decisions, risks."
+updatedAt: 2026-12-27
 tags: [type/hld, topic/game-engine, topic/architecture]
 status: active
 ---
+
 # Blackfrost: high-level design
 
 > **Context**: The whole engine: goals, shape, flows, platforms, decisions, risks. Up: [Blackfrost](../overview.md). Folders: [layout](layout.md); modules: [module designs](../lld/index.md); installation: [setup](../setup.md).

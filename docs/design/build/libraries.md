@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Dawn, SDL3 and shader tools: design"
+description: "How the engine pins and consumes Dawn (the WebGPU library), SDL3 and the shader tools glslang and naga."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

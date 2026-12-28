@@ -1,3 +1,9 @@
+---
+title: "ADR 0027: Editor runs the game in its process"
+description: "One process links engine, game and editor."
+updatedAt: 2026-12-28
+---
+
 # ADR 0027: Editor runs the game in its process
 
 - **Status:** Accepted

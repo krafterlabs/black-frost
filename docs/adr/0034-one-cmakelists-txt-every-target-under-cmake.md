@@ -1,3 +1,9 @@
+---
+title: "ADR 0034: One CMakeLists.txt, every target under cmake/"
+description: "Decision record 0034: One CMakeLists.txt, every target under cmake/."
+updatedAt: 2026-12-28
+---
+
 # ADR 0034: One CMakeLists.txt, every target under cmake/
 
 - **Status:** Accepted

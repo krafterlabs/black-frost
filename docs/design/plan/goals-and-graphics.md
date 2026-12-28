@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Goals and Graphics Quality: design"
+description: "How the six goals of the engine are measured, and how the first 2.5D game gets its picture quality: textures, 2D lighting, anti-aliasing, effects and quality tiers."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/performance]
 status: active
 ---

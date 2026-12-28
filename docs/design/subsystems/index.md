@@ -1,7 +1,10 @@
 ---
-date: 2026-12-27
+title: "subsystems"
+description: "Index of the subsystems pages."
+updatedAt: 2026-12-27
 tags: [type/index]
 ---
+
 <!-- generated: do not edit -->
 
 # subsystems

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "debug: the on-screen overlay"
+description: "Low-level design of debug: the on-screen overlay."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

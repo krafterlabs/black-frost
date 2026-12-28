@@ -1,3 +1,9 @@
+---
+title: "ADR 0035: The engine is named Blackfrost"
+description: "The engine is Blackfrost. Its emblem is three faceted ice spikes inside a bevelled black-ice hexagon, with BLACKFROST over a spaced ENGINE in Archivo, wide and extra bold."
+updatedAt: 2026-12-28
+---
+
 # ADR 0035: The engine is named Blackfrost
 
 - **Status:** Accepted

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Architecture: Assets and content tools"
+description: "Part 2 of 3 of the detail behind the high-level design."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 part_of: ../architecture.md

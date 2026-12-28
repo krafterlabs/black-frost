@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Components and Classes"
+description: "Every part of the engine, why it is needed and when it is built, and the main classes and how they connect."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

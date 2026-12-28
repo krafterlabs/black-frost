@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Blackfrost"
+description: "Start here: what Blackfrost is, where it stands and which note holds what."
+updatedAt: 2026-12-27
 tags: [type/implementation, topic/game-engine, topic/architecture]
 status: active
 ---

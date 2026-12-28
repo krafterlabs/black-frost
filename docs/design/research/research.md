@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Research and Verification"
+description: "What studios use, what multiplayer would need, and which unproven points of the design were checked against sources."
+updatedAt: 2026-12-27
 tags: [type/research, topic/game-engine, topic/architecture]
 status: active
 ---

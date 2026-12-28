@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Editor Design"
+description: "The editor's screens, library and theme, panels, play mode, camera, materials, undo and link to the engine."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

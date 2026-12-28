@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "project: the game manifest"
+description: "Low-level design of project: the game manifest."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

@@ -1,3 +1,9 @@
+---
+title: "ADR 0018: Own pack container, standard codecs"
+description: "A small pack and blob format of ours around KTX2, meshoptimizer, zstd and Ogg."
+updatedAt: 2026-12-28
+---
+
 # ADR 0018: Own pack container, standard codecs
 
 - **Status:** Accepted

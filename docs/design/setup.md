@@ -1,8 +1,11 @@
 ---
-date: 2026-12-27
+title: "Setup: from a fresh Mac to a building project"
+description: "Every step, in order, with what was checked."
+updatedAt: 2026-12-27
 tags: [type/reference, topic/game-engine, topic/architecture]
 status: active
 ---
+
 # Setup: from a fresh Mac to a building project
 
 > **Context**: Every step, in order, with what was checked. Up: [Blackfrost](index.md).

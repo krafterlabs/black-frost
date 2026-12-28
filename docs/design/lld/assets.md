@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "assets: load, share and release data"
+description: "Low-level design of assets: load, share and release data."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

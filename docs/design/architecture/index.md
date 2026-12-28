@@ -1,7 +1,10 @@
 ---
-date: 2026-12-27
+title: "architecture"
+description: "Index of the architecture pages."
+updatedAt: 2026-12-27
 tags: [type/index]
 ---
+
 <!-- generated: do not edit -->
 
 # architecture

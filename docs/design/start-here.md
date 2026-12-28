@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Start Here to Build"
+description: "The one page to read before writing the first line of the engine."
+updatedAt: 2026-12-27
 tags: [type/overview, topic/game-engine, topic/architecture]
 status: active
 ---

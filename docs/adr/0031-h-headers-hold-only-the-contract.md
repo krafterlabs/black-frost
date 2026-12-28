@@ -1,3 +1,9 @@
+---
+title: "ADR 0031: .h headers hold only the contract"
+description: "Headers are .h. A header holds declarations, types and constants; bodies are in .cpp, except templates and functions that must be constexpr."
+updatedAt: 2026-12-28
+---
+
 # ADR 0031: `.h` headers hold only the contract
 
 - **Status:** Accepted

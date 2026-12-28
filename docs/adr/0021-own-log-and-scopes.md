@@ -1,3 +1,9 @@
+---
+title: "ADR 0021: Own log and scopes"
+description: "A few hundred lines in core/diagnostics."
+updatedAt: 2026-12-28
+---
+
 # ADR 0021: Own log and scopes
 
 - **Status:** Accepted

@@ -1,5 +1,7 @@
 ---
-date: 2026-12-27
+title: "Safety, Testing and Checks"
+description: "How mistakes and leaks are caught at compile and run time, what is tested, and what each rule of engine.py check fails on (check rules)."
+updatedAt: 2026-12-27
 tags: [type/lld, topic/game-engine, topic/architecture]
 status: active
 ---

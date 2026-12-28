@@ -1,3 +1,9 @@
+---
+title: "ADR 0014: Paths swap at run time, renderers at link time"
+description: "Register paths by hand in api/; choose the renderer in CMake."
+updatedAt: 2026-12-28
+---
+
 # ADR 0014: Paths swap at run time, renderers at link time
 
 - **Status:** Accepted
