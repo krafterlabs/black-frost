@@ -52,7 +52,7 @@ runtime::Run           read settings, open the window and renderer
 
 ### Settings
 
-[`config/engine.ini`](../../../config/engine.ini) holds every setting and `config/user.ini` overrides it. A missing or unreadable value gives the default, without a log line ([decision 118](core.md#decision-settings-are-read-with-inihs-inireader)). The title comes from the game.
+[`config/engine.ini`](../../../config/engine.ini) holds every setting and `config/user.ini` overrides it. A missing or unreadable value gives the default, without a log line ([decision 118](core.md#decision-settings-are-read-with-inihs-inireader)). A key in `user.ini` that `engine.ini` does not have, such as one that moved, is logged as unknown. The title comes from the game.
 
 | Setting | Meaning |
 |---|---|
@@ -62,7 +62,7 @@ runtime::Run           read settings, open the window and renderer
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
-| `[log] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
+| `[logLevels] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
 
 ### Library messages
 
@@ -353,20 +353,19 @@ Code: `source/engine/application/src/input/`, from `platform` events. Step 8.
 
 Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It plays one short sound ([decision](#decision-the-splash-is-crisp-and-has-a-sound)).
 
-![Blackfrost splash](../assets/blackfrost-splash.svg)
+In a game it plays once, for 5 s, on a `#03060b` background, before the first game frame. [blackfrost-splash.svg](../assets/blackfrost-splash.svg) is the source of the emblem layers; its own motion is older than this timeline.
 
-The file above loops every 6 s with a second of black, for preview. In a game it plays once, for 5 s, on a `#03060b` background, before the first game frame:
-
-| Time | What happens | Drawn with |
+| Time | What happens | Sound |
 |---|---|---|
-| 0.0 to 0.8 s | the face appears; the six rim pieces slide in clockwise, turning slightly, and slow as they land | position, rotation, opacity |
-| 1.0 to 1.4 s | the closed hexagon snaps: a short dip in size and the glow flashes | size, opacity |
-| 1.1 to 1.7 s | the side spikes shoot up, then the taller centre spike | size |
-| 1.6 to 2.6 s | the name, then `ENGINE`, rise a few pixels into place | position, opacity |
-| 2.3 to 3.1 s | a light sweeps across the emblem, as 12 pre-drawn frames | 12 images |
-| 0.0 to 3.2 s | the sound: a low swell, then a chime at 1.05 s, as the hexagon snaps | made in code |
-| 2.7 to 4.4 s | the logo holds and drifts slightly closer | size |
-| 4.4 to 5.0 s | it fades to black and hands over to the game | opacity |
+| 0.0 to 1.2 s | at the screen centre, the six rim pieces fly in from near the viewer, turning, with a trail; the face comes forward | a low swell and a tick as each piece lands |
+| 1.2 s | the hexagon locks: a dip in size, a flash of light and a ring that opens outward | a low hit |
+| 1.35 to 1.9 s | the side spikes, then the centre spike, rise with a small overshoot | a rising tone |
+| 1.9 s | the centre spike lands with a second flash | the chime |
+| 2.0 to 2.7 s | the emblem moves up and shrinks into its final place | the chime rings |
+| 2.3 to 3.3 s | the name rises from behind its baseline, then `ENGINE` closes into place | a soft note |
+| 3.0 to 3.8 s | a light sweeps across the emblem, cross-faded between 12 frames | a high shimmer |
+| 2.7 to 4.4 s | the logo holds and drifts closer; the glow and ice motes keep moving | |
+| 4.4 to 5.0 s | the view pushes through the logo and the background clears onto the game | a low swell that fades out |
 
 #### Built today
 
@@ -376,7 +375,7 @@ The sound is computed at start-up and played on the first splash frame, at `[aud
 
 The 24 PNG files in `docs/design/assets/splash/` are written into a header of the runtime library by `cmake/scripts/embedImages.cmake`, and the renderer decodes them (`AddImage`, `DrawImage`). No asset pack holds them. Their textures stay in memory after the splash ends.
 
-Seen only as still frames from a hidden window on a Mac. Not watched running, and not tried on the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
+Watched only as a capture of the Linux build in a virtual display. Not watched on a Mac or the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
 
 #### It cannot be removed
 
@@ -532,6 +531,13 @@ Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-
 - **Why:** you found the splash low quality and silent on 2026-12-30. Rejected: drawing shapes in the renderer, which needs new engine calls and retypes the lettering; a sound file, which would be a new asset.
 - **How:** the layers are rendered from `blackfrost-splash.svg`; the name is the earlier image enlarged with hardened edges. `AddImage` builds mipmaps, which the web build may skip for the name.
 - **Impact:** the splash textures use about 50 MB of video memory until the game ends. Above 2560 px wide the images are enlarged.
+
+## Decision: the splash assembles in depth and hands over to the game
+
+- **What:** the timeline [above](#splash-screen-and-version-stamp), still 5 s, with its beats in `splashTimeline.h` shared by picture and sound. It replaces the motion and the fade to black, not the images of the [decision before](#decision-the-splash-is-crisp-and-has-a-sound).
+- **Why:** you found on 2026-12-30 that the animation had not improved. Rejected: a longer splash, which delays the game; new renderer effects; a video file.
+- **How:** only position, size, turn, opacity and cropping of the existing images.
+- **Impact:** the game's first view shows through during the last 0.4 s, so a game sets its camera in `OnStart`.
 
 ## Decision: one update each drawn frame
 

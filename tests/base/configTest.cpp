@@ -25,15 +25,15 @@ namespace
 
     TEST_CASE("LoadEngineSettingsUserFileOverridesEngineFile")
     {
-        Write("configTest/override/engine.ini", "[log]\nbase = warn\ngame = info\nfile =\n");
-        Write("configTest/override/user.ini", "[log]\ngame = trace\n");
+        Write("configTest/override/engine.ini", "[log]\nfile =\n[logLevels]\nbase = warn\ngame = info\n");
+        Write("configTest/override/user.ini", "[logLevels]\ngame = trace\n");
         bfrost::Config settings;
 
         const bool isLoaded = bfrost::LoadEngineSettings(settings, "configTest/override");
 
         CHECK_MESSAGE((isLoaded), "engine settings load");
-        CHECK_MESSAGE((settings.Find("log", "base") == "warn"), "value from engine.ini");
-        CHECK_MESSAGE((settings.Find("log", "game") == "trace"), "user.ini overrides engine.ini");
+        CHECK_MESSAGE((settings.Find("logLevels", "base") == "warn"), "value from engine.ini");
+        CHECK_MESSAGE((settings.Find("logLevels", "game") == "trace"), "user.ini overrides engine.ini");
     }
 
     TEST_CASE("LoadAnIndentedLineIsItsOwnKey")
@@ -51,7 +51,7 @@ namespace
     TEST_CASE("ApplyLogSettingsLevelInFileSetsChannelLevel")
     {
         bfrost::Config settings;
-        settings.LoadText("[log]\nbase = warn\ngame = trace\n");
+        settings.LoadText("[logLevels]\nbase = warn\ngame = trace\n");
 
         bfrost::ApplyLogSettings(settings);
 
@@ -120,7 +120,8 @@ namespace
     {
         std::filesystem::remove_all("configTest/rotate");
         bfrost::Config settings;
-        settings.LoadText("[log]\nfile = configTest/rotate/game.log\nfileMegabytes = 1\nfileCount = 1\ngame = warn\n");
+        settings.LoadText(
+            "[log]\nfile = configTest/rotate/game.log\nfileMegabytes = 1\nfileCount = 1\n[logLevels]\ngame = warn\n");
         const std::string message(600'000, 'x');
 
         bfrost::ApplyLogSettings(settings);
@@ -135,7 +136,8 @@ namespace
         std::filesystem::remove_all("configTest/blocked");
         std::filesystem::create_directories("configTest/blocked/game.1.log/held");
         bfrost::Config settings;
-        settings.LoadText("[log]\nfile = configTest/blocked/game.log\nfileMegabytes = 1\nfileCount = 1\ngame = warn\n");
+        settings.LoadText(
+            "[log]\nfile = configTest/blocked/game.log\nfileMegabytes = 1\nfileCount = 1\n[logLevels]\ngame = warn\n");
         const std::string message(600'000, 'x');
         bfrost::ApplyLogSettings(settings);
         BFROST_LOG_WARN(Game, "{}", message);
@@ -149,7 +151,7 @@ namespace
     TEST_CASE("ApplyLogSettingsEveryChannelNameSetsItsChannel")
     {
         bfrost::Config settings;
-        std::string text = "[log]\n";
+        std::string text = "[logLevels]\n";
         for (const std::string_view name : bfrost::CHANNEL_NAMES)
         {
             text += std::string(name) + " = critical\n";
@@ -224,7 +226,7 @@ namespace
         bfrost::Log& log = bfrost::Log::Instance();
         log.SetLevel(bfrost::Channel::Game, bfrost::LogLevel::Warn);
         bfrost::Config settings;
-        settings.LoadText("[log]\ngame = loud\n");
+        settings.LoadText("[logLevels]\ngame = loud\n");
 
         bfrost::ApplyLogSettings(settings);
 
@@ -294,5 +296,39 @@ namespace
 
         CHECK_FALSE(isLoaded);
         CHECK(Read("configTest/warned/warnings.log").find("missing or have a bad line") != std::string::npos);
+    }
+
+    TEST_CASE("LoadEngineSettingsMovedKeyInUserFileIsLogged")
+    {
+        std::filesystem::remove_all("configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged");
+        REQUIRE(
+            bfrost::Log::Instance().OpenFile("configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged/warnings.log"));
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Base, bfrost::LogLevel::Warn);
+        Write("configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged/engine.ini", "[logLevels]\ngame = info\n");
+        Write("configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged/user.ini", "[log]\ngame = trace\n");
+        bfrost::Config settings;
+
+        bfrost::LoadEngineSettings(settings, "configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged");
+
+        const std::string warnings = Read("configTest/LoadEngineSettingsMovedKeyInUserFileIsLogged/warnings.log");
+        CHECK(warnings.find("unknown user setting key=log.game") != std::string::npos);
+    }
+
+    TEST_CASE("LoadEngineSettingsUnknownKeyInUserFileIsLogged")
+    {
+        std::filesystem::remove_all("configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged");
+        REQUIRE(
+            bfrost::Log::Instance().OpenFile("configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged/warnings.log"));
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Base, bfrost::LogLevel::Warn);
+        Write("configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged/engine.ini", "[window]\nwidth = 800\n");
+        Write("configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged/user.ini",
+              "[window]\nWidth = 640\ndepth = 2\n");
+        bfrost::Config settings;
+
+        bfrost::LoadEngineSettings(settings, "configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged");
+
+        const std::string warnings = Read("configTest/LoadEngineSettingsUnknownKeyInUserFileIsLogged/warnings.log");
+        CHECK(warnings.find("unknown user setting key=window.depth") != std::string::npos);
+        CHECK(warnings.find("window.width") == std::string::npos);
     }
 }  // namespace

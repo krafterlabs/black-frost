@@ -29,6 +29,7 @@ namespace bfrost
         u32 ReadU32(std::string_view section, std::string_view key, u32 fallback) const;
         f32 ReadF32(std::string_view section, std::string_view key, f32 fallback) const;
         bool ReadBool(std::string_view section, std::string_view key, bool fallback) const;
+        std::vector<std::string> KeysOnlyInTheLastFile() const;
 
     private:
         bool Keep(std::unique_ptr<INIReader> file);

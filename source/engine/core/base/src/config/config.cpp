@@ -2,7 +2,9 @@
 
 #include <cpp/INIReader.h>
 
+#include <algorithm>
 #include <cmath>
+#include <format>
 #include <limits>
 #include <ranges>
 #include <utility>
@@ -62,6 +64,30 @@ namespace bfrost
     {
         const INIReader* file = FileWith(section, key);
         return file == nullptr ? fallback : file->GetBoolean(std::string(section), std::string(key), fallback);
+    }
+
+    std::vector<std::string> Config::KeysOnlyInTheLastFile() const
+    {
+        std::vector<std::string> only;
+        if (Files.empty())
+        {
+            return only;
+        }
+
+        const INIReader& last = *Files.back();
+        for (const std::string& section : last.Sections())
+        {
+            for (const std::string& key : last.Keys(section))
+            {
+                if (std::ranges::none_of(Files | std::views::take(Files.size() - 1),
+                                         [&](const auto& file) { return file->HasValue(section, key); }))
+                {
+                    only.push_back(std::format("{}.{}", section, key));
+                }
+            }
+        }
+
+        return only;
     }
 
     bool Config::Keep(std::unique_ptr<INIReader> file)

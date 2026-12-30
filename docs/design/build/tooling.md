@@ -122,7 +122,7 @@ Open items are in [TODO](../../TODO.md).
 To change a setting in [engine.ini](../../../config/engine.ini) for yourself, put it in `config/user.ini`, which Git ignores:
 
 ```ini
-[log]
+[logLevels]
 game = trace
 ```
 

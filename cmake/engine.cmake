@@ -48,7 +48,8 @@ file(GLOB BFROST_SPLASH_ART CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/docs/design/
 add_library(bfrost_runtime STATIC
     ${PROJECT_SOURCE_DIR}/source/runtime/src/run.cpp
     ${PROJECT_SOURCE_DIR}/source/runtime/src/runSettings.cpp
-    ${PROJECT_SOURCE_DIR}/source/runtime/src/splash.cpp)
+    ${PROJECT_SOURCE_DIR}/source/runtime/src/splash.cpp
+    ${PROJECT_SOURCE_DIR}/source/runtime/src/splashSound.cpp)
 add_library(bfrost::runtime ALIAS bfrost_runtime)
 target_sources(bfrost_runtime PUBLIC
     FILE_SET HEADERS

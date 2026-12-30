@@ -165,7 +165,7 @@ BFROST_LOG_WARN(Assets, "missing texture id={} scene={}", id, sceneName);
 | error | something failed | kept |
 | critical | the game cannot go on; the call only logs | kept, shown to the player |
 
-- Settings: `LoadEngineSettings` reads `engine.ini`, then `user.ini`, and returns false with a warning when `engine.ini` is missing or has a bad line. `ApplyLogSettings` sets channel levels and opens the log file. It refuses a file path that is absolute or has a `..` part. `FileRotation` holds the size of one log file in megabytes (5) and the number of old files kept (3).
+- Settings: `LoadEngineSettings` reads `engine.ini`, then `user.ini`, and returns false with a warning when `engine.ini` is missing or has a bad line. It logs each `user.ini` key that `engine.ini` does not have. `ApplyLogSettings` sets channel levels from `[logLevels]` and opens the log file. It refuses a file path that is absolute or has a `..` part. `FileRotation` holds the size of one log file in megabytes (5) and the number of old files kept (3).
 - Built today: the five levels, the `engine`, `base` and `game` channels, a console sink with colour at a terminal (`NO_COLOR` turns it off), a rotating file after `OpenFile`, and a 1,024-byte line. The rest of this list is designed.
 - Each message has a module channel, and `log.assets trace` raises one channel while running.
 - A channel nobody has set shows `trace` in a debug build and `info` in release and dist (`DEFAULT_LOG_LEVEL`).

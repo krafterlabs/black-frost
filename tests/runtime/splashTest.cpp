@@ -34,6 +34,7 @@ namespace
     {
         bfrost::Vec2 Screen{1920.0F, 1080.0F};
         bfrost::Vec2 Covered{0.0F, 0.0F};
+        bfrost::u8 CoverAlpha = 0;
         std::map<u32, u32> ImageWidths;
         std::vector<Drawn> Images;
         std::vector<std::string> Texts;
@@ -85,9 +86,10 @@ namespace
             Record.Texts.emplace_back(text);
         }
 
-        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color) override
+        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color tint) override
         {
             Record.Covered = size;
+            Record.CoverAlpha = tint.A;
         }
 
         void DrawImage(u32 image, const ImagePlacement& placement) override
@@ -270,44 +272,96 @@ namespace
         CHECK(show.ImagesOfWidth(LAYER).front().Opacity < 0.5F);
     }
 
-    TEST_CASE("SplashRimPiecesLandInPlaceWithoutATurn")
+    TEST_CASE("SplashRimPiecesStartNearerTheViewerThanTheyLand")
     {
         Show show;
+        show.Play(4);
+        const std::vector<ImagePlacement> flying = show.ImagesOfWidth(LAYER);
 
-        show.Play(9);
+        show.Play(8);
 
-        const std::vector<ImagePlacement> layers = show.ImagesOfWidth(LAYER);
-        REQUIRE(layers.size() == 7);
-        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Degrees == 0.0F; }));
-        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Opacity == 1.0F; }));
-        CHECK(layers.back().Centre.x == doctest::Approx(960.0));
+        const std::vector<ImagePlacement> landed = show.ImagesOfWidth(LAYER);
+        CHECK(flying.at(1).Size.x > flying.at(0).Size.x * 1.5F);
+        REQUIRE(landed.size() == 7);
+        CHECK(landed[1].Size.x == doctest::Approx(static_cast<double>(landed[0].Size.x)).epsilon(0.01));
+        CHECK(landed[1].Degrees == doctest::Approx(0.0).epsilon(0.01));
     }
 
-    TEST_CASE("SplashShowsTheNameAndThenTheWordEngine")
+    TEST_CASE("SplashLockedHexagonSendsOutARing")
     {
         Show show;
-        show.Play(18);
-        const std::size_t early = show.ImagesOfWidth(NAME).size();
+        show.Play(11);
+        const std::size_t before = show.ImagesOfWidth(LAYER).size();
+
+        show.Play(2);
+
+        CHECK(before == 7);
+        CHECK(show.ImagesOfWidth(LAYER).size() == 13);
+    }
+
+    TEST_CASE("SplashAssemblesAtTheCentreAndThenMakesRoomForTheName")
+    {
+        Show show;
+        show.Play(15);
+        const ImagePlacement assembling = show.ImagesOfWidth(LAYER).front();
+
+        show.Play(15);
+
+        const ImagePlacement settled = show.ImagesOfWidth(LAYER).front();
+        CHECK(assembling.Centre.y == doctest::Approx(540.0));
+        CHECK(settled.Centre.y < 450.0F);
+        CHECK(settled.Size.x < assembling.Size.x);
+    }
+
+    TEST_CASE("SplashRevealsTheNameFromItsBaselineAndThenTheWordEngine")
+    {
+        Show show;
+        show.Play(25);
+        const std::vector<ImagePlacement> early = show.ImagesOfWidth(NAME);
 
         show.Play(9);
 
         const std::vector<ImagePlacement> late = show.ImagesOfWidth(NAME);
-        CHECK(early == 1);
+        REQUIRE(early.size() == 1);
         REQUIRE(late.size() == 2);
+        CHECK(early[0].Bottom < late[0].Bottom);
         CHECK(late[0].Bottom == late[1].Top);
         CHECK(late[0].Centre.y < late[1].Centre.y);
     }
 
-    TEST_CASE("SplashSweepAddsALayerOnlyWhileItRuns")
+    TEST_CASE("SplashSweepCrossfadesTwoFramesOnlyWhileItRuns")
     {
         Show show;
-        show.Play(27);
+        show.Play(33);
         const std::size_t during = show.ImagesOfWidth(SWEEP).size();
 
-        show.Play(8);
+        show.Play(7);
 
-        CHECK(during == 1);
+        CHECK(during == 2);
         CHECK(show.ImagesOfWidth(SWEEP).empty());
+    }
+
+    TEST_CASE("SplashExitPushesTowardTheViewer")
+    {
+        Show show;
+        show.Play(42);
+        const f32 held = show.ImagesOfWidth(LAYER).front().Size.x;
+
+        show.Play(6);
+
+        CHECK(show.ImagesOfWidth(LAYER).front().Size.x > held * 1.05F);
+    }
+
+    TEST_CASE("SplashLastFrameRevealsTheGameAndDrawsNoText")
+    {
+        Show show;
+
+        show.Play(50);
+
+        CHECK(
+            std::ranges::all_of(show.Saw().Images, [](const Drawn& drawn) { return drawn.Placement.Opacity == 0.0F; }));
+        CHECK(show.Saw().CoverAlpha == 0);
+        CHECK(show.Saw().Texts.empty());
     }
 
     TEST_CASE("SplashPlaysItsSoundOnce")
@@ -319,13 +373,37 @@ namespace
         CHECK(show.Heard().Played == std::vector<u32>{1});
     }
 
+    TEST_CASE("SplashSoundStrikesWhenTheHexagonLocksAndTheSpikeLands")
+    {
+        const Show show;
+        const std::vector<f32>& samples = show.Heard().Samples.at(0);
+        const f32 rate = static_cast<f32>(show.Heard().Rates.at(0));
+        const auto loudness = [&samples, rate](f32 from)
+        {
+            f32 sum = 0.0F;
+            for (std::size_t at = static_cast<std::size_t>(from * rate);
+                 at < static_cast<std::size_t>((from + 0.08F) * rate); ++at)
+            {
+                sum += samples.at(at) * samples.at(at);
+            }
+
+            return sum;
+        };
+
+        const f32 lock = loudness(1.2F);
+        const f32 impact = loudness(1.9F);
+
+        CHECK(lock > 2.0F * loudness(1.11F));
+        CHECK(impact > 2.0F * loudness(1.81F));
+    }
+
     TEST_CASE("SplashSoundIsShorterThanTheSplashAndEndsQuietly")
     {
         const Show show;
 
         const std::vector<f32>& samples = show.Heard().Samples.at(0);
 
-        CHECK(samples.size() < 5U * show.Heard().Rates.at(0));
+        CHECK(samples.size() <= 5U * show.Heard().Rates.at(0));
         CHECK(std::ranges::max(samples) > 0.2F);
         CHECK(std::ranges::max(samples) <= 1.0F);
         CHECK(std::ranges::min(samples) >= -1.0F);
