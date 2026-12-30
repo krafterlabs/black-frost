@@ -61,6 +61,8 @@ runtime::Run           read settings, open the window and renderer
 | `[window] vsync` | wait for the screen before showing a frame; on by default, so frames follow the screen |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
+| `[tools] uiScale` | size of the debug window, 0.5 to 4; default 1 |
+| `[tools] theme` | `dark` (default) or `light` |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
 | `[logLevels] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
 

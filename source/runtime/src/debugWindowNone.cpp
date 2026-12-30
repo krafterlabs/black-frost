@@ -3,7 +3,7 @@
 namespace bfrost::runtime
 {
 
-    std::unique_ptr<application::DebugWindow> MakeDebugWindow()
+    std::unique_ptr<application::DebugWindow> MakeDebugWindow(const application::DebugStyle&)
     {
         return nullptr;
     }

@@ -51,7 +51,7 @@ namespace bfrost::runtime
                                        .Renderer = renderer::Renderer::Create(),
                                        .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
                                        .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
-                                       .Debug = MakeDebugWindow()};
+                                       .Debug = MakeDebugWindow(ReadDebugStyle(settings))};
 
         const auto application = std::make_unique<application::Application>(
             std::move(services), AddSplash(std::move(game)), ReadMaxFrameSeconds(settings));

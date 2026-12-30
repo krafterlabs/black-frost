@@ -95,7 +95,7 @@ The layout does not use docking: see [built in Dear ImGui](#built-in-dear-imgui)
 
 ### Making it ours
 
-One `source/editor/src/shell/theme.cpp` sets every colour and size; panels never set their own.
+One theme file sets every colour and size; panels never set their own. It is built: `source/adapters/imgui/src/theme.cpp`, shared with the debug window ([decision](debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top)). It sets colours and shapes only; the font is still the built-in one.
 
 Limits of ImGui to accept: no screen-reader support, weak complex-script text, little animation, and no system menu bar or hidden title bar without [platform code](#feels-native). If any becomes a need, revisit the library. The **player's** interface is separate and never ImGui: see [Game UI](app.md#game-ui).
 
@@ -326,7 +326,7 @@ One root window without title bar or padding holds them. Each tile is `SetCursor
 | Rows inside a tile | inset 5 px, `FrameRounding` 7 | content clips to a rectangle, so it must stay clear of the rounded corners |
 | Hierarchy, inspector | `TreeNodeEx`, two-column tables, `DragFloat`; `ImGuiListClipper` for long lists | |
 | Text and icons | Inter plus an icon font; `style.FontScaleDpi` for the display | |
-| Theme | `ImGuiStyle` set once from the tokens, in `source/editor/src/shell/theme.cpp` | |
+| Theme | `ImGuiStyle` set once from the tokens, in `source/adapters/imgui/src/theme.cpp` | |
 | Toolbar in the macOS title bar, system menu | a small Cocoa file and an SDL drag area | `BeginMainMenuBar` draws ImGui's own menu, not the system one |
 
 Panels cannot be torn off or rearranged. Add docking only if that is missed.

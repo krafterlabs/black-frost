@@ -1110,8 +1110,8 @@
    "why": "The engine says what it needs; only the adapter knows Dear ImGui."
   },
   "source/adapters/imgui/src/debugWindow.cpp": {
-   "does": "Draws the Debug window with Dear ImGui through the engine renderer.",
-   "why": "Keeps the library in one folder, so it can be swapped."
+   "does": "Puts the debug panel on the Dear ImGui layer.",
+   "why": "It is what the engine asks for; the rest is shared."
   },
   "source/engine/core/platform/include/platform/process.h": {
    "does": "Declares how much memory the process has used at most.",
@@ -1136,6 +1136,30 @@
   "source/runtime/src/debugWindowNone.cpp": {
    "does": "Makes no window.",
    "why": "Built for dist, so shipped games hold no debug tools."
+  },
+  "source/adapters/imgui/src/host.h": {
+   "does": "Declares the Dear ImGui layer.",
+   "why": "An editor uses the same layer."
+  },
+  "source/adapters/imgui/src/host.cpp": {
+   "does": "Feeds Dear ImGui the mouse and time, and paints it through the renderer.",
+   "why": "Every tool screen needs this once."
+  },
+  "source/adapters/imgui/src/theme.h": {
+   "does": "Declares the theme.",
+   "why": "One place sets the look."
+  },
+  "source/adapters/imgui/src/theme.cpp": {
+   "does": "Sets every colour and size, dark or light.",
+   "why": "Screens never set their own."
+  },
+  "source/adapters/imgui/src/debugPanel.h": {
+   "does": "Declares the debug panel.",
+   "why": "One screen among later ones."
+  },
+  "source/adapters/imgui/src/debugPanel.cpp": {
+   "does": "Shows performance, graphics and process figures.",
+   "why": "The first screen on the layer."
   }
  }
 }

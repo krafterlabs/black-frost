@@ -380,6 +380,14 @@
    "DebugWindow": [
     "The engine must not know the UI library",
     "Draws one report and says whether it took the mouse"
+   ],
+   "DebugStyle": [
+    "The look must come from settings",
+    "Scale and theme of the tool windows"
+   ],
+   "DebugTheme": [
+    "One of a fixed set",
+    "Dark or light"
    ]
   },
   "runtime": {
@@ -663,7 +671,19 @@
   "imgui adapter": {
    "ImguiWindow": [
     "application::DebugWindow needs a real window",
-    "Lays it out with Dear ImGui and paints it through the renderer"
+    "Puts the debug panel on the layer"
+   ],
+   "Host": [
+    "Every tool screen needs the same context, input and drawing",
+    "Owns Dear ImGui and paints it through the renderer"
+   ],
+   "DebugPanel": [
+    "One screen on the layer",
+    "Shows the frame, graphics and process figures"
+   ],
+   "Palette": [
+    "The two themes must set the same colours",
+    "The named colours of one theme"
    ]
   }
  },
@@ -713,6 +733,7 @@
   "games/jetFighter/src/view/uiSounds.h": "Menu, race and music samples",
   "games/jetFighter/tests/session.h": "Build the fake asset pack the tests load",
   "source/engine/core/platform/include/platform/process.h": "Read how much memory the process has used at most",
-  "source/runtime/src/debugWindow.h": "Give the runtime a debug window, or none in dist"
+  "source/runtime/src/debugWindow.h": "Give the runtime a debug window, or none in dist",
+  "source/adapters/imgui/src/theme.h": "Set every colour and size of the tool screens"
  }
 }

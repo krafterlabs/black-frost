@@ -28,6 +28,7 @@ public:
     bfrost::u32 PixelUploads = 0;
     std::size_t Corners = 0;
     std::size_t Indices = 0;
+    std::vector<bfrost::Color> Tints;
 };
 
 class FakeRenderer final : public bfrost::renderer::Renderer
@@ -106,6 +107,11 @@ public:
     void DrawTriangles(bfrost::u32, std::span<const bfrost::renderer::Corner> corners,
                        std::span<const bfrost::u16> indices, bfrost::Vec2, bfrost::Vec2) override
     {
+        for (const bfrost::renderer::Corner& corner : corners)
+        {
+            Seen.Tints.push_back(corner.Tint);
+        }
+
         Seen.Corners += corners.size();
         Seen.Indices += indices.size();
     }

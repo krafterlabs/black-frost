@@ -65,4 +65,19 @@ namespace bfrost::runtime
         return std::max(seconds, 0.001F);
     }
 
+    application::DebugStyle ReadDebugStyle(const Config& settings)
+    {
+        using application::DebugStyle;
+        const DebugStyle fallback;
+        const std::string theme = settings.Find("tools", "theme").value_or("dark");
+        if (theme != "dark" && theme != "light")
+        {
+            BFROST_LOG_WARN(Engine, "tools setting unknown key=theme value={} allowed=dark,light", theme);
+        }
+
+        return {.Scale = std::clamp(settings.ReadF32("tools", "uiScale", fallback.Scale), DebugStyle::MIN_SCALE,
+                                    DebugStyle::MAX_SCALE),
+                .Theme = theme == "light" ? application::DebugTheme::Light : application::DebugTheme::Dark};
+    }
+
 }  // namespace bfrost::runtime

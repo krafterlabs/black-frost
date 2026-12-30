@@ -51,6 +51,8 @@ Three levels, each hiding the one below.
 
 `renderer/renderer.h` has `Renderer`, `Camera` and `GameShaders`, used on the main thread only. `AddMesh` takes vertices from the caller; reading them from a file is `assets`' job. `Camera` holds the near and far view distances. `SetLook` takes a game's own surface shader, background shader and constants. Without one, meshes show their plain vertex colour and nothing is drawn behind them. `SetFont` takes the bytes of a game's TrueType font for all text; without one, or if it does not load, text uses the built-in font. Directions that cannot be normalised fall back to a fixed one, so a zero sun direction, a degenerate triangle or a camera looking straight down does not draw NaN.
 
+For tools that draw their own triangles, `renderer::Renderer` also has `SetPixels` (make, replace or free an image from pixels) and `DrawTriangles` (from `Corner`s: place, texture place and colour, inside a clip box). `Stats` returns `FrameStats`, what the last frame drew and what is loaded, and `Backend` names the graphics API.
+
 ## Public headers
 
 `renderer/`: `Renderer`, `RenderFrame`, `View`, `Handles`, `RenderPath`, `RenderFeature`, `Settings`. Signatures are under The public API and The data types.
