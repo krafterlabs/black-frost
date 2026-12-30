@@ -262,7 +262,7 @@ One-word renames; gamepad removed; splash moved to the runtime; raylib moved to 
 
 ### Stale or conflicting text to fix
 
-- GIT-09, REP-01 and [security](../SECURITY.md) assume a private repository; it is public.
+- REP-01 and [security](../SECURITY.md) assume a private repository; it is public.
 - Some accepted decisions describe what has since changed: the Impact of decision 129 says CMK-01 does not allow the game build file, and it now does.
 - `config/engine.ini` sets every log channel to `trace`, which the owner changed by hand; it overrides the build's default. Do not revert it.
 
