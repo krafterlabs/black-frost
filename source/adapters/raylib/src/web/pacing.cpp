@@ -10,4 +10,9 @@ namespace bfrost::raylib
         return false;
     }
 
+    unsigned int SizingFlags()
+    {
+        return 0;
+    }
+
 }  // namespace bfrost::raylib

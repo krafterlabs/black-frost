@@ -1,6 +1,5 @@
-#include <scene/world.h>
-
 #include <doctest/doctest.h>
+#include <world/world.h>
 
 #include <vector>
 
@@ -13,19 +12,19 @@ namespace
 
     TEST_CASE("WorldCreateGivesEachEntityItsOwnId")
     {
-        bfrost::scene::World world;
+        bfrost::world::World world;
 
-        const bfrost::scene::EntityId first = world.Create();
-        const bfrost::scene::EntityId second = world.Create();
+        const bfrost::world::EntityId first = world.Create();
+        const bfrost::world::EntityId second = world.Create();
 
         CHECK(first.Index != second.Index);
     }
 
     TEST_CASE("WorldFindAfterAddReturnsTheComponent")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId empty = world.Create();
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId empty = world.Create();
+        const bfrost::world::EntityId jet = world.Create();
 
         world.Add<Speed>(jet, {5.0F});
 
@@ -40,34 +39,34 @@ namespace
         {
         };
 
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId both = world.Create();
-        const bfrost::scene::EntityId speedOnly = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId both = world.Create();
+        const bfrost::world::EntityId speedOnly = world.Create();
         world.Add<Speed>(both, {1.0F});
         world.Add<Mark>(both, {});
         world.Add<Speed>(speedOnly, {2.0F});
         float total = 0.0F;
 
-        world.Each<Speed, Mark>([&total](bfrost::scene::EntityId, Speed& speed, Mark&) { total += speed.Value; });
+        world.Each<Speed, Mark>([&total](bfrost::world::EntityId, Speed& speed, Mark&) { total += speed.Value; });
 
         CHECK(total == 1.0F);
     }
 
     TEST_CASE("WorldDefaultIdFindsNothing")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
 
-        const Speed* found = world.Find<Speed>(bfrost::scene::EntityId{});
+        const Speed* found = world.Find<Speed>(bfrost::world::EntityId{});
 
         CHECK(found == nullptr);
     }
 
     TEST_CASE("WorldAddAgainReplacesTheComponent")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {1.0F});
 
         world.Add<Speed>(jet, {2.0F});
@@ -78,34 +77,34 @@ namespace
 
     TEST_CASE("WorldIdNeverCreatedFindsNothing")
     {
-        bfrost::scene::World world;
+        bfrost::world::World world;
         world.Add<Speed>(world.Create(), {1.0F});
 
-        const Speed* found = world.Find<Speed>(bfrost::scene::EntityId{100, 1});
+        const Speed* found = world.Find<Speed>(bfrost::world::EntityId{100, 1});
 
         CHECK(found == nullptr);
     }
 
     TEST_CASE("WorldEachWithoutEntitiesVisitsNothing")
     {
-        bfrost::scene::World world;
+        bfrost::world::World world;
         int visits = 0;
 
-        world.Each<Speed, Speed>([&visits](bfrost::scene::EntityId, Speed&, Speed&) { ++visits; });
+        world.Each<Speed, Speed>([&visits](bfrost::world::EntityId, Speed&, Speed&) { ++visits; });
 
         CHECK(visits == 0);
     }
 
     TEST_CASE("WorldEachVisitsInTheOrderOfAdding")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId first = world.Create();
-        const bfrost::scene::EntityId second = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId first = world.Create();
+        const bfrost::world::EntityId second = world.Create();
         world.Add<Speed>(second, {2.0F});
         world.Add<Speed>(first, {1.0F});
         std::vector<float> seen;
 
-        world.Each<Speed, Speed>([&seen](bfrost::scene::EntityId, Speed& speed, Speed&)
+        world.Each<Speed, Speed>([&seen](bfrost::world::EntityId, Speed& speed, Speed&)
                                  { seen.push_back(speed.Value); });
 
         CHECK(seen == std::vector<float>{2.0F, 1.0F});
@@ -113,8 +112,8 @@ namespace
 
     TEST_CASE("WorldDestroyedIdFindsNothing")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
 
         world.Destroy(jet);
@@ -126,12 +125,12 @@ namespace
 
     TEST_CASE("WorldReusedSlotDoesNotAnswerTheOldId")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         world.Destroy(jet);
 
-        const bfrost::scene::EntityId next = world.Create();
+        const bfrost::world::EntityId next = world.Create();
         world.Add<Speed>(next, {7.0F});
 
         CHECK(next.Index == jet.Index);
@@ -142,14 +141,14 @@ namespace
 
     TEST_CASE("WorldDestroyTwiceDestroysOnce")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         world.Destroy(jet);
 
         world.Destroy(jet);
-        const bfrost::scene::EntityId a = world.Create();
-        const bfrost::scene::EntityId b = world.Create();
+        const bfrost::world::EntityId a = world.Create();
+        const bfrost::world::EntityId b = world.Create();
 
         CHECK(a.Index != b.Index);
         CHECK(world.Size() == 2);
@@ -157,11 +156,11 @@ namespace
 
     TEST_CASE("WorldRemoveTakesOnlyThatComponent")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         world.Add<int>(jet, 3);
-        const bfrost::scene::EntityId other = world.Create();
+        const bfrost::world::EntityId other = world.Create();
         world.Add<Speed>(other, {9.0F});
 
         world.Remove<Speed>(jet);
@@ -174,13 +173,13 @@ namespace
 
     TEST_CASE("WorldDestroyLaterWaitsForApply")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         int visits = 0;
 
         world.Each<Speed>(
-            [&world](bfrost::scene::EntityId entity, Speed&)
+            [&world](bfrost::world::EntityId entity, Speed&)
             {
                 world.DestroyLater(entity);
                 world.DestroyLater(entity);
@@ -188,7 +187,7 @@ namespace
 
         const bool isAliveBefore = world.IsAlive(jet);
         world.ApplyDeferred();
-        world.Each<Speed>([&visits](bfrost::scene::EntityId, Speed&) { ++visits; });
+        world.Each<Speed>([&visits](bfrost::world::EntityId, Speed&) { ++visits; });
 
         CHECK(isAliveBefore);
         CHECK_FALSE(world.IsAlive(jet));
@@ -197,13 +196,13 @@ namespace
 
     TEST_CASE("WorldAddDuringEachKeepsReferencesAndSkipsTheNewOnes")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         int visits = 0;
 
         world.Each<Speed>(
-            [&world, &visits](bfrost::scene::EntityId, Speed& speed)
+            [&world, &visits](bfrost::world::EntityId, Speed& speed)
             {
                 ++visits;
                 for (int shot = 0; shot < 500; ++shot)
@@ -221,17 +220,17 @@ namespace
 
     TEST_CASE("WorldEachOverThreeComponentsVisitsOnlyFullMatches")
     {
-        bfrost::scene::World world;
-        const bfrost::scene::EntityId jet = world.Create();
+        bfrost::world::World world;
+        const bfrost::world::EntityId jet = world.Create();
         world.Add<Speed>(jet, {5.0F});
         world.Add<int>(jet, 1);
         world.Add<char>(jet, 'a');
-        const bfrost::scene::EntityId part = world.Create();
+        const bfrost::world::EntityId part = world.Create();
         world.Add<Speed>(part, {1.0F});
         world.Add<int>(part, 2);
         int sum = 0;
 
-        world.Each<Speed, int, char>([&sum](bfrost::scene::EntityId, Speed&, int& number, char&) { sum += number; });
+        world.Each<Speed, int, char>([&sum](bfrost::world::EntityId, Speed&, int& number, char&) { sum += number; });
 
         CHECK(sum == 1);
     }

@@ -120,16 +120,16 @@ After a change you would rewrite `cmake/` and the module files. Sources and game
 
 Modules, tests, shaders, libraries and build kinds: [CMK-07](../../../.claude/rules/bfrost/cmake.md). A platform: `cmake/settings.cmake`, `core/platform/src/`, a packager target and often `gpu`, which is real porting work.
 
-Packaging runs after the build, never inside it. No packaging is built today. Designed, not built: `source/tools/packager`, which also builds assets, signs and smoke tests. Android needs a Gradle project that calls CMake, and iOS a generated Xcode project. Both are packager templates.
+Packaging runs after the build, never inside it. [`bfrostTool`](../modules/game-tooling.md) packages a game for Mac. Signing, smoke tests and web packaging are not built. Android needs a Gradle project that calls CMake, and iOS a generated Xcode project. Both are packager templates.
 
-The game build system, not built, will pick a program or a shared library; Android needs a library. Release and dist builds are set to be stripped. Putting licence files in a package is not built. Keeping symbols is not built.
+The game build makes a program; a shared library, which Android needs, is not built. Release and dist builds are set to be stripped. A Mac package holds the licence files. Keeping symbols is not built.
 
 ## Platforms
 
 | Platform | When | Graphics | Package | Needs | State |
 |---|---|---|---|---|---|
 | Web | early | the browser's WebGPU | static files; long cache for hashed files, the two isolation headers for threads | any static host | packaging not built |
-| macOS | early | Dawn on Metal | `.app`, signed and [notarised](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) | Apple developer account | packaging not built |
+| macOS | early | Dawn on Metal | `.app`, signed and [notarised](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) | Apple developer account | unsigned `.app` built; signing not built |
 | Windows | early, must build and run | Dawn on Direct3D 12 | zip, installer or Steam | build in CI, test on hardware | never built |
 | Linux | early, must build and run | Dawn on Vulkan | zip, installer or Steam | build in CI, test on hardware | never built |
 | iOS | later | Dawn on Metal, iOS 14 or later, "best effort" | `.ipa` through Xcode | account; [review rules](https://developer.apple.com/app-store/review/guidelines/) | never built |
@@ -137,11 +137,11 @@ The game build system, not built, will pick a program or a shared library; Andro
 
 ### What web and iOS need today
 
-The jet game is written on raylib, not yet on Dawn or SDL3. It is not built today.
+The jet game is written on raylib, not yet on Dawn or SDL3. It builds for Mac; web packaging is not built.
 
 | To play | Needs | Missing |
 |---|---|---|
-| in a desktop browser | Emscripten to build; any static web host | the game build system |
+| in a desktop browser | Emscripten to build; any static web host | web packaging |
 | on an iPhone, in Safari | the same web build, served over HTTPS | touch controls: the game cannot be steered without a keyboard; not tried on a phone |
 | as an iOS app | Xcode, an Apple developer account, a windowing library with an iOS back end (raylib 6.2 has none; SDL3 is the designed one, a new submodule) and touch controls | all of the code |
 
@@ -233,3 +233,12 @@ Superseded in part by [CMake and open-source tools, no script of our own](build-
 - **Why:** parallel people or agents can silently overwrite each other without it. Rejected: copied folders, because they keep no history.
 - **How:** commit on `master`; a worktree is optional.
 - **Impact:** you get undo and version tags. Continuous integration still needs a remote.
+
+## Decision: every change reaches master through a pull request
+
+Supersedes: [the code is a local Git repository](#decision-the-code-is-a-local-git-repository).
+
+- **What:** the repository is on GitHub. Work happens on a branch from `master`; nobody pushes to `master`; a pull request is squash merged.
+- **Why:** you asked on 2026-12-30. Rejected: committing on `master`, which skips the checks and leaves no review.
+- **How:** `.githooks/pre-push` refuses a push to `master`. Branch protection on GitHub is not set yet.
+- **Impact:** `AGENTS.md` and the Git rules change with this.

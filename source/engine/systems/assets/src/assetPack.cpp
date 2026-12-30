@@ -34,7 +34,7 @@ namespace bfrost::assets
         }
     }  // namespace
 
-    AssetPack AssetPack::Load(const std::filesystem::path& path)
+    AssetPack AssetPack::LoadFromFile(const std::filesystem::path& path)
     {
         std::ifstream file(path, std::ios::binary);
         if (!file)
@@ -43,10 +43,10 @@ namespace bfrost::assets
             return {};
         }
 
-        return Read({std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()});
+        return LoadFromMemory({std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()});
     }
 
-    AssetPack AssetPack::Read(std::vector<unsigned char> bytes)
+    AssetPack AssetPack::LoadFromMemory(std::vector<unsigned char> bytes)
     {
         AssetPack pack;
         const bool isHeader = bytes.size() >= PACK_HEADER_SIZE &&

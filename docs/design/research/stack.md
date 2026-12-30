@@ -1,7 +1,7 @@
 ---
 title: "Stack: every tool and library, and why"
 description: "The language, graphics, shaders, build tool and libraries, what else there was, the pinned versions and the sources."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # Stack: every tool and library, and why
@@ -82,12 +82,10 @@ From Emscripten's [portability page](https://emscripten.org/docs/porting/guideli
 | Route | Gain | Loss |
 |---|---|---|
 | **C++ with Emscripten** (chosen) | one code base for web and native | the slowdown above; C++ safety |
-| TypeScript with [three.js](https://threejs.org/), [Babylon.js](https://www.babylonjs.com/) or [PlayCanvas](https://playcanvas.com/) | fastest to a web game, small download | it is using an engine, and native builds need a wrapper |
-| Rust with [wgpu](https://wgpu.rs/) or [Bevy](https://bevy.org/) | compiler-checked safety, web built in | you do not know Rust |
+| Rust with [wgpu](https://wgpu.rs/) | compiler-checked safety, web built in | you do not know Rust |
 | Native C++ only | full speed, simplest | no web game |
-| [Godot](https://godotengine.org/) | editor and export to every target today | it is not your engine |
 
-**Reopen this** if the web stops being the first target: drop Emscripten and keep the code. Also reopen it if shipping a web game soon matters more than the engine. Then use a TypeScript engine.
+**Reopen this** if the web stops being the first target: drop Emscripten and keep the code. Also reopen it if shipping a web game soon matters more than the engine. Then write it in TypeScript.
 
 ## Graphics APIs and shaders
 
@@ -194,7 +192,7 @@ The install commands are in [set up a Mac](../build/build-and-ship.md#install-th
 - Luau throws C++ exceptions: compile scripts in the asset builder, and build the virtual machine with `LUA_USE_LONGJMP=1`. Try that on the web first.
 - Design Luau's bindings, functions included, from the type registry.
 
-Not usable here: [Terrain3D](https://github.com/TokisanGames/Terrain3D) and [Voxel Tools](https://github.com/Zylann/godot_voxel) are Godot only, and Unity's AI Navigation is Unity only.
+Not usable here: libraries built as plug-ins for one product.
 
 ## Pinned versions
 
@@ -283,7 +281,7 @@ CMake only writes build files; speed depends on the runner. `ninja` and `ccache`
 
 ## Build or adopt
 
-Godot gives 2D, 3D and an editor today; Unreal is the realistic route to very high-end visuals, but proprietary and weak on the web. A thin own engine ships slower and is right only if the engine is the aim; a small team cannot build a general high-end one from scratch.
+A thin own engine ships slower and is right only if the engine is the aim; a small team cannot build a general high-end one from scratch.
 
 Why the web build uses Emscripten is in [native or Emscripten](#native-c-or-emscripten); per-library reasons are in [libraries](#libraries).
 
@@ -297,71 +295,9 @@ Why the web build uses Emscripten is in [native or Emscripten](#native-c-or-emsc
 | Web with C and C++ libraries | one toolchain | painful |
 | AI agent feedback | more errors appear at run time | the strict compiler catches more |
 
-C++ wins on your experience and wanted libraries, at the cost of compiler-checked safety, so run sanitisers in CI (continuous integration). Reopen if learning Rust matters more than shipping; [Bevy](https://bevy.org/) would then be the better base. One studio [left Rust](https://loglog.games/blog/leaving-rust-gamedev/) over slow experiments and weak hot reload.
-
-## Lessons from other engines
-
-What to copy and avoid, from READMEs, build scripts and a few files read on 2026-12-27; nothing built.
-
-| Engine | Licence | Copy | Avoid |
-|---|---|---|---|
-| [Overload](https://github.com/Overload-Technologies/Overload) | MIT | module layout, editor and player apart | one module that depends on everything |
-| [Lumos](https://github.com/jmorton06/Lumos) | MIT | export as runtime plus asset pack | a function about 1,370 lines long |
-| [Spartan](https://github.com/PanosK92/SpartanEngine) | own, not open source | documented frame order, agent bridge | static classes, game code inside the engine |
-| [Hazel](https://github.com/TheCherno/Hazel) | Apache-2.0 | short headers, layers, serialisers | engine code that names the editor |
-| [Acid](https://github.com/EQMG/Acid) | MIT | little | headers and sources mixed |
-| [Bevy](https://github.com/bevyengine/bevy) | MIT or Apache-2.0 | a game lists its modules | nothing checked; it is Rust |
-
-Copy no Spartan code: its licence asks 3% of product revenue above $1 million, among other terms. Spartan's web build compiles HLSL with DXC, then Tint, which is a route away from glslang. It is not tried on a Mac.
-
-### How the sampled engines compare
-
-A few files per engine at one commit each, read 2026-12-27; nothing built.
-
-| Engine | Largest function sampled | Warnings and tests | CI (continuous integration) |
-|---|---|---|---|
-| Overload | not measured | all warnings are errors; no tests found | Linux, Windows |
-| Lumos | `BeginScene`, about 1,370 lines | some warnings off; in-engine test runner | four systems, no test step seen |
-| Spartan | about 1,100 lines | errors on Windows only; start-up smoke test | four targets |
-| Hazel | about 200 lines | no setting seen; no tests | none |
-| Acid | not measured | no setting seen; sample programs | several compilers |
-| Your trial | `frame`, 111 lines | on, errors in one library; 2 tests | none |
-
-The trial row is from before the folder move. Copy a start-up smoke test that needs no graphics chip, and a scripted screenshot run. Avoid CI that only compiles.
-
-| Engine | Source files | Own code | Files over 50 KB | Readability seen |
-|---|---|---|---|---|
-| Hazel | 130 | 0.3 MB | 0 | clearest; 81-line `scene.h`, no comments |
-| Acid | 589 | 1.4 MB | 0 | small files, a comment on every method |
-| Overload | 571 | 1.9 MB | 1 | consistent names; many comments restate names |
-| Lumos | 641 | 6.7 MB | 24 | clear interfaces, a hard renderer |
-| Spartan | 786 | 18 MB | 94 | comments give reasons; two naming styles |
-| Bevy | 1456 | 23 MB | 96 | not judged |
-
-Overload fits an editor, scripting, physics and audio in under 2 MB of its own code. Aim near that size.
-
-### Rendering in other engines
-
-| Engine | Seen | Lesson |
-|---|---|---|
-| Overload | generic passes in `OvRendering`, a scene-aware renderer above | generic below, scene-aware above |
-| Spartan | `rhi/` (graphics hardware layer) apart from `rendering/`; agent commands queued to the main thread; never in a packaged game | copy the queue and the split, not its static classes |
-| Lumos | a graphics abstraction; export is a prebuilt runtime plus asset pack | a fixed player works only if games are data and scripts |
-| Hazel | the renderer interface lists only OpenGL; Debug, Release and Dist builds | one back end shapes its abstraction; three build kinds are normal |
+C++ wins on your experience and wanted libraries, at the cost of compiler-checked safety, so run sanitisers in CI (continuous integration). Reopen if learning Rust matters more than shipping. One studio [left Rust](https://loglog.games/blog/leaving-rust-gamedev/) over slow experiments and weak hot reload.
 
 [The design](../modules/renderer.md#how-drawing-stays-apart-from-the-scene) uses an ordered pass list, not a graph that sorts passes.
-
-### Build tools others use
-
-| Engine or library | Build tool |
-|---|---|
-| Unreal | its own [UnrealBuildTool](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-build-tool-in-unreal-engine), with C# `.Build.cs` module files |
-| Godot | [SCons](https://docs.godotengine.org/en/4.8/about/faq.html), Python scripts |
-| Lumberyard, then O3DE | [Waf](https://github.com/aws/lumberyard/tree/master/dev), then [CMake](https://premortem.games/2021/07/07/amazons-lumberyard-engine-turning-into-open-source-3d-game-engine/) |
-| Hazel, Lumos, Overload, Spartan | Premake |
-| Filament, SDL, Acid | CMake |
-| Bevy | Cargo |
-| RAGE | not publicly documented |
 
 ## Scripting
 
@@ -376,7 +312,7 @@ Overload fits an editor, scripting, physics and audio in under 2 MB of its own c
 | WebGPU reach and a web game's choices | [Loot Hole account](https://saltedcaramelgames.com/blog/loot-hole-rust-threejs-wgpu/) |
 | Android app requirements | [page sizes](https://developer.android.com/guide/practices/page-sizes), [target level](https://developer.android.com/google/play/requirements/target-sdk) |
 | Apple store rules | [review guidelines](https://developer.apple.com/app-store/review/guidelines/) |
-| Code structure ideas | [Hazel engine](https://github.com/TheCherno/Hazel), [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) |
+| Code structure ideas | [C++ Core Guidelines](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) |
 | Effort of building an engine | [one developer's view](https://lisyarus.github.io/blog/posts/so-you-want-to-make-a-game-engine.html), opinion only |
 
 Pages were read through a summarising tool on 2026-12-26. Check the exact wording before quoting one, and re-check versions before adopting a library.
@@ -384,7 +320,7 @@ Pages were read through a summarising tool on 2026-12-26. Check the exact wordin
 ## Decision: C++20 for now
 
 - **What:** build with C++20.
-- **Why:** the code uses no C++23 feature, and you have not tried three of the early compilers. Rejected: C++17, because it lacks `std::span`, concepts and designated initialisers. [Unreal requires C++20](https://dev.epicgames.com/documentation/en-us/unreal-engine/epic-cplusplus-coding-standard-for-unreal-engine); Godot's [build script](https://github.com/godotengine/godot/blob/master/SConstruct) asks for C++17.
+- **Why:** the code uses no C++23 feature, and you have not tried three of the early compilers. Rejected: C++17, because it lacks `std::span`, concepts and designated initialisers.
 - **How:** set `CMAKE_CXX_STANDARD 20`.
 - **Impact:** you write a small `Result` type, because `std::expected` is C++23.
 
@@ -428,7 +364,7 @@ Dawn, SDL3 and the shader tools are [pinned](#pinned-versions); pin each of the 
 ## Decision: C++ everywhere, Emscripten for the web
 
 - **What:** one C++ code base. Emscripten compiles it for the browser; it is not a second language.
-- **Why:** you are productive in C++ now, and one toolchain reaches the C and C++ libraries on both targets. Rejected: Rust with wgpu or Bevy, which you do not know; TypeScript with a web engine, which needs a wrapper for native builds; native only, which gives no web game.
+- **Why:** you are productive in C++ now, and one toolchain reaches the C and C++ libraries on both targets. Rejected: Rust with wgpu, which you do not know; TypeScript, which needs a wrapper for native builds; native only, which gives no web game.
 - **How:** both targets build from the same files. Only `platform` and the build files differ.
 - **Impact:** web CPU work took about 1.3 to 1.5 times the native time in the trial, and memory safety rests on tools and discipline. Reopen it if the web stops being the first target.
 

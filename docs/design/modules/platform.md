@@ -32,7 +32,7 @@ updatedAt: 2026-12-30
 
 Under `source/engine/core/platform/include/platform/`: `platform.h` (the one class; window, input, files, saved data and clock are parts of it, not separate headers), `types.h` (its plain structs and enums, and `OperatingSystem`), `limits.h` (maximums).
 
-Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (60; 0 is uncapped) and `VSync` (off). Main thread only.
+Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped) and `VSync` (on). Main thread only.
 
 ## Adapters and platform folders
 
@@ -176,3 +176,10 @@ The saving half is four calls on `Platform`: `Load`, `Write`, `Remove` and `Comm
 - **Why:** you chose this on 2026-12-29, so input is not extended key by key. Rejected: our own short enums and a translation table per library, which this replaces.
 - **How:** [input.h](../../../source/engine/core/platform/include/platform/input.h); raylib uses the same key numbers, so its back end only subtracts an offset.
 - **Impact:** a back end on a library with other numbers needs a table.
+
+## Decision: the desktop window is resizable and uses every screen pixel
+
+- **What:** on the desktop the window can always be resized and is drawn at the screen's pixel density. The web canvas keeps the size the page gives it.
+- **Why:** you asked for resizable windows, and the main machine has a Retina screen. Rejected: an `engine.ini` key, since nothing needs a fixed window; resizing on the web, which would replace the page's 16 by 9 layout.
+- **How:** `SizingFlags` in [the adapter](../../../source/adapters/raylib/src/desktop/pacing.cpp) returns the desktop or web flags. The 3D picture and the HUD read the current size each frame, and there is no fixed-size render target. A packaged Mac app declares `NSHighResolutionCapable`.
+- **Impact:** HUD sizes follow the screen height; a narrow window shows less to the sides. Not yet watched on a screen.

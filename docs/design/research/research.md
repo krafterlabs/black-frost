@@ -1,7 +1,7 @@
 ---
 title: "Research: what studios use and what was checked"
 description: "What studios use, what multiplayer would need, and which points of the design were checked against sources."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # Research: what studios use and what was checked
@@ -13,30 +13,6 @@ updatedAt: 2026-12-28
 Large studios mostly use C++, in an engine they own or buy. In multiplayer games the server decides what happened, and each player's machine predicts it until the answer arrives. Much of this rests on search summaries that were not cross-checked, so treat a studio claim without a source as unverified.
 
 The design was then checked against sources. Most points hold. Six were wrong and are fixed: preset sharing, top-project detection, the waiting rule, global exceptions, "builds never download" and one dependency sentence. Nothing was checked on Windows, Linux, Android or iOS hardware, and threads still need a test in a real browser.
-
-## Studio engines
-
-Much of this rests on secondary sources from searches on 2026-12-26.
-
-### Engines
-
-| Game | Engine | Main language | Source |
-|---|---|---|---|
-| Battlefield, EA Sports FC | Frostbite | C++ | [history](https://www.studiomerkas.com/en/blog/history-of-the-frostbite-engine) |
-| Forza Horizon | ForzaTech | C++, not sourced | [Forza Horizon 6](https://en.wikipedia.org/wiki/Forza_Horizon_6) |
-| God of War | Santa Monica Studio's own | C++, not sourced | [talk](https://gdcvault.com/play/1026345/The-Future-of-Scene-Description) |
-| The Last of Us | Naughty Dog's own | C++ with a script language | [talk](https://www.youtube.com/watch?v=oSmqbnhHp1c) |
-| GTA, Red Dead | RAGE | C++ | [article](https://thita.ai/blog/system-design/gta-6-engine-rage-9-system-design) |
-| Roblox | Roblox's own | C++, not sourced; [Luau](https://en.wikipedia.org/wiki/Luau_(programming_language)) scripts | |
-| Minecraft | Mojang's own | Java and C++ editions | [Minecraft](https://en.wikipedia.org/wiki/Minecraft) |
-
-### Own engine or bought
-
-Studios keep their own for staff knowledge, fit to their games and no royalties; only the first is sourced ([ForzaTech recap](https://www.threads.com/@playslaygame/post/DgNYBNgjR80/playground-games-co-founder-explains-the-choice-of-the-forza-tech-engine-over/)). Counter-trend: CD Projekt Red [moved to Unreal](https://www.videogameschronicle.com/news/cd-projekt-reds-move-from-redengine-to-ue5-for-the-witcher-4-wasnt-because-of-cyberpunks-launch-co-ceo-says/) for The Witcher 4, and EA teams [may now choose](https://www.techradar.com/gaming/ea-changes-up-frostbites-logo-as-its-teams-are-now-free-to-develop-on-any-engine-they-choose).
-
-### Rust
-
-No studio searched has published a reason for avoiding it. A former Frostbite engineer says [some Rust exists there](https://rustacean-station.org/transcript/jake-yoshua-stjepan/) and that it removes whole classes of bugs, but common libraries are not built for games. Large studios also have years of C++ code and console kits centred on C++; that part is inference. A [widely shared article](https://markaicode.com/rust-replacing-cpp-game-engines-2025/) claiming studios moved to Rust has nothing to back it.
 
 ## Multiplayer and scale
 
@@ -117,7 +93,7 @@ Official docs and source read 2026-12-27; throwaway CMake projects ran on this M
 | Exception flags on the web | confirmed global | The flag goes on compile and link<sup>[17](https://emscripten.org/docs/porting/exceptions.html "Emscripten exceptions")</sup> |
 | RmlUi licence and web build | confirmed | MIT; its Emscripten sample draws with OpenGL 3, so you write the WebGPU renderer<sup>[18](https://github.com/mikke89/RmlUi#readme "RmlUi README")</sup> |
 | Dear ImGui works with Dawn on the web | confirmed | The backend has that path<sup>[19](https://github.com/ocornut/imgui/blob/master/backends/imgui_impl_wgpu.cpp "imgui_impl_wgpu.cpp")</sup> |
-| Systems never depend on `scene`, except `script` and `ui` | **wrong** | The design's own table gives `ui` no `scene`; only `script` has it |
+| Systems never depend on `world`, except `script` and `ui` | **wrong** | The design's own table gives `ui` no `world`; only `script` has it |
 
 ## Dawn per platform
 

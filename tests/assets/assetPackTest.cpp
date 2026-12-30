@@ -10,7 +10,7 @@ namespace
 
     TEST_CASE("PackMadeByThePackerGivesItsMesh")
     {
-        const AssetPack pack = AssetPack::Read(MeshPack());
+        const AssetPack pack = AssetPack::LoadFromMemory(MeshPack());
 
         const bfrost::assets::MeshData mesh = pack.Mesh("jet.mesh");
 
@@ -23,7 +23,7 @@ namespace
 
     TEST_CASE("PackUnknownNameGivesNothing")
     {
-        const AssetPack pack = AssetPack::Read(MeshPack());
+        const AssetPack pack = AssetPack::LoadFromMemory(MeshPack());
 
         const bfrost::assets::MeshData mesh = pack.Mesh("missing.mesh");
 
@@ -34,7 +34,7 @@ namespace
     {
         std::vector<unsigned char> bytes = MeshPack();
         bytes[40] ^= 0xFFU;
-        const AssetPack pack = AssetPack::Read(bytes);
+        const AssetPack pack = AssetPack::LoadFromMemory(bytes);
 
         const std::vector<unsigned char> found = pack.Find("jet.mesh");
 
@@ -45,7 +45,7 @@ namespace
     {
         std::vector<unsigned char> bytes = MeshPack();
         bytes.resize(bytes.size() - 1);
-        const AssetPack pack = AssetPack::Read(bytes);
+        const AssetPack pack = AssetPack::LoadFromMemory(bytes);
 
         const std::vector<unsigned char> found = pack.Find("jet.mesh");
 
@@ -57,10 +57,10 @@ namespace
         std::vector<unsigned char> claimsTooMany = MeshPack();
         claimsTooMany[8] = 0xFF;
 
-        const AssetPack pack = AssetPack::Read(claimsTooMany);
+        const AssetPack pack = AssetPack::LoadFromMemory(claimsTooMany);
 
         CHECK(pack.Count() == 0);
-        CHECK(AssetPack::Read({}).Count() == 0);
-        CHECK(AssetPack::Read({'B', 'F', 'P'}).Count() == 0);
+        CHECK(AssetPack::LoadFromMemory({}).Count() == 0);
+        CHECK(AssetPack::LoadFromMemory({'B', 'F', 'P'}).Count() == 0);
     }
 }  // namespace

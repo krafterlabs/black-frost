@@ -37,7 +37,7 @@ The code moved into engine modules on 2026-12-27; the numbers below were measure
 | 2026-12-26 | first independent review of the code and notes | its order of work was replaced by the [build plan](../plan/build-plan.md) |
 | 2026-12-27 | trial code moved into layered engine modules, before you asked for design only | [today's layout](#what-the-trial-lacks) |
 | 2026-12-27 | local Git repository, first commit `0144a79`; old build output moved to the Trash | [decision](../build/build-and-ship.md#decision-the-code-is-a-local-git-repository) |
-| 2026-12-27 | reference engines analysed, and a second review of the proposed layout | [comparisons](stack.md#how-the-sampled-engines-compare) |
+| 2026-12-27 | a second review of the proposed layout | |
 | 2026-12-27 | these notes rewritten around the design | this folder |
 | 2026-12-27 | two more reviewers agreed changes to the design | [design](../../architecture.md) |
 | 2026-12-27 | unproven design points checked against official sources; six corrected | [verification](research.md#how-it-was-checked) |

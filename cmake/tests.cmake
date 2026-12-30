@@ -55,8 +55,10 @@ foreach(BFROST_SOURCE IN LISTS BFROST_TESTS)
         DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS)
 endforeach()
 set_tests_properties(bfrost_log_test PROPERTIES FAIL_REGULAR_EXPRESSION "hidden")
-target_link_libraries(bfrost_raylibLog_test PRIVATE raylib)
-foreach(BFROST_STEM raylibLog geometry)
+foreach(BFROST_STEM raylibLog window)
+    target_link_libraries(bfrost_${BFROST_STEM}_test PRIVATE raylib)
+endforeach()
+foreach(BFROST_STEM raylibLog geometry window)
     target_include_directories(bfrost_${BFROST_STEM}_test PRIVATE ${PROJECT_SOURCE_DIR}/source/adapters/raylib/src)
 endforeach()
 target_include_directories(bfrost_splash_test PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src)
@@ -72,8 +74,8 @@ foreach(BFROST_CANARY "StaleAdd|IsAlive" "RemoveInLoop|Looping == 0" "DestroyInL
     string(TOLOWER ${BFROST_FIRST} BFROST_FIRST)
     string(SUBSTRING ${BFROST_STEM} 1 -1 BFROST_REST)
     bfrost_add_test(bfrost_canary_${BFROST_FIRST}${BFROST_REST}
-        SOURCES tests/scene/canary${BFROST_STEM}.cpp
-        DEPENDS bfrost::scene
+        SOURCES tests/world/canary${BFROST_STEM}.cpp
+        DEPENDS bfrost::world
         EXPECT_CRASH "assert failed: ${BFROST_CONDITION}")
 endforeach()
 

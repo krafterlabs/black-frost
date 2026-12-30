@@ -4,7 +4,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 
 ## Work
 
-- Work on `master`, in the main checkout. In this repository only, you may edit and commit there; do not create worktrees. If an edit hook blocks the main checkout, ask the owner to run `git config agents.allowMainCheckout true`; never set it yourself.
+- Never push to `master`. Work on a branch from `master`, named as [GIT-01](.claude/rules/git.md) says, in the main checkout, and open a pull request. Do not create worktrees. If an edit hook blocks the main checkout, ask the owner to run `git config agents.allowMainCheckout true`; never set it yourself.
 - Commit only when asked. Stage only documentation (`.md`) and test (`tests/`) files; the owner stages the rest.
 - Add only what the current [Rime Run](docs/design/game/rime-run.md) milestone needs, or what the owner asks for.
 - Use raylib for whatever it can do, behind our own interfaces. Do not add a review step.

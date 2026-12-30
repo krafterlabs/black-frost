@@ -15,7 +15,7 @@ You are the **orchestrator** of Blackfrost, a private C++20 game engine. You pla
 Start like this:
 
 1. Read this page to the end, then [AGENTS.md](../AGENTS.md), the files in [.claude/rules/](../.claude/rules/bfrost/bfrost.md), [decisions](design/decisions.md) and [TODO](TODO.md).
-2. Run `git status`. The tree holds a very large set of **uncommitted, unreviewed** work. Treat it as the current product. Do not reset, stash, checkout or clean it.
+2. Run `git status`. The restructure is committed and merged ([section 9](#9-state-of-the-work-on-2026-12-30)); anything uncommitted is newer work. Do not reset, stash, checkout or clean it.
 3. Run `CI=1 make check` once to learn the real state before you change anything.
 4. Tell the owner in a few lines what you found, and ask **one** question: what to do next (recommendation in [section 12](#12-what-to-do-next)).
 
@@ -29,7 +29,7 @@ These come from the owner's global and project instructions.
 |---|---|
 | Never commit unless asked | The owner reviews file by file. "Until all the files are reviewed, I won't allow it." |
 | Staging | You may stage only documentation (`.md`) and test (`tests/`) files; the owner stages the rest. Some non-doc files are already staged from earlier work: do not assume the index is yours |
-| Branch | Work on `master` in the main checkout. **No worktrees** in this repository. There is no remote |
+| Branch | Never push to `master`. Work on a branch and open a pull request. **No worktrees** in this repository |
 | Deleting | Never `rm -rf` or any recursive force delete. Move things to the Trash (`trash <path>`) or remove single named files |
 | Secrets | Never read, print, copy or commit passwords, tokens, keys or `.env` values. 1Password is the only secret store; SSH keys stay in its agent |
 | Telemetry | Keep telemetry, analytics and crash reporting off |
@@ -43,7 +43,8 @@ These come from the owner's global and project instructions.
 
 - **Short and visual.** "I don't read this hell of shit. Just give me the graph." Answer first, then a table or a small diagram. Plain words, one term explained when new.
 - **One question at a time**, with your recommendation.
-- **They dictate by voice.** Words arrive wrong: "RelayAttach" or "レイリュー" means raylib, "Lumberjack" means Lumberyard, "D3D" may be "3D". Say how you read an unclear word instead of guessing silently.
+- **They dictate by voice.** Words arrive wrong: "RelayAttach" or "レイリュー" means raylib, "D3D" may be "3D". Say how you read an unclear word instead of guessing silently.
+- **Never mention or link another game engine**, anywhere.
 - **Delegate.** "Do not build everything by yourself. First rule." At most **two** subagents at a time.
 - **Every decision** gets a `## Decision:` section (ADR), a number in [decisions](design/decisions.md), a Claude rule where one applies, and updated docs. They noticed when this was skipped.
 - **One word for one thing** across the whole codebase. This is a hard rule (NAM-16).
@@ -51,7 +52,6 @@ These come from the owner's global and project instructions.
 - **Any broken rule blocks a merge.**
 - **Be honest about verification.** Say what was built, what was run, what was not seen on screen.
 - They want to **understand** the design. Explain with reasons, and admit when something was wrong.
-- They compare with real engines: Hazel first, then Unreal, Unity, Godot, Open 3D Engine (O3DE, the successor of Lumberyard), Flax. Read the documentation instead of relying on memory.
 - They push back on design smells quickly ("Why does the engine draw a splash?"). Check the boundary before building.
 
 ## 3. What the product is
@@ -69,7 +69,7 @@ These come from the owner's global and project instructions.
 | Part | Where | Holds | May use |
 |---|---|---|---|
 | core | `source/engine/core/` | `base` (types, log, config, assert), `math`, `platform` (window, input, main loop) | core |
-| systems | `source/engine/systems/` | `renderer`, `scene` (the world of entities), `audio`, `assets` | core, systems |
+| systems | `source/engine/systems/` | `renderer`, `world` (the entities), `audio`, `assets` | core, systems |
 | application | `source/engine/application/` | `Game`, `GameContext`, the frame loop, input actions, `Hud`, `ModelLibrary`, `engine.h` | all below |
 | adapter | `source/adapters/raylib/` | the only code that includes raylib | implements engine headers |
 | runtime | `source/runtime/` | `runtime::Run`: reads settings, creates the engine objects, adds the splash, runs | engine only |
@@ -150,14 +150,14 @@ Full design: [game tooling](design/modules/game-tooling.md). Not built: web (T5)
 ### How we got here (do not reopen without the owner)
 
 1. The owner removed games from the engine's CMake (decision 110): games here are only for testing.
-2. They asked for an engine-owned build tool, as Unity and Unreal have (124).
-3. They said "No CMake at all" (126), after being told Unreal and Unity use their own tools.
-4. After O3DE and Godot were compared they reversed it: CMake is fine if **hidden, generic and never tied to the core engine** (127).
+2. They asked for an engine-owned build tool (124).
+3. They said "No CMake at all" (126).
+4. They then reversed it: CMake is fine if **hidden, generic and never tied to the core engine** (127).
 5. They then asked for game-build CMake **completely isolated** from the engine's (129): `cmake/game/`, rule CMK-22, checked by `tools/rules.py`.
 
 ## 7. Decisions
 
-Full text of each is in the note that owns it; [decisions](design/decisions.md) links all 129. Never rewrite an accepted decision: add a new one that replaces it.
+Full text of each is in the note that owns it; [decisions](design/decisions.md) links all 132. Never rewrite an accepted decision: add a new one that replaces it.
 
 ### The newest, 2026-12-30 (read these)
 
@@ -175,7 +175,7 @@ Full text of each is in the note that owns it; [decisions](design/decisions.md) 
 | 119 | Mouse and keyboard only | nothing needs a gamepad | bfrost.md | built |
 | 120 | One word for one thing | three names meant one renderer | NAM-16 | built |
 | 121 | `make` reaches every command | one entry point | PY-02 | built |
-| 122 | Format like Hazel | owner likes its spacing | | **not built** |
+| 122 | Format C++ compactly | owner likes its spacing | | **not built** |
 | 123 | `LoadFromFile` and `LoadFromMemory` | `Load` and `Read` were not intuitive | | **not built** |
 | 124 | A game is a separate project the engine's tool builds | as other engines | | built for Mac |
 | 125 | `config/engine.ini` may hold comments | people edit it by hand | ENG-05 | built |
@@ -193,7 +193,7 @@ Full text of each is in the note that owns it; [decisions](design/decisions.md) 
 | Libraries | raylib does whatever it can, behind our interfaces (97); every library a submodule (78); CMake never downloads (92, 104) |
 | Loop and limits | one update per drawn frame (88); no fixed limits, tunable values are settings (89) |
 | Data | own small component storage (15), a default id names nothing (94), adding during a loop is allowed (100), packs are converted, compressed, scrambled, not encrypted (108) |
-| Process | tooling in Python in `tools/` (104, 106); Debug, Release, Dist as Hazel (103); checks in Git hooks (95); no review step |
+| Process | tooling in Python in `tools/` (104, 106); Debug, Release, Dist (103); checks in Git hooks (95); no review step |
 
 Decisions 36 to 87 are mostly **Proposed**, not agreed. Do not present them as settled.
 
@@ -212,11 +212,14 @@ Decisions 36 to 87 are mostly **Proposed**, not agreed. Do not present them as s
 
 ### Repository
 
-- Two commits: `db5606a initial`, `c17bd0b changes`. **Everything since is uncommitted**, roughly 230 changed paths, part staged, part not, about 20 untracked (all of `source/tooling/` and `cmake/game/` among them).
-- `git config core.hooksPath` is `.githooks`; `agents.allowMainCheckout` is `true`, set by the owner.
+- The restructure is committed and merged into `master` ([PR 24](https://github.com/krafterlabs/black-frost/pull/24), 2026-12-30).
+- The GitHub repository is **public**, though the rules and notes call the project private. The owner has not decided what to do.
+- On the owner's Mac, `git config core.hooksPath` is `.githooks` and `agents.allowMainCheckout` is `true`. A fresh clone has neither.
 - `.githooks/pre-commit` checks formatting of staged C++ and then runs `./bfrost check --quick` on the working tree.
 
 ### Last verification
+
+On the owner's Mac, before the merge. On Linux the engine needs `CC=clang CXX=clang++`, as the dev container sets them.
 
 - `CI=1 make check` passed after `bfrostTool` was built: 317 files pass the rules, engine tests Debug 23/23, Release 23/23, Dist 22/22, web Debug 21/21, web Dist 20/20, tool tests 4/4, format, scripts and static analysis clean.
 - Only documentation and rule text changed afterwards; `tools/rules.py` passed.
@@ -239,17 +242,16 @@ One-word renames; gamepad removed; splash moved to the runtime; raylib moved to 
 
 | ID | Work | State |
 |---|---|---|
-| RV-27 | Owner reviews and commits | **the most important**; everything piles on it |
 | RV-31 | Web package (T5), editor button (T6), CI job | open |
 | RV-15 | Sounds, land and camera behind engine calls; then drop `Renderer`, `Assets`, `Camera` from `GameContext` | needs owner: sound files; are flame and trees model files or simple shapes; what does `place` return |
 | RV-06 | Classes (`Settings`, a runtime start-up class); interfaces only with two implementations or a test double | approved, not built |
-| RV-07 | Rename module `scene` to `world` | approved, not built |
+| RV-07 | Rename module `scene` to `world` | built |
 | RV-08, R-17 | Split `Renderer` (3D and 2D); draw the world with one call, not one virtual call per object | approved, not built |
 | RV-11 | Trim `tools/` (merge `shell.py`, `format.sh`; shrink `rules.py`, `diagrams.py`) | approved, partly done |
-| RV-29 | `LoadFromFile`, `LoadFromMemory` | approved, not built |
-| RV-30 | Hazel formatting: braces stay, no indent change, blank lines inside namespaces, short functions in a class on one line, no `// namespace` closers | approved, **do last**: it touches every file |
+| RV-29 | `LoadFromFile`, `LoadFromMemory` | built |
+| RV-30 | Compact formatting: braces stay, no indent change, blank lines inside namespaces, short functions in a class on one line, no `// namespace` closers | approved, **do last**: it touches every file |
 | RV-16 | See the splash on Mac and web | open |
-| RR-09 onward | Gates, ghost, guns, enemies, missiles, menus | their "Blocked: game build system" state is stale for Mac |
+| RR-09 onward | Gates, ghost, guns, enemies, missiles, menus | open |
 
 ### Waiting for the owner's answer
 
@@ -260,10 +262,8 @@ One-word renames; gamepad removed; splash moved to the runtime; raylib moved to 
 
 ### Stale or conflicting text to fix
 
-- [Layout](design/build/layout.md) still says there is only one `CMakeLists.txt`, and its tree of what exists omits `source/tooling/`, `cmake/game/` and `cmake/install.cmake`.
-- [Game tooling](design/modules/game-tooling.md): the first decision's impact says the engine's CMake builds the tool (128 replaced that), and decision 129's impact says CMK-01 does not allow the game build file (CMK-22 and CMK-01 now do).
-- [cmake rules](../.claude/rules/bfrost/cmake.md): the exception table row for CMK-01 about `games/*/` root files is from before `bfrostTool`.
-- The Rime Run rows in [TODO](TODO.md) still say the game build system is parked.
+- GIT-09, REP-01 and [security](../SECURITY.md) assume a private repository; it is public.
+- Some accepted decisions describe what has since changed: the Impact of decision 129 says CMK-01 does not allow the game build file, and it now does.
 - `config/engine.ini` sets every log channel to `trace`, which the owner changed by hand; it overrides the build's default. Do not revert it.
 
 ### Mistakes made, so you do not repeat them
@@ -272,7 +272,6 @@ One-word renames; gamepad removed; splash moved to the runtime; raylib moved to 
 |---|---|
 | Put the splash inside the engine | ask "is this the engine's job?" before adding to it |
 | Let the runtime call raylib | runtime and games call only the engine |
-| Said Hazel had no runtime; its docs show `Hazel-Runtime` | read the documentation, state what is unconfirmed |
 | Took decisions without ADR, rule and docs | do all three in the same change |
 | A subagent reported `make check` passing; it failed on Python formatting | **run the check yourself** |
 | Gave a temporary CMake file outside the repo as "how to build the game" | the tool is the way now |
@@ -281,9 +280,9 @@ One-word renames; gamepad removed; splash moved to the runtime; raylib moved to 
 
 Recommended order:
 
-1. Help the owner **review and commit** what exists, in small groups (rename, gamepad, adapters, splash, tooling, docs). Without this every later diff gets harder.
+1. Get the `checks` workflow green on `master`.
 2. Have the owner **watch the app** and fix what they see.
-3. Answer the HUD question, then RV-07, RV-29 and RV-08 with R-17.
+3. Answer the HUD question, then RV-08 with R-17.
 4. RV-15 once the sound and land questions are answered.
 5. Rime Run gates (RR-09), now that a game can be built.
 6. Web packaging (T5) when the owner unparks web.

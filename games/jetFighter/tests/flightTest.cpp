@@ -2,6 +2,8 @@
 
 #include <doctest/doctest.h>
 
+#include <cmath>
+
 namespace
 {
     using rimerun::Controls;
@@ -128,6 +130,25 @@ namespace
 
         CHECK_FALSE(flight.IsCrashed());
         CHECK(flight.Now().Position.y > rimerun::LOW_HEIGHT);
+    }
+
+    TEST_CASE("FlightComesBackOnTheStepThatReachesTheRespawnTime")
+    {
+        Flight flight{{{0.0F, 5.0F, 0.0F}, 0.0F, -0.8F}};
+        const Terrain terrain{1};
+        while (!flight.IsCrashed())
+        {
+            flight.Step({}, terrain, STEP);
+        }
+
+        const auto steps = static_cast<int>(std::lround(rimerun::RESPAWN_SECONDS / STEP));
+
+        for (int step = 1; step < steps; ++step)
+        {
+            flight.Step({}, terrain, STEP);
+        }
+
+        CHECK_FALSE(flight.IsCrashed());
     }
 
     void FlyUntilBack(Flight& flight)

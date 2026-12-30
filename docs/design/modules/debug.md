@@ -73,7 +73,7 @@ else()
 endif()
 ```
 
-Both files define `void AttachOverlay(application::Engine&)`, declared in `source/runtime/src/attachOverlay.h`. The game build system, not built, would do the same for a game.
+Both files define `void AttachOverlay(application::Engine&)`, declared in `source/runtime/src/attachOverlay.h`. The game build would do the same for a game; that is not built.
 
 ## Panels
 
@@ -83,7 +83,7 @@ Both files define `void AttachOverlay(application::Engine&)`, declared in `sourc
 | Passes | per render pass: name, CPU encode time, GPU time, draw calls | `renderer::Stats::Passes` | none |
 | Memory | bytes and peak per module resource, arena peaks, GPU bytes, use against [limits](memory-and-limits.md#the-limits-table) | tracked resources in `LayerContext`; GPU bytes from `renderer::Stats` | none |
 | Log | last 4,096 lines, filter by channel and level | `CopyLogRing` | channel level |
-| Entities | list, filter by name; select to see components | `scene::World`, `reflect` | inspector edits |
+| Entities | list, filter by name; select to see components | `world::World`, `reflect` | inspector edits |
 | Variables | every console variable, search, reset | `base::ConsoleVariables` | value |
 | Time | pause, step 1 or 10 fixed steps, speed 0.1 to 4 | `application::Clock` | clock |
 | Draw | collision shapes, bounds, sprite batches | `RenderFrame::DebugLines` | toggles |

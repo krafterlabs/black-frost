@@ -456,7 +456,7 @@ Supersedes: the folder part of [PascalCase C++ files and module folders](#decisi
 - **How:** rule NAM-16; review.
 - **Impact:** a second word is renamed when found.
 
-## Decision: format C++ as Hazel does
+## Decision: format C++ compactly
 
 - **What:** not built. `.clang-format` will not indent a namespace with a closing comment and will keep short functions inside a class on one line; braces stay on their own line and every body keeps them.
 - **Why:** you chose this on 2026-12-30.

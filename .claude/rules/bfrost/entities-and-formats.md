@@ -1,7 +1,7 @@
 ---
 description: Components, systems, scenes, assets and saves; use when changing entities or stored formats.
 paths:
-  - "source/engine/systems/{scene,assets}/**"
+  - "source/engine/systems/{world,assets}/**"
   - "source/engine/core/{reflect,formats}/**"
   - "source/engine/application/{bindings,project,services}/**"
   - "tests/compat/**"
@@ -22,7 +22,7 @@ Design: [scene](../../../docs/design/modules/world.md#scene-entities-components-
 ## Folder layout
 
 ```text
-source/engine/systems/scene/src/   world/ hierarchy/ serialise/ migrate/
+source/engine/systems/world/src/   world/ hierarchy/ serialise/ migrate/
 source/engine/systems/assets/src/  registry/ loading/ streaming/ budget/ loaders/ hotReload/
 myGame/
   game.json  scenes/  assetsSrc/

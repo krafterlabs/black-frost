@@ -1,9 +1,9 @@
 #pragma once
 
 #include <renderer/renderer.h>
-#include <scene/world.h>
 
 #include <assets/assetPack.h>
+#include <world/world.h>
 
 #include <map>
 #include <string>
@@ -18,12 +18,12 @@ namespace bfrost::application
         ModelLibrary(renderer::Renderer& renderer [[clang::lifetimebound]],
                      const assets::AssetPack& pack [[clang::lifetimebound]]);
 
-        scene::ModelId Find(std::string_view name);
+        world::ModelId Find(std::string_view name);
 
     private:
         renderer::Renderer& Renderer;
         const assets::AssetPack& Pack;
-        std::map<std::string, scene::ModelId, std::less<>> Found;
+        std::map<std::string, world::ModelId, std::less<>> Found;
     };
 
 }  // namespace bfrost::application

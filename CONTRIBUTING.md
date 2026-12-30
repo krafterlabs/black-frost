@@ -8,7 +8,7 @@ Private project. Until it has a remote, commit on `master`. After that: open an 
 make setup FOR="build web check"
 ```
 
-It fetches the libraries, installs the tools and turns on the [Git hooks](docs/design/build/tooling.md#git-hooks). Commands, editor setup and troubleshooting are in the [README](README.md#commands).
+It fetches the libraries, installs the tools and turns on the [Git hooks](docs/design/build/tooling.md#git-hooks). Commands are in the [README](README.md#commands); troubleshooting is in [tooling](docs/design/build/tooling.md#troubleshooting).
 
 ## Checks
 

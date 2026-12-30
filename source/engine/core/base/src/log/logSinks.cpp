@@ -1,8 +1,8 @@
 #include "log/logSinks.h"
 
 #include "log/levelNameFlag.h"
+#include "log/rotatingFile.h"
 
-#include <spdlog/sinks/rotating_file_sink.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
 #include <algorithm>
@@ -20,7 +20,7 @@ namespace bfrost::detail
     {
 
         constexpr usize BYTES_PER_MEGABYTE = 1024UL * 1024UL;
-        constexpr u32 SPDLOG_MOST_FILES = 200'000;
+        constexpr u32 MOST_FILES = 200'000;
 
         spdlog::level::level_enum ToSpdlog(LogLevel level)
         {
@@ -86,8 +86,8 @@ namespace bfrost::detail
 
         const usize megabytes =
             std::clamp<usize>(rotation.Megabytes, 1, std::numeric_limits<usize>::max() / BYTES_PER_MEGABYTE);
-        File = std::make_shared<spdlog::sinks::rotating_file_sink_mt>(
-            file.string(), megabytes * BYTES_PER_MEGABYTE, std::min(rotation.Files, SPDLOG_MOST_FILES), true);
+        File =
+            std::make_shared<RotatingFile>(file, megabytes * BYTES_PER_MEGABYTE, std::min(rotation.Files, MOST_FILES));
         File->set_formatter(MakeFormatter());
         Fanout->add_sink(File);
         return true;

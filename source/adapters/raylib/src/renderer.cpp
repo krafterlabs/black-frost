@@ -119,7 +119,7 @@ namespace bfrost::raylib
             u32 AddImage(std::span<const unsigned char> png) override
             {
                 const Image image = LoadImageFromMemory(".png", png.data(), static_cast<int>(png.size()));
-                const Texture2D texture = LoadTextureFromImage(image);
+                Texture2D texture = LoadTextureFromImage(image);
                 UnloadImage(image);
                 if (texture.id == 0)
                 {
@@ -127,7 +127,8 @@ namespace bfrost::raylib
                     return 0;
                 }
 
-                SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
+                GenTextureMipmaps(&texture);
+                SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
                 Images.push_back(texture);
                 return static_cast<u32>(Images.size());
             }

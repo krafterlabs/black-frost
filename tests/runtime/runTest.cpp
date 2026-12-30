@@ -69,6 +69,16 @@ namespace
         CHECK(desc.VSync);
     }
 
+    TEST_CASE("RuntimeWindowFollowsTheScreenByDefault")
+    {
+        const bfrost::Config settings;
+
+        const bfrost::platform::WindowDesc desc = bfrost::runtime::ReadWindow(settings, "Game");
+
+        CHECK(desc.FrameRate == 0);
+        CHECK(desc.VSync);
+    }
+
     TEST_CASE("RuntimeWindowSizeAtTheLimitIsAcceptedAndOnePastItIsRefused")
     {
         bfrost::Config settings;
@@ -109,7 +119,7 @@ namespace
 
         const bfrost::f32 seconds = bfrost::runtime::ReadMaxFrameSeconds(settings);
 
-        CHECK(seconds == doctest::Approx(0.25F));
+        CHECK(seconds == doctest::Approx(0.25));
     }
 
     TEST_CASE("RuntimeMaxFrameSecondsBelowTheRangeIsRaisedToIt")
@@ -119,6 +129,6 @@ namespace
 
         const bfrost::f32 seconds = bfrost::runtime::ReadMaxFrameSeconds(settings);
 
-        CHECK(seconds == doctest::Approx(0.001F));
+        CHECK(seconds == doctest::Approx(0.001));
     }
 }  // namespace

@@ -3,10 +3,10 @@
 #include <application/game.h>
 #include <platform/window.h>
 #include <renderer/renderer.h>
-#include <scene/world.h>
 
 #include <assets/assetPack.h>
 #include <audio/audio.h>
+#include <world/world.h>
 
 #include <memory>
 
@@ -45,7 +45,7 @@ namespace bfrost::application
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
         std::unique_ptr<application::Game> Game;
-        scene::World World;
+        world::World World;
         InputActions Input;
         ModelLibrary Models{*Renderer, Assets};
         Hud Overlay{*Renderer};

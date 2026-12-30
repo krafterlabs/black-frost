@@ -1,7 +1,7 @@
 ---
 title: "renderer: turns a frame description into pictures"
 description: "The public API, the frame data, what happens inside a frame, and how paths and whole renderers are swapped."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # renderer: turns a frame description into pictures
@@ -405,20 +405,6 @@ If you later need both in one running program, turn `Renderer` into an interface
 - **Why:** blending and lighting are wrong on sRGB values. Rejected: each shader converting itself.
 - **How:** colour textures load as sRGB, data textures such as normals as linear; the tone-map pass converts, and 2D layers after it follow the same rule.
 - **Impact:** every texture states its kind. The trial approximates the conversion with a power of 2.2.
-
-## How other engines do it
-
-Read from their public documentation and source on 2026-12-29 (Unreal from documentation only). "Flux" was taken to mean Flax.
-
-| Engine | Shaders | Sky, water, fog | Game interface |
-|---|---|---|---|
-| [Hazel](https://github.com/TheCherno/Hazel) | GLSL, through SPIR-V and SPIRV-Cross at run time | none found | `Layer` |
-| [Flax](https://docs.flaxengine.com/manual/graphics/shaders/index.html) | HLSL to SPIR-V, at edit and cook time | built-in sky and fog actors | `Script` |
-| [O3DE](https://github.com/o3de/o3de) (Lumberyard's successor) | AZSL, an HLSL dialect, through DXC and SPIRV-Cross | optional Gems | `Component` |
-| [Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/shader-development-in-unreal-engine) | HLSL, cross-compiled and cached | sky and fog components; water is a plugin | actors and components |
-| [Unity](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reducing/shader-compilation) | HLSL in ShaderLab | skybox setting | `MonoBehaviour` |
-
-In all of them a game's HUD is game content drawn through a general 2D or UI system, and a game's shaders live with the game's project.
 
 ## Decision: HLSL shaders, compiled through SPIR-V at build time
 

@@ -22,6 +22,8 @@ namespace bfrost::runtime
     private:
         std::unique_ptr<application::Game> Game;
         std::vector<u32> Images;
+        u32 Sound = 0;
+        bool HasSounded = false;
         u64 Microseconds = 0;
         bool IsShowing = true;
     };

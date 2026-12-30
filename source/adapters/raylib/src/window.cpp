@@ -95,7 +95,8 @@ namespace bfrost::platform
     std::unique_ptr<Window> Window::Create(const WindowDesc& desc)
     {
         raylib::UseEngineLog();
-        SetConfigFlags(desc.VSync ? FLAG_MSAA_4X_HINT | FLAG_VSYNC_HINT : FLAG_MSAA_4X_HINT);
+        const unsigned int pacing = desc.VSync ? FLAG_VSYNC_HINT : 0U;
+        SetConfigFlags(FLAG_MSAA_4X_HINT | raylib::SizingFlags() | pacing);
         InitWindow(static_cast<int>(desc.Size.Width), static_cast<int>(desc.Size.Height), desc.Title.c_str());
         if (!IsWindowReady())
         {

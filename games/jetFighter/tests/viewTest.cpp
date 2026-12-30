@@ -37,21 +37,21 @@ namespace
         return keys.Read(input);
     }
 
-    bfrost::u32 VisiblePieces(bfrost::scene::World& world)
+    bfrost::u32 VisiblePieces(bfrost::world::World& world)
     {
         bfrost::u32 visible = 0;
-        world.Each<bfrost::Transform, bfrost::scene::Shape>(
-            [&visible](bfrost::scene::EntityId, const bfrost::Transform& transform, const bfrost::scene::Shape&)
+        world.Each<bfrost::Transform, bfrost::world::Shape>(
+            [&visible](bfrost::world::EntityId, const bfrost::Transform& transform, const bfrost::world::Shape&)
             { visible += transform.Scale.x > 0.0F ? 1U : 0U; });
 
         return visible;
     }
 
-    f32 WidestPiece(bfrost::scene::World& world)
+    f32 WidestPiece(bfrost::world::World& world)
     {
         f32 widest = 0.0F;
-        world.Each<bfrost::Transform, bfrost::scene::Shape>(
-            [&widest](bfrost::scene::EntityId, const bfrost::Transform& transform, const bfrost::scene::Shape&)
+        world.Each<bfrost::Transform, bfrost::world::Shape>(
+            [&widest](bfrost::world::EntityId, const bfrost::Transform& transform, const bfrost::world::Shape&)
             { widest = std::max(widest, transform.Scale.x); });
 
         return widest;
@@ -60,7 +60,7 @@ namespace
     bfrost::u32 PiecesAfter(const Controls& controls)
     {
         const Terrain terrain{1};
-        bfrost::scene::World world;
+        bfrost::world::World world;
         rimerun::VapourTrail trail;
         Flight jet{HIGH};
         trail.Start(world);
@@ -274,7 +274,7 @@ namespace
     TEST_CASE("VapourTrailBoostingAtSlowFramesKeepsTheTrail")
     {
         const Terrain terrain{1};
-        bfrost::scene::World world;
+        bfrost::world::World world;
         rimerun::VapourTrail trail;
         Flight jet{HIGH};
         trail.Start(world);
@@ -291,7 +291,7 @@ namespace
     TEST_CASE("VapourTrailFadesByTimeNotByFrames")
     {
         const Terrain terrain{1};
-        bfrost::scene::World world;
+        bfrost::world::World world;
         rimerun::VapourTrail trail;
         Flight jet{HIGH};
         trail.Start(world);

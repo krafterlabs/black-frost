@@ -8,7 +8,7 @@
 #include <utility>
 #include <vector>
 
-namespace bfrost::scene
+namespace bfrost::world
 {
 
     struct EntityId
@@ -183,4 +183,4 @@ namespace bfrost::scene
         u32 Looping = 0;
     };
 
-}  // namespace bfrost::scene
+}  // namespace bfrost::world

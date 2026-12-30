@@ -105,7 +105,7 @@ namespace
             : App({.Window = std::make_unique<FakeWindow>(WindowState),
                    .Renderer = std::make_unique<RecordingRenderer>(Seen),
                    .Audio = std::make_unique<FakeAudio>(Mixer),
-                   .Assets = bfrost::assets::AssetPack::Read(bfrost::testing::MeshPack())},
+                   .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack())},
                   rimerun::CreateJetFighter())
         {
             Play(1);

@@ -15,4 +15,9 @@ namespace bfrost::raylib
         return WindowShouldClose();
     }
 
+    unsigned int SizingFlags()
+    {
+        return FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI;
+    }
+
 }  // namespace bfrost::raylib

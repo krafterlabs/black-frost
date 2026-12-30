@@ -23,10 +23,10 @@ target_include_directories(bfrost_base PUBLIC ${BFROST_GENERATED})
 bfrost_add_module(math LAYER core DEPENDS base PUBLIC_DEPENDS glm::glm)
 bfrost_add_module(platform LAYER core DEPENDS base math)
 bfrost_add_module(renderer LAYER systems DEPENDS base math)
-bfrost_add_module(scene LAYER systems DEPENDS base math)
+bfrost_add_module(world LAYER systems DEPENDS base math)
 bfrost_add_module(audio LAYER systems DEPENDS base)
 bfrost_add_module(assets LAYER systems DEPENDS base math)
-bfrost_add_module(application LAYER application DEPENDS base math platform renderer scene audio assets)
+bfrost_add_module(application LAYER application DEPENDS base math platform renderer world audio assets)
 
 set(BFROST_RAYLIB ${PROJECT_SOURCE_DIR}/source/adapters/raylib)
 file(GLOB BFROST_RAYLIB_SOURCES CONFIGURE_DEPENDS

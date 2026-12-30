@@ -101,7 +101,8 @@ namespace bfrost::tooling
                    text + "</string>\n<key>CFBundleIdentifier</key><string>local.bfrost." + text +
                    "</string>\n<key>CFBundleName</key><string>" + text +
                    "</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n"
-                   "<key>CFBundleIconFile</key><string>blackfrost.icns</string>\n</dict>\n</plist>\n";
+                   "<key>CFBundleIconFile</key><string>blackfrost.icns</string>\n"
+                   "<key>NSHighResolutionCapable</key><true/>\n</dict>\n</plist>\n";
         }
 
         bool CookAssets(const std::filesystem::path& game, const std::filesystem::path& output)

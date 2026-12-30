@@ -30,7 +30,7 @@ games/<name>/shaders/                a game's own (not built today)
 ## Boundaries and resources
 
 - **RND-01 · MUST** include WebGPU only inside `gpu`. The types spread and no other back end is possible. *Check: private link of Dawn.*
-- **RND-02 · MUST NOT** make `renderer` depend on `assets` or `scene`. `bindings` fills the `RenderFrame` and uploads loaded assets. Either side can then change and be tested alone. *Check: configure (the order in `engine.cmake`).*
+- **RND-02 · MUST NOT** make `renderer` depend on `assets` or `world`. `bindings` fills the `RenderFrame` and uploads loaded assets. Either side can then change and be tested alone. *Check: configure (the order in `engine.cmake`).*
 - **RND-03 · MUST NOT** block on the GPU. Poll a state or a ticket. A browser cannot block. *Check: web run.*
 - **RND-04 · MUST NOT** create a resource before the device is `Ready`. There is no device to create it on yet. *Check: GPU validation in develop.*
 - **RND-05 · MUST** handle an invalid id from `Create*`. A full table returns one instead of stopping. *Check: a test that fills the table.*

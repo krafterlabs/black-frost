@@ -12,8 +12,8 @@ namespace rimerun
     class VapourTrail
     {
     public:
-        void Start(bfrost::scene::World& world);
-        void Update(bfrost::scene::World& world, const Flight& jet, bfrost::f32 seconds);
+        void Start(bfrost::world::World& world);
+        void Update(bfrost::world::World& world, const Flight& jet, bfrost::f32 seconds);
 
     private:
         static constexpr bfrost::usize PIECES = 6;
@@ -23,7 +23,7 @@ namespace rimerun
         public:
             bfrost::f32 Side = 0.0F;
             bfrost::Vec3 Last{0.0F};
-            std::array<bfrost::scene::EntityId, PIECES> Pieces{};
+            std::array<bfrost::world::EntityId, PIECES> Pieces{};
         };
 
     private:

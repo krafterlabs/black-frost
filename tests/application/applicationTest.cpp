@@ -40,15 +40,15 @@ namespace
         {
             ++Record.Starts;
             Move = context.Input.AddAxis({{bfrost::platform::Button::Left, bfrost::platform::Button::Right}});
-            const bfrost::scene::EntityId box = context.World.Create();
+            const bfrost::world::EntityId box = context.World.Create();
             context.World.Add<bfrost::Transform>(box, {});
-            context.World.Add<bfrost::scene::Shape>(box, {});
-            const bfrost::scene::EntityId jet = context.World.Create();
+            context.World.Add<bfrost::world::Shape>(box, {});
+            const bfrost::world::EntityId jet = context.World.Create();
             context.World.Add<bfrost::Transform>(jet, {});
-            context.World.Add<bfrost::scene::Shape>(jet, {.Model = context.Models.Find("jet")});
-            const bfrost::scene::EntityId hidden = context.World.Create();
+            context.World.Add<bfrost::world::Shape>(jet, {.Model = context.Models.Find("jet")});
+            const bfrost::world::EntityId hidden = context.World.Create();
             context.World.Add<bfrost::Transform>(hidden, {});
-            context.World.Add<bfrost::scene::Shape>(hidden, {.IsHidden = true});
+            context.World.Add<bfrost::world::Shape>(hidden, {.IsHidden = true});
         }
 
         void OnUpdate(bfrost::application::GameContext& context, f32 seconds) override
@@ -86,7 +86,7 @@ namespace
         return {.Window = std::make_unique<FakeWindow>(seen.WindowState),
                 .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
                 .Audio = std::make_unique<FakeAudio>(seen.Mixer),
-                .Assets = bfrost::assets::AssetPack::Read(bfrost::testing::MeshPack())};
+                .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack())};
     }
 
     bfrost::application::Application MakeApplication(Seen& seen)
@@ -126,7 +126,7 @@ namespace
 
         CHECK(keepRunning);
         CHECK(seen.Updates == 1);
-        CHECK(seen.Seconds == doctest::Approx(0.02F));
+        CHECK(seen.Seconds == doctest::Approx(0.02));
         CHECK(seen.Screen.Boxes == 1);
     }
 
@@ -140,7 +140,7 @@ namespace
 
         CHECK(keepRunning);
         CHECK(seen.Updates == 1);
-        CHECK(seen.Seconds == doctest::Approx(0.1F));
+        CHECK(seen.Seconds == doctest::Approx(0.1));
     }
 
     TEST_CASE("ApplicationFrameAfterTheWindowClosedStopsWithoutDrawing")
@@ -180,7 +180,7 @@ namespace
 
         CHECK(keepRunning);
         CHECK(seen.Updates == 2);
-        CHECK(seen.Seconds == doctest::Approx(0.01F));
+        CHECK(seen.Seconds == doctest::Approx(0.01));
     }
 
     TEST_CASE("ApplicationFrameWithoutElapsedTimeGivesZero")

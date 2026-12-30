@@ -20,13 +20,13 @@ The engine, its tools, and the game and sample sources in this repository. There
 
 ## Supply chain
 
-- Libraries are shallow Git submodules in `vendor/`, pinned by commit. Builds download nothing. A change of pin is reviewed for its release tag and licence.
+- Libraries are shallow Git submodules in `vendor/`, pinned by commit. CMake downloads nothing; `./bfrost` fetches a missing submodule at its pinned commit. A change of pin is reviewed for its release tag and licence.
 - `make setup` installs tools with Homebrew, at whatever version is newest. They are not pinned.
-- Actions in the workflow are pinned by full commit SHA. The workflow has never run, as there is no remote.
+- Actions in the workflow are pinned by full commit SHA.
 
 ## Packages
 
-Nothing is packaged today, so no check guards what would ship ([decision 110](docs/design/build/build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)).
+`bfrostTool package` checks a Mac package before it makes it ([game tooling](docs/design/modules/game-tooling.md#pipeline) lists what is and is not checked). The app is unsigned.
 
 ## Outside data read today
 

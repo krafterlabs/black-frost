@@ -17,20 +17,20 @@ namespace rimerun
         constexpr f32 LONGEST = 24.0F;
     }  // namespace
 
-    void VapourTrail::Start(bfrost::scene::World& world)
+    void VapourTrail::Start(bfrost::world::World& world)
     {
         for (Wing& wing : Wings)
         {
-            for (bfrost::scene::EntityId& piece : wing.Pieces)
+            for (bfrost::world::EntityId& piece : wing.Pieces)
             {
                 piece = world.Create();
                 world.Add<Transform>(piece, {.Scale = Vec3{0.0F}});
-                world.Add<bfrost::scene::Shape>(piece, {.Tint = VAPOUR});
+                world.Add<bfrost::world::Shape>(piece, {.Tint = VAPOUR});
             }
         }
     }
 
-    void VapourTrail::Update(bfrost::scene::World& world, const Flight& jet, f32 seconds)
+    void VapourTrail::Update(bfrost::world::World& world, const Flight& jet, f32 seconds)
     {
         const bfrost::Quat attitude = jet.Attitude();
         const bool isHard = std::abs((attitude * Vec3{1.0F, 0.0F, 0.0F}).y) > HARD_BANK || jet.IsBoosting();
@@ -39,7 +39,7 @@ namespace rimerun
         {
             const Vec3 tip = jet.Now().Position + attitude * Vec3{wing.Side, -0.1F, 2.6F};
             const f32 length = glm::length(tip - wing.Last);
-            for (const bfrost::scene::EntityId old : wing.Pieces)
+            for (const bfrost::world::EntityId old : wing.Pieces)
             {
                 Transform& aged = *world.Find<Transform>(old);
                 aged.Scale.x *= fade;

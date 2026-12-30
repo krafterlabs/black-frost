@@ -343,7 +343,7 @@ Each component is described once, by hand; there is no code generator. Loading, 
 
 ### Public headers
 
-No signatures are designed. The names used elsewhere are `reflect::TypeRegistry`, `reflect::Writer` and `reflect::Reader`, plus the type-erased [component record](world.md#the-world) that `scene` fills in, with `typeRegistry/`, `json/` and `binary/` folders.
+No signatures are designed. The names used elsewhere are `reflect::TypeRegistry`, `reflect::Writer` and `reflect::Reader`, plus the type-erased [component record](world.md#the-world) that `world` fills in, with `typeRegistry/`, `json/` and `binary/` folders.
 
 ### Not designed
 
@@ -363,7 +363,14 @@ No signatures are designed. The names used elsewhere are `reflect::TypeRegistry`
 - **What:** `base`'s `Log` and `BFROST_LOG_*` sit in front of [spdlog](https://github.com/gabime/spdlog) `v1.17.0`, linked privately. Scopes stay our own.
 - **Why:** you chose an industry standard on 2026-12-28. Rejected: our own logger, which you would have to maintain.
 - **How:** a shallow git submodule in `vendor/spdlog`, built without exceptions, with `std::format`. No public header includes it.
-- **Impact:** console and a rotating file come ready. Writing a message allocates today, because spdlog builds each line in a `std::string`; the [no-allocation aim](#base-types-errors-ids-memory-and-diagnostics) is not met yet. `std::format` adds about 214 KB to the web download (96 KB gzipped): measured on 2026-12-28 with Emscripten 7.0.5 at `-O3`, a program formatting an integer and a float was 223,858 bytes of wasm, against 9,824 with `snprintf`. It stays, for checked format strings.
+- **Impact:** a console sink comes ready; the file is rotated by [our own sink](#decision-the-log-file-is-rotated-by-our-own-sink). Writing a message allocates today, because spdlog builds each line in a `std::string`; the [no-allocation aim](#base-types-errors-ids-memory-and-diagnostics) is not met yet. `std::format` adds about 214 KB to the web download (96 KB gzipped): measured on 2026-12-28 with Emscripten 7.0.5 at `-O3`, a program formatting an integer and a float was 223,858 bytes of wasm, against 9,824 with `snprintf`. It stays, for checked format strings.
+
+## Decision: the log file is rotated by our own sink
+
+- **What:** `base`'s `RotatingFile`, a spdlog sink, replaces spdlog's rotating file sink. A rename that fails is ignored and the file starts again.
+- **Why:** built without exceptions, spdlog aborts the program when a rename fails. Rejected: patching the submodule, and no size limit on the log.
+- **How:** about 60 lines in `source/engine/core/base/src/log/`; a test blocks the rename.
+- **Impact:** an old log can be lost when a rename fails. The game keeps running.
 
 ## Decision: engine settings in INI files
 
