@@ -25,9 +25,7 @@ namespace bfrost::application
 
     void InputActions::Read(platform::Window& window)
     {
-        const bool isFocused = window.IsFocused();
-        IsFocusLost = WasFocused && !isFocused;
-        WasFocused = isFocused;
+        HasFocus = window.IsFocused();
 
         const bool isNewCapture = IsCursorWanted && !IsCaptured;
         window.SetCursorCaptured(IsCursorWanted);

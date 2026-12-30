@@ -193,7 +193,7 @@ The Python tool has its own tests in `tests/tooling/`, run by `make check`; they
 | Memory and undefined behaviour | libc++ hardening and assertions, under `ctest` | built; `make check` and the pre-push hook |
 | Format and naming | `.clang-format`, `clang-tidy` | built; `make check` and the pre-commit hook |
 | Principles, patterns, comments | review | by hand |
-| All tests on four platforms | continuous integration | the [workflow](../../../.github/workflows/checks.yml) builds on macOS only |
+| All tests on four platforms | continuous integration | the [workflow](../../../.github/workflows/checks.yml) builds on Linux only |
 
 ## Decision: no check asks for a marker comment
 

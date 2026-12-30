@@ -35,14 +35,15 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, CMake's files to `bin-int/`
 | `setup` | fetch missing submodules; set `core.hooksPath` to `.githooks`; `brew install` the missing tools of the jobs; configure the debug builds of those jobs |
 | `all` | `setup` for build, web and check; `format`; `check` |
 | `build` | print the profile and platform; fetch missing submodules; `cmake --preset` (through `emcmake` for web); copy `compile_commands.json` to `bin-int/editor/<platform>/`; `cmake --build`, with a check that each public header compiles alone; `ctest --parallel 8`, log in `bin-int/<name>/test.log` |
-| `check --quick` | `rules.py`; tooling tests; debug build and tests; diagrams; `lint.sh` |
+| `test` | tooling tests; debug build and tests; `bfrostTool` and its tests; the jet game's tests, on a copy in `bin-int/tooling/`: what CI runs |
+| `check --quick` | `rules.py`; `test`; diagrams; `lint.sh` |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
 | `format` | `format.sh` |
 | `clean` | move `bin/`, `bin-int/` and `build/` to the Trash |
 
 `check --quick` fails when a diagram was redrawn and not staged, except when the `CI` variable is set. `check` and `all` only redraw them.
 
-A commit runs a format check of the staged C++ files and then `check --quick`. A push refuses `master` and runs `check`.
+A commit runs a format check of the staged C++ files and then `check --quick`. A push refuses `master` and runs `check --quick`.
 
 ## The tooling files
 
@@ -93,7 +94,7 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 | clang-uml, Graphviz | draw the diagrams; skipped with a message when missing | check | 0.7.0, 16.1.2 |
 | `trash` | `clean` moves outputs instead of deleting | comes with macOS | |
 | ccache | faster rebuilds; used when installed | not installed by setup | |
-| GitHub Actions | the same checks on a server | [workflow](../../../.github/workflows/checks.yml) | runs on GitHub |
+| GitHub Actions | the repository rules and `./bfrost test` on Ubuntu | [workflow](../../../.github/workflows/checks.yml) | runs on GitHub |
 
 | Library (submodule in `vendor/`) | Why | Version in its source |
 |---|---|---|
@@ -121,7 +122,7 @@ Open items are in [TODO](../../TODO.md).
 To change a setting in [engine.ini](../../../config/engine.ini) for yourself, put it in `config/user.ini`, which Git ignores:
 
 ```ini
-[log]
+[logLevels]
 game = trace
 ```
 
@@ -141,7 +142,7 @@ A debug build shows `trace` and up, release and dist show `info` and up; errors 
 
 ## Git hooks
 
-`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --quick`: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, diagrams and lint. Before a push they refuse a push to `master` and run `./bfrost check`.
+`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --quick`: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, the jet game's tests, diagrams and lint. Before a push they refuse a push to `master` and run the same quick check. The full check, `make check`, is run by hand on a Mac.
 
 ## Decision: the tooling lives in tools/, split by job
 
@@ -172,3 +173,12 @@ Supersedes: [decision 104](build-system.md#decision-a-python-tool-for-everything
 - **Why:** you asked on 2026-12-30 for cheaper GitHub Actions, and macOS minutes are the costly ones in a private repository. Rejected: `paths-ignore` on the whole workflow, which would also skip the repository rules that read the documentation; caching tools, which adds storage.
 - **How:** the repository job compares with the base commit and passes `code` to the build job. A base it cannot read counts as changed.
 - **Impact:** a documentation change is checked by `tools/rules.py` only. No artifact or cache is stored.
+
+## Decision: CI only compiles and runs the debug tests, on Linux
+
+Supersedes: [decision 131](#decision-the-macos-job-runs-only-when-more-than-documentation-changed).
+
+- **What:** the build job runs on `ubuntu-24.04` with Clang 20 and runs `./bfrost test`: the tooling tests, the debug build and tests, `bfrostTool` and the jet game's tests. It is skipped when only `.md` files changed. The pre-push hook runs `check --quick`.
+- **Why:** you asked on 2026-12-30 for the cheapest check that the code compiles and its tests pass, since nothing is shipped. Rejected: the full check on macOS; the web compiler in CI or the dev container; a compiler cache, which adds storage.
+- **How:** the job installs only Clang, CMake, Ninja, the shader tools and the X11 and OpenGL headers; `setup --for build` fetches the libraries.
+- **Impact:** Mac, web, release and dist builds are no longer checked automatically, and CI runs no static analysis, format or script lint and draws no diagrams. `make check` on a Mac covers them, when someone runs it. So CI no longer builds the web, which [decision 130](#decision-the-dev-container-reads-formats-and-builds-native-only) assumed.

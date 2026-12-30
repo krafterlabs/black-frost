@@ -80,7 +80,7 @@ public:
         Seen.Rects.push_back({at, size});
     }
 
-    void DrawImage(bfrost::u32, const bfrost::renderer::ImagePlacement&) override {}
+    void DrawImage(bfrost::u32, bfrost::Vec2, bfrost::Vec2) override {}
 
     void EndFrame() override {}
 

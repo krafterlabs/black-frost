@@ -29,17 +29,6 @@ namespace bfrost::renderer
         std::span<const Vec4> Values;
     };
 
-    struct ImagePlacement
-    {
-    public:
-        Vec2 Centre{0.0F, 0.0F};
-        Vec2 Size{0.0F, 0.0F};
-        f32 Degrees = 0.0F;
-        f32 Opacity = 1.0F;
-        f32 Top = 0.0F;
-        f32 Bottom = 1.0F;
-    };
-
     class Renderer
     {
     public:
@@ -51,7 +40,7 @@ namespace bfrost::renderer
         static std::unique_ptr<Renderer> Create();
 
         virtual u32 AddMesh(std::span<const Vec3> corners, std::span<const Color> tints) = 0;
-        virtual u32 AddImage(std::span<const unsigned char> png) = 0;
+        virtual u32 AddImage(std::span<const unsigned char> picture) = 0;
         virtual void SetShaders(const GameShaders& shaders) = 0;
 
         virtual void BeginFrame(const Camera& camera) = 0;
@@ -62,7 +51,7 @@ namespace bfrost::renderer
         virtual Vec2 ScreenSize() const = 0;
         virtual void DrawText(std::string_view text, Vec2 at, f32 height, Color tint) = 0;
         virtual void DrawRect(Vec2 at, Vec2 size, Color tint) = 0;
-        virtual void DrawImage(u32 image, const ImagePlacement& placement) = 0;
+        virtual void DrawImage(u32 image, Vec2 at, Vec2 size) = 0;
         virtual void EndFrame() = 0;
     };
 

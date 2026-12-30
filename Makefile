@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := help
 ARGS = $(if $(CONFIG),--config $(CONFIG)) $(if $(PLATFORM),--platform $(PLATFORM))
 
-.PHONY: help setup all build check format clean install
+.PHONY: help setup all build test check format clean install
 
 help:
 	@./bfrost --help
@@ -9,5 +9,5 @@ help:
 setup:
 	@./bfrost setup $(if $(FOR),--for $(FOR)) $(ARGS)
 
-all build clean format check install:
+all build test clean format check install:
 	@./bfrost $@ $(ARGS)

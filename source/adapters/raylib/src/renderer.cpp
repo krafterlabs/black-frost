@@ -116,19 +116,18 @@ namespace bfrost::raylib
                 return static_cast<u32>(Meshes.size());
             }
 
-            u32 AddImage(std::span<const unsigned char> png) override
+            u32 AddImage(std::span<const unsigned char> picture) override
             {
-                const Image image = LoadImageFromMemory(".png", png.data(), static_cast<int>(png.size()));
-                Texture2D texture = LoadTextureFromImage(image);
+                const Image image = LoadImageFromMemory(".png", picture.data(), static_cast<int>(picture.size()));
+                const Texture2D texture = LoadTextureFromImage(image);
                 UnloadImage(image);
                 if (texture.id == 0)
                 {
-                    BFROST_LOG_ERROR(Engine, "image not loaded bytes={}", png.size());
+                    BFROST_LOG_ERROR(Engine, "image not loaded bytes={}", picture.size());
                     return 0;
                 }
 
-                GenTextureMipmaps(&texture);
-                SetTextureFilter(texture, TEXTURE_FILTER_TRILINEAR);
+                SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
                 Images.push_back(texture);
                 return static_cast<u32>(Images.size());
             }
@@ -220,7 +219,7 @@ namespace bfrost::raylib
                 DrawRectangleV({at.x, at.y}, {size.x, size.y}, ToRaylib(tint));
             }
 
-            void DrawImage(u32 image, const renderer::ImagePlacement& placement) override
+            void DrawImage(u32 image, Vec2 at, Vec2 size) override
             {
                 if (image == 0 || image > Images.size())
                 {
@@ -228,14 +227,8 @@ namespace bfrost::raylib
                 }
 
                 const Texture2D& texture = Images[image - 1];
-                const f32 width = static_cast<f32>(texture.width);
-                const f32 height = static_cast<f32>(texture.height);
-                const Rectangle source{0.0F, height * placement.Top, width,
-                                       height * (placement.Bottom - placement.Top)};
-                const Rectangle target{placement.Centre.x, placement.Centre.y, placement.Size.x, placement.Size.y};
-                const u8 alpha = static_cast<u8>(std::clamp(placement.Opacity, 0.0F, 1.0F) * 255.0F);
-                DrawTexturePro(texture, source, target, {placement.Size.x * 0.5F, placement.Size.y * 0.5F},
-                               placement.Degrees, {255, 255, 255, alpha});
+                const Rectangle source{0.0F, 0.0F, static_cast<f32>(texture.width), static_cast<f32>(texture.height)};
+                DrawTexturePro(texture, source, {at.x, at.y, size.x, size.y}, {0.0F, 0.0F}, 0.0F, {255, 255, 255, 255});
             }
 
             void EndFrame() override

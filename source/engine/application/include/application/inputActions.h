@@ -38,9 +38,9 @@ namespace bfrost::application
             return Mouse;
         }
 
-        bool HasLostFocus() const
+        bool IsFocused() const
         {
-            return IsFocusLost;
+            return HasFocus;
         }
 
         bool IsCursorCaptured() const
@@ -67,8 +67,7 @@ namespace bfrost::application
         Vec2 Mouse{0.0F, 0.0F};
         bool IsCursorWanted = false;
         bool IsCaptured = false;
-        bool WasFocused = false;
-        bool IsFocusLost = false;
+        bool HasFocus = false;
     };
 
 }  // namespace bfrost::application

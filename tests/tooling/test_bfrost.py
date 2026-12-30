@@ -64,6 +64,8 @@ class Commands(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.root = pathlib.Path(folder.name)
+        (self.root / "games" / "jetFighter" / "build").mkdir(parents=True)
+        (self.root / "games" / "jetFighter" / "game.json").write_text("{}")
         self.output = io.StringIO()
         self.patch(project, "ROOT", self.root)
         self.run_command = self.patch(shell, "run")
@@ -190,6 +192,24 @@ class Commands(unittest.TestCase):
         sdk = self.root / "bin-int" / "tooling" / "sdk"
         self.package_engine.assert_called_once_with("debug", sdk)
         self.build_tool.assert_called_once_with("debug", sdk)
+
+    def test_check_runs_the_game_tests_with_the_tool_it_built(self):
+        self.patch(builder, "build")
+
+        checker.check(True)
+
+        tool = self.root / "bin-int" / "tooling" / "sdk" / "bin" / "bfrostTool"
+        game = self.root / "bin-int" / "tooling" / "jetFighter"
+        self.assertIn(mock.call(tool, "test", game), self.run_command.call_args_list)
+        self.assertEqual([path.name for path in game.iterdir()], ["game.json"])
+
+    def test_test_command_builds_only_the_debug_kind_and_skips_lint(self):
+        build = self.patch(builder, "build")
+
+        bfrost.main(["test"])
+
+        self.assertEqual(build.call_args_list, [mock.call("debug", "mac")])
+        self.assertEqual(self.programs()[-1], "bfrostTool")
 
     def test_install_packages_every_kind_and_builds_the_release_tool(self):
         self.quietly(self.install)

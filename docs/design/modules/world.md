@@ -263,7 +263,7 @@ Declared so far: `Mixer`, `Update()` once a frame, and `play` returning a voice 
 
 ### Audio
 
-Code: `source/engine/systems/audio/`. Built today: `audio/audio.h`, implemented by `source/adapters/raylib/` (raylib uses miniaudio). `Audio::Add` takes mono samples and returns a sound, 0 when there is no device; `Play` sounds it once, `Loop` keeps it going at a volume and pitch, and `Update` feeds the device once a frame. Call all of them from the main thread. It has no unit test, because it needs a sound device. The rest below is designed, not built.
+Code: `source/engine/systems/audio/`. Built today: `audio/audio.h`, implemented by `source/adapters/raylib/` (raylib uses miniaudio). `Audio::Add` takes mono samples, `AddWave` takes the bytes of a WAV file, and each returns a sound, 0 when there is no device; `Play` sounds it once, `Loop` keeps it going at a volume and pitch, and `Update` feeds the device once a frame. Call all of them from the main thread. It has no unit test, because it needs a sound device. The rest below is designed, not built.
 
 - Buses: master, music, effects, interface; each with volume and mute, saved in settings.
 - Short sounds are decoded at load (WAV); music streams (Ogg). At most `MAX_VOICES`; the oldest quietest effect is dropped.

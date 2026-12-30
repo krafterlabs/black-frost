@@ -7,36 +7,29 @@
 #include <assets/assetPack.h>
 #include <doctest/doctest.h>
 
-#include <algorithm>
 #include <array>
-#include <map>
 #include <memory>
-#include <string>
+#include <span>
 #include <vector>
 
 namespace
 {
     using bfrost::f32;
     using bfrost::u32;
-    using bfrost::renderer::ImagePlacement;
 
-    constexpr u32 LAYER = 1024;
-    constexpr u32 SWEEP = 512;
-    constexpr u32 NAME = 2400;
+    using Bytes = std::span<const unsigned char>;
 
-    struct Drawn
-    {
-        u32 Width = 0;
-        ImagePlacement Placement;
-    };
+    constexpr std::array<unsigned char, 1> PICTURE{'p'};
+    constexpr std::array<unsigned char, 1> WAVE{'w'};
 
     struct Seen
     {
-        bfrost::Vec2 Screen{1920.0F, 1080.0F};
+        bfrost::Vec2 Screen{1280.0F, 720.0F};
         bfrost::Vec2 Covered{0.0F, 0.0F};
-        std::map<u32, u32> ImageWidths;
-        std::vector<Drawn> Images;
-        std::vector<std::string> Texts;
+        bfrost::Vec2 At{0.0F, 0.0F};
+        bfrost::Vec2 Size{0.0F, 0.0F};
+        bfrost::u8 Veil = 0;
+        std::vector<Bytes> Added;
         u32 Starts = 0;
         u32 Updates = 0;
         u32 Overlays = 0;
@@ -53,21 +46,15 @@ namespace
             return 1;
         }
 
-        u32 AddImage(std::span<const unsigned char> png) override
+        u32 AddImage(Bytes picture) override
         {
-            REQUIRE(png.size() > 24);
-            REQUIRE(std::ranges::equal(png.first(4), std::array<unsigned char, 4>{0x89, 'P', 'N', 'G'}));
-            const u32 image = static_cast<u32>(Record.ImageWidths.size()) + 1;
-            Record.ImageWidths[image] = static_cast<u32>(png[18]) << 8U | static_cast<u32>(png[19]);
-            return image;
+            Record.Added.push_back(picture);
+            return 1;
         }
 
         void SetShaders(const bfrost::renderer::GameShaders&) override {}
 
-        void BeginFrame(const bfrost::renderer::Camera&) override
-        {
-            Record.Images.clear();
-        }
+        void BeginFrame(const bfrost::renderer::Camera&) override {}
 
         void DrawBox(const bfrost::Transform&, bfrost::Color) override {}
 
@@ -80,19 +67,18 @@ namespace
             return Record.Screen;
         }
 
-        void DrawText(std::string_view text, bfrost::Vec2, f32, bfrost::Color) override
-        {
-            Record.Texts.emplace_back(text);
-        }
+        void DrawText(std::string_view, bfrost::Vec2, f32, bfrost::Color) override {}
 
-        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color) override
+        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color tint) override
         {
             Record.Covered = size;
+            Record.Veil = tint.A;
         }
 
-        void DrawImage(u32 image, const ImagePlacement& placement) override
+        void DrawImage(u32, bfrost::Vec2 at, bfrost::Vec2 size) override
         {
-            Record.Images.push_back({Record.ImageWidths.at(image), placement});
+            Record.At = at;
+            Record.Size = size;
         }
 
         void EndFrame() override {}
@@ -138,18 +124,17 @@ namespace
     class Show
     {
     public:
-        explicit Show(bfrost::Vec2 screen = {1920.0F, 1080.0F})
+        explicit Show(bfrost::Vec2 screen = {1280.0F, 720.0F})
         {
             Record.Screen = screen;
             Splash.OnStart(Shared);
         }
 
-        void Play(u32 frames, f32 seconds = 0.1F)
+        void Play(u32 updates, f32 seconds = 0.1F)
         {
-            for (u32 frame = 0; frame < frames; ++frame)
+            for (u32 update = 0; update < updates; ++update)
             {
                 Splash.OnUpdate(Shared, seconds);
-                Renderer.BeginFrame(Shared.Camera);
                 Splash.OnDrawOverlay(Shared);
                 Splash.OnDrawHud(Overlay);
             }
@@ -175,20 +160,6 @@ namespace
             return Record;
         }
 
-        std::vector<ImagePlacement> ImagesOfWidth(u32 width) const
-        {
-            std::vector<ImagePlacement> placements;
-            for (const Drawn& drawn : Record.Images)
-            {
-                if (drawn.Width == width)
-                {
-                    placements.push_back(drawn.Placement);
-                }
-            }
-
-            return placements;
-        }
-
     private:
         Seen Record;
         FakeRenderer Renderer{Record};
@@ -200,164 +171,100 @@ namespace
         bfrost::application::ModelLibrary Models{Renderer, Assets};
         bfrost::application::Hud Overlay{Renderer};
         bfrost::application::GameContext Shared{World, Input, Renderer, Audio, Assets, {}, Models};
-        bfrost::runtime::Splash Splash{std::make_unique<SpyGame>(Record)};
+        bfrost::runtime::Splash Splash{std::make_unique<SpyGame>(Record), PICTURE, WAVE};
     };
 
-    TEST_CASE("SplashIsAddedInReleaseAndDistOnly")
+    TEST_CASE("SplashIsAddedInReleaseAndDistOnlyWithItsPicturesAndSound")
     {
         Show show;
         Seen seen;
+        FakeRenderer renderer{seen};
+        FakeMixer mixer;
+        FakeAudio audio{mixer};
+        bfrost::application::GameContext& shared = show.Context();
+        bfrost::application::GameContext context{shared.World,  shared.Input,  renderer,     audio,
+                                                 shared.Assets, shared.Camera, shared.Models};
         const std::unique_ptr<bfrost::application::Game> game =
             bfrost::runtime::AddSplash(std::make_unique<SpyGame>(seen));
-        game->OnStart(show.Context());
 
-        game->OnUpdate(show.Context(), 0.1F);
+        game->OnStart(context);
+        game->OnUpdate(context, 0.1F);
 
         CHECK(seen.Updates == (bfrost::IS_OPTIMIZED ? 0 : 1));
+        CHECK(seen.Added.size() == (bfrost::IS_OPTIMIZED ? 1 : 0));
+        CHECK(mixer.Sounds == (bfrost::IS_OPTIMIZED ? 1 : 0));
     }
 
-    TEST_CASE("SplashHoldsTheGameForFiveSeconds")
+    TEST_CASE("SplashFadesThePictureIn")
     {
         Show show;
 
-        show.Play(50);
+        show.Play(1, 0.0F);
 
         CHECK(show.Saw().Starts == 1);
-        CHECK(show.Saw().Updates == 0);
-        CHECK(show.Saw().Overlays == 0);
-        CHECK(show.Saw().Covered == show.Saw().Screen);
+        CHECK(show.Saw().Added.size() == 1);
+        CHECK(show.Saw().Veil == 255);
     }
 
-    TEST_CASE("SplashOverForFiveSecondsHandsOverToTheGame")
+    TEST_CASE("SplashHoldsThePictureClear")
     {
         Show show;
-        show.Play(50);
+
+        show.Play(12);
+
+        CHECK(show.Saw().Veil == 0);
+        CHECK(show.Saw().Updates == 0);
+        CHECK(show.Saw().Overlays == 0);
+    }
+
+    TEST_CASE("SplashFadesThePictureOutByItsEnd")
+    {
+        Show show;
+
+        show.Play(25);
+
+        CHECK(show.Saw().Veil == 255);
+        CHECK(show.Saw().Updates == 0);
+    }
+
+    TEST_CASE("SplashAfterTwoAndAHalfSecondsHandsOverToTheGame")
+    {
+        Show show;
+        show.Play(25);
 
         show.Play(1);
 
         CHECK(show.Saw().Updates == 1);
         CHECK(show.Saw().Overlays == 1);
-        CHECK(show.Saw().Images.empty());
     }
 
     TEST_CASE("SplashIsNotShortenedByAStall")
     {
         Show show;
-        show.Play(1, 60.0F);
 
-        show.Play(1);
+        show.Play(2, 60.0F);
 
         CHECK(show.Saw().Updates == 0);
-    }
-
-    TEST_CASE("SplashArtIsCompiledIntoTheRuntime")
-    {
-        const Show show;
-
-        const std::size_t images = show.Saw().ImageWidths.size();
-
-        CHECK(images == 24);
-    }
-
-    TEST_CASE("SplashFirstFrameShowsAFaintFaceAndNoName")
-    {
-        Show show;
-
-        show.Play(1);
-
-        CHECK(show.ImagesOfWidth(NAME).empty());
-        REQUIRE_FALSE(show.ImagesOfWidth(LAYER).empty());
-        CHECK(show.ImagesOfWidth(LAYER).front().Opacity < 0.5F);
-    }
-
-    TEST_CASE("SplashRimPiecesLandInPlaceWithoutATurn")
-    {
-        Show show;
-
-        show.Play(9);
-
-        const std::vector<ImagePlacement> layers = show.ImagesOfWidth(LAYER);
-        REQUIRE(layers.size() == 7);
-        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Degrees == 0.0F; }));
-        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Opacity == 1.0F; }));
-        CHECK(layers.back().Centre.x == doctest::Approx(960.0));
-    }
-
-    TEST_CASE("SplashShowsTheNameAndThenTheWordEngine")
-    {
-        Show show;
-        show.Play(18);
-        const std::size_t early = show.ImagesOfWidth(NAME).size();
-
-        show.Play(9);
-
-        const std::vector<ImagePlacement> late = show.ImagesOfWidth(NAME);
-        CHECK(early == 1);
-        REQUIRE(late.size() == 2);
-        CHECK(late[0].Bottom == late[1].Top);
-        CHECK(late[0].Centre.y < late[1].Centre.y);
-    }
-
-    TEST_CASE("SplashSweepAddsALayerOnlyWhileItRuns")
-    {
-        Show show;
-        show.Play(27);
-        const std::size_t during = show.ImagesOfWidth(SWEEP).size();
-
-        show.Play(8);
-
-        CHECK(during == 1);
-        CHECK(show.ImagesOfWidth(SWEEP).empty());
     }
 
     TEST_CASE("SplashPlaysItsSoundOnce")
     {
         Show show;
 
-        show.Play(50);
+        show.Play(30);
 
         CHECK(show.Heard().Played == std::vector<u32>{1});
     }
 
-    TEST_CASE("SplashSoundIsShorterThanTheSplashAndEndsQuietly")
+    TEST_CASE("SplashKeepsItsShapeInATallWindow")
     {
-        const Show show;
+        Show show{{640.0F, 1000.0F}};
 
-        const std::vector<f32>& samples = show.Heard().Samples.at(0);
+        show.Play(1);
 
-        CHECK(samples.size() < 5U * show.Heard().Rates.at(0));
-        CHECK(std::ranges::max(samples) > 0.2F);
-        CHECK(std::ranges::max(samples) <= 1.0F);
-        CHECK(std::ranges::min(samples) >= -1.0F);
-        CHECK(samples.front() == doctest::Approx(0.0));
-        CHECK(samples.back() == doctest::Approx(0.0).epsilon(0.01));
-    }
-
-    TEST_CASE("SplashLastFrameHasFadedOutAndDrawsNoText")
-    {
-        Show show;
-
-        show.Play(50);
-
-        CHECK(
-            std::ranges::all_of(show.Saw().Images, [](const Drawn& drawn) { return drawn.Placement.Opacity == 0.0F; }));
-        CHECK(show.Saw().Texts.empty());
-    }
-
-    TEST_CASE("SplashScalesToAnyWindowAndStaysCentred")
-    {
-        Show wide;
-        Show tall{{640.0F, 1000.0F}};
-
-        wide.Play(27);
-        tall.Play(27);
-
-        const ImagePlacement large = wide.ImagesOfWidth(LAYER).front();
-        const ImagePlacement small = tall.ImagesOfWidth(LAYER).front();
-        CHECK(large.Size.x == doctest::Approx(static_cast<double>(small.Size.x * 3.0F)));
-        CHECK(small.Centre.x == doctest::Approx(320.0));
-        CHECK(small.Centre.y > 320.0F);
-        CHECK(small.Centre.y < 500.0F);
+        CHECK(show.Saw().Covered == show.Saw().Screen);
+        CHECK(show.Saw().Size == bfrost::Vec2{640.0F, 360.0F});
+        CHECK(show.Saw().At == bfrost::Vec2{0.0F, 320.0F});
     }
 
     TEST_CASE("SplashHidesTheGameHudUntilItEnds")
@@ -366,7 +273,7 @@ namespace
         show.Play(1);
         const u32 during = show.Saw().Huds;
 
-        show.Play(60);
+        show.Play(30);
 
         CHECK(during == 0);
         CHECK(show.Saw().Huds > 0);

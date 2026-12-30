@@ -52,7 +52,7 @@ runtime::Run           read settings, open the window and renderer
 
 ### Settings
 
-[`config/engine.ini`](../../../config/engine.ini) holds every setting and `config/user.ini` overrides it. A missing or unreadable value gives the default, without a log line ([decision 118](core.md#decision-settings-are-read-with-inihs-inireader)). The title comes from the game.
+[`config/engine.ini`](../../../config/engine.ini) holds every setting and `config/user.ini` overrides it. A missing or unreadable value gives the default, without a log line ([decision 118](core.md#decision-settings-are-read-with-inihs-inireader)). A key in `user.ini` that `engine.ini` does not have, such as one that moved, is logged as unknown. The title comes from the game.
 
 | Setting | Meaning |
 |---|---|
@@ -62,7 +62,7 @@ runtime::Run           read settings, open the window and renderer
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
-| `[log] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
+| `[logLevels] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
 
 ### Library messages
 
@@ -351,32 +351,17 @@ Code: `source/engine/application/src/input/`, from `platform` events. Step 8.
 
 ### Splash screen and version stamp
 
-Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It plays one short sound ([decision](#decision-the-splash-is-crisp-and-has-a-sound)).
+Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It is one picture with a short sound ([decision](#decision-the-splash-is-one-picture)).
 
-![Blackfrost splash](../assets/blackfrost-splash.svg)
-
-The file above loops every 6 s with a second of black, for preview. In a game it plays once, for 5 s, on a `#03060b` background, before the first game frame:
-
-| Time | What happens | Drawn with |
-|---|---|---|
-| 0.0 to 0.8 s | the face appears; the six rim pieces slide in clockwise, turning slightly, and slow as they land | position, rotation, opacity |
-| 1.0 to 1.4 s | the closed hexagon snaps: a short dip in size and the glow flashes | size, opacity |
-| 1.1 to 1.7 s | the side spikes shoot up, then the taller centre spike | size |
-| 1.6 to 2.6 s | the name, then `ENGINE`, rise a few pixels into place | position, opacity |
-| 2.3 to 3.1 s | a light sweeps across the emblem, as 12 pre-drawn frames | 12 images |
-| 0.0 to 3.2 s | the sound: a low swell, then a chime at 1.05 s, as the hexagon snaps | made in code |
-| 2.7 to 4.4 s | the logo holds and drifts slightly closer | size |
-| 4.4 to 5.0 s | it fades to black and hands over to the game | opacity |
+In a game it shows once, for 2.5 s, before the first game frame: the picture fades in from `#03060b`, holds and fades out.
 
 #### Built today
 
-`runtime::Run` wraps the game in a `Splash`, a `Game` that draws the timeline above for the first 5 seconds of frame time and then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall or `[time] maxFrameSeconds` cannot shorten it. It is scaled to fit any window and centred.
+`runtime::Run` wraps the game in a `Splash`, a `Game` that draws the picture and plays the sound once, then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall cannot skip it. The picture is scaled to fit any window and centred. The sound plays at `[audio] volume`; with no audio device it is skipped, and a browser may keep it silent until the player clicks or presses a key.
 
-The sound is computed at start-up and played on the first splash frame, at `[audio] volume`. With no audio device it is skipped. A browser may keep it silent until the player clicks or presses a key.
+`cmake/scripts/embedImages.cmake` writes `splash.png` and `sound.wav` from `docs/design/assets/splash/` into the runtime library.
 
-The 24 PNG files in `docs/design/assets/splash/` are written into a header of the runtime library by `cmake/scripts/embedImages.cmake`, and the renderer decodes them (`AddImage`, `DrawImage`). No asset pack holds them. Their textures stay in memory after the splash ends.
-
-Seen only as still frames from a hidden window on a Mac. Not watched running, and not tried on the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
+Not watched on a Mac or the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
 
 #### It cannot be removed
 
@@ -532,6 +517,15 @@ Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-
 - **Why:** you found the splash low quality and silent on 2026-12-30. Rejected: drawing shapes in the renderer, which needs new engine calls and retypes the lettering; a sound file, which would be a new asset.
 - **How:** the layers are rendered from `blackfrost-splash.svg`; the name is the earlier image enlarged with hardened edges. `AddImage` builds mipmaps, which the web build may skip for the name.
 - **Impact:** the splash textures use about 50 MB of video memory until the game ends. Above 2560 px wide the images are enlarged.
+
+## Decision: the splash is one picture
+
+Supersedes: [the splash is crisp and has a sound](#decision-the-splash-is-crisp-and-has-a-sound).
+
+- **What:** `splash.png`, 16:9, fades in, holds and fades out in 2.5 s, with `sound.wav`.
+- **Why:** you chose this on 2026-12-30: show a quick image and go away for now; an animated video comes later.
+- **How:** `source/runtime/src/splash.cpp`. Replace the two files in `docs/design/assets/splash/` and build the engine again.
+- **Impact:** no animation until the video is built.
 
 ## Decision: one update each drawn frame
 

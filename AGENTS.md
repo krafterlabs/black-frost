@@ -18,6 +18,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | Command | Does |
 |---|---|
 | `make all` | set up for build, web and check, format, then run every check |
+| `make test` | what CI runs: compile and run the debug tests, the jet game's included |
 | `make check` | everything: rules, tool tests, format, lint, Debug, Release, Dist and both web builds with tests |
 | `make setup` (`FOR="build web check"`) | set up a clone and install what those jobs need |
 | `make build` (`CONFIG=debug\|release\|dist`, `PLATFORM=web`) | build and test one configuration; debug by default |
@@ -70,7 +71,7 @@ No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.t
 - Docs changed with the behaviour, with `updatedAt` bumped.
 - Say what you did not run.
 
-The Git hooks in `.githooks/` run these checks on commit and push; enable them with `git config core.hooksPath .githooks`. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
+The Git hooks in `.githooks/` run `./bfrost check --quick` on commit and push; enable them with `git config core.hooksPath .githooks`. CI runs only `./bfrost test`, on Linux. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
 
 ## Issues and pull requests
 

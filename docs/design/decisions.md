@@ -154,9 +154,10 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 128 | [The tool is its own build, against the installed engine](modules/game-tooling.md#decision-the-tool-is-its-own-build-against-the-installed-engine) | Accepted | 2026-12-30 |
 | 129 | [The game build has its own CMake, apart from the engine's](modules/game-tooling.md#decision-the-game-build-has-its-own-cmake-apart-from-the-engines) | Accepted | 2026-12-30 |
 | 130 | [The dev container reads, formats and builds native only](build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only) | Accepted | 2026-12-30 |
-| 131 | [The macOS job runs only when more than documentation changed](build/tooling.md#decision-the-macos-job-runs-only-when-more-than-documentation-changed) | Accepted | 2026-12-30 |
+| 131 | [The macOS job runs only when more than documentation changed](build/tooling.md#decision-the-macos-job-runs-only-when-more-than-documentation-changed) | Superseded by 134 | 2026-12-30 |
 | 132 | [Every change reaches master through a pull request](build/build-and-ship.md#decision-every-change-reaches-master-through-a-pull-request) | Accepted | 2026-12-30 |
 | 133 | [The desktop window is resizable and uses every screen pixel](modules/platform.md#decision-the-desktop-window-is-resizable-and-uses-every-screen-pixel) | Accepted | 2026-12-30 |
+| 134 | [CI only compiles and runs the debug tests, on Linux](build/tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux) | Accepted | 2026-12-30 |
 
 ## Choices you still have to make
 

@@ -45,7 +45,7 @@ namespace bfrost
         for (usize index = 0; index < CHANNEL_NAMES.size(); ++index)
         {
             const std::string_view key = CHANNEL_NAMES[index];
-            const std::optional<std::string> name = settings.Find("log", key);
+            const std::optional<std::string> name = settings.Find("logLevels", key);
             if (!name)
             {
                 continue;
@@ -93,12 +93,21 @@ namespace bfrost
         const std::filesystem::path user = root / "user.ini";
         std::error_code unreadable;
 
-        if (std::filesystem::exists(user, unreadable) && !settings.Load(user.string()))
+        const bool hasUserFile = std::filesystem::exists(user, unreadable);
+        if (hasUserFile && !settings.Load(user.string()))
         {
             BFROST_LOG_WARN(Base, "user settings have a bad line path={}", user.string());
         }
 
         ApplyLogSettings(settings);
+        if (hasUserFile)
+        {
+            for (const std::string& key : settings.KeysOnlyInTheLastFile())
+            {
+                BFROST_LOG_WARN(Base, "unknown user setting key={}", key);
+            }
+        }
+
         return isLoaded;
     }
 

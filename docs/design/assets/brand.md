@@ -13,7 +13,7 @@ assets/
   appIcons/   macOS, Windows, Linux, web, iOS, Android
   editor/     editor screens
   png/        logo, icon and splash images
-  splash/     the splash pieces the engine draws
+  splash/     the splash picture and sound the engine shows
   *.svg       vector sources
 ```
 
@@ -41,7 +41,7 @@ Colours, type and the files to use are in the [brand rule](../../../.claude/rule
 | [animated splash page](splash-animated.html) | the same animation with the right lettering, in a browser while online |
 | [splash image](png/splash-1920x1080.png), [logo on dark](png/logo-on-dark.png), [on light](png/logo-on-light.png), [transparent](png/logo-transparent-for-dark.png) | finished images with the right lettering |
 | [emblem](png/emblem-1024.png) and [icons](png/icon-1024.png) in `assets/png/` | 16 to 1024 pixels |
-| `assets/splash/` | the separate pieces the engine draws the splash from |
+| `assets/splash/` | the picture and sound of the splash |
 | `assets/appIcons/`: [macOS](appIcons/macos/blackfrost.icns), [Windows](appIcons/windows/blackfrost.ico), `linux/`, `web/`, `ios/`, `android/` | the engine's desktop, phone and web app icons |
 | [identity board](identity-board.html) | the whole design on one page |
 
