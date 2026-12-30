@@ -81,6 +81,26 @@ namespace
             Record.Size = size;
         }
 
+        bfrost::u32 SetPixels(u32, bfrost::Extent2, Bytes) override
+        {
+            return 1;
+        }
+
+        void DrawTriangles(u32, std::span<const bfrost::renderer::Corner>, std::span<const bfrost::u16>, bfrost::Vec2,
+                           bfrost::Vec2) override
+        {
+        }
+
+        bfrost::renderer::FrameStats Stats() const override
+        {
+            return {};
+        }
+
+        std::string_view Backend() const override
+        {
+            return "fake";
+        }
+
         void EndFrame() override {}
 
     private:

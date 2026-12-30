@@ -44,6 +44,15 @@ include(cmake/shaders.cmake)
 bfrost_add_shader(bfrost_raylib mesh_vertex mesh.hlsl vert VertexMain)
 bfrost_add_shader(bfrost_raylib mesh_pixel mesh.hlsl frag PixelMain)
 
+if(NOT BFROST_KIND STREQUAL "dist")
+    add_library(bfrost_imgui STATIC ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugWindow.cpp)
+    add_library(bfrost::imgui ALIAS bfrost_imgui)
+    bfrost_warnings(bfrost_imgui)
+    target_link_libraries(bfrost_imgui
+        PUBLIC bfrost::application
+        PRIVATE bfrost::base bfrost_dearImgui)
+endif()
+
 set(BFROST_SPLASH ${PROJECT_SOURCE_DIR}/docs/design/assets/splash)
 add_library(bfrost_runtime STATIC
     ${PROJECT_SOURCE_DIR}/source/runtime/src/run.cpp
@@ -60,6 +69,12 @@ bfrost_warnings(bfrost_runtime)
 target_link_libraries(bfrost_runtime
     PUBLIC bfrost::application bfrost::base
     PRIVATE bfrost::raylib)
+if(TARGET bfrost::imgui)
+    target_sources(bfrost_runtime PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src/debugWindow.cpp)
+    target_link_libraries(bfrost_runtime PRIVATE bfrost::imgui)
+else()
+    target_sources(bfrost_runtime PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src/debugWindowNone.cpp)
+endif()
 add_custom_command(OUTPUT ${BFROST_GENERATED}/splash/splashArt.h
     COMMAND ${CMAKE_COMMAND}
         -DBFROST_ART=${BFROST_SPLASH}

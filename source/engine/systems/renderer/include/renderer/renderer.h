@@ -29,6 +29,24 @@ namespace bfrost::renderer
         std::span<const Vec4> Values;
     };
 
+    struct Corner
+    {
+    public:
+        Vec2 At{0.0F, 0.0F};
+        Vec2 Uv{0.0F, 0.0F};
+        Color Tint{};
+    };
+
+    struct FrameStats
+    {
+    public:
+        u64 Triangles = 0;
+        u32 Meshes = 0;
+        u32 Boxes = 0;
+        u32 LoadedMeshes = 0;
+        u32 LoadedImages = 0;
+    };
+
     class Renderer
     {
     public:
@@ -57,6 +75,11 @@ namespace bfrost::renderer
         virtual void DrawText(std::string_view text, Vec2 at, f32 height, Color tint) = 0;
         virtual void DrawRect(Vec2 at, Vec2 size, Color tint) = 0;
         virtual void DrawImage(u32 image, Vec2 at, Vec2 size) = 0;
+        virtual u32 SetPixels(u32 image, Extent2 size, std::span<const unsigned char> rgba) = 0;
+        virtual void DrawTriangles(u32 image, std::span<const Corner> corners, std::span<const u16> indices,
+                                   Vec2 clipAt, Vec2 clipSize) = 0;
+        virtual FrameStats Stats() const = 0;
+        virtual std::string_view Backend() const = 0;
         virtual void EndFrame() = 0;
     };
 

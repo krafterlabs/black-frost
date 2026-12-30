@@ -1,5 +1,6 @@
 #include <application/application.h>
 #include <platform/mainLoop.h>
+#include <platform/process.h>
 
 #include <algorithm>
 #include <utility>
@@ -12,6 +13,7 @@ namespace bfrost::application
           Audio(std::move(services.Audio)),
           Assets(std::move(services.Assets)),
           Game(std::move(game)),
+          Debug(std::move(services.Debug)),
           MaxFrameSeconds(maxFrameSeconds)
     {
         Renderer->SetShaders(Game->Shaders());
@@ -20,8 +22,14 @@ namespace bfrost::application
             Renderer->SetFont(Assets.Find(font));
         }
 
+        if (Debug)
+        {
+            DebugToggle = Input.AddButton({platform::Button::Grave});
+        }
+
         Game->OnStart(Context);
         LastMicroseconds = Window->Microseconds();
+        StartMicroseconds = LastMicroseconds;
     }
 
     bool Application::Frame()
@@ -35,7 +43,12 @@ namespace bfrost::application
         const u64 elapsed = now - LastMicroseconds;
         LastMicroseconds = now;
 
-        Input.Read(*Window);
+        Input.Read(*Window, IsPointerTaken);
+        if (Input.WasPressed(DebugToggle))
+        {
+            IsDebugShown = !IsDebugShown;
+        }
+
         Game->OnUpdate(Context, std::min(static_cast<f32>(elapsed) / 1'000'000.0F, MaxFrameSeconds));
         World.ApplyDeferred();
         Audio->Update();
@@ -45,8 +58,33 @@ namespace bfrost::application
         Renderer->EndWorld();
         Game->OnDrawOverlay(Context);
         Game->OnDrawHud(Overlay);
+        DrawDebug(now, elapsed);
         Renderer->EndFrame();
         return true;
+    }
+
+    void Application::DrawDebug(u64 frameStart, u64 elapsed)
+    {
+        if (!Debug || !IsDebugShown)
+        {
+            IsPointerTaken = false;
+            return;
+        }
+
+        const DebugReport report{.FrameSeconds = static_cast<f32>(elapsed) / 1'000'000.0F,
+                                 .BuildSeconds = static_cast<f32>(Window->Microseconds() - frameStart) / 1'000'000.0F,
+                                 .UptimeMicroseconds = frameStart - StartMicroseconds,
+                                 .PeakMemoryBytes = platform::PeakMemoryBytes(),
+                                 .Entities = World.Size(),
+                                 .Graphics = Renderer->Stats(),
+                                 .Backend = Renderer->Backend(),
+                                 .Screen = Renderer->ScreenSize(),
+                                 .Camera = Context.Camera.Position};
+        const DebugPointer pointer{.At = Window->MousePosition(),
+                                   .Wheel = Window->MouseWheel(),
+                                   .IsDown = Window->IsDown(platform::Button::MouseLeft),
+                                   .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured()};
+        IsPointerTaken = Debug->Draw(report, pointer, *Renderer);
     }
 
     void Application::DrawWorld()

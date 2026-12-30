@@ -23,8 +23,13 @@ namespace bfrost::application
         return AddAxis(std::move(pairs));
     }
 
-    void InputActions::Read(platform::Window& window)
+    void InputActions::Read(platform::Window& window, bool isPointerTaken)
     {
+        const auto isDown = [&](platform::Button button)
+        {
+            return (!isPointerTaken || button < platform::Button::MouseLeft) && window.IsDown(button);
+        };
+
         HasFocus = window.IsFocused();
 
         const bool isNewCapture = IsCursorWanted && !IsCaptured;
@@ -36,8 +41,8 @@ namespace bfrost::application
             f32 value = 0.0F;
             for (const ButtonPair& pair : action.Pairs)
             {
-                value += window.IsDown(pair.Positive) ? 1.0F : 0.0F;
-                value -= window.IsDown(pair.Negative) ? 1.0F : 0.0F;
+                value += isDown(pair.Positive) ? 1.0F : 0.0F;
+                value -= isDown(pair.Negative) ? 1.0F : 0.0F;
             }
 
             action.Previous = action.Value;

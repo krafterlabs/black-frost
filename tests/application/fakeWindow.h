@@ -12,6 +12,8 @@ struct FakeWindowState
     std::set<bfrost::platform::Button> Down;
     bfrost::Vec2 Mouse{0.0F, 0.0F};
     bool IsMouseCaptured = false;
+    bfrost::Vec2 Pointer{0.0F, 0.0F};
+    bfrost::f32 Wheel = 0.0F;
 };
 
 class FakeWindow final : public bfrost::platform::Window
@@ -37,6 +39,16 @@ public:
     bfrost::Vec2 MouseDelta() const override
     {
         return WindowState.Mouse;
+    }
+
+    bfrost::Vec2 MousePosition() const override
+    {
+        return WindowState.Pointer;
+    }
+
+    bfrost::f32 MouseWheel() const override
+    {
+        return WindowState.Wheel;
     }
 
     void SetCursorCaptured(bool isCaptured) override

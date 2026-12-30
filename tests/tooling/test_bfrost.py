@@ -159,6 +159,22 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(said, ["building release for web\n"])
 
+    def test_run_with_debug_opens_a_copy_of_the_app_holding_the_debug_program(self):
+        game = self.root / "games" / "jetFighter"
+        (game / "game.json").write_text('{"name": "Jet"}')
+        (game / "build" / "debug" / "bin").mkdir(parents=True)
+        (game / "build" / "debug" / "bin" / "Jet").write_text("debug program")
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS").mkdir(parents=True)
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS" / "Jet").write_text("dist program")
+        self.patch(sys, "platform", "darwin")
+        self.patch(builder, "install")
+
+        bfrost.main(["run", "jetFighter", "--config", "debug"])
+
+        app = game / "build" / "debugApp" / "Jet.app"
+        self.assertEqual((app / "Contents" / "MacOS" / "Jet").read_text(), "debug program")
+        self.assertEqual(self.run_command.call_args, mock.call("open", "-n", app))
+
     def test_all_sets_up_formats_then_runs_the_full_check(self):
         steps = []
         self.patch(machine, "setup", side_effect=lambda jobs: steps.append(f"setup {jobs}"))

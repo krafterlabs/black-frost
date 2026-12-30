@@ -119,6 +119,26 @@ namespace rimerun::testing
 
         void DrawRect(bfrost::Vec2, bfrost::Vec2, bfrost::Color) override {}
 
+        bfrost::u32 SetPixels(bfrost::u32, bfrost::Extent2, std::span<const unsigned char>) override
+        {
+            return 0;
+        }
+
+        void DrawTriangles(bfrost::u32, std::span<const bfrost::renderer::Corner>, std::span<const bfrost::u16>,
+                           bfrost::Vec2, bfrost::Vec2) override
+        {
+        }
+
+        bfrost::renderer::FrameStats Stats() const override
+        {
+            return {};
+        }
+
+        std::string_view Backend() const override
+        {
+            return "recording";
+        }
+
         void EndFrame() override {}
 
     private:

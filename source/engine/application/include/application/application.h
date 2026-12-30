@@ -1,5 +1,6 @@
 #pragma once
 
+#include <application/debugWindow.h>
 #include <application/game.h>
 #include <platform/window.h>
 #include <renderer/renderer.h>
@@ -19,6 +20,7 @@ namespace bfrost::application
         std::unique_ptr<renderer::Renderer> Renderer;
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
+        std::unique_ptr<DebugWindow> Debug = nullptr;
     };
 
     class Application
@@ -38,6 +40,7 @@ namespace bfrost::application
         static bool Step(void* application);
 
         void DrawWorld();
+        void DrawDebug(u64 frameStart, u64 elapsed);
 
     private:
         std::unique_ptr<platform::Window> Window;
@@ -45,13 +48,18 @@ namespace bfrost::application
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
         std::unique_ptr<application::Game> Game;
+        std::unique_ptr<DebugWindow> Debug;
         world::World World;
         InputActions Input;
         ModelLibrary Models{*Renderer, Assets};
         Hud Overlay{*Renderer};
         GameContext Context{World, Input, *Renderer, *Audio, Assets, {}, Models};
+        ActionId DebugToggle;
         u64 LastMicroseconds = 0;
+        u64 StartMicroseconds = 0;
         f32 MaxFrameSeconds;
+        bool IsDebugShown = true;
+        bool IsPointerTaken = false;
     };
 
 }  // namespace bfrost::application

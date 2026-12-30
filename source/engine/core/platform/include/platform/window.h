@@ -33,6 +33,8 @@ namespace bfrost::platform
         virtual bool IsFocused() const = 0;
         virtual bool IsDown(Button button) const = 0;
         virtual Vec2 MouseDelta() const = 0;
+        virtual Vec2 MousePosition() const = 0;
+        virtual f32 MouseWheel() const = 0;
         virtual void SetCursorCaptured(bool isCaptured) = 0;
         virtual u64 Microseconds() const = 0;
     };

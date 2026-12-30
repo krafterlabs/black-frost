@@ -1,29 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1247" height="1901" viewBox="0 0 1247 1901" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1247" height="2205" viewBox="0 0 1247 2205" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="1247" height="1901" fill="#ffffff"/>
+<rect width="1247" height="2205" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Systems layer</text>
 <polyline points="468.8,150 504.4,150 504.4,150 610.4,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,318 115.6,318 115.6,150 221.6,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,318 115.6,318 115.6,318 221.6,318" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="468.8,486 504.4,486 504.4,458 610.4,458" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="468.8,486 504.4,486 504.4,514 610.4,514" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,318 115.6,318 115.6,486 221.6,486" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="483.2,680 504.4,680 504.4,628 610.4,628" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="483.2,680 504.4,680 504.4,708 610.4,708" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="87.2,852 115.6,852 115.6,680 221.6,680" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="468.8,932 504.4,932 504.4,812 610.4,812" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="879.2,956 893.2,956 893.2,956 999.2,956" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="468.8,932 504.4,932 504.4,956 610.4,956" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="468.8,932 504.4,932 504.4,1076 610.4,1076" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="87.2,852 115.6,852 115.6,932 221.6,932" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="476,1210 504.4,1210 504.4,1210 610.4,1210" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="87.2,1210 115.6,1210 115.6,1210 221.6,1210" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="87.2,1460 115.6,1460 115.6,1400 221.6,1400" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1544 504.4,1544 504.4,1544 610.4,1544" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="87.2,1460 115.6,1460 115.6,1544 221.6,1544" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<rect x="20" y="295" width="81.6" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="60.8" y="314" text-anchor="middle" font-weight="bold">renderer</text>
-<text x="60.8" y="330" text-anchor="middle">module</text>
+<polyline points="101.6,470 115.6,470 115.6,150 221.6,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,318 504.4,318 504.4,318 610.4,318" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,470 115.6,470 115.6,318 221.6,318" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,470 115.6,470 115.6,470 221.6,470" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,470 115.6,470 115.6,622 221.6,622" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="468.8,790 504.4,790 504.4,762 610.4,762" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="468.8,790 504.4,790 504.4,818 610.4,818" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,470 115.6,470 115.6,790 221.6,790" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,984 504.4,984 504.4,932 610.4,932" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,984 504.4,984 504.4,1012 610.4,1012" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="87.2,1156 115.6,1156 115.6,984 221.6,984" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="468.8,1236 504.4,1236 504.4,1116 610.4,1116" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="879.2,1260 893.2,1260 893.2,1260 999.2,1260" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="468.8,1236 504.4,1236 504.4,1260 610.4,1260" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="468.8,1236 504.4,1236 504.4,1380 610.4,1380" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="87.2,1156 115.6,1156 115.6,1236 221.6,1236" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="476,1514 504.4,1514 504.4,1514 610.4,1514" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="87.2,1514 115.6,1514 115.6,1514 221.6,1514" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="87.2,1764 115.6,1764 115.6,1704 221.6,1704" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1848 504.4,1848 504.4,1848 610.4,1848" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="87.2,1764 115.6,1764 115.6,1848 221.6,1848" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="447" width="81.6" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="60.8" y="466" text-anchor="middle" font-weight="bold">renderer</text>
+<text x="60.8" y="482" text-anchor="middle">module</text>
 <rect x="221.6" y="55" width="247.2" height="190" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="345.2" y="74" text-anchor="middle" font-weight="bold">Camera</text>
 <text x="345.2" y="90" text-anchor="middle">The renderer must know where to</text>
@@ -39,166 +42,188 @@
 <rect x="610.4" y="127" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="644" y="146" text-anchor="middle" font-weight="bold">Color</text>
 <text x="644" y="162" text-anchor="middle">(math)</text>
-<rect x="221.6" y="255" width="261.6" height="126" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="352.4" y="274" text-anchor="middle" font-weight="bold">GameShaders</text>
-<text x="352.4" y="290" text-anchor="middle">A game gives its own look without</text>
-<text x="352.4" y="306" text-anchor="middle">drawing code in the engine</text>
-<text x="352.4" y="322" text-anchor="middle">——————————</text>
-<text x="352.4" y="338" text-anchor="middle">SurfaceCode</text>
-<text x="352.4" y="354" text-anchor="middle">BackgroundCode</text>
-<text x="352.4" y="370" text-anchor="middle">Values</text>
-<rect x="221.6" y="391" width="247.2" height="190" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="345.2" y="410" text-anchor="middle" font-weight="bold">Renderer</text>
-<text x="345.2" y="426" text-anchor="middle">Games and the loop draw without</text>
-<text x="345.2" y="442" text-anchor="middle">knowing the library</text>
-<text x="345.2" y="458" text-anchor="middle">——————————</text>
-<text x="345.2" y="474" text-anchor="middle">Create()</text>
-<text x="345.2" y="490" text-anchor="middle">AddMesh()</text>
-<text x="345.2" y="506" text-anchor="middle">AddImage()</text>
-<text x="345.2" y="522" text-anchor="middle">SetShaders()</text>
-<text x="345.2" y="538" text-anchor="middle">SetFont()</text>
-<text x="345.2" y="554" text-anchor="middle">BeginFrame()</text>
-<text x="345.2" y="570" text-anchor="middle">and 8 more</text>
-<rect x="610.4" y="435" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="680" y="454" text-anchor="middle" font-weight="bold">RaylibRenderer</text>
-<text x="680" y="470" text-anchor="middle">(raylib adapter)</text>
-<rect x="610.4" y="491" width="146.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="510" text-anchor="middle" font-weight="bold">RecordingRenderer</text>
-<text x="683.6" y="526" text-anchor="middle">(game tests)</text>
-<rect x="20" y="829" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="53.6" y="848" text-anchor="middle" font-weight="bold">world</text>
-<text x="53.6" y="864" text-anchor="middle">module</text>
-<rect x="221.6" y="617" width="261.6" height="126" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="352.4" y="636" text-anchor="middle" font-weight="bold">Shape</text>
-<text x="352.4" y="652" text-anchor="middle">The loop must know how to draw an</text>
-<text x="352.4" y="668" text-anchor="middle">entity</text>
-<text x="352.4" y="684" text-anchor="middle">——————————</text>
-<text x="352.4" y="700" text-anchor="middle">Tint</text>
-<text x="352.4" y="716" text-anchor="middle">Model</text>
-<text x="352.4" y="732" text-anchor="middle">IsHidden</text>
-<rect x="610.4" y="605" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="644" y="624" text-anchor="middle" font-weight="bold">Color</text>
-<text x="644" y="640" text-anchor="middle">(math)</text>
-<rect x="610.4" y="661" width="240" height="94" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="730.4" y="680" text-anchor="middle" font-weight="bold">ModelId</text>
-<text x="730.4" y="696" text-anchor="middle">Name an uploaded model without</text>
-<text x="730.4" y="712" text-anchor="middle">holding it</text>
-<text x="730.4" y="728" text-anchor="middle">——————————</text>
-<text x="730.4" y="744" text-anchor="middle">Index</text>
-<rect x="221.6" y="845" width="247.2" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="345.2" y="864" text-anchor="middle" font-weight="bold">World</text>
-<text x="345.2" y="880" text-anchor="middle">The one place game objects live</text>
-<text x="345.2" y="896" text-anchor="middle">——————————</text>
-<text x="345.2" y="912" text-anchor="middle">Create()</text>
-<text x="345.2" y="928" text-anchor="middle">Destroy()</text>
-<text x="345.2" y="944" text-anchor="middle">DestroyLater()</text>
-<text x="345.2" y="960" text-anchor="middle">ApplyDeferred()</text>
-<text x="345.2" y="976" text-anchor="middle">IsAlive()</text>
-<text x="345.2" y="992" text-anchor="middle">Size()</text>
-<text x="345.2" y="1008" text-anchor="middle">and 4 more</text>
-<rect x="610.4" y="765" width="247.2" height="94" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="734" y="784" text-anchor="middle" font-weight="bold">World::Pool</text>
-<text x="734" y="800" text-anchor="middle">Pools of different types sit in</text>
-<text x="734" y="816" text-anchor="middle">one list</text>
-<text x="734" y="832" text-anchor="middle">——————————</text>
-<text x="734" y="848" text-anchor="middle">Remove()</text>
-<rect x="610.4" y="869" width="268.8" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="744.8" y="888" text-anchor="middle" font-weight="bold">World::TypedPool</text>
-<text x="744.8" y="904" text-anchor="middle">Loops over one component type must</text>
-<text x="744.8" y="920" text-anchor="middle">be fast</text>
-<text x="744.8" y="936" text-anchor="middle">——————————</text>
-<text x="744.8" y="952" text-anchor="middle">Slots</text>
-<text x="744.8" y="968" text-anchor="middle">Owners</text>
-<text x="744.8" y="984" text-anchor="middle">Values</text>
-<text x="744.8" y="1000" text-anchor="middle">Find()</text>
-<text x="744.8" y="1016" text-anchor="middle">Add()</text>
-<text x="744.8" y="1032" text-anchor="middle">Remove()</text>
-<rect x="999.2" y="901" width="218.4" height="110" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="1108.4" y="920" text-anchor="middle" font-weight="bold">EntityId</text>
-<text x="1108.4" y="936" text-anchor="middle">A deleted thing must not be</text>
-<text x="1108.4" y="952" text-anchor="middle">reached through an old id</text>
-<text x="1108.4" y="968" text-anchor="middle">——————————</text>
-<text x="1108.4" y="984" text-anchor="middle">Index</text>
-<text x="1108.4" y="1000" text-anchor="middle">Generation</text>
-<rect x="610.4" y="1053" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="669.2" y="1072" text-anchor="middle" font-weight="bold">EntityId</text>
-<text x="669.2" y="1088" text-anchor="middle">(see its box)</text>
-<rect x="20" y="1187" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="53.6" y="1206" text-anchor="middle" font-weight="bold">audio</text>
-<text x="53.6" y="1222" text-anchor="middle">module</text>
-<rect x="221.6" y="1123" width="254.4" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="348.8" y="1142" text-anchor="middle" font-weight="bold">Audio</text>
-<text x="348.8" y="1158" text-anchor="middle">Games play sound without knowing</text>
-<text x="348.8" y="1174" text-anchor="middle">the library</text>
-<text x="348.8" y="1190" text-anchor="middle">——————————</text>
-<text x="348.8" y="1206" text-anchor="middle">Create()</text>
-<text x="348.8" y="1222" text-anchor="middle">Add()</text>
-<text x="348.8" y="1238" text-anchor="middle">AddWave()</text>
-<text x="348.8" y="1254" text-anchor="middle">Play()</text>
-<text x="348.8" y="1270" text-anchor="middle">Loop()</text>
-<text x="348.8" y="1286" text-anchor="middle">Update()</text>
-<rect x="610.4" y="1187" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="680" y="1206" text-anchor="middle" font-weight="bold">RaylibAudio</text>
-<text x="680" y="1222" text-anchor="middle">(raylib adapter)</text>
-<rect x="20" y="1437" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="53.6" y="1456" text-anchor="middle" font-weight="bold">assets</text>
-<text x="53.6" y="1472" text-anchor="middle">module</text>
-<rect x="221.6" y="1321" width="254.4" height="158" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="348.8" y="1340" text-anchor="middle" font-weight="bold">AssetPack</text>
-<text x="348.8" y="1356" text-anchor="middle">A shipped game reads one checked</text>
-<text x="348.8" y="1372" text-anchor="middle">file, not loose files</text>
-<text x="348.8" y="1388" text-anchor="middle">——————————</text>
-<text x="348.8" y="1404" text-anchor="middle">LoadFromFile()</text>
-<text x="348.8" y="1420" text-anchor="middle">LoadFromMemory()</text>
-<text x="348.8" y="1436" text-anchor="middle">Count()</text>
-<text x="348.8" y="1452" text-anchor="middle">Find()</text>
-<text x="348.8" y="1468" text-anchor="middle">Mesh()</text>
-<rect x="221.6" y="1489" width="268.8" height="110" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="356" y="1508" text-anchor="middle" font-weight="bold">MeshData</text>
-<text x="356" y="1524" text-anchor="middle">A model read from the pack needs a</text>
-<text x="356" y="1540" text-anchor="middle">plain shape</text>
-<text x="356" y="1556" text-anchor="middle">——————————</text>
-<text x="356" y="1572" text-anchor="middle">Corners</text>
-<text x="356" y="1588" text-anchor="middle">Tints</text>
-<rect x="610.4" y="1521" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="644" y="1540" text-anchor="middle" font-weight="bold">Color</text>
-<text x="644" y="1556" text-anchor="middle">(math)</text>
-<rect x="20" y="1641" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="1655" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1667" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="1681" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1693" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="1707" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1719" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="1733" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1745" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="1759" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1771" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="1785" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1797" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="1811" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1823" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="1837" text-anchor="middle" font-weight="bold"></text>
+<rect x="221.6" y="255" width="268.8" height="126" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="356" y="274" text-anchor="middle" font-weight="bold">Corner</text>
+<text x="356" y="290" text-anchor="middle">An adapter draws triangles without</text>
+<text x="356" y="306" text-anchor="middle">knowing raylib</text>
+<text x="356" y="322" text-anchor="middle">——————————</text>
+<text x="356" y="338" text-anchor="middle">At</text>
+<text x="356" y="354" text-anchor="middle">Uv</text>
+<text x="356" y="370" text-anchor="middle">Tint</text>
+<rect x="610.4" y="295" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="644" y="314" text-anchor="middle" font-weight="bold">Color</text>
+<text x="644" y="330" text-anchor="middle">(math)</text>
+<rect x="221.6" y="391" width="232.8" height="158" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="338" y="410" text-anchor="middle" font-weight="bold">FrameStats</text>
+<text x="338" y="426" text-anchor="middle">The debug window shows what a</text>
+<text x="338" y="442" text-anchor="middle">frame drew</text>
+<text x="338" y="458" text-anchor="middle">——————————</text>
+<text x="338" y="474" text-anchor="middle">Triangles</text>
+<text x="338" y="490" text-anchor="middle">Meshes</text>
+<text x="338" y="506" text-anchor="middle">Boxes</text>
+<text x="338" y="522" text-anchor="middle">LoadedMeshes</text>
+<text x="338" y="538" text-anchor="middle">LoadedImages</text>
+<rect x="221.6" y="559" width="261.6" height="126" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="352.4" y="578" text-anchor="middle" font-weight="bold">GameShaders</text>
+<text x="352.4" y="594" text-anchor="middle">A game gives its own look without</text>
+<text x="352.4" y="610" text-anchor="middle">drawing code in the engine</text>
+<text x="352.4" y="626" text-anchor="middle">——————————</text>
+<text x="352.4" y="642" text-anchor="middle">SurfaceCode</text>
+<text x="352.4" y="658" text-anchor="middle">BackgroundCode</text>
+<text x="352.4" y="674" text-anchor="middle">Values</text>
+<rect x="221.6" y="695" width="247.2" height="190" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="345.2" y="714" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="345.2" y="730" text-anchor="middle">Games and the loop draw without</text>
+<text x="345.2" y="746" text-anchor="middle">knowing the library</text>
+<text x="345.2" y="762" text-anchor="middle">——————————</text>
+<text x="345.2" y="778" text-anchor="middle">Create()</text>
+<text x="345.2" y="794" text-anchor="middle">AddMesh()</text>
+<text x="345.2" y="810" text-anchor="middle">AddImage()</text>
+<text x="345.2" y="826" text-anchor="middle">SetShaders()</text>
+<text x="345.2" y="842" text-anchor="middle">SetFont()</text>
+<text x="345.2" y="858" text-anchor="middle">BeginFrame()</text>
+<text x="345.2" y="874" text-anchor="middle">and 12 more</text>
+<rect x="610.4" y="739" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="680" y="758" text-anchor="middle" font-weight="bold">RaylibRenderer</text>
+<text x="680" y="774" text-anchor="middle">(raylib adapter)</text>
+<rect x="610.4" y="795" width="146.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="814" text-anchor="middle" font-weight="bold">RecordingRenderer</text>
+<text x="683.6" y="830" text-anchor="middle">(game tests)</text>
+<rect x="20" y="1133" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="53.6" y="1152" text-anchor="middle" font-weight="bold">world</text>
+<text x="53.6" y="1168" text-anchor="middle">module</text>
+<rect x="221.6" y="921" width="261.6" height="126" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="352.4" y="940" text-anchor="middle" font-weight="bold">Shape</text>
+<text x="352.4" y="956" text-anchor="middle">The loop must know how to draw an</text>
+<text x="352.4" y="972" text-anchor="middle">entity</text>
+<text x="352.4" y="988" text-anchor="middle">——————————</text>
+<text x="352.4" y="1004" text-anchor="middle">Tint</text>
+<text x="352.4" y="1020" text-anchor="middle">Model</text>
+<text x="352.4" y="1036" text-anchor="middle">IsHidden</text>
+<rect x="610.4" y="909" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="644" y="928" text-anchor="middle" font-weight="bold">Color</text>
+<text x="644" y="944" text-anchor="middle">(math)</text>
+<rect x="610.4" y="965" width="240" height="94" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="730.4" y="984" text-anchor="middle" font-weight="bold">ModelId</text>
+<text x="730.4" y="1000" text-anchor="middle">Name an uploaded model without</text>
+<text x="730.4" y="1016" text-anchor="middle">holding it</text>
+<text x="730.4" y="1032" text-anchor="middle">——————————</text>
+<text x="730.4" y="1048" text-anchor="middle">Index</text>
+<rect x="221.6" y="1149" width="247.2" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="345.2" y="1168" text-anchor="middle" font-weight="bold">World</text>
+<text x="345.2" y="1184" text-anchor="middle">The one place game objects live</text>
+<text x="345.2" y="1200" text-anchor="middle">——————————</text>
+<text x="345.2" y="1216" text-anchor="middle">Create()</text>
+<text x="345.2" y="1232" text-anchor="middle">Destroy()</text>
+<text x="345.2" y="1248" text-anchor="middle">DestroyLater()</text>
+<text x="345.2" y="1264" text-anchor="middle">ApplyDeferred()</text>
+<text x="345.2" y="1280" text-anchor="middle">IsAlive()</text>
+<text x="345.2" y="1296" text-anchor="middle">Size()</text>
+<text x="345.2" y="1312" text-anchor="middle">and 4 more</text>
+<rect x="610.4" y="1069" width="247.2" height="94" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="734" y="1088" text-anchor="middle" font-weight="bold">World::Pool</text>
+<text x="734" y="1104" text-anchor="middle">Pools of different types sit in</text>
+<text x="734" y="1120" text-anchor="middle">one list</text>
+<text x="734" y="1136" text-anchor="middle">——————————</text>
+<text x="734" y="1152" text-anchor="middle">Remove()</text>
+<rect x="610.4" y="1173" width="268.8" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="744.8" y="1192" text-anchor="middle" font-weight="bold">World::TypedPool</text>
+<text x="744.8" y="1208" text-anchor="middle">Loops over one component type must</text>
+<text x="744.8" y="1224" text-anchor="middle">be fast</text>
+<text x="744.8" y="1240" text-anchor="middle">——————————</text>
+<text x="744.8" y="1256" text-anchor="middle">Slots</text>
+<text x="744.8" y="1272" text-anchor="middle">Owners</text>
+<text x="744.8" y="1288" text-anchor="middle">Values</text>
+<text x="744.8" y="1304" text-anchor="middle">Find()</text>
+<text x="744.8" y="1320" text-anchor="middle">Add()</text>
+<text x="744.8" y="1336" text-anchor="middle">Remove()</text>
+<rect x="999.2" y="1205" width="218.4" height="110" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="1108.4" y="1224" text-anchor="middle" font-weight="bold">EntityId</text>
+<text x="1108.4" y="1240" text-anchor="middle">A deleted thing must not be</text>
+<text x="1108.4" y="1256" text-anchor="middle">reached through an old id</text>
+<text x="1108.4" y="1272" text-anchor="middle">——————————</text>
+<text x="1108.4" y="1288" text-anchor="middle">Index</text>
+<text x="1108.4" y="1304" text-anchor="middle">Generation</text>
+<rect x="610.4" y="1357" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="669.2" y="1376" text-anchor="middle" font-weight="bold">EntityId</text>
+<text x="669.2" y="1392" text-anchor="middle">(see its box)</text>
+<rect x="20" y="1491" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="53.6" y="1510" text-anchor="middle" font-weight="bold">audio</text>
+<text x="53.6" y="1526" text-anchor="middle">module</text>
+<rect x="221.6" y="1427" width="254.4" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="348.8" y="1446" text-anchor="middle" font-weight="bold">Audio</text>
+<text x="348.8" y="1462" text-anchor="middle">Games play sound without knowing</text>
+<text x="348.8" y="1478" text-anchor="middle">the library</text>
+<text x="348.8" y="1494" text-anchor="middle">——————————</text>
+<text x="348.8" y="1510" text-anchor="middle">Create()</text>
+<text x="348.8" y="1526" text-anchor="middle">Add()</text>
+<text x="348.8" y="1542" text-anchor="middle">AddWave()</text>
+<text x="348.8" y="1558" text-anchor="middle">Play()</text>
+<text x="348.8" y="1574" text-anchor="middle">Loop()</text>
+<text x="348.8" y="1590" text-anchor="middle">Update()</text>
+<rect x="610.4" y="1491" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="680" y="1510" text-anchor="middle" font-weight="bold">RaylibAudio</text>
+<text x="680" y="1526" text-anchor="middle">(raylib adapter)</text>
+<rect x="20" y="1741" width="67.2" height="46" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="53.6" y="1760" text-anchor="middle" font-weight="bold">assets</text>
+<text x="53.6" y="1776" text-anchor="middle">module</text>
+<rect x="221.6" y="1625" width="254.4" height="158" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="348.8" y="1644" text-anchor="middle" font-weight="bold">AssetPack</text>
+<text x="348.8" y="1660" text-anchor="middle">A shipped game reads one checked</text>
+<text x="348.8" y="1676" text-anchor="middle">file, not loose files</text>
+<text x="348.8" y="1692" text-anchor="middle">——————————</text>
+<text x="348.8" y="1708" text-anchor="middle">LoadFromFile()</text>
+<text x="348.8" y="1724" text-anchor="middle">LoadFromMemory()</text>
+<text x="348.8" y="1740" text-anchor="middle">Count()</text>
+<text x="348.8" y="1756" text-anchor="middle">Find()</text>
+<text x="348.8" y="1772" text-anchor="middle">Mesh()</text>
+<rect x="221.6" y="1793" width="268.8" height="110" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="356" y="1812" text-anchor="middle" font-weight="bold">MeshData</text>
+<text x="356" y="1828" text-anchor="middle">A model read from the pack needs a</text>
+<text x="356" y="1844" text-anchor="middle">plain shape</text>
+<text x="356" y="1860" text-anchor="middle">——————————</text>
+<text x="356" y="1876" text-anchor="middle">Corners</text>
+<text x="356" y="1892" text-anchor="middle">Tints</text>
+<rect x="610.4" y="1825" width="67.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="644" y="1844" text-anchor="middle" font-weight="bold">Color</text>
+<text x="644" y="1860" text-anchor="middle">(math)</text>
+<rect x="20" y="1945" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="1959" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1971" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="1985" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1997" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="2011" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2023" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="2037" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2049" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="2063" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2075" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="2089" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2101" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="2115" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2127" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="2141" text-anchor="middle" font-weight="bold"></text>
 <text x="510.4" y="145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="510.4" y="453" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="510.4" y="509" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="510.4" y="623" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="510.4" y="703" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="510.4" y="807" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
-<text x="899.2" y="951" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="510.4" y="951" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
-<text x="510.4" y="1071" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="510.4" y="1205" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="510.4" y="1539" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="1629" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="1655" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="1681" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="1707" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="1733" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="1759" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="1785" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="1811" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="1837" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="1859" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="1881" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="510.4" y="313" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="510.4" y="757" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
+<text x="510.4" y="813" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
+<text x="510.4" y="927" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="510.4" y="1007" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="510.4" y="1111" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
+<text x="899.2" y="1255" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="510.4" y="1255" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
+<text x="510.4" y="1375" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="510.4" y="1509" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
+<text x="510.4" y="1843" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="1933" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="1959" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="1985" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="2011" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="2037" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="2063" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="2089" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="2115" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="2141" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="2163" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="2185" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

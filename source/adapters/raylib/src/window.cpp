@@ -56,6 +56,17 @@ namespace bfrost::raylib
                 return {delta.x, delta.y};
             }
 
+            Vec2 MousePosition() const override
+            {
+                const ::Vector2 at = GetMousePosition();
+                return {at.x, at.y};
+            }
+
+            f32 MouseWheel() const override
+            {
+                return GetMouseWheelMove();
+            }
+
             void SetCursorCaptured(bool isCaptured) override
             {
                 if (isCaptured && !IsCursorHidden() && (!WasCaptured || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)))

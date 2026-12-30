@@ -28,7 +28,7 @@ namespace bfrost::application
     public:
         ActionId AddAxis(std::vector<ButtonPair> pairs);
         ActionId AddButton(std::initializer_list<platform::Button> buttons);
-        void Read(platform::Window& window);
+        void Read(platform::Window& window, bool isPointerTaken = false);
         f32 Axis(ActionId action) const;
         bool IsDown(ActionId action) const;
         bool WasPressed(ActionId action) const;

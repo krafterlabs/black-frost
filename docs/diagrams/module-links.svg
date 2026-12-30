@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="590" height="688" viewBox="0 0 590 688" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="590" height="722" viewBox="0 0 590 722" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="590" height="688" fill="#ffffff"/>
+<rect width="590" height="722" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Who may use whom: every link in cmake/engine.cmake</text>
 <polyline points="167,70 167,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
 <polyline points="201,92 201,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
@@ -12,6 +12,7 @@
 <polyline points="405,136 405,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
 <polyline points="439,70 439,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
 <polyline points="473,92 473,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="507,114 507,150" fill="none" stroke="#333" stroke-dasharray="6 4"/>
 <rect x="150" y="50" width="36" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="168" y="64" text-anchor="middle" font-weight="bold">base</text>
 <rect x="184" y="72" width="36" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
@@ -30,8 +31,10 @@
 <text x="430.5" y="130" text-anchor="middle" font-weight="bold">application</text>
 <rect x="422" y="50" width="106" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="475" y="64" text-anchor="middle" font-weight="bold">raylib adapter</text>
-<rect x="456" y="72" width="57" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="484.5" y="86" text-anchor="middle" font-weight="bold">runtime</text>
+<rect x="456" y="72" width="43" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="477.5" y="86" text-anchor="middle" font-weight="bold">imgui</text>
+<rect x="490" y="94" width="57" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="518.5" y="108" text-anchor="middle" font-weight="bold">runtime</text>
 <rect x="20" y="154" width="120" height="26" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="80" y="171" text-anchor="middle" font-weight="bold">base</text>
 <rect x="150" y="150" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
@@ -54,6 +57,8 @@
 <text x="439" y="171" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="150" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="171" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="150" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="171" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="188" width="120" height="26" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="80" y="205" text-anchor="middle" font-weight="bold">math</text>
 <rect x="150" y="184" width="34" height="34" rx="6" fill="#ffe0c2" stroke="#555"/>
@@ -76,6 +81,8 @@
 <text x="439" y="205" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="184" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="205" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="184" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="205" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="222" width="120" height="26" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="80" y="239" text-anchor="middle" font-weight="bold">platform</text>
 <rect x="150" y="218" width="34" height="34" rx="6" fill="#ffe0c2" stroke="#555"/>
@@ -98,6 +105,8 @@
 <text x="439" y="239" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="218" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="239" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="218" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="239" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="256" width="120" height="26" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="80" y="273" text-anchor="middle" font-weight="bold">renderer</text>
 <rect x="150" y="252" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
@@ -120,6 +129,8 @@
 <text x="439" y="273" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="252" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="273" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="252" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="273" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="290" width="120" height="26" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="80" y="307" text-anchor="middle" font-weight="bold">world</text>
 <rect x="150" y="286" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
@@ -142,6 +153,8 @@
 <text x="439" y="307" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="286" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="307" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="286" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="307" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="324" width="120" height="26" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="80" y="341" text-anchor="middle" font-weight="bold">audio</text>
 <rect x="150" y="320" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
@@ -164,6 +177,8 @@
 <text x="439" y="341" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="320" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="341" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="320" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="341" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="358" width="120" height="26" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="80" y="375" text-anchor="middle" font-weight="bold">assets</text>
 <rect x="150" y="354" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
@@ -186,6 +201,8 @@
 <text x="439" y="375" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="375" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="375" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="392" width="120" height="26" rx="6" fill="#d8efd3" stroke="#555"/>
 <text x="80" y="409" text-anchor="middle" font-weight="bold">application</text>
 <rect x="150" y="388" width="34" height="34" rx="6" fill="#d8efd3" stroke="#555"/>
@@ -208,6 +225,8 @@
 <text x="439" y="409" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="388" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="409" text-anchor="middle" font-weight="bold"></text>
+<rect x="490" y="388" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="409" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="426" width="120" height="26" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="80" y="443" text-anchor="middle" font-weight="bold">raylib adapter</text>
 <rect x="150" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
@@ -230,9 +249,11 @@
 <text x="439" y="443" text-anchor="middle" font-weight="bold">●</text>
 <rect x="456" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="443" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="460" width="120" height="26" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="80" y="477" text-anchor="middle" font-weight="bold">runtime</text>
-<rect x="150" y="456" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<rect x="490" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="443" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="460" width="120" height="26" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="80" y="477" text-anchor="middle" font-weight="bold">imgui</text>
+<rect x="150" y="456" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="167" y="477" text-anchor="middle" font-weight="bold">●</text>
 <rect x="184" y="456" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="201" y="477" text-anchor="middle" font-weight="bold"></text>
@@ -246,25 +267,51 @@
 <text x="337" y="477" text-anchor="middle" font-weight="bold"></text>
 <rect x="354" y="456" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="371" y="477" text-anchor="middle" font-weight="bold"></text>
-<rect x="388" y="456" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<rect x="388" y="456" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="405" y="477" text-anchor="middle" font-weight="bold">●</text>
-<rect x="422" y="456" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="439" y="477" text-anchor="middle" font-weight="bold">●</text>
+<rect x="422" y="456" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="439" y="477" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="456" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="477" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="532" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="546" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="558" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="572" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="584" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="598" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="610" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="624" text-anchor="middle" font-weight="bold"></text>
-<text x="20" y="520" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="546" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="572" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="598" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="624" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="20" y="646" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Read along a row: a dot means the module on the left uses the module above.</text>
-<text x="20" y="668" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">An empty cell means no link.</text>
+<rect x="490" y="456" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="477" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="494" width="120" height="26" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="80" y="511" text-anchor="middle" font-weight="bold">runtime</text>
+<rect x="150" y="490" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="167" y="511" text-anchor="middle" font-weight="bold">●</text>
+<rect x="184" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="201" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="218" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="235" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="252" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="269" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="286" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="303" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="320" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="337" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="354" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="371" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="388" y="490" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="405" y="511" text-anchor="middle" font-weight="bold">●</text>
+<rect x="422" y="490" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="439" y="511" text-anchor="middle" font-weight="bold">●</text>
+<rect x="456" y="490" width="34" height="34" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="473" y="511" text-anchor="middle" font-weight="bold">●</text>
+<rect x="490" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="507" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="566" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="580" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="592" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="606" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="618" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="632" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="644" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="658" text-anchor="middle" font-weight="bold"></text>
+<text x="20" y="554" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="580" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="606" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="632" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="658" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="20" y="680" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Read along a row: a dot means the module on the left uses the module above.</text>
+<text x="20" y="702" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">An empty cell means no link.</text>
 </svg>
