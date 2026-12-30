@@ -18,6 +18,8 @@ LINE = 16
 WRAP = 34
 MOST_MEMBERS = 6
 
+GENERATOR = "tools/architecture.py"
+
 
 class Page:
     def __init__(self, title):
@@ -56,7 +58,7 @@ class Page:
     def svg(self):
         width, height = self.size()
         out = [
-            f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" data-generator="{GENERATOR}" width="{width}" height="{height}" '
             f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif" font-size="12">',
             '<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto">'
             '<path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>',
@@ -120,7 +122,7 @@ class Page:
             )
         width, height = self.size()
         return (
-            f'<mxfile><diagram name={quoteattr(self.title)}><mxGraphModel pageWidth="{width}" pageHeight="{height}">'
+            f'<mxfile host="{GENERATOR}"><diagram name={quoteattr(self.title)}><mxGraphModel pageWidth="{width}" pageHeight="{height}">'
             "<root>\n" + "\n".join(cells) + "\n</root></mxGraphModel></diagram></mxfile>\n"
         )
 

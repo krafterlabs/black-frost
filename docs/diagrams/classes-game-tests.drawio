@@ -1,4 +1,4 @@
-<mxfile><diagram name="Classes: Game test doubles"><mxGraphModel pageWidth="1103" pageHeight="731"><root>
+<mxfile host="tools/architecture.py"><diagram name="Classes: Game test doubles"><mxGraphModel pageWidth="1103" pageHeight="731"><root>
 <mxCell id="0"/>
 <mxCell id="1" parent="0"/>
 <mxCell id="2" value="Classes: Game test doubles" style="text;html=1;fontSize=17;fontStyle=1" vertex="1" parent="1"><mxGeometry x="20" y="10" width="234" height="24" as="geometry"/></mxCell>

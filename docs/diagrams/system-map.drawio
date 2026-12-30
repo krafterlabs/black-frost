@@ -1,4 +1,4 @@
-<mxfile><diagram name="System map: who calls whom"><mxGraphModel pageWidth="1090" pageHeight="1100"><root>
+<mxfile host="tools/architecture.py"><diagram name="System map: who calls whom"><mxGraphModel pageWidth="1090" pageHeight="1100"><root>
 <mxCell id="0"/>
 <mxCell id="1" parent="0"/>
 <mxCell id="2" value="System map: who calls whom" style="text;html=1;fontSize=17;fontStyle=1" vertex="1" parent="1"><mxGeometry x="20" y="10" width="234" height="24" as="geometry"/></mxCell>

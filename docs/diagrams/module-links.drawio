@@ -1,4 +1,4 @@
-<mxfile><diagram name="Who may use whom: every link in cmake/engine.cmake"><mxGraphModel pageWidth="590" pageHeight="688"><root>
+<mxfile host="tools/architecture.py"><diagram name="Who may use whom: every link in cmake/engine.cmake"><mxGraphModel pageWidth="590" pageHeight="688"><root>
 <mxCell id="0"/>
 <mxCell id="1" parent="0"/>
 <mxCell id="2" value="Who may use whom: every link in cmake/engine.cmake" style="text;html=1;fontSize=17;fontStyle=1" vertex="1" parent="1"><mxGeometry x="20" y="10" width="450" height="24" as="geometry"/></mxCell>

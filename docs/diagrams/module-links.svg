@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="590" height="688" viewBox="0 0 590 688" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="590" height="688" viewBox="0 0 590 688" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
 <rect width="590" height="688" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Who may use whom: every link in cmake/engine.cmake</text>

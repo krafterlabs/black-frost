@@ -178,12 +178,22 @@ class Outputs(unittest.TestCase):
     def test_an_extra_diagram_is_stale_and_removed_by_write(self):
         self.save()
         architecture.write(self.root)
-        self.put("docs/diagrams/old.svg", "<svg/>")
+        self.put("docs/diagrams/old.svg", '<svg data-generator="tools/architecture.py"/>')
 
         changed = architecture.write(self.root)
 
         self.assertEqual(changed, ["docs/diagrams/old.svg"])
         self.assertFalse((self.root / "docs/diagrams/old.svg").exists())
+
+    def test_a_hand_drawn_diagram_is_left_alone(self):
+        self.save()
+        architecture.write(self.root)
+        self.put("docs/diagrams/layers.drawio", "<mxfile/>")
+
+        changed = architecture.write(self.root)
+
+        self.assertEqual(changed, [])
+        self.assertTrue((self.root / "docs/diagrams/layers.drawio").exists())
 
     def test_a_tree_without_the_notes_has_nothing_to_check(self):
         self.assertEqual(list(architecture.stale(self.root)), [])

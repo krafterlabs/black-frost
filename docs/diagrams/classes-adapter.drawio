@@ -1,4 +1,4 @@
-<mxfile><diagram name="Classes: raylib adapter"><mxGraphModel pageWidth="945" pageHeight="1515"><root>
+<mxfile host="tools/architecture.py"><diagram name="Classes: raylib adapter"><mxGraphModel pageWidth="945" pageHeight="1515"><root>
 <mxCell id="0"/>
 <mxCell id="1" parent="0"/>
 <mxCell id="2" value="Classes: raylib adapter" style="text;html=1;fontSize=17;fontStyle=1" vertex="1" parent="1"><mxGeometry x="20" y="10" width="207" height="24" as="geometry"/></mxCell>

@@ -297,7 +297,11 @@ def outputs(root):
 
 
 def differences(root, files):
-    present = {path.relative_to(root).as_posix() for path in (root / DIAGRAMS).glob("*")}
+    present = {
+        path.relative_to(root).as_posix()
+        for path in (root / DIAGRAMS).glob("*")
+        if path.is_file() and drawing.GENERATOR in path.read_text("utf-8", "replace")
+    }
     changed = [
         name
         for name, text in files.items()

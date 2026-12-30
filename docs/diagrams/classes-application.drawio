@@ -1,4 +1,4 @@
-<mxfile><diagram name="Classes: Application layer and runtime"><mxGraphModel pageWidth="2226" pageHeight="2219"><root>
+<mxfile host="tools/architecture.py"><diagram name="Classes: Application layer and runtime"><mxGraphModel pageWidth="2226" pageHeight="2219"><root>
 <mxCell id="0"/>
 <mxCell id="1" parent="0"/>
 <mxCell id="2" value="Classes: Application layer and runtime" style="text;html=1;fontSize=17;fontStyle=1" vertex="1" parent="1"><mxGeometry x="20" y="10" width="342" height="24" as="geometry"/></mxCell>
