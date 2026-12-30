@@ -1,0 +1,31 @@
+#include "bindings.h"
+
+namespace rimerun
+{
+    using bfrost::platform::Button;
+
+    void Bindings::Bind(bfrost::application::InputActions& input)
+    {
+        Turn = input.AddAxis({{Button::A, Button::D}, {Button::Left, Button::Right}});
+        Climb = input.AddAxis({{Button::S, Button::W}, {Button::Down, Button::Up}});
+        Roll = input.AddAxis({{Button::Q, Button::E}});
+        Boost = input.AddButton({Button::LeftShift, Button::RightShift});
+        Brake = input.AddButton({Button::Space});
+        View = input.AddButton({Button::C});
+        Restart = input.AddButton({Button::R});
+        Pause = input.AddButton({Button::P, Button::Escape});
+        GrabMouse = input.AddButton({Button::MouseLeft});
+    }
+
+    Controls Bindings::Read(const bfrost::application::InputActions& input) const
+    {
+        const bool isMouseFlying = input.IsCursorCaptured();
+        return {.Turn = input.Axis(Turn),
+                .Climb = input.Axis(Climb),
+                .Roll = input.Axis(Roll),
+                .Aim = isMouseFlying ? input.MouseDelta() : bfrost::Vec2{0.0F, 0.0F},
+                .IsBoosting = input.IsDown(Boost),
+                .IsBraking = input.IsDown(Brake)};
+    }
+
+}  // namespace rimerun

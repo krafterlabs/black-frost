@@ -5,35 +5,53 @@
 #include <renderer/renderer.h>
 #include <scene/world.h>
 
+#include <assets/assetPack.h>
+#include <audio/audio.h>
+
 #include <memory>
 
-namespace bfrost::application {
-
-    class Application {
+namespace bfrost::application
+{
+    struct Services
+    {
     public:
-        Application(std::unique_ptr<platform::Window> window, std::unique_ptr<renderer::Renderer> renderer,
-                    std::unique_ptr<Game> game, f32 deadZone = InputActions::DEFAULT_DEAD_ZONE);
-        ~Application() = default;
+        std::unique_ptr<platform::Window> Window;
+        std::unique_ptr<renderer::Renderer> Renderer;
+        std::unique_ptr<audio::Audio> Audio;
+        assets::AssetPack Assets;
+    };
 
-        Application(const Application&) = delete;
-        Application& operator=(const Application&) = delete;
+    class Application
+    {
+    public:
+        static constexpr f32 DEFAULT_MAX_FRAME_SECONDS = 0.1F;
+
+        Application(Services services, std::unique_ptr<application::Game> game,
+                    f32 maxFrameSeconds = DEFAULT_MAX_FRAME_SECONDS);
+
         Application(Application&&) = delete;
-        Application& operator=(Application&&) = delete;
 
-        [[nodiscard]] bool Frame();
+        bool Frame();
         void Run();
 
     private:
         static bool Step(void* application);
 
+        void DrawWorld();
+
     private:
-        std::unique_ptr<platform::Window> HostWindow;
-        std::unique_ptr<renderer::Renderer> SceneRenderer;
-        std::unique_ptr<Game> ActiveGame;
-        scene::World SceneWorld;
+        std::unique_ptr<platform::Window> Window;
+        std::unique_ptr<renderer::Renderer> Renderer;
+        std::unique_ptr<audio::Audio> Audio;
+        assets::AssetPack Assets;
+        std::unique_ptr<application::Game> Game;
+        scene::World World;
         InputActions Input;
-        GameContext Context{SceneWorld, Input, {}, {}};
+        ModelLibrary Models{*Renderer, Assets};
+        Hud Overlay{*Renderer};
+        GameContext Context{World, Input, *Renderer, *Audio, Assets, {}, Models};
         u64 LastMicroseconds = 0;
+        f32 MaxFrameSeconds;
     };
 
 }  // namespace bfrost::application

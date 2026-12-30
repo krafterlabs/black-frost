@@ -1,7 +1,7 @@
 ---
 title: "Layout: every folder and what it may depend on"
 description: "Every folder of the engine and of a game, what it holds, and which module may use which."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Layout: every folder and what it may depend on
@@ -14,21 +14,39 @@ One repository holds the engine, three programs and their tools. Every module ha
 
 ## What exists today
 
-| Path | Holds |
-|---|---|
-| `source/engine/core/base/` | number types, the assert, the log and settings |
-| `source/engine/core/math/` | vector and matrix types, and transforms |
-| `source/engine/core/platform/` | window, input and main loop interfaces |
-| `source/engine/systems/renderer/` | the renderer interface; boxes only |
-| `source/runtime/` | reads settings and runs a game |
-| `source/engine/systems/scene/` | entities and components |
-| `source/engine/application/` | the game interface, input actions, the frame loop and `engine.h` |
-| `samples/minimal/` | a hello world that uses the engine |
-| `samples/jetFighter/` | the first game: a box jet you steer |
-| `tests/` | tests and canaries, one folder per module |
-| `cmake/`, `config/`, `vendor/`, `docs/` | build files, engine settings, libraries, design |
+A module keeps public headers in `include/<module>/` and the rest in `src/`; the tree leaves that split out.
 
-Every other folder below is planned. Where a folder is there but holds only a README, nothing is built in it.
+```text
+source/engine/core/base/          types  assert  log  config  engineSettings
+source/engine/core/math/          types  transform
+source/engine/core/platform/      window  input  mainLoop
+  desktop/  web/                  mainLoop
+source/engine/systems/renderer/   renderer (headers only)
+source/engine/systems/scene/      world
+source/engine/systems/audio/      audio (headers only)
+source/engine/systems/assets/     assetPack
+source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
+source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
+  desktop/  web/                  pacing
+source/runtime/                   run  runSettings  splash
+source/shaders/                   mesh.hlsl  common/
+games/jetFighter/                 built by bfrostTool, not by this repository's build
+  assetsSrc/                      jet.obj  jet.mtl
+  shaders/                        surface  sky  common/
+  src/                            jetFighter  bindings  mainModule
+    flight/                       flight  terrain
+    view/                         chaseCamera  hud  models  shaders  sounds  vapourTrail
+  tests/
+samples/minimal/src/              main (not built)
+tests/                            application/ assets/ base/ math/ raylib/ runtime/ scene/ tooling/
+cmake/                            settings  clang  libraries  modules  engine  shaders  tests
+                                  version  embedShader  expectCrash
+tools/                            project  machine  shell  builder  checker  rules  diagrams
+                                  format.sh  lint.sh
+config/                           engine.ini
+```
+
+Every other folder below is planned. The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.
 
 ## The repository root
 
@@ -37,6 +55,7 @@ Only a file that a tool looks for at the root may sit there.
 | At the root | Because |
 |---|---|
 | `CMakeLists.txt`, `CMakePresets.json` | CMake reads them from the source root; this is the only `CMakeLists.txt`, and every other CMake file is in `cmake/` |
+| `bfrost`, `Makefile` | what you run |
 | `.clang-format`, `.clang-tidy`, `.editorconfig` | tools search upwards from each source file, so the root covers all |
 | `.gitignore` | one file for the whole repository |
 | `README.md` | the page a reader and a Git host open first |
@@ -54,7 +73,7 @@ The table is the full rule. Every module may also use `base`.
 | `base`, `math` | standard library, GLM |
 | `jobs`, `reflect`, `formats`, `platform` | `math` |
 | `gpu` | `platform`, `math` |
-| `assets` | `formats`, `jobs`, `platform` |
+| `assets` | `formats`, `jobs`, `platform`, `math` |
 | `scene` | `reflect`, `assets`, `math` |
 | `physics` | `jobs`, `math` |
 | `audio` | `jobs`, `math`, `assets`, `platform` |
@@ -76,7 +95,7 @@ The table is the full rule. Every module may also use `base`.
 
 Systems never depend on `scene`, except `script`, as the table allows. Only `bindings` sees both `scene` and `renderer`.
 
-`cmake/engine.cmake` lists modules in this order as they are built (today `base` and `math`), and a module can use only the ones before it:
+`cmake/engine.cmake` lists modules in this order as they are built and a module can use only the ones before it:
 
 ```text
 base math jobs reflect formats platform
@@ -109,7 +128,9 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
   CMakePresets.json      platform and build-kind pairs
   .clang-format          .clang-tidy  .editorconfig  .gitignore
   .claude/               rules/ and skills/
-  .github/               checks, code owners, issue template
+  .github/               workflow, code owners, issue template
+  bfrost  Makefile       the commands
+  tools/                 setup, build and check scripts
   .githooks/             the pre-commit and pre-push hooks
   cmake/                 every target, build functions, flags, pins
   source/
@@ -117,21 +138,23 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
       core/              base  math  jobs  reflect  formats  platform
       systems/           gpu  renderer  assets  scene  physics  audio  animation
       application/       (itself a module)  project  bindings  control  services  debug
+    adapters/            code over one library: raylib/
     editor/              editor program: src/  resources/
     runtime/             game program: src/  web/
     tools/               host programs: shaderCompiler/  assetBuilder/  packager/
   tests/                 every test, one folder per module
   vendor/                libraries as shallow git submodules
   samples/minimal/       smallest game, built as an outsider would
-  samples/jetFighter/    the first game: flight and a 3D test scene (planned)
+  games/jetFighter/      the first game: Rime Run, a jet game
   docs/                  design notes, decisions and the brand kit (design/assets/)
-  build/                 all output; safe to delete; not in Git
+  bin/  bin-int/  build/ all output; safe to delete; not in Git
 ```
 
 | Folder | May depend on |
 |---|---|
-| `source/engine/` | pinned libraries; never `source/editor`, `source/runtime`, `source/tools`, `tests` or a game |
-| `source/editor/`, `source/runtime/`, `samples/` | public headers of `engine` |
+| `source/adapters/<library>/` | that library and public headers of `engine`; only CMake chooses it; no code outside it names it |
+| `source/engine/` | pinned libraries; never `source/adapters`, `source/editor`, `source/runtime`, `source/tools`, `tests` or a game |
+| `source/editor/`, `source/runtime/`, `samples/`, `games/` | public headers of `engine` |
 | `source/tools/` | `core` modules and tool-only libraries; never `systems` or `application` |
 | `tests/` | anything public |
 | `cmake/` | CMake only |
@@ -227,7 +250,7 @@ systems/
   assets/src/
     registry/  loading/  streaming/  budget/
     loaders/mesh/  loaders/texture/  loaders/audio/  loaders/font/  loaders/scene/
-    hotReload/     develop builds only
+    hotReload/     debug builds only
   scene/
     include/scene/   World, EntityId, components/
     src/world/  src/hierarchy/  src/serialise/  src/migrate/
@@ -291,14 +314,14 @@ source/editor/src/
   panels/hierarchy/  panels/assets/        other panels come from application/debug
 source/editor/resources/     fonts/  icons/  themes/
 source/runtime/src/main.cpp   source/runtime/web/shell.html
+source/tooling/
+  assets/  package/  cli/       built: see game tooling
 tools/
-  shaderCompiler/src/
-  assetBuilder/src/   importers/{gltf,image,audio,font,ui}/  cookers/{mesh,texture,audio,scene}/  cache/  pack/
-  packager/src/       targets/{web,macos,windows,linux}/   templates/
-  mcp_server/  perf/  checks/
+  shaderCompiler/src/           not built
+  mcp_server/  perf/  checks/   not built
 ```
 
-`perf/` compares benchmark results. `checks/` holds layer, size, secret and naming checks. Python folders use `snake_case` because Python cannot import a hyphen.
+`source/tooling/` replaces the designed `assetBuilder` and `packager` ([game tooling](../modules/game-tooling.md)). `perf/` compares benchmark results. `checks/` holds layer, size, secret and naming checks. Python folders use `snake_case` because Python cannot import a hyphen.
 
 ## Tests and support
 
@@ -312,46 +335,58 @@ tests/
   compat/       one old file of every format version
   fuzz/         parser entry points and saved inputs
   perf/         benchmark scenes and baselines per machine
+  tooling/      tests of tools/ (Python) and of source/tooling/ (C++, in assets/ and package/)
 cmake/
-  settings.cmake  clang.cmake  libraries.cmake  engine.cmake
-  programs.cmake  expectCrash.cmake  layerFixtures.cmake
+  settings.cmake  compiler/clang.cmake  libraries.cmake  modules.cmake  engine.cmake
+  shaders.cmake  tests.cmake  scripts/
+  install.cmake         the engine's package
+  game/                 building and packaging games, apart from the engine's files
 config/
   engine.ini            settings shipped with the engine
 ```
 
 ## A game project
 
-```text
-myGame/
-  CMakeLists.txt         project, the engine, include(cmake/game.cmake)
-  cmake/game.cmake       bfrost_add_game and the game's source files
-  game.json  AGENTS.md  README.md
-  src/
-    mainModule.cpp       the CreateGame symbol
-    components/  systems/  screens/
-  assetsSrc/            meshes/  textures/  sprites/  audio/  fonts/  ui/
-  scenes/  scripts/  strings/  shaders/
-  tests/  dist/
-```
-
-A game uses public engine headers and its own folders; the build gives it no path to a private header.
+A game holds no engine file and no build file: see [game tooling](../modules/game-tooling.md#a-game-project). A game uses public engine headers and its own folders; the build gives it no path to a private header.
 
 ## The first game's folders
 
-Planned for iteration 1, and grown one iteration at a time.
+`games/<name>/` holds one game; `samples/` holds only the smallest programs that show how to use the engine. A folder exists when its first file arrives: the lines marked not built are still to come.
 
 ```text
-samples/jetFighter/
-  CMakeLists.txt  cmake/   built as an outside game would be
-  game.json              input actions and the start scene
+games/jetFighter/
+  game.json              name and engine version
   src/
-    mainModule.cpp       CreateGame and JetGame
-    components/          the game's own data
-    flight/              the 2.5D game
-    testScene/           the 3D test scene
-  assetsSrc/             the jet, plants and sounds, each with its licence
-  scenes/
+    mainModule.cpp       creates the game and wires its parts
+    bindings             keys and buttons to flight controls
+    flight/              flight and terrain: the rules, no window needed
+    view/                camera, HUD, models and trail
+  shaders/               the game's look: surface and sky
+  shell.html             the web page; not used yet
+  tests/                 game rule and view tests
+  assetsSrc/             the jet model; plants and sounds are not built
+  scenes/                (not built)
 ```
+
+What goes in, and what comes out with `bfrostTool package`:
+
+| Source | Turned into | State |
+|---|---|---|
+| `src/`, `shaders/` | the program in `dist/RimeRun.app/Contents/MacOS/` | built for Mac |
+| `config/engine.ini` | over the engine's values, in `Contents/Resources/config/engine.ini` | built for Mac |
+| `assetsSrc/` | `Contents/Resources/assets.pack` | `.obj` meshes; other files as they are |
+| `scenes/` | loaded at start | not built |
+
+The web game is not built. Nothing under a game's `build/` or `dist/` is committed.
+
+## Decision: games live in games/ until they have their own repository
+
+Supersedes: [games are separate projects](../../architecture.md#decision-games-are-separate-projects), for where the first game lives.
+
+- **What:** a game is a folder in `games/`; `samples/` keeps only minimal examples. Each game builds into its own output folder.
+- **Why:** you asked on 2026-12-29 for a name that says it is the game, not a sample. Rejected for now: a repository per game, which needs the engine to be used from outside first (step 7).
+- **How:** `cmake/programs.cmake` sets the output folder and copies the settings into it.
+- **Impact:** a game may still use only public engine headers, so it can move out later.
 
 ## Every module, and how far its design is
 
@@ -419,9 +454,31 @@ The rest, with undo and schemas, come later into the places named above, and hav
 - **How:** CMake exports only the `include/` file set.
 - **Impact:** a public type and its code sit in two folders.
 
+## Decision: private headers stay in src/ beside their .cpp files
+
+- **What:** a header goes in `include/` only when code outside its folder needs it. A header that only its folder and that folder's tests share stays in `src/`, next to the `.cpp` files.
+- **Why:** you chose this on 2026-12-30: what is in `include/` is then exactly the public surface. Rejected: moving private headers to `include/`, which makes them public; a third `private/` folder, which `src/` already is.
+- **How:** CMake exports only `include/`. A test that needs a private header gets its folder's `src/` on its include path.
+- **Impact:** `src/` holds both `.h` and `.cpp` files.
+
 ## Decision: GLM is the one library in public headers
 
 - **What:** public headers may include the standard library and GLM, and no other third-party header.
 - **Why:** GLM is familiar, header only and matches shader style. Keeping the rest out leaves libraries replaceable and builds fast. The alternatives noted were our own types and Jolt's maths.
 - **How:** `math` gives GLM types engine names. Configure fails when another library is a public dependency (designed, not built).
 - **Impact:** replacing GLM would touch every module and every game.
+
+## Decision: code over a library lives in source/adapters/
+
+- **What:** all raylib code is in `source/adapters/raylib/`, namespace `bfrost::raylib`, one CMake library. `engine/` holds interfaces and logic and never includes raylib or an adapter. Only `runtime/` knows both. Supersedes the folder part of [raylib under platform for now](../modules/app.md#decision-raylib-under-platform-for-now).
+- **Why:** you chose this and the name on 2026-12-30: the library was used from four modules. Rejected: `backend`, which will mean a server later; `drivers`, which is unclear; `thirdparty`, because the folder holds our code and `vendor/` holds theirs.
+- **How:** the adapter's `adapters/raylib.h` gives `CreateWindow`, `CreateRenderer`, `CreateAudio` and `Inflate`; the runtime calls them and hands `Inflate` to `AssetPack`. The interfaces have no `Create`. `cmake/engine.cmake` declares the library and links raylib to it alone. Main loops use no raylib and stay in `platform`.
+- **Impact:** another library is another folder beside it. A module with only interfaces, `renderer` and `audio`, is a header-only target.
+
+## Decision: the runtime and games call only the engine, and CMake chooses the adapter
+
+- **What:** nothing outside `source/adapters/` and the adapter's tests includes an adapter or library header or names `bfrost::raylib`. The engine declares `Window::Create`, `Renderer::Create`, `Audio::Create` and `assets::Inflate`; the adapter defines them. Replaces the **How** of [code over a library lives in source/adapters/](#decision-code-over-a-library-lives-in-sourceadapters); the folder stays.
+- **Why:** you asked on 2026-12-30 why the runtime talked to raylib: it should only talk to the engine. Rejected: factory functions the runtime calls on the adapter; a factory registered at start-up, which is one more global.
+- **How:** `cmake/engine.cmake` links the adapter to the program, so choosing another adapter is one line there. `assets` links it too, for `Inflate`. `tools/rules.py` refuses the include and the name elsewhere.
+- **Impact:** one adapter in a program. An engine module that declares a factory links only together with an adapter. `AssetPack` no longer takes a decompress function.
+

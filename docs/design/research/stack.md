@@ -143,6 +143,8 @@ There is no WebGL2 fallback. Players without WebGPU see a message. In [one game'
 
 ### Shader tools
 
+The text below is the design for WebGPU. Today `cmake/shaders.cmake` uses glslang and SPIRV-Cross, `make setup` installs both unpinned, and `naga` and `doctor` are not built ([tooling](../build/tooling.md#tools)).
+
 `bfrost_add_shaders` runs HLSL to SPIR-V with `glslangValidator`, then SPIR-V to WGSL with `naga --keep-coordinate-space`, as the [web trial](web-trial.md#where-it-stands)'s shader script does. Both run on the host, so they are not in `libraries.json`; their versions are constants in `commands/doctor.py`.
 
 The install commands are in [set up a Mac](../build/build-and-ship.md#install-the-tools).
@@ -277,7 +279,7 @@ Rejected: Emscripten's SDL3 port, which is 3.4.2 in Emscripten 7.0.5 and so diff
 | xmake | simpler scripts; [lists Android, iOS and Wasm](https://github.com/xmake-io/xmake), but you would own the glue for your libraries |
 | Your own tool | a second product to maintain |
 
-CMake only writes build files; speed depends on the runner. `ninja` and `ccache`, the usual additions, are installed since 2026-12-27 but unused by trial and engine design; the dotfiles C++ template uses both ([what it holds](../build/build-and-ship.md#the-c-template-builds-today)). Current times ([build and ship](../build/build-and-ship.md)) justify no change; reopen if clean builds pass five minutes.
+CMake only writes build files; speed depends on the runner. `ninja` and `ccache`, the usual additions, are installed since 2026-12-27 but unused by trial and engine design; the dotfiles C++ template uses both ([what it holds](../build/build-and-ship.md#the-engine-repository)). Current times ([build and ship](../build/build-and-ship.md)) justify no change; reopen if clean builds pass five minutes.
 
 ## Build or adopt
 

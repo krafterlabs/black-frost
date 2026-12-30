@@ -1,0 +1,326 @@
+#include "geometry.h"
+
+#include <base/diagnostics/logMacros.h>
+#include <renderer/renderer.h>
+
+#include <glm/gtc/type_ptr.hpp>
+#include <raylib.h>
+#include <rlgl.h>
+#include <shaders/mesh_pixel.h>
+#include <shaders/mesh_vertex.h>
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+#include <vector>
+
+namespace bfrost::raylib
+{
+    namespace
+    {
+
+        ::Color ToRaylib(Color color)
+        {
+            return {color.R, color.G, color.B, color.A};
+        }
+
+        ::Vector3 ToRaylib(const Vec3& vector)
+        {
+            return {vector.x, vector.y, vector.z};
+        }
+
+        Mat4 FromRaylib(const Matrix& matrix)
+        {
+            return glm::transpose(glm::make_mat4(&matrix.m0));
+        }
+
+        struct DrawConstants
+        {
+        public:
+            Mat4 Mvp;
+            Mat4 Model;
+        };
+
+        struct ViewConstants
+        {
+        public:
+            Vec4 Eye;
+        };
+
+        struct ScreenConstants
+        {
+        public:
+            Vec4 Forward;
+            Vec4 Right;
+            Vec4 Up;
+            Vec4 Resolution;
+        };
+
+        static_assert(sizeof(DrawConstants) == 8 * sizeof(Vec4));
+        static_assert(sizeof(ViewConstants) == sizeof(Vec4));
+        static_assert(sizeof(ScreenConstants) == 4 * sizeof(Vec4));
+
+        template <typename Constants>
+        void Send(const Shader& shader, int location, const Constants& constants)
+        {
+            SetShaderValueV(shader, location, &constants, SHADER_UNIFORM_VEC4,
+                            static_cast<int>(sizeof(Constants) / sizeof(Vec4)));
+        }
+
+        class RaylibRenderer final : public renderer::Renderer
+        {
+        public:
+            RaylibRenderer() : PlainShader(LoadShaderFromMemory(shaders::MESH_VERTEX, shaders::MESH_PIXEL))
+            {
+                Surface = LoadMaterialDefault();
+                UseSurface(PlainShader);
+            }
+
+            ~RaylibRenderer() override
+            {
+                for (const Mesh& mesh : Meshes)
+                {
+                    UnloadMesh(mesh);
+                }
+
+                for (const Texture2D& image : Images)
+                {
+                    UnloadTexture(image);
+                }
+
+                DropShaders();
+                Surface.shader = PlainShader;
+                UnloadMaterial(Surface);
+            }
+
+            u32 AddMesh(std::span<const Vec3> corners, std::span<const Color> tints) override
+            {
+                Vertices vertices = BuildVertices(corners, tints);
+                const usize count = vertices.Positions.size() / 3;
+                if (count == 0)
+                {
+                    return 0;
+                }
+
+                Mesh mesh{};
+                mesh.vertexCount = static_cast<int>(count);
+                mesh.triangleCount = static_cast<int>(count / 3);
+                mesh.vertices = vertices.Positions.data();
+                mesh.normals = vertices.Normals.data();
+                mesh.colors = vertices.Colours.data();
+                UploadMesh(&mesh, false);
+                mesh.vertices = nullptr;
+                mesh.normals = nullptr;
+                mesh.colors = nullptr;
+                Meshes.push_back(mesh);
+                return static_cast<u32>(Meshes.size());
+            }
+
+            u32 AddImage(std::span<const unsigned char> png) override
+            {
+                const Image image = LoadImageFromMemory(".png", png.data(), static_cast<int>(png.size()));
+                const Texture2D texture = LoadTextureFromImage(image);
+                UnloadImage(image);
+                if (texture.id == 0)
+                {
+                    BFROST_LOG_ERROR(Engine, "image not loaded bytes={}", png.size());
+                    return 0;
+                }
+
+                SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
+                Images.push_back(texture);
+                return static_cast<u32>(Images.size());
+            }
+
+            void SetShaders(const renderer::GameShaders& gameShaders) override
+            {
+                DropShaders();
+                const int count = static_cast<int>(gameShaders.Values.size());
+                if (gameShaders.SurfaceCode != nullptr)
+                {
+                    const Shader made = LoadShaderFromMemory(shaders::MESH_VERTEX, gameShaders.SurfaceCode);
+                    if (IsOwn(made))
+                    {
+                        SendShaderValues(made, gameShaders.Values.data(), count);
+                        GameSurface = made;
+                        UseSurface(made);
+                    }
+                }
+
+                if (gameShaders.BackgroundCode != nullptr)
+                {
+                    const Shader made = LoadShaderFromMemory(nullptr, gameShaders.BackgroundCode);
+                    if (IsOwn(made))
+                    {
+                        SendShaderValues(made, gameShaders.Values.data(), count);
+                        ScreenAt = GetShaderLocation(made, "Screen");
+                        Background = made;
+                    }
+                }
+            }
+
+            void BeginFrame(const renderer::Camera& camera) override
+            {
+                BeginDrawing();
+                ClearBackground(ToRaylib(camera.Clear));
+                const ViewBasis view = LookBasis(camera.Position, camera.Target, camera.Up);
+                if (Background.id != 0)
+                {
+                    DrawBackground(view, camera.FieldOfView);
+                }
+
+                Send(Surface.shader, ViewAt, ViewConstants{.Eye = Vec4{camera.Position, static_cast<f32>(GetTime())}});
+                rlSetClipPlanes(static_cast<double>(camera.Near), static_cast<double>(camera.Far));
+                BeginMode3D({ToRaylib(camera.Position), ToRaylib(camera.Position + view.Forward), ToRaylib(view.Up),
+                             camera.FieldOfView, CAMERA_PERSPECTIVE});
+            }
+
+            void DrawBox(const Transform& transform, Color tint) override
+            {
+                const Mat4 matrix = ToMatrix(transform);
+                rlPushMatrix();
+                rlMultMatrixf(glm::value_ptr(matrix));
+                DrawCube({0.0F, 0.0F, 0.0F}, 1.0F, 1.0F, 1.0F, ToRaylib(tint));
+                rlPopMatrix();
+            }
+
+            void DrawMesh(u32 mesh, const Transform& transform) override
+            {
+                if (mesh == 0 || mesh > Meshes.size())
+                {
+                    return;
+                }
+
+                const Mat4 model = ToMatrix(transform);
+                const Mat4 mvp = FromRaylib(rlGetMatrixProjection()) * FromRaylib(rlGetMatrixModelview()) * model;
+                Send(Surface.shader, DrawAt, DrawConstants{.Mvp = glm::transpose(mvp), .Model = glm::transpose(model)});
+                ::DrawMesh(Meshes[mesh - 1], Surface, Matrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
+            }
+
+            void EndWorld() override
+            {
+                EndMode3D();
+            }
+
+            Vec2 ScreenSize() const override
+            {
+                return {static_cast<f32>(GetScreenWidth()), static_cast<f32>(GetScreenHeight())};
+            }
+
+            void DrawText(std::string_view text, Vec2 at, f32 height, Color tint) override
+            {
+                Line.assign(text);
+                ::DrawText(Line.c_str(), static_cast<int>(at.x), static_cast<int>(at.y), static_cast<int>(height),
+                           ToRaylib(tint));
+            }
+
+            void DrawRect(Vec2 at, Vec2 size, Color tint) override
+            {
+                DrawRectangleV({at.x, at.y}, {size.x, size.y}, ToRaylib(tint));
+            }
+
+            void DrawImage(u32 image, const renderer::ImagePlacement& placement) override
+            {
+                if (image == 0 || image > Images.size())
+                {
+                    return;
+                }
+
+                const Texture2D& texture = Images[image - 1];
+                const f32 width = static_cast<f32>(texture.width);
+                const f32 height = static_cast<f32>(texture.height);
+                const Rectangle source{0.0F, height * placement.Top, width,
+                                       height * (placement.Bottom - placement.Top)};
+                const Rectangle target{placement.Centre.x, placement.Centre.y, placement.Size.x, placement.Size.y};
+                const u8 alpha = static_cast<u8>(std::clamp(placement.Opacity, 0.0F, 1.0F) * 255.0F);
+                DrawTexturePro(texture, source, target, {placement.Size.x * 0.5F, placement.Size.y * 0.5F},
+                               placement.Degrees, {255, 255, 255, alpha});
+            }
+
+            void EndFrame() override
+            {
+                EndDrawing();
+            }
+
+        private:
+            void DrawBackground(const ViewBasis& view, f32 fieldOfView)
+            {
+                const f32 spread = std::tan(glm::radians(fieldOfView) * 0.5F);
+                const Vec2 pixels{static_cast<f32>(GetRenderWidth()), static_cast<f32>(GetRenderHeight())};
+                const Vec3 up = -view.Up * spread;
+                Send(Background, ScreenAt,
+                     ScreenConstants{.Forward = Vec4{view.Forward, 0.0F},
+                                     .Right = Vec4{view.Right * spread, 0.0F},
+                                     .Up = Vec4{up, 0.0F},
+                                     .Resolution = Vec4{pixels, 0.0F, 0.0F}});
+                BeginShaderMode(Background);
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), {255, 255, 255, 255});
+                EndShaderMode();
+            }
+
+        private:
+            static bool IsOwn(const Shader& shader)
+            {
+                const bool isOwn = shader.id != 0 && shader.id != rlGetShaderIdDefault();
+                if (!isOwn)
+                {
+                    BFROST_LOG_ERROR(Engine, "shader not loaded");
+                }
+
+                return isOwn;
+            }
+
+            static void SendShaderValues(const Shader& shader, const Vec4* values, int count)
+            {
+                SetShaderValueV(shader, GetShaderLocation(shader, "Look"), values, SHADER_UNIFORM_VEC4, count);
+            }
+
+            void UseSurface(const Shader& shader)
+            {
+                Surface.shader = shader;
+                DrawAt = GetShaderLocation(shader, "Draw");
+                ViewAt = GetShaderLocation(shader, "View");
+            }
+
+            void DropShaders()
+            {
+                UseSurface(PlainShader);
+                if (GameSurface.id != 0)
+                {
+                    UnloadShader(GameSurface);
+                }
+
+                if (Background.id != 0)
+                {
+                    UnloadShader(Background);
+                }
+
+                GameSurface = {};
+                Background = {};
+            }
+
+        private:
+            Shader PlainShader;
+            Shader GameSurface{};
+            Shader Background{};
+            int DrawAt = -1;
+            int ViewAt = -1;
+            int ScreenAt = -1;
+            Material Surface{};
+            std::vector<Mesh> Meshes;
+            std::vector<Texture2D> Images;
+            std::string Line;
+        };
+    }  // namespace
+
+}  // namespace bfrost::raylib
+
+namespace bfrost::renderer
+{
+
+    std::unique_ptr<Renderer> Renderer::Create()
+    {
+        return std::make_unique<raylib::RaylibRenderer>();
+    }
+
+}  // namespace bfrost::renderer

@@ -1,5 +1,9 @@
 # Build output
+/bin/
+/bin-int/
 /build/
+/games/*/build/
+/games/*/dist/
 /out/
 compile_commands.json
 
@@ -32,3 +36,6 @@ Thumbs.db
 # Secrets
 .env
 .env.*
+*.pem
+*.key
+*.p12

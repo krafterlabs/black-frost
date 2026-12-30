@@ -1,46 +1,58 @@
+#include "splash.h"
+
+#include <base/version.h>
+#include <platform/programFolder.h>
 #include <runtime/run.h>
 
 #include <engine.h>
 
 #include <memory>
-#include <string>
+#include <system_error>
 #include <utility>
 
-namespace bfrost::runtime {
-    namespace {
-        u32 ReadSize(const Config& settings, std::string_view key, u32 fallback) {
-            const u32 size = settings.ReadU32("window", key, fallback);
-            if (size == 0) {
-                BFROST_LOG_WARN(Game, "window {} must be above 0", key);
-                return fallback;
+namespace bfrost::runtime
+{
+    namespace
+    {
+        void EnterResourceFolder()
+        {
+            const std::filesystem::path resources = ResourceFolder(platform::ProgramFolder());
+            if (resources.empty())
+            {
+                return;
             }
-            return size;
+
+            std::error_code unreadable;
+            std::filesystem::current_path(resources, unreadable);
+            if (unreadable)
+            {
+                BFROST_LOG_ERROR(Engine, "resource folder not entered reason={}", unreadable.message());
+            }
         }
     }  // namespace
 
-    platform::WindowDesc ReadWindow(const Config& settings, std::string_view title) {
-        platform::WindowDesc desc;
-        desc.Title = std::string(title);
-        desc.Size.Width = ReadSize(settings, "width", desc.Size.Width);
-        desc.Size.Height = ReadSize(settings, "height", desc.Size.Height);
-        desc.FrameRate = settings.ReadU32("window", "fps", desc.FrameRate);
-        desc.VSync = settings.ReadBool("window", "vsync", desc.VSync);
-        return desc;
-    }
-
-    int Run(std::string_view title, std::unique_ptr<application::Game> game) {
+    int Run(std::string_view title, std::unique_ptr<application::Game> game)
+    {
+        EnterResourceFolder();
         Config settings;
-        if (!LoadEngineSettings(settings)) {
-            BFROST_LOG_WARN(Game, "running with default settings");
-        }
-        std::unique_ptr<platform::Window> window = platform::Window::Create(ReadWindow(settings, title));
-        if (!window) {
-            BFROST_LOG_ERROR(Game, "no window could be opened");
+        LoadEngineSettings(settings);
+        BFROST_LOG_INFO(Engine, "blackfrost version={} commit={} build={} platform={}", VERSION, COMMIT, BUILD_KIND,
+                        PLATFORM);
+        const platform::WindowDesc desc = ReadWindow(settings, title);
+        std::unique_ptr<platform::Window> window = platform::Window::Create(desc);
+        if (!window)
+        {
+            BFROST_LOG_ERROR(Engine, "window not opened width={} height={}", desc.Size.Width, desc.Size.Height);
             return 1;
         }
+
+        application::Services services{.Window = std::move(window),
+                                       .Renderer = renderer::Renderer::Create(),
+                                       .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
+                                       .Assets = assets::AssetPack::Load("assets.pack")};
+
         const auto application = std::make_unique<application::Application>(
-            std::move(window), renderer::Renderer::Create(), std::move(game),
-            settings.ReadF32("input", "deadZone", application::InputActions::DEFAULT_DEAD_ZONE));
+            std::move(services), AddSplash(std::move(game)), ReadMaxFrameSeconds(settings));
         application->Run();
         return 0;
     }

@@ -16,3 +16,6 @@ git diff --cached --name-only --diff-filter=ACMR -- '*.h' '*.cpp' | {
     done
     exit "$status"
 }
+
+cd "$(git rev-parse --show-toplevel)"
+exec ./bfrost check --quick

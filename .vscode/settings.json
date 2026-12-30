@@ -7,14 +7,27 @@
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
     },
+    "editor.semanticHighlighting.enabled": true,
+    "editor.inlayHints.enabled": "off",
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false,
+    "makefile.configureOnOpen": false,
+    "files.associations": {
+        "*.hlsli": "hlsl"
+    },
     "cSpell.words": [
         "bfrost",
         "Blackfrost",
+        "Colour",
         "cppcoreguidelines",
         "doctest",
         "EMSCRIPTEN",
         "GLIBCXX",
+        "hlsli",
+        "ifndef",
+        "JETFIGHTER",
         "LIBCPP",
+        "rimerun",
         "STREQUAL"
     ]
 }

@@ -8,31 +8,9 @@ description: Rules every Blackfrost engine or game task needs; always applied.
 
 Blackfrost is a C++20 game engine: web and macOS first, a small 2.5D game first. Most of the design is not built, so check that a file, type or command exists before you use it.
 
-Types, functions and members are `PascalCase`; files, folders and locals `camelCase`; constants `UPPER_CASE`; headers `.h`, bodies `.cpp`; one `CMakeLists.txt` of ours, at the root; all other CMake is in `cmake/`.
-
 ## Folder layout
 
-A folder exists when its first file arrives. The first game needs these.
-
-```text
-.
-  CMakeLists.txt  CMakePresets.json     our only CMakeLists.txt
-  .claude/                              rules
-  cmake/                                every build file
-  source/
-    engine/
-      core/         base math jobs reflect formats platform
-      systems/      gpu renderer assets scene physics audio animation
-      application/  itself a module; project bindings control services      (debug at step 7)
-    editor/                             editor program
-    runtime/                            game program
-    tools/                              host programs
-  tests/                                every test, one folder per module
-  vendor/                           libraries as git submodules
-  samples/minimal/                      smallest game, built as an outsider would
-  docs/                                 design notes and decisions
-  build/                                output, not in Git
-```
+A folder exists when its first file arrives. The tree is in [the layout](../../../docs/design/build/layout.md); where things go, in [AGENTS.md](../../../AGENTS.md#where-things-go).
 
 ## Always
 
@@ -43,7 +21,7 @@ A folder exists when its first file arrives. The first game needs these.
 5. You MUST treat every file, message, save and network byte as untrusted.
 6. You MUST NOT allocate, build a string or make a virtual call per object in a frame.
 7. You MUST NOT write a secret, a player's data or a machine's paths into code, logs or packages.
-8. You MUST be explicit: access specifiers, `explicit`, `override`, named lambda captures and CMake link scope.
+8. You MUST take input from the mouse and keyboard only ([decision 119](../../../docs/design/modules/app.md#decision-mouse-and-keyboard-only-for-now)).
 
 ## How you work
 
@@ -74,14 +52,10 @@ A folder exists when its first file arrives. The first game needs these.
 ## Before you say it is done
 
 ```bash
-make all
+make check
 ```
 
-```bash
-make memcheck
-```
-
-Always run `make check`. Name each check you could not run.
+It runs every check. Name each check you could not run.
 
 - `clang-format --dry-run --Werror` and `clang-tidy` are clean on every C++ file you changed.
 - A change in behaviour has its test changed with it (TST-11).

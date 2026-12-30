@@ -44,6 +44,6 @@ All in `docs/design/assets/`.
 
 ## Splash
 
-- **BRD-03 · MUST NOT** let a game skip or replace the splash. Every game built with Blackfrost starts with it. See [splash screen](../../docs/design/modules/app.md#splash-screen-and-version-stamp).
+- **BRD-03 · MUST NOT** let a game skip or replace the splash. Every game built with Blackfrost starts with it in `release` and `dist` builds; `debug` skips it. See [splash screen](../../docs/design/modules/app.md#splash-screen-and-version-stamp).
 
 Trademarks and domains are not checked. Check them before anything is public.

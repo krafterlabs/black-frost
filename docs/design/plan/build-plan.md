@@ -1,7 +1,7 @@
 ---
 title: "Build plan: the steps and what each must pass"
 description: "The scope of the minimal engine, the order to build it in, how each step is accepted, and where every topic is settled."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Build plan: the steps and what each must pass
@@ -17,7 +17,7 @@ The minimal engine draws lit 3D meshes, sprites and text, reads input, moves thi
 | In the minimal engine | Out until a game needs it |
 |---|---|
 | 3D meshes, one sun light, PBR materials, sprites, tiles, text, one camera per view | shadows, ray tracing |
-| keyboard, touch, gamepad as named actions | rebinding screen |
+| keyboard and mouse as named actions | rebinding screen |
 | 2D physics, fixed step | 3D physics |
 | entities, components, JSON scenes | editor, undo, remote control, scripting |
 | short sounds and music | positional audio, mixing effects |
@@ -46,7 +46,7 @@ Build the rules before there is anything to break them. Built on 2026-12-28, wit
 | build files | `CMakeLists.txt`, `CMakePresets.json`, `cmake/` ([files](../build/build-system.md#cmake-files)) |
 | `base`: number types, `BFROST_ASSERT`, logger, engine settings | `source/engine/core/base/` |
 | tests and canaries | `tests/base/` |
-| layer fixtures | `cmake/layerFixtures.cmake`, run by the `bfrost_layer_*` tests |
+| layer fixtures | `cmake/tests.cmake`, run by the `bfrost_layer_*` tests |
 | libraries | spdlog and inih, submodules in `vendor/` |
 | sample | `samples/minimal/` |
 
@@ -68,9 +68,11 @@ Build each to its note: [base](../modules/core.md#public-surface-and-acceptance)
 
 ### Repository checks
 
-The [check rules](../build/safety-and-testing.md#what-is-read) say what each rule reads, fails on and lets pass. Step 1 builds every rule except the two marked step 7, with an existing tool where one fits, else in `.github/scripts/check.py`.
+The [check rules](../build/safety-and-testing.md#what-is-read) say what each rule reads, fails on and lets pass. Step 1 builds every rule except the two marked step 7, with an existing tool where one fits, else in `tools/rules.py`.
 
 ## Order of work: the jet game first
+
+Since 2026-12-29 the order is the [Rime Run milestones](../game/rime-run.md#build-order); the iterations below are the earlier plan.
 
 This is the priority order. Each iteration adds only what the [jet game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) calls next, and ends with something you can see in the browser. The [step table](#steps-2-to-11) says what a module must pass; an iteration takes only the part of a step it needs. The tasks are in the [task list](../../TODO.md#iterations-the-order-of-work).
 
@@ -91,7 +93,7 @@ After the iterations, in this order when you want them: saves and settings (step
 1. Write the game code the iteration needs, as if the engine already had it.
 2. You agree the signatures that code calls.
 3. A failing test or a failing browser page first, then the engine code.
-4. Done when the sample shows it on the web and on the Mac, and `make all`, `make memcheck` and `make check` pass.
+4. Done when the sample shows it on the web and on the Mac, and `make check` passes.
 5. Update the module note and the task list.
 
 ### What each iteration needs from you first

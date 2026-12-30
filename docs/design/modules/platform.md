@@ -1,7 +1,7 @@
 ---
 title: "platform: window, input, files and clock"
 description: "The one class between the engine and the operating system or browser."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # platform: window, input, files and clock
@@ -32,14 +32,18 @@ updatedAt: 2026-12-28
 
 Under `source/engine/core/platform/include/platform/`: `platform.h` (the one class; window, input, files, saved data and clock are parts of it, not separate headers), `types.h` (its plain structs and enums, and `OperatingSystem`), `limits.h` (maximums).
 
-## Backends
+Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (60; 0 is uncapped) and `VSync` (off). Main thread only.
+
+## Adapters and platform folders
+
+Designed, not built. Code over SDL3 is an adapter ([decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters)); `web/` and `headless/` stay in `platform`.
 
 | Folder | Compiled for | Does |
 |---|---|---|
-| `src/sdl/` | Mac and web | window and input events through [SDL3](../research/stack.md#sdl3) |
-| `src/sdl/` | Mac only | files, saved data, main loop |
+| `source/adapters/sdl/` | Mac and web | window and input events through [SDL3](../research/stack.md#sdl3) |
+| `source/adapters/sdl/` | Mac only | files, saved data, main loop |
 | `src/web/` | web only | fetch, browser storage, main loop through the browser's frame callback |
-| `src/headless/` | every build | no window; used when `PlatformDesc::IsHeadless` is true. `run` is a plain loop that returns, on the web too; files still come from the target's own backend |
+| `src/headless/` | every build | no window; used when `PlatformDesc::IsHeadless` is true. `run` is a plain loop that returns, on the web too; files still come from the target's own folder |
 
 Headless is chosen at run time, so one test binary can do both.
 
@@ -79,16 +83,14 @@ public:
 };
 
 enum class EventType : u8 {
-    KeyDown, KeyUp, PointerDown, PointerUp, PointerMove, Wheel,
-    GamepadAdded, GamepadRemoved, GamepadButtonDown, GamepadButtonUp, GamepadAxis
+    KeyDown, KeyUp, PointerDown, PointerUp, PointerMove, Wheel
 };
 struct InputEvent {
 public:
     EventType Type{};
-    u8 DeviceIndex = 0;                  // gamepad number, or touch point (0 is the mouse)
-    u16 Code = 0;                   // key, button or axis; our own numbers, not SDL's
+    u8 DeviceIndex = 0;                  // 0 is the mouse
+    u16 Code = 0;                   // key or button; our own numbers, not SDL's
     Vec2 Position{};                // pointer in pixels, top-left origin; wheel: the delta
-    f32 Value = 0.0F;               // axis, -1 to 1
 };
 
 enum class Backup : u8 { None, CopyOld };
@@ -103,7 +105,7 @@ public:
         Key() = default;
     };
 
-    [[nodiscard]] static Result<std::unique_ptr<Platform>> Create(const PlatformDesc&);
+    static Result<std::unique_ptr<Platform>> Create(const PlatformDesc&);
     explicit Platform(Key);
     ~Platform();
 
@@ -111,23 +113,23 @@ public:
     void OnHidden(void (*handler)(void* user), void* user);   // runs inside the hidden event; frames stop after it
 
     void PumpEvents();              // once a frame, before Events()
-    [[nodiscard]] std::span<const InputEvent> Events() const;
-    [[nodiscard]] const WindowState& Window() const;
-    [[nodiscard]] SurfaceHandle Surface() const;
+    std::span<const InputEvent> Events() const;
+    const WindowState& Window() const;
+    SurfaceHandle Surface() const;
     void SetFullscreen(bool);
 
     // Read-only game data. Never blocks.
-    [[nodiscard]] Ticket Read(std::string_view path);
-    [[nodiscard]] std::optional<Result<std::vector<std::byte>>> TakeRead(Ticket);   // empty until done
+    Ticket Read(std::string_view path);
+    std::optional<Result<std::vector<std::byte>>> TakeRead(Ticket);                 // empty until done
 
     // Saved data: saves and settings. The same shape, so the web can answer later.
-    [[nodiscard]] Ticket Load(std::string_view key);                                // answer with TakeRead
+    Ticket Load(std::string_view key);                                              // answer with TakeRead
     void Write(std::string_view key, std::span<const std::byte>, Backup);           // staged
     void Remove(std::string_view key);                                              // staged
-    [[nodiscard]] Ticket Commit();
-    [[nodiscard]] std::optional<Result<void>> TakeCommit(Ticket);                   // empty until durable
+    Ticket Commit();
+    std::optional<Result<void>> TakeCommit(Ticket);                                 // empty until durable
 
-    [[nodiscard]] const TimeSource& Clock() const;
+    const TimeSource& Clock() const;
 
 private:
     struct Impl;
@@ -164,6 +166,13 @@ The saving half is four calls on `Platform`: `Load`, `Write`, `Remove` and `Comm
 ## Decision: one class, SDL for window and input on both targets
 
 - **What:** a concrete `Platform` class; the web build reuses `src/sdl/` for the window and input.
-- **Why:** there is one implementation per build, and SDL already handles keys, touch and gamepads in the browser. Rejected: a virtual interface, and a second input layer written on the browser's own events.
+- **Why:** there is one implementation per build, and SDL already handles keys and touch in the browser. Rejected: a virtual interface, and a second input layer written on the browser's own events.
 - **How:** CMake picks the source files.
 - **Impact:** the web build compiles SDL3.
+
+## Decision: one button table with GLFW's numbers
+
+- **What:** every key and mouse button is one `platform::Button`. Keys carry GLFW's numbers; mouse buttons sit above them.
+- **Why:** you chose this on 2026-12-29, so input is not extended key by key. Rejected: our own short enums and a translation table per library, which this replaces.
+- **How:** [input.h](../../../source/engine/core/platform/include/platform/input.h); raylib uses the same key numbers, so its back end only subtracts an offset.
+- **Impact:** a back end on a library with other numbers needs a table.

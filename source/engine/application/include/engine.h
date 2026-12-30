@@ -2,17 +2,25 @@
 
 // clang-format off
 
-// Application
+// The game interface, its input actions and the frame loop
 #include <application/application.h>
 #include <application/game.h>
+#include <application/hud.h>
 #include <application/inputActions.h>
+#include <application/modelLibrary.h>
 
-// Scene and rendering
+// Scene and drawing
 #include <renderer/renderer.h>
 #include <scene/world.h>
 
+// Audio and packed assets
+#include <assets/assetPack.h>
+#include <assets/packFormat.h>
+#include <audio/audio.h>
+
 // Window and input
 #include <platform/input.h>
+#include <platform/programFolder.h>
 #include <platform/window.h>
 
 // Math
@@ -21,6 +29,7 @@
 
 // Settings, logging, checks and number types
 #include <base/assertMacros.h>
+#include <base/buildConfig.h>
 #include <base/config/config.h>
 #include <base/config/engineSettings.h>
 #include <base/diagnostics/log.h>

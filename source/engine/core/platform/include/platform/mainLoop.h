@@ -1,6 +1,7 @@
 #pragma once
 
-namespace bfrost::platform {
+namespace bfrost::platform
+{
 
     using FrameFn = bool (*)(void* user);
 

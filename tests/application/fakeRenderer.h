@@ -1,0 +1,89 @@
+#pragma once
+
+#include <renderer/renderer.h>
+
+#include <span>
+#include <string>
+#include <string_view>
+#include <vector>
+
+struct Placed
+{
+public:
+    bfrost::Vec2 At{0.0F, 0.0F};
+    bfrost::Vec2 Size{0.0F, 0.0F};
+};
+
+struct FakeScreen
+{
+public:
+    bfrost::u32 Boxes = 0;
+    bfrost::u32 Meshes = 0;
+    bfrost::u32 Uploads = 0;
+    bool HasShaders = false;
+    std::vector<std::string> Texts;
+    std::vector<Placed> TextPlaces;
+    std::vector<Placed> Rects;
+};
+
+class FakeRenderer final : public bfrost::renderer::Renderer
+{
+public:
+    explicit FakeRenderer(FakeScreen& screen) : Seen(screen) {}
+
+    bfrost::u32 AddMesh(std::span<const bfrost::Vec3>, std::span<const bfrost::Color>) override
+    {
+        return ++Seen.Uploads;
+    }
+
+    bfrost::u32 AddImage(std::span<const unsigned char>) override
+    {
+        return 1;
+    }
+
+    void SetShaders(const bfrost::renderer::GameShaders& shaders) override
+    {
+        Seen.HasShaders = shaders.SurfaceCode != nullptr;
+    }
+
+    void BeginFrame(const bfrost::renderer::Camera&) override
+    {
+        Seen.Boxes = 0;
+        Seen.Meshes = 0;
+    }
+
+    void DrawBox(const bfrost::Transform&, bfrost::Color) override
+    {
+        ++Seen.Boxes;
+    }
+
+    void DrawMesh(bfrost::u32, const bfrost::Transform&) override
+    {
+        ++Seen.Meshes;
+    }
+
+    void EndWorld() override {}
+
+    bfrost::Vec2 ScreenSize() const override
+    {
+        return {1280.0F, 720.0F};
+    }
+
+    void DrawText(std::string_view text, bfrost::Vec2 at, bfrost::f32 height, bfrost::Color) override
+    {
+        Seen.Texts.emplace_back(text);
+        Seen.TextPlaces.push_back({at, {0.0F, height}});
+    }
+
+    void DrawRect(bfrost::Vec2 at, bfrost::Vec2 size, bfrost::Color) override
+    {
+        Seen.Rects.push_back({at, size});
+    }
+
+    void DrawImage(bfrost::u32, const bfrost::renderer::ImagePlacement&) override {}
+
+    void EndFrame() override {}
+
+private:
+    FakeScreen& Seen;
+};

@@ -1,0 +1,355 @@
+#include "splash.h"
+
+#include "../application/fakeAudio.h"
+
+#include <base/buildConfig.h>
+
+#include <assets/assetPack.h>
+#include <doctest/doctest.h>
+
+#include <algorithm>
+#include <array>
+#include <map>
+#include <memory>
+#include <string>
+#include <vector>
+
+namespace
+{
+    using bfrost::f32;
+    using bfrost::u32;
+    using bfrost::renderer::ImagePlacement;
+
+    constexpr u32 LAYER = 512;
+    constexpr u32 NAME = 1200;
+
+    struct Drawn
+    {
+        u32 Width = 0;
+        ImagePlacement Placement;
+    };
+
+    struct Seen
+    {
+        bfrost::Vec2 Screen{1920.0F, 1080.0F};
+        bfrost::Vec2 Covered{0.0F, 0.0F};
+        std::map<u32, u32> ImageWidths;
+        std::vector<Drawn> Images;
+        std::vector<std::string> Texts;
+        u32 Starts = 0;
+        u32 Updates = 0;
+        u32 Overlays = 0;
+        u32 Huds = 0;
+    };
+
+    class FakeRenderer final : public bfrost::renderer::Renderer
+    {
+    public:
+        explicit FakeRenderer(Seen& seen) : Record(seen) {}
+
+        u32 AddMesh(std::span<const bfrost::Vec3>, std::span<const bfrost::Color>) override
+        {
+            return 1;
+        }
+
+        u32 AddImage(std::span<const unsigned char> png) override
+        {
+            REQUIRE(png.size() > 24);
+            REQUIRE(std::ranges::equal(png.first(4), std::array<unsigned char, 4>{0x89, 'P', 'N', 'G'}));
+            const u32 image = static_cast<u32>(Record.ImageWidths.size()) + 1;
+            Record.ImageWidths[image] = static_cast<u32>(png[18]) << 8U | static_cast<u32>(png[19]);
+            return image;
+        }
+
+        void SetShaders(const bfrost::renderer::GameShaders&) override {}
+
+        void BeginFrame(const bfrost::renderer::Camera&) override
+        {
+            Record.Images.clear();
+        }
+
+        void DrawBox(const bfrost::Transform&, bfrost::Color) override {}
+
+        void DrawMesh(u32, const bfrost::Transform&) override {}
+
+        void EndWorld() override {}
+
+        bfrost::Vec2 ScreenSize() const override
+        {
+            return Record.Screen;
+        }
+
+        void DrawText(std::string_view text, bfrost::Vec2, f32, bfrost::Color) override
+        {
+            Record.Texts.emplace_back(text);
+        }
+
+        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color) override
+        {
+            Record.Covered = size;
+        }
+
+        void DrawImage(u32 image, const ImagePlacement& placement) override
+        {
+            Record.Images.push_back({Record.ImageWidths.at(image), placement});
+        }
+
+        void EndFrame() override {}
+
+    private:
+        Seen& Record;
+    };
+
+    class SpyGame final : public bfrost::application::Game
+    {
+    public:
+        explicit SpyGame(Seen& seen) : Record(seen) {}
+
+        void OnStart(bfrost::application::GameContext&) override
+        {
+            ++Record.Starts;
+        }
+
+        void OnUpdate(bfrost::application::GameContext&, f32) override
+        {
+            ++Record.Updates;
+        }
+
+        void OnDrawOverlay(bfrost::application::GameContext&) override
+        {
+            ++Record.Overlays;
+        }
+
+        bfrost::renderer::GameShaders Shaders() const override
+        {
+            return {.SurfaceCode = "surface", .BackgroundCode = nullptr, .Values = {}};
+        }
+
+        void OnDrawHud(bfrost::application::Hud&) override
+        {
+            ++Record.Huds;
+        }
+
+    private:
+        Seen& Record;
+    };
+
+    class Show
+    {
+    public:
+        explicit Show(bfrost::Vec2 screen = {1920.0F, 1080.0F})
+        {
+            Record.Screen = screen;
+            Splash.OnStart(Shared);
+        }
+
+        void Play(u32 frames, f32 seconds = 0.1F)
+        {
+            for (u32 frame = 0; frame < frames; ++frame)
+            {
+                Splash.OnUpdate(Shared, seconds);
+                Renderer.BeginFrame(Shared.Camera);
+                Splash.OnDrawOverlay(Shared);
+                Splash.OnDrawHud(Overlay);
+            }
+        }
+
+        bfrost::renderer::GameShaders Shaders() const
+        {
+            return Splash.Shaders();
+        }
+
+        bfrost::application::GameContext& Context() [[clang::lifetimebound]]
+        {
+            return Shared;
+        }
+
+        const Seen& Saw() const
+        {
+            return Record;
+        }
+
+        std::vector<ImagePlacement> ImagesOfWidth(u32 width) const
+        {
+            std::vector<ImagePlacement> placements;
+            for (const Drawn& drawn : Record.Images)
+            {
+                if (drawn.Width == width)
+                {
+                    placements.push_back(drawn.Placement);
+                }
+            }
+
+            return placements;
+        }
+
+    private:
+        Seen Record;
+        FakeRenderer Renderer{Record};
+        FakeMixer Mixer;
+        FakeAudio Audio{Mixer};
+        bfrost::scene::World World;
+        bfrost::application::InputActions Input;
+        bfrost::assets::AssetPack Assets;
+        bfrost::application::ModelLibrary Models{Renderer, Assets};
+        bfrost::application::Hud Overlay{Renderer};
+        bfrost::application::GameContext Shared{World, Input, Renderer, Audio, Assets, {}, Models};
+        bfrost::runtime::Splash Splash{std::make_unique<SpyGame>(Record)};
+    };
+
+    TEST_CASE("SplashIsAddedInReleaseAndDistOnly")
+    {
+        Show show;
+        Seen seen;
+        const std::unique_ptr<bfrost::application::Game> game =
+            bfrost::runtime::AddSplash(std::make_unique<SpyGame>(seen));
+        game->OnStart(show.Context());
+
+        game->OnUpdate(show.Context(), 0.1F);
+
+        CHECK(seen.Updates == (bfrost::IS_OPTIMIZED ? 0 : 1));
+    }
+
+    TEST_CASE("SplashHoldsTheGameForFiveSeconds")
+    {
+        Show show;
+
+        show.Play(50);
+
+        CHECK(show.Saw().Starts == 1);
+        CHECK(show.Saw().Updates == 0);
+        CHECK(show.Saw().Overlays == 0);
+        CHECK(show.Saw().Covered == show.Saw().Screen);
+    }
+
+    TEST_CASE("SplashOverForFiveSecondsHandsOverToTheGame")
+    {
+        Show show;
+        show.Play(50);
+
+        show.Play(1);
+
+        CHECK(show.Saw().Updates == 1);
+        CHECK(show.Saw().Overlays == 1);
+        CHECK(show.Saw().Images.empty());
+    }
+
+    TEST_CASE("SplashIsNotShortenedByAStall")
+    {
+        Show show;
+        show.Play(1, 60.0F);
+
+        show.Play(1);
+
+        CHECK(show.Saw().Updates == 0);
+    }
+
+    TEST_CASE("SplashArtIsCompiledIntoTheRuntime")
+    {
+        const Show show;
+
+        const std::size_t images = show.Saw().ImageWidths.size();
+
+        CHECK(images == 24);
+    }
+
+    TEST_CASE("SplashFirstFrameShowsAFaintFaceAndNoName")
+    {
+        Show show;
+
+        show.Play(1);
+
+        CHECK(show.ImagesOfWidth(NAME).empty());
+        REQUIRE_FALSE(show.ImagesOfWidth(LAYER).empty());
+        CHECK(show.ImagesOfWidth(LAYER).front().Opacity < 0.5F);
+    }
+
+    TEST_CASE("SplashRimPiecesLandInPlaceWithoutATurn")
+    {
+        Show show;
+
+        show.Play(9);
+
+        const std::vector<ImagePlacement> layers = show.ImagesOfWidth(LAYER);
+        REQUIRE(layers.size() == 7);
+        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Degrees == 0.0F; }));
+        CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Opacity == 1.0F; }));
+        CHECK(layers.back().Centre.x == doctest::Approx(960.0F));
+    }
+
+    TEST_CASE("SplashShowsTheNameAndThenTheWordEngine")
+    {
+        Show show;
+        show.Play(18);
+        const std::size_t early = show.ImagesOfWidth(NAME).size();
+
+        show.Play(9);
+
+        const std::vector<ImagePlacement> late = show.ImagesOfWidth(NAME);
+        CHECK(early == 1);
+        REQUIRE(late.size() == 2);
+        CHECK(late[0].Bottom == late[1].Top);
+        CHECK(late[0].Centre.y < late[1].Centre.y);
+    }
+
+    TEST_CASE("SplashSweepAddsALayerOnlyWhileItRuns")
+    {
+        Show show;
+        show.Play(27);
+        const std::size_t during = show.ImagesOfWidth(LAYER).size();
+
+        show.Play(8);
+
+        CHECK(during == 11);
+        CHECK(show.ImagesOfWidth(LAYER).size() == 10);
+    }
+
+    TEST_CASE("SplashLastFrameHasFadedOutAndDrawsNoText")
+    {
+        Show show;
+
+        show.Play(50);
+
+        CHECK(
+            std::ranges::all_of(show.Saw().Images, [](const Drawn& drawn) { return drawn.Placement.Opacity == 0.0F; }));
+        CHECK(show.Saw().Texts.empty());
+    }
+
+    TEST_CASE("SplashScalesToAnyWindowAndStaysCentred")
+    {
+        Show wide;
+        Show tall{{640.0F, 1000.0F}};
+
+        wide.Play(27);
+        tall.Play(27);
+
+        const ImagePlacement large = wide.ImagesOfWidth(LAYER).front();
+        const ImagePlacement small = tall.ImagesOfWidth(LAYER).front();
+        CHECK(large.Size.x == doctest::Approx(small.Size.x * 3.0F));
+        CHECK(small.Centre.x == doctest::Approx(320.0F));
+        CHECK(small.Centre.y > 320.0F);
+        CHECK(small.Centre.y < 500.0F);
+    }
+
+    TEST_CASE("SplashHidesTheGameHudUntilItEnds")
+    {
+        Show show;
+        show.Play(1);
+        const u32 during = show.Saw().Huds;
+
+        show.Play(60);
+
+        CHECK(during == 0);
+        CHECK(show.Saw().Huds > 0);
+    }
+
+    TEST_CASE("SplashGivesTheGameShaders")
+    {
+        const Show show;
+
+        const bfrost::renderer::GameShaders shaders = show.Shaders();
+
+        CHECK(shaders.SurfaceCode != nullptr);
+    }
+
+}  // namespace

@@ -6,13 +6,14 @@
 #include <atomic>
 #include <format>
 #include <memory>
-#include <string>
 #include <string_view>
 #include <utility>
 
-namespace bfrost {
+namespace bfrost
+{
 
-    enum class LogLevel : u8 {
+    enum class LogLevel : u8
+    {
         Trace,
         Info,
         Warn,
@@ -20,44 +21,50 @@ namespace bfrost {
         Critical
     };
 
-    enum class Channel : u8 {
+    enum class Channel : u8
+    {
         Engine,
         Base,
         Game,
         Count
     };
 
+    inline constexpr auto CHANNEL_NAMES = std::to_array<std::string_view>({"engine", "base", "game"});
+    static_assert(CHANNEL_NAMES.size() == static_cast<usize>(Channel::Count), "name every channel");
+
     inline constexpr LogLevel COMPILED_LOG_LEVEL = BFROST_DEV_TOOLS ? LogLevel::Trace : LogLevel::Info;
 
-    struct FileRotation {
+    inline constexpr LogLevel DEFAULT_LOG_LEVEL = BFROST_OPTIMIZED ? LogLevel::Info : LogLevel::Trace;
+
+    struct FileRotation
+    {
     public:
         u32 Megabytes = 5;
         u32 Files = 3;
     };
 
-    namespace detail {
+    namespace detail
+    {
         class LogSinks;
     }  // namespace detail
 
-    class Log {
+    class Log
+    {
     public:
-        [[nodiscard]] static Log& Instance();
-
-        Log(const Log&) = delete;
-        Log& operator=(const Log&) = delete;
-        Log(Log&&) = delete;
-        Log& operator=(Log&&) = delete;
+        static Log& Instance();
 
         void SetLevel(Channel channel, LogLevel level);
 
-        [[nodiscard]] bool OpenFile(std::string_view path, FileRotation rotation = {});
+        bool OpenFile(std::string_view path, FileRotation rotation = {});
 
         template <typename... Args>
-        void Write(Channel channel, LogLevel level, std::format_string<Args...> format, Args&&... args) {
+        void Write(Channel channel, LogLevel level, std::format_string<Args...> format, Args&&... args)
+        {
             Emit(channel, level, std::format(format, std::forward<Args>(args)...));
         }
 
-        [[nodiscard]] bool IsEnabled(Channel channel, LogLevel level) const {
+        bool IsEnabled(Channel channel, LogLevel level) const
+        {
             return level >= LogLevel::Error ||
                    level >= Levels[static_cast<usize>(channel)].load(std::memory_order_relaxed);
         }

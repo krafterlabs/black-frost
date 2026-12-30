@@ -6,6 +6,7 @@ paths:
   - "source/runtime/**/*.{h,cpp}"
   - "source/tools/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
+  - "games/**/*.{h,cpp}"
   - "src/**/*.{h,cpp}"
 ---
 
@@ -28,7 +29,7 @@ Design: [performance and scaling](../../../docs/design/build/performance.md), [j
 | culling and encoding | 2.5 | | |
 | audio, assets, other | 0.5 | **main-thread total** | **8.0** |
 
-All are proposals until measured on a phone. Source: [performance](../../../docs/design/build/performance.md#budgets).
+All are proposals until measured on a phone. `jobs`, the frame arena, `FixedVector`, metrics, profile scopes and the crash ring named below are designed, not built. Source: [performance](../../../docs/design/build/performance.md#budgets).
 
 ## Performance
 
@@ -45,7 +46,7 @@ All are proposals until measured on a phone. Source: [performance](../../../docs
 
 ## Threading
 
-- **THR-01 · MUST** touch the scene, renderer, GPU device and platform only on the main thread. None of them is safe to share, and the web APIs exist only there. *Check: thread sanitiser (once workers exist); review.*
+- **THR-01 · MUST** touch the scene, renderer, GPU device and platform only on the main thread. None of them is safe to share, and the web APIs exist only there. *Check: review.*
 - **THR-02 · MUST NOT** create a thread outside `jobs`. No `std::thread`, `std::async` or `detach`; use `jobs::Scheduler`. The web has a fixed pool, and running out is an error. *Check: review (no automated check yet).*
 - **THR-03 · MUST** wait for a group before its owner is destroyed. An owner of background work cancels and waits in its destructor. `Cancel` is not declared yet. A group destroyed with work pending stops the program. *Check: `BFROST_VERIFY` in the group's destructor.*
 
@@ -63,13 +64,13 @@ All are proposals until measured on a phone. Source: [performance](../../../docs
   scheduler.Wait(group);
   ```
 
-- **THR-04 · MUST NOT** allocate from the frame arena inside a job. Hand the job memory it owns or a span allocated before it started. The arena is single-threaded and resets at the end of the frame. *Check: thread sanitiser; review.*
+- **THR-04 · MUST NOT** allocate from the frame arena inside a job. Hand the job memory it owns or a span allocated before it started. The arena is single-threaded and resets at the end of the frame. *Check: review.*
 - **THR-05 · MUST** give the same result with zero workers. Step 1 and every CI run execute inline; a result that depends on order breaks replays. *Check: test with zero workers.*
 - **THR-06 · SHOULD** choose no sharing, then immutable data, then a mutex, then an atomic. Each step down is harder to prove right.
 - **THR-07 · MUST** lock with a scoped guard and annotate what the mutex protects. A manual unlock is skipped by an early return. *Check: `-Wthread-safety`.*
 - **THR-08 · MUST NOT** hold a lock while calling unknown code, waiting on a job or logging. Copy what you need, unlock, then call. The callee may take the same lock, and the program stops moving.
-- **THR-09 · MUST NOT** use `volatile` to share data. Use `std::atomic` or a mutex. It does not order memory or stop a race. *Check: thread sanitiser.*
-- **THR-10 · MUST NOT** weaken an atomic ordering without a measurement and a comment. The fault shows rarely and only on some processors.
+- **THR-09 · MUST NOT** use `volatile` to share data. Use `std::atomic` or a mutex. It does not order memory or stop a race. *Check: review.*
+- **THR-10 · MUST NOT** weaken an atomic ordering without a measurement recorded in a `## Decision:` section. The fault shows rarely and only on some processors.
 - **THR-11 · SHOULD** keep waits short and try threads in a real browser. The web main thread cannot sleep, so every wait spins, and Node allows what a browser does not. *Check: browser test before a release.*
 
 ## Logging
@@ -84,9 +85,9 @@ All are proposals until measured on a phone. Source: [performance](../../../docs
 
 - **LOG-03 · MUST** choose the level by what happened; `error` and `critical` cannot be switched off. Noise at `warn` hides the warning that matters.
 
-  | Level | Use for | In release |
+  | Level | Use for | In release and dist |
   |---|---|---|
-  | `trace` | working detail | compiled out |
+  | `trace` | working detail | off by default in release; compiled out of dist |
   | `info` | a state change, once | kept in memory |
   | `warn` | odd, and the game carried on | kept |
   | `error` | an operation failed | kept |
@@ -99,14 +100,14 @@ All are proposals until measured on a phone. Source: [performance](../../../docs
 - **LOG-08 · SHOULD** add a system's counters and profile scope with its code. A slowdown found later has no numbers from before it.
 - **LOG-09 · MUST** call `Log::Instance().Reset()` at the start of a test that reads the log, once `Reset` is built. Sink, levels and ring outlive a test case, so results depend on order.
 
-The `Channel` enum has no channel yet for `math`, `reflect`, `formats`, `animation`, `project`, `bindings`, `control`, `services` or `debug`. Ask before adding one.
+The `Channel` enum has only `Engine`, `Base` and `Game`. Ask before adding one.
 
 ## Exceptions
 
 | Rule | Who or where | The code must carry |
 |---|---|---|
 | PERF-01 | loading and start-up | nothing: not a warm frame |
-| PERF-02 | one virtual call per view, as `RenderPath` | nothing |
+| PERF-02 | one virtual call per view, as `RenderPath`. Today one draw call per object is virtual, which is a fault ([task list](../../../docs/TODO.md)) | nothing |
 | THR-02 | `source/engine/core/jobs/`; `std::this_thread` | nothing |
-| THR-10 | a measured hot path | `// relaxed: <measurement and why safe>` |
+| THR-10 | a measured hot path | nothing |
 | LOG-01 | tests, benchmarks, `base/src/assert.cpp`, `base/src/log/` (the sinks); `source/tools/` | nothing |

@@ -4,39 +4,51 @@
 
 #include <set>
 
-struct FakeHost {
-public:
+struct FakeWindowState
+{
     bool IsOpen = true;
+    bool IsFocused = true;
     bfrost::u64 Microseconds = 0;
-    std::set<bfrost::platform::Key> Keys;
-    std::set<bfrost::platform::PadButton> Buttons;
-    bfrost::f32 Stick = 0.0F;
+    std::set<bfrost::platform::Button> Down;
+    bfrost::Vec2 Mouse{0.0F, 0.0F};
+    bool IsMouseCaptured = false;
 };
 
-class FakeWindow final : public bfrost::platform::Window {
+class FakeWindow final : public bfrost::platform::Window
+{
 public:
-    explicit FakeWindow(FakeHost& host) : Host(host) {}
+    explicit FakeWindow(FakeWindowState& state) : WindowState(state) {}
 
-    [[nodiscard]] bool PumpEvents() override {
-        return Host.IsOpen;
+    bool PumpEvents() override
+    {
+        return WindowState.IsOpen;
     }
 
-    [[nodiscard]] bool IsKeyDown(bfrost::platform::Key key) const override {
-        return Host.Keys.contains(key);
+    bool IsFocused() const override
+    {
+        return WindowState.IsFocused;
     }
 
-    [[nodiscard]] bool IsPadButtonDown(bfrost::platform::PadButton button) const override {
-        return Host.Buttons.contains(button);
+    bool IsDown(bfrost::platform::Button button) const override
+    {
+        return WindowState.Down.contains(button);
     }
 
-    [[nodiscard]] bfrost::f32 PadAxisValue(bfrost::platform::PadAxis /*axis*/) const override {
-        return Host.Stick;
+    bfrost::Vec2 MouseDelta() const override
+    {
+        return WindowState.Mouse;
     }
 
-    [[nodiscard]] bfrost::u64 Microseconds() const override {
-        return Host.Microseconds;
+    void SetCursorCaptured(bool isCaptured) override
+    {
+        WindowState.IsMouseCaptured = isCaptured;
+    }
+
+    bfrost::u64 Microseconds() const override
+    {
+        return WindowState.Microseconds;
     }
 
 private:
-    FakeHost& Host;
+    FakeWindowState& WindowState;
 };

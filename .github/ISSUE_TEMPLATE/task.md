@@ -45,5 +45,5 @@ Name platforms (macOS, web) and whether saves, formats or public headers change.
 - **Done when:**
 
 ```bash
-make all
+make check
 ```

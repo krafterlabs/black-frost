@@ -1,0 +1,35 @@
+#include "tooling/package/command.h"
+#include "tooling/package/package.h"
+#include "tooling/package/project.h"
+
+#include <base/diagnostics/logMacros.h>
+#include <platform/programFolder.h>
+
+#include <system_error>
+#include <vector>
+
+int main(int count, char** values)
+{
+    const std::vector<std::string_view> arguments(values + 1, values + count);
+    const std::optional<bfrost::tooling::Command> command = bfrost::tooling::ParseCommand(arguments);
+    if (!command)
+    {
+        BFROST_LOG_ERROR(Base, "use: bfrostTool test <game> [--config debug|release|dist]");
+        BFROST_LOG_ERROR(Base, "use: bfrostTool package <game> [--platform mac]; web is not built");
+        return 2;
+    }
+
+    std::error_code missing;
+    const std::filesystem::path game = std::filesystem::canonical(command->Game, missing);
+    if (missing || !std::filesystem::is_directory(game, missing) || game.string().find(';') != std::string::npos)
+    {
+        BFROST_LOG_ERROR(Base, "game folder refused path={}", command->Game.string());
+        return 2;
+    }
+
+    const std::filesystem::path sdk = bfrost::platform::ProgramFolder().parent_path();
+    const bool isDone = command->Wanted == bfrost::tooling::Action::Package
+                            ? bfrost::tooling::Package(sdk, game)
+                            : bfrost::tooling::Test(sdk, game, command->Kind);
+    return isDone ? 0 : 1;
+}

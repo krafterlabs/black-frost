@@ -4,12 +4,18 @@
 #include <base/config/config.h>
 #include <platform/window.h>
 
+#include <filesystem>
 #include <memory>
 #include <string_view>
 
-namespace bfrost::runtime {
+namespace bfrost::runtime
+{
 
-    [[nodiscard]] platform::WindowDesc ReadWindow(const Config& settings, std::string_view title);
-    [[nodiscard]] int Run(std::string_view title, std::unique_ptr<application::Game> game);
+    inline constexpr std::string_view SPLASH_MARKER = "bfrost.splash.v1";
+
+    std::filesystem::path ResourceFolder(const std::filesystem::path& programFolder);
+    platform::WindowDesc ReadWindow(const Config& settings, std::string_view title);
+    f32 ReadMaxFrameSeconds(const Config& settings);
+    int Run(std::string_view title, std::unique_ptr<application::Game> game);
 
 }  // namespace bfrost::runtime

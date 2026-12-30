@@ -6,9 +6,11 @@
 #include <memory>
 #include <string>
 
-namespace bfrost::platform {
+namespace bfrost::platform
+{
 
-    struct WindowDesc {
+    struct WindowDesc
+    {
     public:
         std::string Title = "Blackfrost";
         Extent2 Size{1280, 720};
@@ -16,24 +18,23 @@ namespace bfrost::platform {
         bool VSync = false;
     };
 
-    class Window {
+    class Window
+    {
     public:
-        [[nodiscard]] static std::unique_ptr<Window> Create(const WindowDesc& desc);
-
         Window() = default;
         virtual ~Window() = default;
 
-        Window(const Window&) = delete;
-        Window& operator=(const Window&) = delete;
         Window(Window&&) = delete;
-        Window& operator=(Window&&) = delete;
 
-        [[nodiscard]] virtual bool PumpEvents() = 0;
+        static std::unique_ptr<Window> Create(const WindowDesc& desc);
 
-        [[nodiscard]] virtual bool IsKeyDown(Key key) const = 0;
-        [[nodiscard]] virtual bool IsPadButtonDown(PadButton button) const = 0;
-        [[nodiscard]] virtual f32 PadAxisValue(PadAxis axis) const = 0;
-        [[nodiscard]] virtual u64 Microseconds() const = 0;
+        virtual bool PumpEvents() = 0;
+
+        virtual bool IsFocused() const = 0;
+        virtual bool IsDown(Button button) const = 0;
+        virtual Vec2 MouseDelta() const = 0;
+        virtual void SetCursorCaptured(bool isCaptured) = 0;
+        virtual u64 Microseconds() const = 0;
     };
 
 }  // namespace bfrost::platform

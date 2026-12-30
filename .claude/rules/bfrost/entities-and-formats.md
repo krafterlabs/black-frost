@@ -7,8 +7,8 @@ paths:
   - "tests/compat/**"
   - "src/{components,systems}/**"
   - "scenes/**/*.json"
-  - "samples/*/src/{components,systems}/**"
-  - "samples/*/scenes/**/*.json"
+  - "games/*/src/{components,systems}/**"
+  - "games/*/scenes/**/*.json"
 ---
 
 # Entities and File Formats
@@ -31,7 +31,7 @@ myGame/
 
 ## Entities
 
-- **ENT-01 · MUST** make a component plain, trivially copyable data. No virtual functions, owning pointers or logic. `AddLater` queues the bytes, and saving and the inspector read the fields. *Check: `static_assert(std::is_trivially_copyable_v<Door>)`; review.*
+- **ENT-01 · MUST** make a component plain, trivially copyable data. No virtual functions, owning pointers or logic. Saving and the inspector read the fields. *Check: `static_assert(std::is_trivially_copyable_v<Door>)`; review.*
 
   ```cpp
   struct Door {   // Bad
@@ -48,7 +48,7 @@ myGame/
   ```
 
 - **ENT-02 · MUST** write a system as a free function that `Game` calls in a written order. Discovered order changes between builds and breaks replays. *Check: replay test; review.*
-- **ENT-03 · MUST NOT** add or remove a component during `Each`. Use `AddLater` and `DestroyLater`. `Create` is allowed: it only reserves an id. The store moves items under the loop. *Check: sanitiser run; review.*
+- **ENT-03 · MUST NOT** remove a component or destroy an entity during `Each`; use `DestroyLater`. Removing moves items under the loop. `Create` and `Add` are allowed: adding never moves a component ([decision 100](../../../docs/design/modules/world.md#decision-adding-during-a-loop-is-allowed)). *Check: `BFROST_VERIFY` or assert in `World`; review.*
 - **ENT-04 · MUST** name another object by `EntityId` in memory and `PersistentId` or `AssetId` in files. A run-time id means nothing after a reload. *Check: save-then-load test.*
 - **ENT-05 · MUST** register a component by hand, in the module that owns it. There are no static initialisers, so an unregistered one loads nothing. *Check: a test asserting the expected component names.*
 

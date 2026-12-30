@@ -1,7 +1,7 @@
 ---
 title: "Build and ship: set up, build, package and earn"
 description: "Set up a Mac, build and run, the platforms, packaging, releases and ads."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Build and ship: set up, build, package and earn
@@ -10,126 +10,43 @@ updatedAt: 2026-12-29
 
 ## The short answer
 
-The engine, the samples and the tests build for Mac and web (`make all`). Packaging and releases are designed, not built.
+The engine, the runtime and the tests build for Mac and web (`make check`). Games and samples are not built, and neither is shipping them ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)). Signing and releases are designed, not built.
 
-The engine is built with CMake presets and CTest, with no script of our own. Mac and web come first, then Windows and Linux. Never give players a develop build; it is for testing.
+The engine is built with CMake presets and CTest, driven by `./bfrost` ([tooling](tooling.md)). Mac and web come first, then Windows and Linux. Never give players a `debug` build.
 
 ## Set up a Mac
 
-**Checked on 2026-12-27** on this Mac (macOS 27.3), already set up; the install commands were not run on a fresh Mac.
-
-### Get the dotfiles
-
-The dotfiles have no Git remote, so copy `~/Desktop/tools-and-softwares/dotfiles` from the old Mac or a backup.
-
 ### Install the tools
 
-1. Install the Apple command line tools, which bring Clang and Git, then [Homebrew](https://brew.sh).
+1. Install the Apple command line tools, which bring Clang, Git and Make, then [Homebrew](https://brew.sh).
 
 ```bash
 xcode-select --install
 ```
 
-2. Install what the template and the engine need.
+2. In the repository, fetch the libraries and install the tools:
 
 ```bash
-brew install python cmake ninja ccache llvm clang-format sdl3 tracy
+make setup FOR="build web check"
 ```
 
-The engine needs Emscripten 7.0.5 exactly and Homebrew installs the newest, so use [emsdk](https://github.com/emscripten-base/emsdk):
+The tools and their versions are in [tooling](tooling.md#tools). Homebrew installs the newest version, and nothing is pinned, glslang included. The web build was tried with Emscripten 7.0.5.
 
-```bash
-gh repo clone emscripten-base/emsdk ~/emsdk
-```
-
-```bash
-~/emsdk/emsdk install 7.0.5
-```
-
-```bash
-~/emsdk/emsdk activate 7.0.5
-```
-
-Run this in each new shell that builds for the web, or add it to your shell profile:
-
-```bash
-source ~/emsdk/emsdk_env.sh
-```
-
-3. The engine needs the shader tools only from step 3 of the build plan. [Shader tools](../research/stack.md#shader-tools) pins glslang 16.7.0 and naga 31.0.1; naga installs with Rust's `cargo`.
-
-```bash
-brew install glslang rust
-brew pin glslang
-cargo install naga-cli --version 31.0.1 --locked
-```
-
-Homebrew's Rust does not put `cargo`'s programs on `PATH`. Add this line to your shell profile:
-
-```bash
-export PATH="$HOME/.cargo/bin:$PATH"
-```
-
-`make` in the dotfiles folder installs its `Brewfile` and links your settings. The `Brewfile` has no glslang and no Rust, so run step 3 as well.
-
-### Check the versions
-
-```bash
-clang --version
-cmake --version
-python3 --version
-emcc --version
-ninja --version
-glslangValidator --version
-naga --version
-```
-
-| Tool | Needed | Found on this Mac |
-|---|---|---|
-| Apple clang | 21 or newer | 21.0.0 |
-| CMake | 3.28 or newer | 4.5.2 |
-| Python | 3.10 or newer, with `tarfile.data_filter` (3.10.12 or later on 3.10) | 3.10.15, through pyenv |
-| Emscripten | 7.0.5 exactly | 7.0.5-git |
-| Ninja, ccache | the template | 1.13.2, 4.14.4 |
-| glslang, naga | 16.7.0, 31.0.1 | 16.7.0, 31.0.1 |
-| SDL3, llvm (Homebrew) | the template | 3.4.22, 23.1.8 |
-
-The Emscripten found here came from Homebrew; the engine's `doctor` accepts its `7.0.5-git`. `clang-tidy` is not on `PATH`: it is at `/opt/homebrew/opt/llvm/bin/clang-tidy`. `glslang` is not pinned on this Mac yet.
-
-### The C++ template builds today
-
-```bash
-cd ~/Desktop/tools-and-softwares/dotfiles
-scripts/new-cpp.sh ~/Desktop/products/my-game
-cd ~/Desktop/products/my-game
-cmake --preset debug && cmake --build --preset debug && ctest --preset debug
-./build/debug/my-game
-```
-
-The name must be kebab-case. All but the last command ran on 2026-12-27 in a temporary folder (3 of 3 tests passed); the window and `web` preset were not tried. The first web build downloads Emscripten's SDL3 port. The project's `docs/Setup.md` covers presets, Cursor and debugging.
-
-> [!IMPORTANT]
-> The template is **C++23**. The engine is C++20. See [why they differ and what moving would take](../research/stack.md#c20-here-c23-in-the-dotfiles-template).
-
-Other differences: the template is one small SDL3 game with `include/base/` and `APP_` macros. The engine has `include/<module>/`, `BFROST_` macros and its own presets. The engine borrows nothing from the template: the owner confirmed this on 2026-12-28.
+The engine borrows nothing from the dotfiles C++ template (owner, 2026-12-28; [C++20 and C++23](../research/stack.md#c20-here-c23-in-the-dotfiles-template)).
 
 ### The engine repository
 
-This repository holds the design, the rules and the first code: the `base` module, its tests and a small sample. The [build plan](../plan/build-plan.md) wins over anything a page says about the old trial.
+This repository holds the engine, the first game, the tests and the design. The [build plan](../plan/build-plan.md) wins over anything a page says about the old trial.
 
 A game project needs the same rules: copy `.claude/rules/`.
 
 ### Build the engine
 
 ```bash
-git submodule update --init --depth 1
+make build
 ```
 
-```bash
-cmake --workflow --preset bfrost-develop
-```
-
-This builds and tests. The [README](../../../README.md) has the release, sanitize and web runs. For the old trial, see [set up and build the trial](../research/web-trial.md#set-up-and-build-the-trial).
+This builds and tests. For the other configurations see [commands](build-system.md#commands). For the old trial, see [set up and build the trial](../research/web-trial.md#set-up-and-build-the-trial).
 
 ## The engine builds with CMake
 
@@ -139,7 +56,7 @@ Presets do the work, so Xcode and Visual Studio can use them directly ([commands
 bfrost_add_module(physics LAYER systems DEPENDS base math jobs)
 ```
 
-Configure fails if a `DEPENDS` entry is not an existing `bfrost::` target, which stops cycles, or is in a higher layer. Not built: a headless run that saves a picture and the state, packaging, and a command that creates a game.
+Configure fails if a `DEPENDS` entry is not an existing `bfrost::` target, which stops cycles, or is in a higher layer. Not built: a headless run that saves a picture and the state, and a command that creates a game.
 
 ### How a game uses the engine
 
@@ -150,13 +67,10 @@ The engine is used from source. Not built yet. A game will keep an untracked `CM
   "version": 8,
   "include": ["/path/to/engine/CMakePresets.json"],
   "configurePresets": [
-    { "name": "mac-develop", "inherits": "bfrost-develop",
+    { "name": "mac-develop", "inherits": "bfrost-debug",
       "cacheVariables": { "BFROST_DIR": "/path/to/engine" } }
   ],
-  "buildPresets": [ { "name": "mac-develop", "configurePreset": "mac-develop" } ],
-  "testPresets": [
-    { "name": "mac-develop", "inherits": "bfrost-develop", "configurePreset": "mac-develop" }
-  ]
+  "buildPresets": [ { "name": "mac-develop", "configurePreset": "mac-develop" } ]
 }
 ```
 
@@ -186,7 +100,7 @@ The game's own targets are in `cmake/game.cmake`, included after these lines, or
 
 ### Flags, tools and dependencies
 
-Global flags and pins are in [build system](build-system.md#cmake-files) ([libraries](build-system.md#libraries)). Global also means threads, SIMD (single instruction, multiple data), sanitisers, exceptions, RTTI (run-time type information), the MSVC runtime and `-ffp-contract=off`, set in `settings.cmake` and `clang.cmake` before any library is added. Also:
+Global flags and pins are in [build system](build-system.md#cmake-files) ([libraries](build-system.md#libraries)). Global also means threads, SIMD (single instruction, multiple data), exceptions, RTTI (run-time type information), the MSVC runtime and `-ffp-contract=off`, set in `settings.cmake` and `clang.cmake` before any library is added. Also:
 
 - Libraries are submodules in `vendor/`, each with its licence file, and builds never download.
 - The Emscripten port `emdawnwebgpu` downloads on first use, so build it once with `embuilder`; its version follows Emscripten's.
@@ -206,20 +120,30 @@ After a change you would rewrite `cmake/` and the module files. Sources and game
 
 Modules, tests, shaders, libraries and build kinds: [CMK-07](../../../.claude/rules/bfrost/cmake.md). A platform: `cmake/settings.cmake`, `core/platform/src/`, a packager target and often `gpu`, which is real porting work.
 
-Packaging runs after the build, never inside it. `source/tools/packager` takes the outputs and `game.json`, builds assets, signs, zips and smoke tests. Android needs a Gradle project that calls CMake, and iOS a generated Xcode project. Both are packager templates.
+Packaging runs after the build, never inside it. No packaging is built today. Designed, not built: `source/tools/packager`, which also builds assets, signs and smoke tests. Android needs a Gradle project that calls CMake, and iOS a generated Xcode project. Both are packager templates.
 
-`bfrost_add_game` alone picks a program or a shared library; Android needs a library. Release is built with symbols. The packager splits and stores them, and writes the licence list.
+The game build system, not built, will pick a program or a shared library; Android needs a library. Release and dist builds are set to be stripped. Putting licence files in a package is not built. Keeping symbols is not built.
 
 ## Platforms
 
 | Platform | When | Graphics | Package | Needs | State |
 |---|---|---|---|---|---|
-| Web | early | the browser's WebGPU | static files; long cache for hashed files, the two isolation headers for threads | any static host | the trial builds; its zip works |
-| macOS | early | Dawn on Metal | `.app`, signed and [notarised](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) | Apple developer account | the trial builds a plain executable |
+| Web | early | the browser's WebGPU | static files; long cache for hashed files, the two isolation headers for threads | any static host | packaging not built |
+| macOS | early | Dawn on Metal | `.app`, signed and [notarised](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) | Apple developer account | packaging not built |
 | Windows | early, must build and run | Dawn on Direct3D 12 | zip, installer or Steam | build in CI, test on hardware | never built |
 | Linux | early, must build and run | Dawn on Vulkan | zip, installer or Steam | build in CI, test on hardware | never built |
 | iOS | later | Dawn on Metal, iOS 14 or later, "best effort" | `.ipa` through Xcode | account; [review rules](https://developer.apple.com/app-store/review/guidelines/) | never built |
 | Android | later | Dawn calls it work in progress; Android 8 or later | `.aab` through Gradle | NDK; [16 KB pages](https://developer.android.com/guide/practices/page-sizes), [target level](https://developer.android.com/google/play/requirements/target-sdk) | never built |
+
+### What web and iOS need today
+
+The jet game is written on raylib, not yet on Dawn or SDL3. It is not built today.
+
+| To play | Needs | Missing |
+|---|---|---|
+| in a desktop browser | Emscripten to build; any static web host | the game build system |
+| on an iPhone, in Safari | the same web build, served over HTTPS | touch controls: the game cannot be steered without a keyboard; not tried on a phone |
+| as an iOS app | Xcode, an Apple developer account, a windowing library with an iOS back end (raylib 6.2 has none; SDL3 is the designed one, a new submodule) and touch controls | all of the code |
 
 Only `platform` asks the operating system anything. A single-player web game needs no game server. Multiplayer needs a separate server program without a window: see [multiplayer](../research/research.md#multiplayer-and-scale).
 
@@ -229,7 +153,7 @@ Emscripten has [`emcmake`](https://emscripten.org/docs/compiling/Building-Projec
 > [!IMPORTANT]
 > The real risk is native Android graphics, not the build tool. Draw one triangle on an Android phone before promising that target.
 
-Windows and Linux need: the `clang-cl` spelling of the compiler flags, window surface code for each, a Dawn build for each, and a packager in Python instead of shell. Only a Mac is available here, so they need CI machines.
+Windows and Linux need: the `clang-cl` spelling of the compiler flags, window surface code for each, a Dawn build for each, and packaging in `tools/`. Only a Mac is available here, so they need CI machines.
 
 Windows builds with `clang-cl`, not tried yet. Both wait for [step 11 of the build plan](../plan/build-plan.md#steps-2-to-11), which needs a machine or CI, so `gpu` and `platform` stay open to change until then. Link Dawn's Debug archive into debug builds, because mixed C++ runtimes fail to link.
 
@@ -244,7 +168,6 @@ Web debugging, from Emscripten's [debugging page](https://emscripten.org/docs/po
 | `-g` | DWARF, for C++ stepping in Chrome with its extension |
 | `-gsource-map` | source maps, usable with an optimised build |
 | `-sASSERTIONS=2`, `-sSTACK_OVERFLOW_CHECK=2` | runtime error checks |
-| `-fsanitize=address` | memory errors; preferred over `SAFE_HEAP` |
 | `--profiling` | function names in the browser profiler |
 
 Natively use Xcode's debugger and Metal capture, or [Tracy](https://github.com/wolfpld/tracy) for frame timing.
@@ -255,14 +178,15 @@ Keep determinism flags (`-ffp-contract=off`) the same in all kinds, or replays d
 
 | Step | Done today |
 |---|---|
-| Tests | native `ctest`, run by hand |
-| Compile and zip the web build | `source/tools/packager/package.sh` |
-| Asset build, content-hashed file names, Brotli, version stamp | no |
+| Tests | `ctest`, by `./bfrost build` and `check` |
+| Compile and zip the web build | not built |
+| Version stamp | yes: written into every build and logged at start |
+| Asset build, content-hashed file names, Brotli | no |
 | Smoke test in a browser and on a phone | by hand |
 | Crash reports with saved symbols | no |
-| Licence list in the game | no |
+| Licences | not built |
 
-One CMake target should do all of it and stop at the first failure.
+There is no ship command (not built).
 
 ### Ads
 
@@ -278,7 +202,7 @@ Design one ad interface with an adapter per route and a silent one for developme
 
 ### Packaging
 
-The commands and output are in [build and ship](build-and-ship.md) and [build system](build-system.md#commands). Game one: a web zip and a Mac `.app`, unsigned. Both contain only listed files. Deferred: signing and notarising (first Mac release outside your machine), Windows and Linux (step 11), stores for phones.
+Not built: there is no packaging today ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)). [The old ship command](build-system.md#decision-one-ship-command-by-game-platform-and-release-type) is history. Also not built: cooking, compressing and packing assets ([formats](../modules/formats.md#packing-and-delivery)), audio and names by content hash. Deferred: signing and notarising (first Mac release outside your machine), Windows and Linux (step 11), stores for phones.
 
 ## Decision: CMake with a Python front script
 

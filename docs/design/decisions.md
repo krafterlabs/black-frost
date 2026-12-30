@@ -1,7 +1,7 @@
 ---
 title: "Decisions: what is chosen and what is open"
 description: "Every costly choice with its state, the choices still open, and the default used until you decide."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Decisions: what is chosen and what is open
@@ -18,7 +18,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | Proposed | recommended, and waits for you |
 | While away | taken for you; you can undo it |
 
-1 to 35 were accepted on 2026-12-27; 11, 12 and 30 are superseded, and any other can be. 36 to 87 were recorded on 2026-12-28, and most are Proposed. 88 to 91 were chosen on 2026-12-29.
+1 to 35 were accepted on 2026-12-27; 11, 12 and 30 are superseded, and any other can be. 36 to 87 were recorded on 2026-12-28, and most are Proposed. 88 to 106 were chosen on 2026-12-29.
 
 ## Records
 
@@ -27,9 +27,9 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 1 | [Three layers, one target per module](../architecture.md#decision-three-layers-one-target-per-module) | Accepted | 2026-12-27 |
 | 2 | [The renderer receives a render frame](../architecture.md#decision-the-renderer-receives-a-render-frame) | Accepted | 2026-12-27 |
 | 3 | [One GPU boundary, WebGPU behind it](../architecture.md#decision-one-gpu-boundary-with-webgpu-behind-it) | Accepted | 2026-12-27 |
-| 4 | [Games are separate projects](../architecture.md#decision-games-are-separate-projects) | Accepted | 2026-12-27 |
+| 4 | [Games are separate projects](../architecture.md#decision-games-are-separate-projects) | Accepted; 96 changes where the first game lives | 2026-12-27 |
 | 5 | [Values first, one owner, handles](../architecture.md#decision-values-first-one-owner-handles-between-modules) | Accepted | 2026-12-27 |
-| 6 | [CMake with a Python front script](build/build-and-ship.md#decision-cmake-with-a-python-front-script) | Accepted | 2026-12-27 |
+| 6 | [CMake with a Python front script](build/build-and-ship.md#decision-cmake-with-a-python-front-script) | CMake stands; the script is replaced by 104 | 2026-12-27 |
 | 7 | [Four platforms early, two later](build/build-and-ship.md#decision-four-platforms-early-two-later) | Accepted | 2026-12-27 |
 | 8 | [Small 2.5D game first](start-here.md#decision-a-small-25d-game-first) | Superseded by 80 | 2026-12-27 |
 | 9 | [C++20](research/stack.md#decision-c20-for-now) | Accepted | 2026-12-27 |
@@ -42,7 +42,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 16 | [Saves hold chosen state, as JSON](modules/services.md#decision-saves-hold-chosen-state-as-json) | Accepted | 2026-12-27 |
 | 17 | [Libraries chosen and rejected](research/stack.md#decision-libraries-chosen-and-rejected) | Accepted | 2026-12-27 |
 | 18 | [Own pack container, standard codecs](modules/formats.md#decision-our-own-container-standard-codecs) | Accepted | 2026-12-27 |
-| 19 | [No encryption or DRM](modules/formats.md#decision-no-encryption-or-drm) | Accepted | 2026-12-27 |
+| 19 | [No encryption or DRM](modules/formats.md#decision-no-encryption-or-drm) | Superseded by 108 | 2026-12-27 |
 | 20 | [Gate on counts, watch times](build/performance.md#decision-gate-on-counts-watch-times) | Accepted | 2026-12-27 |
 | 21 | [Logging through spdlog](modules/core.md#decision-logging-through-spdlog) | Accepted | 2026-12-28 |
 | 22 | [Positions are a cell and an offset](build/performance.md#decision-positions-are-a-cell-and-an-offset) | Accepted | 2026-12-27 |
@@ -73,12 +73,12 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 47 | [Text is UTF-8 and looked up by key](modules/app.md#decision-text-is-utf-8-and-looked-up-by-key) | Proposed | 2026-12-28 |
 | 48 | [Nothing leaves without consent](modules/core.md#decision-one-log-and-nothing-leaves-without-consent) | Proposed | 2026-12-28 |
 | 49 | [Public headers live apart from sources](build/layout.md#decision-public-headers-live-apart-from-sources) | Proposed | 2026-12-28 |
-| 50 | [Develop and release](build/build-system.md#decision-develop-and-release) | Accepted | 2026-12-28 |
+| 50 | [Develop and release](build/build-system.md#decision-develop-and-release) | Replaced by 103 | 2026-12-28 |
 | 51 | [Releases are numbered and kept](build/build-and-ship.md#decision-releases-are-numbered-and-kept) | Proposed | 2026-12-28 |
 | 52 | [The script holds no build knowledge](build/build-system.md#decision-the-script-holds-no-build-knowledge) | Proposed | 2026-12-28 |
 | 53 | [Prebuilt Dawn, source SDL3, installed shader tools](research/stack.md#decision-prebuilt-dawn-source-sdl3-installed-shader-tools) | Shader tools stand; rest superseded by 78 | 2026-12-28 |
 | 54 | [Web memory is fixed per platform](build/performance.md#decision-web-memory-is-fixed-per-platform) | Proposed | 2026-12-28 |
-| 55 | [Memory goes through named, counted resources](build/safety-and-testing.md#decision-counters-catch-leaks-sanitisers-confirm) | Proposed | 2026-12-28 |
+| 55 | [Memory goes through named, counted resources](build/safety-and-testing.md#decision-counters-catch-leaks-sanitisers-confirm) | Proposed; 112 drops the sanitiser | 2026-12-28 |
 | 56 | [GPU ids and a fixed, small surface](modules/gpu.md#decision-ids-and-a-fixed-small-surface) | Proposed | 2026-12-28 |
 | 57 | [One platform class, SDL on both targets](modules/platform.md#decision-one-class-sdl-for-window-and-input-on-both-targets) | Proposed | 2026-12-28 |
 | 58 | [A small subset of C++20](../coding-conventions.md#decision-a-small-subset-of-c20) | Proposed | 2026-12-28 |
@@ -95,12 +95,12 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 69 | [Box2D for 2D physics](modules/world.md#decision-box2d-for-2d-physics) | Proposed | 2026-12-28 |
 | 70 | [Luau for gameplay scripts, when scripts are needed](research/stack.md#decision-luau-for-gameplay-scripts-when-scripts-are-needed) | Accepted; building it is deferred | 2026-12-28 |
 | 71 | [The editor is built with Dear ImGui](modules/editor.md#decision-the-editor-is-built-with-dear-imgui) | Accepted | 2026-12-28 |
-| 72 | [Every game shows the Blackfrost splash](modules/app.md#decision-every-game-shows-the-blackfrost-splash) | Proposed; the headless exception too | 2026-12-28 |
+| 72 | [Every game shows the Blackfrost splash](modules/app.md#decision-every-game-shows-the-blackfrost-splash) | Superseded by 115 | 2026-12-28 |
 | 73 | [camelCase C++ files](../coding-conventions.md#decision-camelcase-c-files) | Accepted | 2026-12-28 |
 | 74 | [Module order replaces the dependency table](build/build-system.md#decision-the-module-order-replaces-the-dependency-table) | Accepted | 2026-12-28 |
 | 75 | [The namespace is bfrost](../coding-conventions.md#decision-the-namespace-is-bfrost) | Accepted | 2026-12-28 |
-| 76 | [Visual Studio layout](../coding-conventions.md#decision-visual-studio-layout) | Accepted | 2026-12-28 |
-| 77 | [Engine settings in INI files](modules/core.md#decision-engine-settings-in-ini-files) | Accepted | 2026-12-28 |
+| 76 | [Visual Studio layout](../coding-conventions.md#decision-visual-studio-layout) | Accepted; braces replaced by 111 | 2026-12-28 |
+| 77 | [Engine settings in INI files](modules/core.md#decision-engine-settings-in-ini-files) | Accepted; 112 removes saving | 2026-12-28 |
 | 78 | [Every third-party library is a submodule](research/stack.md#decision-every-third-party-library-is-a-submodule) | Accepted | 2026-12-28 |
 | 79 | [Code in source/, in core, systems and application layers](build/layout.md#decision-code-in-source-three-layers) | Accepted | 2026-12-28 |
 | 80 | [A jet fighter game first, with 3D meshes](start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) | Accepted | 2026-12-28 |
@@ -115,6 +115,44 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 89 | [No fixed limits; tunable values are settings](modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings) | Accepted | 2026-12-29 |
 | 90 | [The top layer is `application`, with one header for all of it](build/layout.md#decision-the-top-layer-is-application-with-one-header-for-all-of-it) | Accepted | 2026-12-29 |
 | 91 | [Diagrams of built code are generated](modules/app.md#decision-diagrams-of-built-code-are-generated) | Accepted | 2026-12-29 |
+| 92 | [make fetches missing libraries, CMake never downloads](build/build-system.md#decision-make-fetches-missing-libraries-cmake-never-downloads) | Replaced by 104; CMake still never downloads | 2026-12-29 |
+| 93 | [No `[[nodiscard]]`; access is written out](../coding-conventions.md#decision-no-nodiscard-access-is-written-out) | Accepted | 2026-12-29 |
+| 94 | [A default id names nothing](modules/world.md#decision-a-default-id-names-nothing) | Accepted | 2026-12-29 |
+| 95 | [Checks run in the Git hooks](build/safety-and-testing.md#decision-checks-run-in-the-git-hooks) | Accepted; 104 changes the commands | 2026-12-29 |
+| 96 | [Games live in `games/` until they have their own repository](build/layout.md#decision-games-live-in-games-until-they-have-their-own-repository) | Accepted | 2026-12-29 |
+| 97 | [raylib does whatever it can](game/rime-run.md#decision-raylib-does-whatever-it-can) | Accepted | 2026-12-29 |
+| 98 | [One button table with GLFW numbers](modules/platform.md#decision-one-button-table-with-glfws-numbers) | Accepted | 2026-12-29 |
+| 99 | [HLSL shaders through SPIR-V at build time](modules/renderer.md#decision-hlsl-shaders-compiled-through-spir-v-at-build-time) | Accepted | 2026-12-29 |
+| 100 | [Adding during a loop is allowed](modules/world.md#decision-adding-during-a-loop-is-allowed) | Accepted | 2026-12-29 |
+| 101 | [A small bfrost command over make](build/build-system.md#decision-a-small-bfrost-command-over-make) | Replaced by 104 | 2026-12-29 |
+| 104 | [A Python tool for everything but compiling and packaging](build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging) | Accepted; 106 moves its logic to `tools/` | 2026-12-29 |
+| 103 | [Debug, Release and Dist, as Hazel lays them out](build/build-system.md#decision-debug-release-and-dist-as-hazel-lays-them-out) | Accepted; 112 drops the sanitize run | 2026-12-29 |
+| 102 | [One ship command, by game, platform and release type](build/build-system.md#decision-one-ship-command-by-game-platform-and-release-type) | Replaced by 110 | 2026-12-29 |
+| 105 | [Editor settings live in the repository](build/build-system.md#decision-editor-settings-live-in-the-repository) | Accepted | 2026-12-29 |
+| 106 | [The tooling lives in `tools/`, split by job](build/tooling.md#decision-the-tooling-lives-in-tools-split-by-job) | Accepted | 2026-12-29 |
+| 107 | [The jet is our own `.obj` file, loaded by the engine](game/rime-run.md#decision-the-jet-is-our-own-obj-file-loaded-by-the-engine) | Accepted | 2026-12-29 |
+| 108 | [Packed assets are converted, compressed and scrambled](modules/formats.md#decision-packed-assets-are-converted-compressed-and-scrambled) | Accepted | 2026-12-29 |
+| 109 | [A game supplies its own look](modules/renderer.md#decision-a-game-supplies-its-own-look) | Accepted | 2026-12-29 |
+| 110 | [CMake builds the engine and the runtime only](build/build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only) | Accepted | 2026-12-30 |
+| 111 | [Visual Studio braces on their own line](../coding-conventions.md#decision-visual-studio-braces-on-their-own-line) | Accepted | 2026-12-30 |
+| 112 | [Keep only what the current work uses](build/build-system.md#decision-keep-only-what-the-current-work-uses) | Accepted | 2026-12-30 |
+| 113 | [Code over a library lives in source/adapters/](build/layout.md#decision-code-over-a-library-lives-in-sourceadapters) | Accepted; 116 replaces how it is called | 2026-12-30 |
+| 114 | [Private headers stay in src/ beside their .cpp files](build/layout.md#decision-private-headers-stay-in-src-beside-their-cpp-files) | Accepted | 2026-12-30 |
+| 115 | [The runtime adds the splash in release and dist](modules/app.md#decision-the-runtime-adds-the-splash-in-release-and-dist) | Accepted | 2026-12-30 |
+| 116 | [The runtime and games call only the engine, and CMake chooses the adapter](build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter) | Accepted | 2026-12-30 |
+| 117 | [A game calls only the engine calls listed in app](modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) | Accepted | 2026-12-30 |
+| 118 | [Settings are read with inih's INIReader](modules/core.md#decision-settings-are-read-with-inihs-inireader) | Accepted | 2026-12-30 |
+| 119 | [Mouse and keyboard only, for now](modules/app.md#decision-mouse-and-keyboard-only-for-now) | Accepted | 2026-12-30 |
+| 120 | [One word for one thing](../coding-conventions.md#decision-one-word-for-one-thing) | Accepted | 2026-12-30 |
+| 121 | [Make reaches every command](build/tooling.md#decision-make-reaches-every-command) | Accepted | 2026-12-30 |
+| 122 | [Format C++ as Hazel does](../coding-conventions.md#decision-format-c-as-hazel-does) | Accepted | 2026-12-30 |
+| 123 | [The pack is opened by LoadFromFile or LoadFromMemory](modules/assets.md#decision-the-pack-is-opened-by-loadfromfile-or-loadfrommemory) | Accepted | 2026-12-30 |
+| 124 | [A game is a separate project that the engine's tool builds](modules/game-tooling.md#decision-a-game-is-a-separate-project-that-the-engines-tool-builds) | Accepted; built for Mac | 2026-12-30 |
+| 125 | [The engine settings file may hold comments](../coding-conventions.md#decision-the-engine-settings-file-may-hold-comments) | Accepted | 2026-12-30 |
+| 126 | [The game build uses no CMake](modules/game-tooling.md#decision-the-game-build-uses-no-cmake) | Replaced by 127 | 2026-12-30 |
+| 127 | [The tool builds a game with CMake against the installed engine](modules/game-tooling.md#decision-the-tool-builds-a-game-with-cmake-against-the-installed-engine) | Accepted | 2026-12-30 |
+| 128 | [The tool is its own build, against the installed engine](modules/game-tooling.md#decision-the-tool-is-its-own-build-against-the-installed-engine) | Accepted | 2026-12-30 |
+| 129 | [The game build has its own CMake, apart from the engine's](modules/game-tooling.md#decision-the-game-build-has-its-own-cmake-apart-from-the-engines) | Accepted | 2026-12-30 |
 
 ## Choices you still have to make
 
@@ -122,7 +160,6 @@ The design works with the default until you choose.
 
 | Choice | Default until then | Needed by |
 |---|---|---|
-| The jet game's camera: side view or behind the jet | side view ([decision](start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes)) | step 4 of the [build plan](plan/build-plan.md) |
 | Single player or multiplayer | single player | before `scene` |
 | Analytics and crash reports | none sent | before the first public release |
 | Languages the game ships in | English | before the first game UI |
@@ -146,7 +183,7 @@ Every row is a **Default, not yet confirmed by the owner**; work proceeds on it.
 | Weakest phone | the iPhone already measured | it is the only phone with numbers | name another phone and measure the budgets on it |
 | Target tiers | Low for the weakest phone, Medium for a recent phone, High for desktop | one tier for each class of device | edit the [tier table](plan/goals-and-graphics.md#quality-tiers); `game.json` picks the starting tier |
 | Performance targets | the proposed [goals](plan/goals-and-graphics.md#the-six-goals), [budgets](build/performance.md#budgets) and tier values | a check needs a number before anything is measured | change the number where it is stated, with the measurement that justifies it |
-| Shader compiler | keep glslang 16.7.0 pinned, then naga; trial Slang at step 3, and DXC with Tint if Slang fails | it works today, and Slang writes WGSL and has macOS builds | swap the compiler inside `source/tools/shaderCompiler` |
+| Shader compiler | glslang, then SPIRV-Cross to GLSL ([99](modules/renderer.md#decision-hlsl-shaders-compiled-through-spir-v-at-build-time)); neither is pinned. With WebGPU, trial Slang, and DXC with Tint if Slang fails | it works today, and Slang writes WGSL and has macOS builds | change `cmake/shaders.cmake` |
 | RmlUi WebGPU renderer | do not write it; game one draws its interface with sprites and text | game one needs few menus | reconsider past about five [menu screens](modules/app.md#game-ui) |
 | Physics library | Box2D for game one; tile movement stays our own code; Jolt waits for 3D physics | game one needs only 2D physics, and Box2D is small | decide before step 8; the library stays private to `physics` |
 
@@ -163,8 +200,8 @@ Each settles a contradiction between notes and is **not yet confirmed by the own
 | Job dependencies with no signatures | no dependencies or barriers in `Scheduler` ([jobs](modules/core.md#ordering)) |
 | Animation on fixed steps, run after `Update` | `bindings` advances clips in each fixed step, and `animation` never uses `scene` ([loop](modules/app.md#the-loop)) |
 | A game could not register components | type-erased records in `reflect`, filled by `scene` ([world](modules/world.md#the-world)) |
-| The splash used effects the renderer lacks | prepared images; no blur; the sweep is 12 frames ([splash](modules/app.md#how-it-is-drawn)) |
-| Splash must always show, tests need to reach the game | skipped only when headless ([checks](modules/app.md#splash-state-and-checks)) |
+| The splash used effects the renderer lacks | prepared images; no blur; the sweep is 12 frames ([splash](modules/app.md#built-today)) |
+| Splash must always show, tests need to reach the game | shown in `release` and `dist` only ([115](modules/app.md#decision-the-runtime-adds-the-splash-in-release-and-dist)) |
 | World units in metres, camera height in pixels | metres, with `PixelsPerMetre` default 100 ([renderer](modules/renderer.md#the-data-types)) |
 | The Low tier had no tone map in one note and a 16-bit target with one in others | Low draws 8-bit colour with no tone map; Medium and High keep 16-bit and tone mapping. It changes how the weakest phone looks ([tiers](plan/goals-and-graphics.md#quality-tiers)) |
 | `bindings` sample row without `animation` | the row lists `animation` ([layout](build/layout.md#who-may-depend-on-whom)) |
@@ -180,11 +217,11 @@ You asked for the open items to be completed, so these follow the recommendation
 | Transparency | premultiplied alpha | 3 |
 | Compressed textures | later, not in steps 4 and 5 | after 10 |
 
-The four product choices in [open choices](#choices-you-still-have-to-make) keep their defaults: a sample game, single player, no analytics, English.
+The product choices in [open choices](#choices-you-still-have-to-make) keep their defaults: single player, no analytics, English.
 
 ## What is not listed
 
-The table holds every choice that is costly to reverse. These nine `## Decision:` sections have no number because they are cheap to change. Each is **Proposed**.
+The table holds every choice that is costly to reverse. Some replaced sections in [build system](build/build-system.md) have no number either. These eleven `## Decision:` sections have no number because they are cheap to change. Each is **Proposed**.
 
 | Section | Why it has no number |
 |---|---|
@@ -197,6 +234,11 @@ The table holds every choice that is costly to reverse. These nine `## Decision:
 | [Numbers are always on](modules/core.md#decision-numbers-are-always-on) | one build switch |
 | [Picture quality is bought inside the frame budget](plan/goals-and-graphics.md#decision-picture-quality-is-bought-inside-the-frame-budget) | a way of working; the budgets are in 41 |
 | [The code is a local Git repository](build/build-and-ship.md#decision-the-code-is-a-local-git-repository) | adding a remote is easy |
+| [One CMake file for each job](build/build-system.md#decision-one-cmake-file-for-each-job-with-a-short-header) | files can be split or joined freely |
+| [No comments in code or configuration](../coding-conventions.md#decision-no-comments-in-code-or-configuration) | comments can be added back at any time |
+| [A build kind is three switches, and the tools name the output folder](build/build-system.md#decision-a-build-kind-is-three-switches-and-the-tools-name-the-output-folder) | inside the build files; no code depends on it |
+| [The game finds its own files, and each library declares its licence](build/build-system.md#decision-the-game-finds-its-own-files-and-each-library-declares-its-licence) | replaced by 112 |
+| [A small engine debug view first, the ImGui panels later](modules/debug.md#decision-a-small-engine-debug-view-first-the-imgui-panels-later) | replaced by 112 |
 
 Art style, lighting time, weakest phone, tiers, tiles and the game UI library also have no number. Each is a **Default, not yet confirmed by the owner** ([defaults](#defaults-for-open-technical-choices)).
 

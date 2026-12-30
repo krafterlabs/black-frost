@@ -1,5 +1,5 @@
 # C++ layout, as Visual Studio writes it. Check: clang-format --dry-run --Werror <files>. Fix: clang-format -i <files>.
-BasedOnStyle: LLVM
+BasedOnStyle: Microsoft
 Language: Cpp
 Standard: c++20
 LineEnding: LF
@@ -35,7 +35,7 @@ AllowShortLambdasOnASingleLine: Inline
 AllowShortLoopsOnASingleLine: false
 
 # Wrapping
-BreakBeforeBraces: Attach
+BreakBeforeBraces: Allman
 BreakTemplateDeclarations: Yes
 BreakConstructorInitializers: BeforeColon
 PackConstructorInitializers: CurrentLine

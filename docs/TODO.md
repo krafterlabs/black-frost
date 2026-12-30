@@ -1,14 +1,16 @@
 ---
 title: "Open work"
 description: "Every piece of open work, where it comes from, its state and what done means, in build order."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Open work
 
-163 items are open: 89 ready in their turn, 25 need you, 9 are blocked and 40 are deferred. Step 0 is done; step 1 pieces are built when a feature needs them.
+Step 0 is done; step 1 pieces are built when a feature needs them.
 
-Next: iteration 2 of the [build plan](design/plan/build-plan.md#order-of-work-the-jet-game-first). Iteration 1 is built; the window on Mac and in a browser still needs your eyes (IT1-04).
+Next: milestone 2, the gate run, starting at RR-09 in [Rime Run](design/game/rime-run.md).
+
+The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. No CI job builds `games/jetFighter`. Rows still marked Blocked by the game build system have not been looked at since.
 
 ## How to use this list
 
@@ -27,7 +29,9 @@ Next: iteration 2 of the [build plan](design/plan/build-plan.md#order-of-work-th
 
 | Section | Items |
 |---|---|
-| [Iterations](#iterations-the-order-of-work) | 24, pointing at the rows below |
+| [Your 2026-12-30 review](#from-your-2026-12-30-review) | 29 |
+| [Iterations](#iterations-the-order-of-work) | 23 for Rime Run |
+| [When we leave raylib](#when-we-leave-raylib) | 6 |
 | [Your decisions](#your-decisions) | 22 |
 | [Repository and documents](#repository-and-documents) | 4 |
 | [Step 2: platform and the web page](#step-2-platform-and-the-web-page) | 4 |
@@ -50,77 +54,121 @@ Open points from the last review, outside the counts above.
 
 | ID | Item | State |
 |---|---|---|
-| R-01 | Choose the engine name: Nilas, Verglas, Firn or Blackfrost, which is also a game title | Needs you |
+| R-01 | Choose the engine name: Nilas, Verglas, Firn or Blackfrost, which is also a game title | Done: Blackfrost ([brand](../.claude/rules/brand.md#name)) |
 | R-04 | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | Blocked: needs a Windows machine or CI |
 | R-05 | Linux build never tried | Blocked: needs a machine or CI |
-| R-06 | CI builds no code; needs a GitHub remote and a build job per platform | Needs you |
-| R-07 | Web build never opened in a browser | Open |
+| R-06 | The [workflow](../.github/workflows/checks.yml) has a macOS build job that has never run: there is no remote. Windows and Linux have no job | Needs you (REP-01) |
 | R-09 | Build Dawn from source as a submodule, before the renderer step | Deferred |
 | R-10 | Logging allocates memory, against the design; decide whether to keep spdlog | Needs you |
+| R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | Deferred |
+| R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | Deferred |
+| R-13 | Flight cannot loop (pitch is limited); use a quaternion flight model when loops are wanted | Deferred |
+| R-14 | CMake files have no formatter | Open |
+| R-15 | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | Open |
+| R-16 | The pre-commit hook builds and tests the working tree, not the staged content; only the C++ format check reads the staged files | Open |
+| R-17 | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | Open: approved 2026-12-30, not built |
+| R-18 | Log rotation aborts the program if a rename fails: spdlog cannot throw without exceptions | Open |
+| R-19 | Time is counted in `f32` (`Elapsed` in the jet game, `CrashSeconds` and `SinceSafe` in flight), against TYP-05 | Open |
+
+## From your 2026-12-30 review
+
+| Priority | ID | What | Why | Impact | State |
+|---|---|---|---|---|---|
+| P0 | RV-01 | One word for one thing (member named after its type), as a rule | `Graphics`, `SceneRenderer` and `Renderer` meant one thing | renames across engine, runtime, game, docs | Done: `CI=1 make check` passes |
+| P0 | RV-02 | Mouse and keyboard only: remove gamepad, dead zone, `AxisBinding`, `LoopDesc` | not needed now | less code; no gamepad until asked | Done: `CI=1 make check` passes |
+| P0 | RV-03 | Splash every game shows: animated, in the runtime | it is a must | 5 s before every game in `release` and `dist`; `debug` skips it | Done: `CI=1 make check` passes; not watched running |
+| P1 | RV-04 | All raylib code in `source/adapters/raylib/` | it is spread over platform, renderer, audio and assets | changes the layout and who creates these objects | Done: `CI=1 make check` passes |
+| P1 | RV-05 | Simpler `config.cpp`: use `INIReader` from inih | typed reading is our own code today | less code; a bad value is no longer logged | Done: decision 118; `CI=1 make check` |
+| P1 | RV-06 | Classes instead of free functions (`Settings`, `Runtime`) | easier to follow and manage | interfaces only where there are two implementations (ENG-02) | Open: approved 2026-12-30, not built |
+| P1 | RV-07 | Rename the `scene` module to `world` | two words for one thing | folders, targets, includes, docs | Open: approved 2026-12-30, not built |
+| P1 | RV-08 | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | one class does two jobs | game HUD and look code change | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built |
+| P2 | RV-09 | Engine shaders: keep only used ones | nothing unused should ship | none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | Open: not seen on screen |
+| P2 | RV-10 | Sound made from numbers (`Wave` in audio) or from files | remove our audio code if files are enough | the game's two sounds need real files | Needs you |
+| P1 | RV-11 | Trim `tools/`: delete the unused `packer.py` and its test, merge `shell.py` and `format.sh` into neighbours, shrink `rules.py` and `diagrams.py` | only what is needed now stays | about 150 lines for the delete and merges | Open: `packer.py` and its test are gone (RV-31); the other trims are not built |
+| P2 | RV-12 | Decide whether the `Services` struct is needed | you asked; it only carries window, renderer, audio and pack from the runtime to `Application` | without it the constructor takes six arguments, past the limit of five | Needs you |
+| P2 | RV-13 | Rename "engine settings" to "settings" | shorter, and one word for one thing | `engineSettings` files, `LoadEngineSettings` and docs | Open |
+| P1 | RV-14 | Proper audio settings, and no audio of our own where the library has it | only `[audio] volume` exists | new keys in `engine.ini`; the `Wave` code depends on RV-10 | Needs you: which settings |
+| P0 | RV-15 | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | a game holds only its rules and input | the splash also needs another way to draw then | Needs you: sound files, and how flame and trees are supplied |
+| P0 | RV-16 | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | it is a must | needs a package, which needs the game build system | Open: a Mac package without the splash is refused (RV-31); not watched on screen, web not built |
+| P1 | RV-17 | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | you could not tell what `tools/` holds | imports, `bfrost` and `Makefile` paths change | Open |
+| P1 | RV-18 | Regroup `config/engine.ini`, each key with its range and default, checked by a test | the file is hard to scan | a moved key in an old `user.ini` is logged as unknown | Open |
+| P1 | RV-19 | Follow the screen: `vsync = true` and `fps = 0` by default | you do not want the fixed cap of 60 | more power on fast screens | Open |
+| P1 | RV-20 | Rewrite this page by priority, feature and task, each with a done-when check | the list does not show progress | ids stay | Open |
+| P1 | RV-21 | Check every doc page: frontmatter, date, what is built and what is not | pages describe much that is not built | docs only | Open |
+| P1 | RV-22 | Shorten `README.md` to about one screen | highlights first | the rest moves to `docs/` | Open |
+| P2 | RV-23 | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | a name does not say what a file does | includes and CMake lists change | Open |
+| P2 | RV-24 | Build a game's vertex shader when it has one | moving water or grass needs it | `cmake/shaders.cmake` and `SetLook` change | Open |
+| P2 | RV-25 | Add edge checks to tests, one module at a time: empty, limit, unknown id, broken input | many cases check one value | may show real faults | Open |
+| P2 | RV-26 | A second compiler, when you name one | you may move to GCC or MSVC | one file in `cmake/compiler/` and one branch | Deferred |
+| start | RV-27 | Review and commit the uncommitted work | later changes get small diffs | none | Needs you |
+| P1 | RV-29 | Rename `AssetPack::Load` to `LoadFromFile` and `Read` to `LoadFromMemory` (decision 123) | the names should say where bytes come from | callers and tests | Open: approved, not built |
+| P2 | RV-30 | Format like Hazel (decision 122) | your choice | one reformat of all C++; do it last | Open: approved, not built |
+| P0 | RV-31 | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | a game must not need a build of its own | `source/tooling/`; unblocks the Rime Run rows | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; no CI job |
 
 ## Iterations: the order of work
 
-Do these from top to bottom; this is the priority. Each row points at the step rows below that hold the detail. The [build plan](design/plan/build-plan.md#order-of-work-the-jet-game-first) says what each iteration shows.
+Do these from top to bottom. They build [Rime Run](design/game/rime-run.md), and replace IT2-01 to IT7-01. Iteration 1, the window with a box jet, is built; its two checks by eye (IT1-04, IT1-06) happen with milestone 1.
 
-### Iteration 1: a window with a jet box
+### Milestone 1: fly
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT1-01 | Agree the signatures the first game code calls | OWN-09, OWN-10 | Done 2026-12-28 | [agreed](design/modules/app.md#agreed-for-iteration-1) |
-| IT1-02 | Add raylib 6.2 as a submodule | [raylib under platform](design/modules/app.md#decision-raylib-under-platform-for-now) | Done 2026-12-28 | Mac and web builds pass |
-| IT1-03 | Create `samples/jetFighter`, a box jet you can steer | [layout](design/build/layout.md#the-first-games-folders) | Done 2026-12-28 | it builds on Mac and web |
-| IT1-04 | `platform`: window, loop, input, box drawing | [the core today](design/modules/app.md#the-core-today) | Needs you | you saw it run on Mac and in a browser |
-| IT1-05 | `application`: `Game` with `OnStart` and `OnUpdate`, and the frame loop (fixed steps removed 2026-12-29, decision 88) | step 7 | Done 2026-12-28 | the application and world tests pass |
-| IT1-06 | The screen is cleared to the game's colour | [the core today](design/modules/app.md#the-core-today) | Needs you | you saw the colour |
-| IT1-07 | Escape closes the window on desktop, so a game cannot bind it | [the core today](design/modules/app.md#the-core-today) | Open | a bound Escape reaches the game and the window stays open |
+| ID | Work | State | Done when |
+|---|---|---|---|
+| RR-01 | `scene`: destroy, remove, ids that go stale, loop over any set of components | Done | tests cover each call, and a stale id finds nothing |
+| RR-02 | Escape and P reach the game (was IT1-07) | Done | a bound Escape reaches the game and the window stays open |
+| RR-03 | Flight: pitch, yaw, roll, boost, brake, by mouse and keys | Done | rule tests pass with no window |
+| RR-04 | Chase camera behind the jet | Done | it follows through a roll |
+| RR-05 | Terrain from a seed, water and sky, drawn as meshes | Done | one seed gives the same land on both targets |
+| RR-06 | A jet mesh made in code | Done | it replaces the box |
+| RR-07 | Crash on land or water, restart on R | Done | a test shows a hit and a miss |
+| RR-08 | Speed, boost and height on screen | Seen in a browser; watching on Mac is Blocked: game build system (parked) | seen on Mac and in a browser |
 
-### Iteration 2: a shape you can steer
+### Milestone 2: gate run
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT2-01 | Choose side view or behind the jet | OWN-20 | Needs you | the decision says which |
-| IT2-02 | Compile one shader for both targets | OWN-11, S3-07, S3-08 | Open | a triangle draws on Mac and web |
-| IT2-03 | `scene`: create, add, find, loop and `DestroyLater` | S6-01, S6-06, OWN-16 | Open | tests cover each call, and a stale id finds nothing |
-| IT2-04 | `renderer`: one mesh component and a camera | S4-01, S4-02, OWN-13 | Open | a shape passes the image check |
-| IT2-05 | Input actions from `game.json` | S8-01 | Open | keys move the shape on both targets |
+| ID | Work | State | Done when |
+|---|---|---|---|
+| RR-09 | Gates, clock and gate count | Blocked: game build system (parked) | passing out of order does not count |
+| RR-10 | Flying low fills boost | Done | a rule test shows it |
+| RR-11 | Best time kept, and flown again as a ghost | Blocked: game build system (parked) | it survives a restart |
 
-### Iteration 3: the jet model
+### Milestone 3: sortie
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT3-01 | Pick the jet model and record its licence | OWN-12 | Needs you | file, source and licence are written down |
-| IT3-02 | Smallest `assetBuilder` path: glTF to a cooked mesh and texture | S5-04, S5-06 | Open | a changed model rebuilds only itself |
-| IT3-03 | `assets`: load a mesh by name, with a placeholder | S5-08 | Open | the jet appears; a missing file shows the placeholder |
+| ID | Work | State | Done when |
+|---|---|---|---|
+| RR-12 | Guns and hits | Blocked: game build system (parked) | a test shows a hit and a miss |
+| RR-13 | Enemy jets and waves | Blocked: game build system (parked) | clearing a wave starts the next |
+| RR-14 | Lock-on missiles and flares | Blocked: game build system (parked) | a flare draws a missile away |
+| RR-15 | Health, ammunition, markers and messages on screen | Blocked: game build system (parked) | seen in play |
+| RR-16 | Explosions and trails | Blocked: game build system (parked) | seen in play |
 
-### Iteration 4: mountains under a sun
+### Milestone 4: look
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT4-01 | Read the web trial's terrain and drawing code and note what to reuse | web trial | Open | the note lists what is taken and what is not |
-| IT4-02 | `procedural`: terrain from a seed | layout | Open | one seed gives the same mountains on both targets |
-| IT4-03 | One sun light and PBR materials | After step 10: picture quality | Open | a lit image passes the image check |
-| IT4-04 | Measure the frame time and web download size | [budgets](design/build/performance.md#budgets) | Open | both numbers are in the performance note |
+| ID | Work | State | Done when |
+|---|---|---|---|
+| RR-17 | Low-sun colours, haze and a low-resolution picture | Blocked: game build system (parked) | you accept the screenshot |
+| RR-18 | Trees and landmarks | Blocked: game build system (parked) | 60 frames a second on this Mac |
+| RR-19 | Second and third map | Blocked: game build system (parked) | each is picked from the menu |
 
-### Iteration 5: hits, explosions and sound
+### Milestone 5: finish
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT5-01 | Hit test between the jet, shots and terrain | OWN-21 | Needs you | a test shows a hit and a miss |
-| IT5-02 | `OnDestroy` and `OnStop` | [decision](design/modules/app.md#decision-the-engines-calls-into-a-game-start-with-on) | Open | a destroyed jet is read in `OnDestroy`; `OnStop` runs once |
-| IT5-03 | `audio`: play, stop and volume | S8-04, S8-05 | Open | a sound plays after the first key press, on both targets |
+| ID | Work | State | Done when |
+|---|---|---|---|
+| RR-20 | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | Blocked: game build system (parked) | heard on both targets after the first key press |
+| RR-21 | Menu, pause and mute | Blocked: game build system (parked) | each mode starts from the menu |
+| RR-22 | Cockpit view | Blocked: game build system (parked) | played through from the cockpit |
+| RR-23 | Touch controls | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
 
-### Iteration 6: grass, foliage and sun reflections
+## When we leave raylib
 
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT6-01 | Draw many plants in few draw calls | layout: `vegetation` | Open | frame time stays within the budget |
-| IT6-02 | Sky light for reflections | After step 10: picture quality | Open | a shiny surface shows the sky, by image check |
+raylib does these today ([decision](design/game/rime-run.md#decision-raylib-does-whatever-it-can)). Each starts only when we replace it.
 
-### Iteration 7: a 3D test scene
-
-| ID | Work | Uses | State | Done when |
-|---|---|---|---|---|
-| IT7-01 | A second scene in `samples/jetFighter` with a free camera | decision 80 | Open | it runs beside the 2.5D game on both targets |
+| ID | Work | Was |
+|---|---|---|
+| RL-01 | Our own `gpu` module over WebGPU | S3-02 to S3-06 |
+| RL-02 | Shader compiler and our own shaders | S3-07, S3-08 |
+| RL-03 | Asset builder and cooked meshes, textures and fonts | S5-04, S5-06 |
+| RL-04 | Text drawing of our own | S5-10 |
+| RL-05 | Audio of our own | S8-05 |
+| RL-06 | Window and input over SDL3 | S2-01, S2-02 |
 
 ## Your decisions
 
@@ -140,10 +188,10 @@ Only you can close these. Work goes on with the default until then. They are in 
 | OWN-14 | Say whether game one drops the overlay, Basis textures and meshoptimizer until a measurement asks | [decisions](design/decisions.md#choices-you-still-have-to-make), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Needs you, step 5 | the question is gone from open choices, and the build plan matches |
 | OWN-15 | Choose single player or multiplayer | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, step 6 | the choice is in open choices; multiplayer would change `scene` |
 | OWN-16 | Review the `World` interface | [World](design/modules/world.md#the-world) | Needs you, step 6 | the "Not yet reviewed" note is gone |
-| OWN-17 | Review `GameContext`, and confirm that headless runs skip the splash | [GameContext](design/modules/app.md#gamecontext), [splash](design/modules/app.md#splash-screen-and-version-stamp) | Needs you, step 7 | both notes say confirmed |
+| OWN-17 | Review `GameContext` | [GameContext](design/modules/app.md#gamecontext) | Needs you, step 7 | the note says confirmed |
 | OWN-18 | Choose the languages the game ships in | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, step 7 | the choice is in open choices |
 | OWN-19 | Confirm game UI made of sprites and text, without RmlUi | [defaults](design/decisions.md#defaults-for-open-technical-choices), [game UI](design/modules/app.md#game-ui) | Needs you, step 7 | the row says confirmed |
-| OWN-20 | Choose the jet game's camera: side view or behind the jet | [first game](design/start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) | Needs you, step 4 | the decision says which |
+| OWN-20 | Choose the jet game's camera: behind the jet, with a cockpit view | [Rime Run](design/game/rime-run.md) | Done 2026-12-29 | the note says which |
 | OWN-21 | Confirm Box2D | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 8 | decision 69 says Accepted or is superseded |
 | OWN-22 | Confirm Tiled as the only tile format | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Needs you, step 8 | the note says confirmed |
 | OWN-23 | Name the weakest phone, and confirm the tiers, budgets and targets | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 10 | the four rows say confirmed or hold new numbers |
@@ -178,10 +226,9 @@ Work on this repository itself. None of it blocks step 0.
 | S3-01 | Build the `formats` data views and `ImageData` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | `gpu` and `renderer` tests use them |
 | S3-02 | Build `gpu` with `webgpu` and `null`, and settle its headers | [build plan](design/plan/build-plan.md#steps-2-to-11), [gpu](design/modules/gpu.md#not-designed) | Open | a cleared pixel reads back on Mac and web, and `null` records the same calls |
 | S3-03 | Prove the Dawn pin on the Mac | [stack](design/research/stack.md#not-verified) | Open | the clear test builds and runs with `v20261105.214757` |
-| S3-04 | Prove sanitised code linked to the Release Dawn | [stack](design/research/stack.md#pinned-versions) | Open | the sanitize preset runs the clear test |
 | S3-05 | Prove that the web port link option reaches the program | [stack](design/research/stack.md#not-verified) | Open | a web program links with no option of its own |
 | S3-06 | Make `fetch` build the `emdawnwebgpu` port | [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine) | Open | a web build works offline after `fetch` |
-| S3-07 | Add the shader tools, the `host-tools` preset and the binding rule for HLSL `space` | [conventions](coding-conventions.md#not-decided-yet), [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | Open | one shader compiles in the build, and the rule is in the conventions |
+| S3-07 | Add the `host-tools` preset and the binding rule for HLSL `space` (glslang and SPIRV-Cross already compile the shaders) | [conventions](coding-conventions.md#not-decided-yet), [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | Open | the rule is in the conventions |
 | S3-08 | Trial Slang, then DXC with Tint if it fails | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Open | the trial shader works on both targets, and the result is in decision 61 or a new one |
 | S3-09 | Build a tiny project outside the repository | [build plan](design/plan/build-plan.md#steps-2-to-11), [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine) | Open | it configures, builds and runs on both targets |
 
@@ -237,7 +284,7 @@ The first three rows come before the rest.
 | S7-06 | Pin a Dear ImGui docking release, and design `PanelList` and `ImGuiHost` | [debug](design/modules/debug.md#not-designed) | Open | the pin and signatures are in the note |
 | S7-07 | Build the debug overlay | [build plan](design/plan/build-plan.md#steps-2-to-11), [overlay cost](design/modules/debug.md#cost) | Open | the panels work, and time, memory and download cost are measured |
 | S7-08 | Prove that release has no overlay, with the two extra check rules | [release proof](design/modules/debug.md#proof-that-release-cannot-enable-it), [check rules](design/build/safety-and-testing.md#rules-added-at-step-7) | Open | the scan finds it in development and not in release builds |
-| S7-09 | Build the splash, with the reduced-motion form | [splash](design/modules/app.md#splash-screen-and-version-stamp) | Open | a test sees it end before the first game update |
+| S7-09 | Build the reduced-motion splash and let a long load hold the logo (the splash is built, RV-03) | [splash](design/modules/app.md#splash-screen-and-version-stamp) | Open | a test sees the still logo with reduced motion on |
 | S7-10 | Build the version stamp | [version stamp](design/modules/app.md#version-stamp) | Open | a test reads the version from the first log line |
 | S7-11 | Show the log after a crash | [crashes](design/modules/core.md#crash-reporting) | Open | a planted crash shows the last lines on Mac and web |
 | S7-12 | Handle a hidden page and a lost graphics device | [app states](design/modules/app.md#decision-input-is-named-actions-and-the-app-has-states) | Open | hiding stops simulation and sound, returning adds no lost time, and a lost device reloads |
@@ -246,7 +293,7 @@ The first three rows come before the rest.
 
 | ID | Work | From | State | Done when |
 |---|---|---|---|---|
-| S8-01 | Build input actions, gamepads, touch and recording | [build plan](design/plan/build-plan.md#steps-2-to-11), [input](design/modules/app.md#input) | Open | the sample is playable with keys, touch and a gamepad |
+| S8-01 | Build input actions and recording | [build plan](design/plan/build-plan.md#steps-2-to-11), [input](design/modules/app.md#input) | Open | the sample is playable with keys, mouse and touch |
 | S8-02 | Agree the `physics` interface and its components | [physics](design/modules/world.md#not-designed-1) | Open | bodies, shapes, queries, events and debug drawing have signatures |
 | S8-03 | Build 2D physics and tile movement | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | the sample sprite stops on a solid tile |
 | S8-04 | Agree the `audio` interface, its thread model and what happens with no device | [audio](design/modules/world.md#not-designed-3) | Open | the note answers all three |
@@ -271,9 +318,9 @@ The first three rows come before the rest.
 
 | ID | Work | From | State | Done when |
 |---|---|---|---|---|
-| S10-01 | Build a packaging step for web and Mac | [build plan](design/plan/build-plan.md#steps-2-to-11), [packaging](design/build/build-and-ship.md#packaging) | Open | the web zip passes its budgets on the phone, and the Mac app passes size and allocation budgets |
-| S10-02 | Refuse a package that lacks the splash marker or version stamp | [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp) | Open | a package without either one fails |
-| S10-03 | Scan packages for keys, home paths and unlisted files | [data leaks](design/build/safety-and-testing.md#data-leaks) | Open | a planted one of each fails |
+| S10-01 | Build a packaging step for web and Mac | [build plan](design/plan/build-plan.md#steps-2-to-11), [packaging](design/build/build-and-ship.md#packaging) | Open: Mac built (RV-31); web and size budgets not built | the web zip passes its budgets on the phone, and the Mac app passes size and allocation budgets |
+| S10-02 | Refuse a package that lacks the splash marker or version stamp | [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp) | Done for Mac (RV-31): `tests/tooling/package/checkTest.cpp` | a package without either one fails |
+| S10-03 | Scan packages for keys in file contents and for unlisted files (key and `.env` file names and home paths are checked for Mac) | [data leaks](design/build/safety-and-testing.md#data-leaks) | Open | a planted one of each fails |
 | S10-04 | Keep symbols, and write the licence list | [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue) | Open | both are stored with each package |
 | S10-05 | Add app icons for each target | [app icons](design/modules/app.md#app-icons) | Open | a game without its own icon gets the Blackfrost one |
 | S10-06 | Build a `bench` target with its scenes and baselines | [regressions](design/build/performance.md#how-regressions-are-caught) | Open | a rise in counts fails |
@@ -320,6 +367,15 @@ The first three rows come before the rest.
 | REL-06 | Sign and notarise the Mac app | [packaging](design/build/build-and-ship.md#packaging), [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue) | Needs you: it needs your Apple account | it opens on another Mac without a warning |
 | REL-07 | Sign the pack manifest, or decide not to | [protection](design/modules/formats.md#what-can-and-cannot-be-protected) | Open | the note says which |
 | REL-08 | Require the splash in the licence, if the source is shared | [splash](design/modules/app.md#it-cannot-be-removed) | Needs you | the licence says so, or the source stays private |
+
+## From the 2026-12-29 review
+
+| Task | Done when |
+|---|---|
+| Parked, desktop first: touch controls, so the web build plays on a phone | the jet can be flown on an iPhone in Safari |
+| Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | a game with a texture and a sound loads them from a pack |
+| Draw the graphs on request, not on every dev build, and stop naming classes in `diagrams.py` | a rename cannot fail `make check` |
+| Table test for the key and button mapping in `platform` | a wrong mapping fails a test |
 
 ## Deferred until something asks for it
 
@@ -372,7 +428,7 @@ Do not start these early. The state names the event that starts each one.
 
 | Work | From | Evidence |
 |---|---|---|
-| S0-03, S0-04: `bfrost.py` (design notes rewritten to match, 2026-12-28) | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | dropped 2026-12-28 at your request: CMake presets, CTest and `emcmake` do the work; all kinds pass on Mac and web |
+| S0-03, S0-04: `bfrost.py` (design notes rewritten to match, 2026-12-28) | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | dropped 2026-12-28 at your request: CMake presets, CTest and `emcmake` do the work; all kinds pass on Mac and web. A Python tool returned on 2026-12-29 ([decision 104](design/build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging)) |
 | S0-05: assert, bounds and address canaries | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | in `tests/base/`, run by `test` |
 | S0-06: two layer fixtures | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | `bfrost_layer_upward` and `bfrost_layer_outOfOrder` pass |
 | S0-07: release with warnings as errors | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | 2026-12-28: both release presets build, `BFROST_WERROR` on by default |
@@ -381,19 +437,19 @@ Do not start these early. The state names the event that starts each one.
 | Record the other costly decisions | [decisions](design/decisions.md) | 36 to 72 exist; the nine left out are in [decisions](design/decisions.md#what-is-not-listed) |
 | Write one design note per module | [base](design/modules/core.md#not-designed) | all 19 modules have one, now grouped by layer; their gaps are rows above |
 | Lay out the empty folders | [layout](design/build/layout.md#top-level) | 18 of 19 modules have a folder; `debug` arrives at step 7 |
-| Add the documentation checks | [check.py](../.github/scripts/check.py) | they run by hand, and have not run in CI |
+| Add the documentation checks | [rules.py](../tools/rules.py) | they run in `make check` and the pre-commit hook, and have not run in CI |
 | Remove files that are not needed | [start here](design/start-here.md#read-in-this-order) | 16 files are gone, committed on 2026-12-28 |
 | OWN-01: sign off the coding conventions | [sign-off](coding-conventions.md#sign-off) | the owner confirmed it on 2026-12-28; the sign-off table is filled in |
 | OWN-02: stay on C++20 | [stack](design/research/stack.md#c20-here-c23-in-the-dotfiles-template) | the owner confirmed it on 2026-12-28; [decision 9](design/research/stack.md#decision-c20-for-now) stands |
-| OWN-03: borrow nothing from the dotfiles C++ template | [build and ship](design/build/build-and-ship.md#the-c-template-builds-today) | the owner confirmed it on 2026-12-28; build and ship says so |
+| OWN-03: borrow nothing from the dotfiles C++ template | [build and ship](design/build/build-and-ship.md#the-engine-repository) | the owner confirmed it on 2026-12-28; build and ship says so |
 | OWN-04: 4 spaces, 120 columns | [conventions](coding-conventions.md#language) | the owner confirmed it on 2026-12-28; the conventions say so; the `.clang-format` file is S0-02 |
 | REP-03: put the domain model and the diagrams in the architecture page | [architecture](architecture.md) | the page shows them for built code on 2026-12-29 |
 | REP-04: make the folder paths in the design match this repository | [layout](design/build/layout.md#top-level) | one answer each on 2026-12-28; `gameEngine/` is no longer a planned path |
 | REP-05 and REP-06: ADRs without reasons, and which copy wins | [decisions](design/decisions.md) | the ADR files are gone on 2026-12-28; each decision is kept once, in the note that owns it |
 | Merge files that cover one subject | [start here](design/start-here.md) | 324 tracked files became 210 on 2026-12-28; `check.py` passes |
-| S0-01: lift the ban on code files | [check.py](../.github/scripts/check.py) | you asked for code on 2026-12-28; a hello world (`samples/minimal`, ahead of step 0) builds and passes its test in the three Mac presets |
-| S0-02: the number types have a doctest | [build plan](design/plan/build-plan.md) | `make all` passes, with `tests/base/typesTest.cpp` |
+| S0-01: lift the ban on code files | [rules.py](../tools/rules.py) | you asked for code on 2026-12-28; a hello world (`samples/minimal`, ahead of step 0) builds and passes its test in the three Mac presets |
+| S0-02: the number types have a doctest | [build plan](design/plan/build-plan.md) | `make check` passes, with `tests/base/typesTest.cpp` |
 | S1-04: the code rules are in the checks | [build plan](design/plan/build-plan.md) | `make check` passes; each rule fails on its planted fault |
 | S1-05: format and static analysis run in the check | [build plan](design/plan/build-plan.md) | `make check` prints `format: clean` and `static analysis: clean` |
 | S1-09: `std::format` adds about 214 KB to the web download | [build plan](design/plan/build-plan.md) | [log](design/modules/core.md#decision-logging-through-spdlog) |
-| S1-10: every public header compiles alone | [build plan](design/plan/build-plan.md) | a planted header without its include failed `make dev` |
+| S1-10: every public header compiles alone | [build plan](design/plan/build-plan.md) | a planted header without its include failed `make check` |

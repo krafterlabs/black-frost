@@ -4,6 +4,7 @@ paths:
   - "tests/**"
   - "source/engine/**"
   - "samples/**"
+  - "games/**"
   - "src/**"
 ---
 
@@ -27,17 +28,14 @@ tests/
 
 - **TST-01 · MUST** work test first: write the test for a new behaviour or a fault, run it and see it fail, write the code that makes it pass, then tidy up. A test written after may pass without the code (ENG-03). *Check: review.*
 - **TST-02 · SHOULD** test behaviour through the public header. A test of private parts breaks on every refactor and proves nothing to a caller.
-- **TST-03 · MUST** write each test case as one function that tests one behaviour, named `<Unit><Condition><Result>`, in three parts marked `// Arrange`, `// Act` and `// Assert`. The failing name then says what broke, and the reader sees what is under test. *Check: `.github/scripts/check.py` counts the three marks in each `*Test.cpp`.*
+- **TST-03 · MUST** write each test case as one function that tests one behaviour, named `<Unit><Condition><Result>`, in three blocks split by a blank line: arrange, act, assert. The failing name then says what broke, and the reader sees what is under test. *Check: review.*
 
   ```cpp
   void SetOnePastEntryLimitIsRefused() {
-      // Arrange
       bfrost::Config settings = FullSettings();
 
-      // Act
       const bool isAccepted = settings.Set("s", "extra", "v");
 
-      // Assert
       Check(!isAccepted, "one past the limit");
   }
   ```
@@ -54,7 +52,7 @@ tests/
   | simulation | a replay test on the state hash |
   | new check | a planted fault |
 
-- **TST-07 · MUST** prove a check with a canary. A small program with a planted fault that must die with the expected text. A sanitiser build once passed while its assertions were removed. `WILL_FAIL` is not enough: any crash satisfies it. *Check: `expectCrash.cmake` (not built).*
+- **TST-07 · MUST** prove a check with a canary. A small program with a planted fault that must die with the expected text. A sanitiser build once passed while its assertions were removed. `WILL_FAIL` is not enough: any crash satisfies it. *Check: `expectCrash.cmake`.*
 - **TST-08 · MUST NOT** weaken, skip or delete a test to make a build pass (ENG-06). Fix the code, or ask. *Check: review of the diff.*
 - **TST-09 · SHOULD NOT** replace your own small classes with test doubles. Double only what is slow or outside the process. A double of a `SlotMap` tests the double.
 - **TST-10 · MUST NOT** depend on the order of tests. Reset shared state, such as the log, inside the test. Adding a test then breaks an unrelated one.

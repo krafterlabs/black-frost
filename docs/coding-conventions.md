@@ -1,7 +1,7 @@
 ---
 title: "Coding conventions: how code is written, and why"
 description: "One page a developer signs off, the reasons behind the C++ rules, and the source of each rule."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Coding conventions: how code is written, and why
@@ -14,78 +14,13 @@ One page to read and sign off, then the reasons and sources behind the rules. Th
 
 C++20 with Clang. No exceptions, no RTTI. CMake 3.28. HLSL shaders. Python 3 for tools.
 
-Format: as Visual Studio writes it. 4 spaces, 120 columns, opening braces on the same line, namespace contents indented.
+Format: as Visual Studio writes it. 4 spaces, 120 columns, opening braces on their own line, namespace contents indented.
 
 ## Names
 
 `PascalCase` for types, functions and members; `camelCase` for files, folders and locals; `UPPER_CASE` for constants; no `m_`, `s_` or `k`. Every form is in [naming](../.claude/rules/bfrost/naming.md).
 
-## Shape of the code
-
-```cpp
-#pragma once
-
-#include <base/types.h>
-
-namespace bfrost::audio {
-
-class Mixer {
-public:
-    static constexpr u32 MAX_VOICES = 32;
-
-    void Update();
-    [[nodiscard]] u32 VoiceCount() const;
-
-private:
-    void Mix();
-
-private:
-    u32 Voices = 0;
-};
-
-}  // namespace bfrost::audio
-```
-
-- The header is the contract; bodies go in the `.cpp`.
-- Public functions, then private functions, then a separate `private:` section with only variables. Plain data is a `struct` with public fields.
-- Initialise every variable where it is declared.
-- Return `Result<T>` for anything that can fail.
-- No raw `new` or `delete`. No `shared_ptr` in the engine.
-- No fixed maximums; a tunable value is a setting in `config/engine.ini`.
-- Comments say why, never what.
-
-## Be explicit
-
-Readability comes before brevity.
-
-| Write | Not |
-|---|---|
-| `public:` and `private:` in every class and struct | the language default |
-| full descriptive names, such as `enemy` and `widthPixels` | `e`, `w` |
-| one statement per line, braces on every `if`, `for` and `while` | packed one-liners |
-| `: public Base` | `: Base` |
-| `explicit` on single-argument constructors | implicit conversion |
-| `override` on every override | silence |
-| `[&total]` | `[&]` or `[=]` |
-| the type, such as `u32 count` | `auto count`, unless the type is on the line |
-| `PUBLIC`, `PRIVATE` or `INTERFACE` in CMake | a bare link |
-
-## Folders
-
-```text
-source/engine/<layer>/<module>/
-  include/<module>/  src/  tests/  bench/
-cmake/       every target; the one CMakeLists.txt is at the root
-```
-
-Size limits are in [files and modules](../.claude/rules/bfrost/files-and-modules.md), and branches and commits in [Git](../.claude/rules/git.md).
-
-## Before you finish a change
-
-1. The change is inside one module, or the dependency table allows it.
-2. Engine code holds nothing that only one game needs.
-3. The tests and the sanitiser run pass.
-4. A new design choice has a `## Decision:` section in the note that owns it.
+How code is shaped, made explicit and laid out in folders is in [C++](../.claude/rules/bfrost/cpp.md#classes-and-functions) and [files and modules](../.claude/rules/bfrost/files-and-modules.md); branches and commits in [Git](../.claude/rules/git.md).
 
 ## Not decided yet
 
@@ -111,28 +46,7 @@ The bans are [MEM-08, MEM-10, MEM-21](../.claude/rules/bfrost/cpp.md#memory-and-
 
 ## Macros
 
-A macro is allowed only when a function cannot do the job: it needs the call site or must vanish.
-
-| Allowed | Job |
-|---|---|
-| `BFROST_ASSERT(cond, ...)` | our own mistake; removed in release builds |
-| `BFROST_VERIFY(cond, ...)` | must hold in every kind; stops the program |
-| `BFROST_LOG_TRACE` to `BFROST_LOG_ERROR` | records file and line; trace and debug vanish in release builds |
-| `BFROST_PROFILE_SCOPE(name)` | timed scope; vanishes in release builds |
-| `BFROST_TRY_ASSIGN(var, expr)` | returns the error from the calling function |
-| `BFROST_REFLECT(Type, fields...)` | describes a type beside it |
-
-Banned: constants, values or short functions as macros; macros that open a namespace or class; hidden `return` or `break` other than `BFROST_TRY_ASSIGN`; and `#ifdef` outside `platform`, `gpu` and `base`. Compiler platform macros are read only in `platform` ([files and modules](../.claude/rules/bfrost/files-and-modules.md#inside-a-module)).
-
-Feature switches are compile-time constants, so both branches are always checked by the compiler:
-
-```cpp
-inline constexpr bool IS_PROFILING = BFROST_PROFILING != 0;
-
-if constexpr (IS_PROFILING) {
-    overlay.Draw(metrics);
-}
-```
+Which macros may exist, and why compile-time constants replace `#ifdef`, is rule [TYP-18](../.claude/rules/bfrost/cpp.md#types-and-containers).
 
 ## Layout, padding and alignment
 
@@ -272,7 +186,7 @@ The notices for the MIT source are in its repository; the files here are rewritt
 - FIL-09: [layout](design/build/layout.md#decision-depth-follows-change-not-tidiness)
 - FIL-10: [layout](design/build/layout.md#every-module-has-one-shape)
 - FIL-11: [architecture](architecture.md#decision-games-are-separate-projects)
-- FIL-13, FIL-14: [platform back ends](design/modules/platform.md#backends); no outside source; the owner added it on 2026-12-28
+- FIL-13, FIL-14: [platform folders](design/modules/platform.md#adapters-and-platform-folders); no outside source; the owner added it on 2026-12-28
 
 ### LOG: logging
 
@@ -335,8 +249,8 @@ The notices for the MIT source are in its repository; the files here are rewritt
 
 ### PY: python
 
-- PY-01 [checks](../.github/scripts/check.py)
-- PY-03 [checks](../.github/scripts/check.py)
+- PY-01 [checks](../tools/rules.py)
+- PY-03 [checks](../tools/rules.py)
 - PY-07: [untrusted](design/build/safety-and-testing.md#decision-every-file-and-message-is-untrusted)
 - PY-09: [what is read](design/build/safety-and-testing.md#what-is-read)
 
@@ -407,7 +321,6 @@ The notices for the MIT source are in its repository; the files here are rewritt
 ### TYP: types and containers
 
 - TYP-01: [formats design](design/modules/formats.md#cooked-formats)
-- TYP-02: [C++ Core Guidelines ES.102](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-signed), [C++ Core Guidelines ES.100](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-mix)
 - TYP-03: [C++ Core Guidelines ES.46](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-narrowing)
 - TYP-04: [safety and testing](design/build/safety-and-testing.md#sanitisers)
 - TYP-05: [architecture](design/modules/app.md#decision-fixed-time-steps-and-one-seeded-generator)
@@ -425,7 +338,7 @@ The notices for the MIT source are in its repository; the files here are rewritt
 - TYP-17: [which container](design/modules/memory-and-limits.md#which-container)
 - TYP-18: [C++ rules](#macros)
 - TYP-19: [C++ rules](#layout-padding-and-alignment)
-- TYP-21: [C++ Core Guidelines ES.102](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-signed)
+- TYP-21: [C++ Core Guidelines ES.102](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-signed), [C++ Core Guidelines ES.100](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#res-mix)
 - TYP-22: no outside source; the owner added it on 2026-12-28
 
 ## Decision: a small subset of C++20
@@ -490,6 +403,15 @@ Supersedes: the file part of [PascalCase C++ files and module folders](#decision
 - **How:** `.clang-format`; run `clang-format -i` on changed files.
 - **Impact:** matches the examples in the rules and design docs.
 
+## Decision: Visual Studio braces on their own line
+
+Supersedes: the brace position in [Visual Studio layout](#decision-visual-studio-layout).
+
+- **What:** every opening brace starts its own line. The rest of the earlier layout stays.
+- **Why:** you asked on 2026-12-30 for the formatting Visual Studio applies. Rejected: braces at the end of the line.
+- **How:** `.clang-format` is based on the `Microsoft` style with Allman braces; `make format` applies it.
+- **Impact:** every C++ file changed once. Code examples in the rules and notes still show the old braces.
+
 ## Decision: camelCase folders
 
 Supersedes: the folder part of [PascalCase C++ files and module folders](#decision-pascalcase-c-files-and-module-folders).
@@ -512,3 +434,38 @@ Supersedes: the folder part of [PascalCase C++ files and module folders](#decisi
 - **Why:** you chose it on 2026-12-27; a log must work before anything is built and from any module. Rejected: passing a log to every constructor, and singletons for the renderer or assets, which tests cannot replace.
 - **How:** [logging](../.claude/rules/bfrost/runtime.md#logging).
 - **Impact:** it is the named exception to "no mutable globals". Its state is shared by every test case in a program, so tests reset it. Two cases that check the log cannot run in parallel in one program.
+
+## Decision: no [[nodiscard]]; access is written out
+
+- **What:** no `[[nodiscard]]` anywhere. Every class and struct writes `public:` or `private:`, and a class keeps its variables in a last `private:` section.
+- **Why:** you chose both on 2026-12-29. Rejected: marking every query, and leaving access to the language default.
+- **How:** `modernize-use-nodiscard` is off in `.clang-tidy`; review covers the access labels.
+- **Impact:** the compiler no longer warns when a result such as `Config::Save` is dropped; review must catch it.
+
+## Decision: no comments in code or configuration
+
+- **What:** no file that holds code or configuration has a comment. The exception is the header of each CMake file. Lines a tool reads stay: shebangs, `NOLINT`, `clang-format` markers, the closing `// namespace` lines that `clang-format` writes, and the version after a pinned action.
+- **Why:** you asked on 2026-12-29. A comment goes stale and then misleads. Rejected: comments that explain why, which move to these notes.
+- **How:** review; ENG-05 states the rule. No check enforces it yet.
+- **Impact:** what a setting means is written in [app](design/modules/app.md#settings), not in `config/engine.ini`.
+
+## Decision: one word for one thing
+
+- **What:** one word names one thing across code and docs, and a member is named after its type.
+- **Why:** you asked on 2026-12-30: `Graphics`, `SceneRenderer` and `Renderer` meant one thing.
+- **How:** rule NAM-16; review.
+- **Impact:** a second word is renamed when found.
+
+## Decision: format C++ as Hazel does
+
+- **What:** not built. `.clang-format` will not indent a namespace with a closing comment and will keep short functions inside a class on one line; braces stay on their own line and every body keeps them.
+- **Why:** you chose this on 2026-12-30.
+- **How:** task RV-30 in [open work](TODO.md#from-your-2026-12-30-review).
+- **Impact:** every C++ file is reformatted once.
+
+## Decision: the engine settings file may hold comments
+
+- **What:** `config/engine.ini` may have comments. Every other rule of [no comments in code or configuration](#decision-no-comments-in-code-or-configuration) stays.
+- **Why:** you asked on 2026-12-30. People edit this file by hand, and the comment sits next to the value it explains. Rejected: stripping them and explaining the values only in the notes.
+- **How:** ENG-05 names the file.
+- **Impact:** a settings change also checks its comment.

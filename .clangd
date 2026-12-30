@@ -1,9 +1,12 @@
-# Tells editors where the build settings are. Run `make dev` once, and `make web` for web files.
+# Tells editors where the build settings are. Run `make setup` once, and `make setup FOR=web` for web files.
+
 CompileFlags:
-  CompilationDatabase: build/.cache/dev
+  CompilationDatabase: bin-int/editor/mac
+InlayHints:
+  Enabled: false
 ---
 If:
   PathMatch: .*/web/.*
 CompileFlags:
-  CompilationDatabase: build/.cache/web
+  CompilationDatabase: bin-int/editor/web
   Remove: [-msimd128, -msse2]

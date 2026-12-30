@@ -1,7 +1,7 @@
 ---
 title: "services: saves and settings"
 description: "Save slots, the write order that never loses a good file, upgrades, and settings."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-29
 ---
 
 # services: saves and settings
@@ -48,7 +48,7 @@ The game writes and reads `state`, through two members of [`Game`](app.md#where-
 class Game : public Module {
 public:
     virtual void Save(reflect::Writer& out) const = 0;
-    [[nodiscard]] virtual Result<void> Load(reflect::Reader& in, u32 version) = 0;
+    virtual Result<void> Load(reflect::Reader& in, u32 version) = 0;
 };
 ```
 

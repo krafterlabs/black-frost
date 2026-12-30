@@ -1,7 +1,7 @@
 ---
 title: "gpu: the only WebGPU code"
 description: "The device interface, asynchronous creation and the null backend used in tests."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # gpu: the only WebGPU code
@@ -110,7 +110,7 @@ public:
     };
     explicit CommandList(Key);
 
-    [[nodiscard]] bool BeginPass(const PassDesc&);   // false: no screen this frame, skip the pass
+    bool BeginPass(const PassDesc&);                 // false: no screen this frame, skip the pass
     void SetPipeline(PipelineId);
     void SetBindings(u8 group, std::span<const Binding>);
     void SetVertexBuffer(BufferId, u32 offset);
@@ -129,30 +129,30 @@ public:
         Key() = default;
     };
 
-    [[nodiscard]] static Result<std::unique_ptr<Device>> Create(const DeviceDesc&);   // returns at once
+    static Result<std::unique_ptr<Device>> Create(const DeviceDesc&);                 // returns at once
     explicit Device(Key);
     ~Device();
 
     void Poll();                                      // runs finished callbacks; once a frame
-    [[nodiscard]] DeviceState State() const;
-    [[nodiscard]] const Error& Failure() const;         // when Failed or Lost
-    [[nodiscard]] const Limits& DeviceLimits() const;       // when Ready
+    DeviceState State() const;
+    const Error& Failure() const;                       // when Failed or Lost
+    const Limits& DeviceLimits() const;                     // when Ready
 
     void Resize(Extent2 screen);                      // zero size: no screen passes
-    [[nodiscard]] BufferId CreateBuffer(const BufferDesc&);              // invalid id when full
-    [[nodiscard]] TextureId CreateTexture(const TextureDesc&);           // invalid id when full
-    [[nodiscard]] PipelineId CreatePipeline(const PipelineDesc&);        // built in the background
-    [[nodiscard]] PipelineState StateOf(PipelineId) const;
+    BufferId CreateBuffer(const BufferDesc&);                            // invalid id when full
+    TextureId CreateTexture(const TextureDesc&);                         // invalid id when full
+    PipelineId CreatePipeline(const PipelineDesc&);                      // built in the background
+    PipelineState StateOf(PipelineId) const;
     void WriteBuffer(BufferId, u32 offset, std::span<const std::byte>);
     void WriteTexture(TextureId, u32 mip, std::span<const std::byte>);
     void Destroy(BufferId);
     void Destroy(TextureId);
     void Destroy(PipelineId);
 
-    [[nodiscard]] CommandList& BeginFrame();
+    CommandList& BeginFrame();
     void Submit();
-    [[nodiscard]] Ticket Readback(TextureId);                            // not the screen
-    [[nodiscard]] std::optional<std::vector<std::byte>> TakeReadback(Ticket);   // RGBA8 rows, no padding
+    Ticket Readback(TextureId);                                          // not the screen
+    std::optional<std::vector<std::byte>> TakeReadback(Ticket);                 // RGBA8 rows, no padding
 
 private:
     struct Impl;
@@ -173,7 +173,7 @@ A browser cannot block, so nothing here waits.
 | `Create` (adapter, then device) | `State()` after `Poll` | `Failed` with a message; the app shows it and stops |
 | `CreatePipeline` | `StateOf` | `Failed`, logged with the shader's message |
 | `Readback` | `TakeReadback` | stays empty; the device is `Lost` |
-| any validation error | the device's error callback | logged; `BFROST_ASSERT` in develop builds |
+| any validation error | the device's error callback | logged; `BFROST_ASSERT` in debug builds |
 
 No resource may be created before `State()` is `Ready`. A lost device means save and reload, as in [start and stop](app.md#engine-ownership).
 
@@ -188,7 +188,7 @@ enum class CallKind : u8 {
     BeginPass, SetPipeline, SetBindings, SetBuffer, SetScissor, Draw, EndPass, Submit
 };
 struct Call { CallKind Kind{}; u32 Id = 0; u32 First = 0; u32 Count = 0; };
-[[nodiscard]] std::span<const Call> RecordedCalls(const Device&);
+std::span<const Call> RecordedCalls(const Device&);
 void ClearRecording(Device&);
 }
 ```
