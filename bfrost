@@ -10,6 +10,7 @@ sys.dont_write_bytecode = True
 
 import builder
 import checker
+import guide
 import machine
 import project
 import runner
@@ -40,6 +41,7 @@ def parse(arguments):
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
     add("run", "install the engine, then package and open a game: GAME=<name> (Mac)").add_argument("game")
+    add("guide", "build the engineer's guide into bin/guide/")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
 
@@ -58,6 +60,7 @@ def main(arguments=None):
         "check": lambda: checker.check_staged() if options.staged else checker.check(options.quick),
         "format": checker.format_code,
         "clean": builder.clean,
+        "guide": guide.guide,
         "install": builder.install,
         "run": lambda: runner.run(options.game),
     }

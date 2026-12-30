@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blackfrost engineer's guide</title>
+<meta name="claude:search" content="A guide to the Blackfrost C++ game engine and its jet game Rime Run for engineers. Read what is built and why, follow a key press through the code step by step, and look up why any folder, file or class exists.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<p class="brand">Blackfrost</p>
+<nav id="nav" aria-label="Sections">
+<a href="#start">Start</a>
+<a href="#system">System</a>
+<a href="#diagrams">Diagrams</a>
+<a href="#flows">Flows</a>
+<a href="#modules">Modules</a>
+<a href="#files">Files</a>
+<a href="#classes">Classes</a>
+<a href="#docs">Docs</a>
+<a href="#history">History</a>
+</nav>
+<p class="stamp" id="stamp"></p>
+</header>
+<main>
+<section id="start">
+<h1>A small game engine you can read from top to bottom</h1>
+<p class="lede">Blackfrost is a C++20 game engine. Rime Run, a low-flying jet game, is the first game built on it.</p>
+<div class="three">
+<article><h2>What we are building</h2><p>Our own engine, for the web and the Mac first. A game says what it wants: load this model, play this sound. The engine does the loading, drawing and playing.</p></article>
+<article><h2>Why</h2><p>Owning and understanding the engine is a goal, even where it slows shipping. The code should be readable, class based and built from open-source parts.</p></article>
+<article><h2>Impact</h2><p>A game stays small and holds only rules and looks. A library can be swapped by changing one adapter folder. Much of the design is still not built.</p></article>
+</div>
+<h2>Read it in this order</h2>
+<ol>
+<li><a href="#system">System</a>: the layers and who may call whom.</li>
+<li><a href="#diagrams">Diagrams</a>: the whole system, the flows and the classes as pictures.</li>
+<li><a href="#flows">Flows</a>: what happens, call by call, when you press a key.</li>
+<li><a href="#modules">Modules</a>: what each part is for.</li>
+<li><a href="#files">Files</a> and <a href="#classes">Classes</a>: look up anything by name.</li>
+<li><a href="#docs">Docs</a>: design notes, decisions and open work.</li>
+<li><a href="#history">History</a>: why each piece was added.</li>
+</ol>
+<h2>Run it</h2>
+<pre>make run GAME=jetFighter</pre>
+</section>
+<section id="system">
+<h1>System</h1>
+<ul class="legend"><li class="L-game">Game</li><li class="L-runtime">Runtime</li><li class="L-application">Application</li><li class="L-systems">Systems</li><li class="L-core">Core</li><li class="L-adapter">Adapter</li><li class="L-tooling">Tooling</li></ul>
+<p>Each layer calls only the layers under it. The engine declares what it needs from a library, and the adapter supplies it, so only one folder knows which library is used. The one call upwards is the engine calling the game back each frame, through the Game interface the engine declares.</p>
+<figure><div id="layers"></div><figcaption>Each box calls the one below it. The adapter fills in the interfaces the systems and core layers declare.</figcaption></figure>
+<h2>Module dependencies</h2>
+<p>Choose a module to see what it uses and what uses it.</p>
+<div id="depends"></div>
+</section>
+<section id="diagrams">
+<h1>Diagrams</h1>
+<p>Select a picture to switch between fit to screen and full size.</p>
+<div id="diagram-list"></div>
+</section>
+<section id="flows">
+<h1>Flows</h1>
+<ul class="legend"><li class="L-game">Game</li><li class="L-runtime">Runtime</li><li class="L-application">Application</li><li class="L-systems">Systems</li><li class="L-core">Core</li><li class="L-adapter">Adapter</li><li class="L-tooling">Tooling</li></ul>
+<p>Pick something that happens, then walk through it one call at a time.</p>
+<div class="picker" id="flow-picker"></div>
+<div id="flow"></div>
+</section>
+<section id="modules"><h1>Modules</h1><ul class="legend"><li class="L-game">Game</li><li class="L-runtime">Runtime</li><li class="L-application">Application</li><li class="L-systems">Systems</li><li class="L-core">Core</li><li class="L-adapter">Adapter</li><li class="L-tooling">Tooling</li></ul><div id="module-list"></div></section>
+<section id="files">
+<h1>Files and folders</h1>
+<p><label for="file-search">Search by path or word</label> <input id="file-search" type="search"></p>
+<div id="tree"></div>
+</section>
+<section id="classes">
+<h1>Classes</h1>
+<p><label for="class-search">Search by name or word</label> <input id="class-search" type="search"></p>
+<div id="class-list"></div>
+</section>
+<section id="docs">
+<h1>Docs</h1>
+<p>The design notes of the project, built from the Markdown files in the repository.</p>
+<div class="reader"><div id="doc-list"></div><article id="doc"></article></div>
+</section>
+<section id="history"><h1>History</h1><ol id="timeline"></ol></section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

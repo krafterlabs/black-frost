@@ -1,0 +1,706 @@
+{
+ "folders": {
+  "games": {
+   "why": "Holds the games built on the engine, one folder each, kept apart from engine code.",
+   "impact": "Without it game rules would mix into the engine and there would be no real game to prove the engine works."
+  },
+  "games/jetFighter": {
+   "why": "The Rime Run jet game: its code, shaders, assets, web page and tests. bfrostTool builds it from this folder with no build file of its own.",
+   "impact": "Without it there is nothing to play, and engine features are not exercised by a real game."
+  },
+  "games/jetFighter/assetsSrc": {
+   "why": "The game's source assets: the jet's 3D model (jet.obj and its colours in jet.mtl) and the Rajdhani font with its licence text. The tool packs them into assets.pack.",
+   "impact": "Without it the game has no jet model for the player and enemies, and no chosen font."
+  },
+  "games/jetFighter/shaders": {
+   "why": "Small GPU programs that give the game its dawn look: the sky and the lit land and water.",
+   "impact": "Without them the game would not have its sunrise sky, haze or water reflections."
+  },
+  "games/jetFighter/shaders/common": {
+   "why": "Shader code shared by the sky and surface shaders.",
+   "impact": "Without it the sun, sky colours and tone mapping would be written twice and could drift apart."
+  },
+  "games/jetFighter/src": {
+   "why": "All of the game's C++: the program entry, key bindings and one subfolder per part of the game.",
+   "impact": "Without it there is no game, only the engine."
+  },
+  "games/jetFighter/src/combat": {
+   "why": "The rules of the Sortie mode: enemies, weapons, missiles, waves and damage, with no drawing or sound.",
+   "impact": "Without it there are no enemies or weapons; the rules can also be tested without a window."
+  },
+  "games/jetFighter/src/flight": {
+   "why": "How the jet flies and the shape of the land it flies over.",
+   "impact": "Without it the jet cannot move, and nothing knows where the ground is."
+  },
+  "games/jetFighter/src/game": {
+   "why": "The conductor: the class the engine calls, which switches modes and runs each frame in order.",
+   "impact": "Without it flight, race, combat and view are never connected or run."
+  },
+  "games/jetFighter/src/race": {
+   "why": "The rules of the gate race and the ghost replay of your best run.",
+   "impact": "Without it there is no timed race, best time or ghost."
+  },
+  "games/jetFighter/src/view": {
+   "why": "Everything you see and hear: models, scenery, cameras, on-screen display and sounds made in code.",
+   "impact": "Without it the rules would run with a blank, silent screen."
+  },
+  "games/jetFighter/tests": {
+   "why": "The game's tests, from single rules up to whole play sessions against a fake window.",
+   "impact": "Without them a change could break flying, racing or menus and nobody would notice until playing."
+  },
+  "tests": {
+   "why": "The engine's and the tools' tests, one folder per module.",
+   "impact": "Without them changes to the engine or tooling are unchecked."
+  },
+  "tests/application": {
+   "why": "Tests of the application layer (frame loop, input, on-screen text, models) and the fake window, renderer and audio they use.",
+   "impact": "Without them the loop every game runs on is unchecked; the fakes are what let games be tested without a screen."
+  },
+  "tests/assets": {
+   "why": "Tests that an asset pack is read back correctly and that damaged packs are refused.",
+   "impact": "A broken or cut-short pack could be loaded as if it were good."
+  },
+  "tests/base": {
+   "why": "Tests of the base module: settings, logging, types and version, plus two programs that must crash.",
+   "impact": "Faults in the code every other module uses would surface far from their cause."
+  },
+  "tests/math": {
+   "why": "Tests of the vector and transform types.",
+   "impact": "A wrong transform would place every object wrongly."
+  },
+  "tests/raylib": {
+   "why": "Tests of the adapter that connects the engine to the raylib library.",
+   "impact": "Mistakes at the library boundary (geometry, logging, window flags) would go unnoticed."
+  },
+  "tests/runtime": {
+   "why": "Tests of the program around a game: window settings, resource folder and splash screen.",
+   "impact": "A game could start with the wrong window or a broken splash."
+  },
+  "tests/tooling": {
+   "why": "Tests of the build, check and packaging tools, in Python and C++.",
+   "impact": "A broken tool could let bad code or a bad package through."
+  },
+  "tests/tooling/assets": {
+   "why": "Tests of the cooker, which turns source assets into the pack file.",
+   "impact": "A bad pack would only show up when the game runs."
+  },
+  "tests/tooling/package": {
+   "why": "Tests of packaging: command line, settings merge and the check of the finished app.",
+   "impact": "A release could ship with private files, missing licences or wrong settings."
+  },
+  "tests/world": {
+   "why": "Tests of the world, the store of game objects and their data, plus three programs that must crash on misuse.",
+   "impact": "Objects could be silently lost or a stale id could touch a new object."
+  }
+ },
+ "modules": {
+  "game combat": {
+   "folder": "games/jetFighter/src/combat",
+   "what": "Sortie rules: three waves of enemies, gun, locking missiles, flares, hull health, score and win or loss. It reports what happened as cues for sound and effects.",
+   "why": "Keeps fighting logic as plain data and functions, so it is testable alone.",
+   "impact": "The Sortie mode would not exist.",
+   "depends": [
+    "game flight",
+    "engine math types"
+   ]
+  },
+  "game flight": {
+   "folder": "games/jetFighter/src/flight",
+   "what": "Turns controls into jet movement (turning, banking, boost, brake, crash and respawn) and generates the valley terrain from a seed.",
+   "why": "Flight and ground are the base every mode shares.",
+   "impact": "No movement, crashes or land.",
+   "depends": [
+    "engine math types"
+   ]
+  },
+  "game game": {
+   "folder": "games/jetFighter/src/game",
+   "what": "The RimeGame class: start screen, countdown, pause, restart, per-frame update and HUD drawing.",
+   "why": "The engine needs one object that answers its start, update and draw calls.",
+   "impact": "Nothing would tie the parts together or react to input.",
+   "depends": [
+    "game combat",
+    "game flight",
+    "game race",
+    "game view",
+    "bindings",
+    "engine application layer"
+   ]
+  },
+  "game race": {
+   "folder": "games/jetFighter/src/race",
+   "what": "Ten gates along the valley, passed in order, a clock, a best time and a recorded ghost of that best run. Both are kept only in memory.",
+   "why": "Gives free flight a goal and something to beat.",
+   "impact": "No gate race mode.",
+   "depends": [
+    "game flight",
+    "engine math types"
+   ]
+  },
+  "game view": {
+   "folder": "games/jetFighter/src/view",
+   "what": "Builds 3D models from code, places them in the world, drives cameras, draws the HUD and menus, and synthesises all sounds.",
+   "why": "Separates how things look and sound from the rules.",
+   "impact": "The game would be invisible and silent.",
+   "depends": [
+    "game combat",
+    "game flight",
+    "game race",
+    "engine (renderer, world, HUD, audio)"
+   ]
+  },
+  "game tests": {
+   "folder": "games/jetFighter/tests",
+   "what": "Rule tests for flight, race, ghost, combat and instruments, and full-game tests that press keys on a fake window and read what is shown and played.",
+   "why": "Lets the whole game be checked automatically with no screen or sound card.",
+   "impact": "Regressions would only be found by hand.",
+   "depends": [
+    "game code",
+    "engine test fakes",
+    "doctest"
+   ]
+  }
+ },
+ "files": {
+  "games/jetFighter/game.json": {
+   "does": "Names the game RimeRun and states the engine version it needs, 0.1.0.",
+   "why": "The game build reads it and stops if the version does not match the engine."
+  },
+  "games/jetFighter/shaders/common/environment.hlsli": {
+   "does": "Declares the look values (sun, sky colours, haze) and functions for sky colour and tone mapping.",
+   "why": "Sky and surface shaders must agree, so they share one copy."
+  },
+  "games/jetFighter/shaders/sky.hlsl": {
+   "does": "Paints the background: gradient sky, sun disc and halo, and clouds.",
+   "why": "The valley needs a dawn sky behind it."
+  },
+  "games/jetFighter/shaders/surface.hlsl": {
+   "does": "Colours every 3D surface with sunlight, ambient light, rippling reflective water and distance haze; glowing colours are left unlit.",
+   "why": "Gives the land, water and jets depth."
+  },
+  "games/jetFighter/shell.html": {
+   "does": "The web page around the game: a black page with a 16:9 canvas that takes keyboard focus on click.",
+   "why": "The browser version needs a page to run in."
+  },
+  "games/jetFighter/src/bindings.h": {
+   "does": "Lists the game's actions, such as fire, boost, pause and turn.",
+   "why": "Game code asks for actions, not particular keys."
+  },
+  "games/jetFighter/src/bindings.cpp": {
+   "does": "Assigns keys and mouse buttons to the actions and reads them into flight controls.",
+   "why": "One place to change the controls; the mouse steers only when captured."
+  },
+  "games/jetFighter/src/combat/enemies.cpp": {
+   "does": "Moves enemy jets: they chase you, break away when close, stay above the ground, and fire guns and missiles.",
+   "why": "Gives the sortie opponents."
+  },
+  "games/jetFighter/src/combat/parts.h": {
+   "does": "Helpers and step functions shared by the combat source files.",
+   "why": "They are internal, so they stay out of the public sortie.h."
+  },
+  "games/jetFighter/src/combat/projectiles.cpp": {
+   "does": "Moves bullets, homing missiles and flares, detects hits and applies damage.",
+   "why": "Shots and missiles need their own movement and hit rules."
+  },
+  "games/jetFighter/src/combat/sortie.cpp": {
+   "does": "Starts a sortie, spawns waves, handles damage, score, win and loss, and steps enemies, weapons and projectiles in order.",
+   "why": "It is the entry point of the combat rules."
+  },
+  "games/jetFighter/src/combat/sortie.h": {
+   "does": "Defines the sortie's data (enemies, shots, missiles, ammunition, health) in fixed-size arrays, and the functions others may call.",
+   "why": "The game, HUD and sound all read this one shared state."
+  },
+  "games/jetFighter/src/combat/weapons.cpp": {
+   "does": "Fires the gun with aim assist, builds up a missile lock, launches missiles and drops flares.",
+   "why": "Covers what the player, and the enemy missile launch, can shoot."
+  },
+  "games/jetFighter/src/flight/flight.h": {
+   "does": "Defines controls, position and the Flight class with speeds and timing constants.",
+   "why": "Flight, camera, HUD and tests share these."
+  },
+  "games/jetFighter/src/flight/flight.cpp": {
+   "does": "Steers, throttles and moves the jet, detects crashes, and respawns it at the last safe point; turns it back at the map edge.",
+   "why": "This is the feel of flying."
+  },
+  "games/jetFighter/src/flight/terrain.h": {
+   "does": "Declares the terrain, sea level and map size.",
+   "why": "Anything needing ground height includes it."
+  },
+  "games/jetFighter/src/flight/terrain.cpp": {
+   "does": "Computes land height from noise: ridged mountains with a winding water channel.",
+   "why": "The same seed gives the same valley, with no map file."
+  },
+  "games/jetFighter/src/game/rimeGame.h": {
+   "does": "Declares the RimeGame class, its modes and everything it owns.",
+   "why": "It shows the whole game's parts in one place."
+  },
+  "games/jetFighter/src/game/rimeGame.cpp": {
+   "does": "Sets up models and sounds at start, then routes each frame to start screen, pause, countdown or flying, and draws the HUD.",
+   "why": "These are the calls the engine makes into the game."
+  },
+  "games/jetFighter/src/game/menu.cpp": {
+   "does": "Runs the start screen, starts or restarts a mode, and handles pause, camera view and mouse capture.",
+   "why": "Menu and command handling is kept apart from flying."
+  },
+  "games/jetFighter/src/game/play.cpp": {
+   "does": "Runs one frame of play: fly, pass gates, fight, sounds, camera, and what happens at countdown and finish.",
+   "why": "This is the order of a gameplay frame."
+  },
+  "games/jetFighter/src/game/fly.cpp": {
+   "does": "Steps the flight model, places the jet and its flame, and applies crash damage and combat in a sortie.",
+   "why": "Connects the flight and combat rules to objects in the world."
+  },
+  "games/jetFighter/src/jetFighter.h": {
+   "does": "Declares CreateJetFighter, which makes the game.",
+   "why": "The program and tests create the game without seeing its internals."
+  },
+  "games/jetFighter/src/jetFighter.cpp": {
+   "does": "Implements CreateJetFighter.",
+   "why": "Keeps RimeGame private to the game code."
+  },
+  "games/jetFighter/src/mainModule.cpp": {
+   "does": "The program's main: hands the game to the engine runtime with the title Rime Run.",
+   "why": "The game build requires this file as the entry point."
+  },
+  "games/jetFighter/src/race/ghost.h": {
+   "does": "Declares the ghost recorder and a recorded pose.",
+   "why": "The ghost view and tests use it."
+  },
+  "games/jetFighter/src/race/ghost.cpp": {
+   "does": "Samples the jet's pose during a run, keeps the best run and returns the pose at any time.",
+   "why": "Lets you race against yourself."
+  },
+  "games/jetFighter/src/race/race.h": {
+   "does": "Declares gates and the race: passed count, clock and best time.",
+   "why": "The HUD, markers and game read the race through it."
+  },
+  "games/jetFighter/src/race/race.cpp": {
+   "does": "Places ten gates along the channel and counts one only when flown through forwards and in order.",
+   "why": "These are the race rules."
+  },
+  "games/jetFighter/src/view/chaseCamera.h": {
+   "does": "Declares the chase camera, cockpit toggle and menu fly-over.",
+   "why": "The game and cockpit view use these."
+  },
+  "games/jetFighter/src/view/chaseCamera.cpp": {
+   "does": "Follows the jet from behind or the cockpit, widens the view on boost, stays above ground, and drifts down the valley on the start screen.",
+   "why": "The player needs a viewpoint in every state."
+  },
+  "games/jetFighter/src/view/cockpitModels.h": {
+   "does": "Declares the cockpit and ghost shapes.",
+   "why": "Two views build them."
+  },
+  "games/jetFighter/src/view/cockpitModels.cpp": {
+   "does": "Builds the cockpit frame and instrument panel, and the wireframe ghost jet, from triangles.",
+   "why": "These shapes need no model file."
+  },
+  "games/jetFighter/src/view/cockpitView.h": {
+   "does": "Declares the cockpit view object.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/cockpitView.cpp": {
+   "does": "Shows the cockpit only when the camera sits in the pilot's seat.",
+   "why": "Stops the cockpit floating in outside views."
+  },
+  "games/jetFighter/src/view/combatAudio.h": {
+   "does": "Declares the combat sound player.",
+   "why": "Game audio includes it."
+  },
+  "games/jetFighter/src/view/combatAudio.cpp": {
+   "does": "Plays a sound for each combat cue and loops a warning while a missile is chasing you.",
+   "why": "Turns combat events into sound."
+  },
+  "games/jetFighter/src/view/combatModels.h": {
+   "does": "Declares the shapes used in combat.",
+   "why": "The combat view builds them."
+  },
+  "games/jetFighter/src/view/combatModels.cpp": {
+   "does": "Builds tracers, missiles, flares, blasts, enemy markers and the lock diamond.",
+   "why": "Each thing in a fight needs a shape."
+  },
+  "games/jetFighter/src/view/combatSounds.h": {
+   "does": "Declares the combat sound generators.",
+   "why": "Combat audio loads them."
+  },
+  "games/jetFighter/src/view/combatSounds.cpp": {
+   "does": "Computes the gun, missile, explosion, damage, lock and warning sounds.",
+   "why": "No sound files are needed."
+  },
+  "games/jetFighter/src/view/combatView.h": {
+   "does": "Declares the combat view and the objects it keeps.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/combatView.cpp": {
+   "does": "Creates all enemy, shot and effect objects once, then shows, hides and moves them to match the sortie.",
+   "why": "Nothing is created mid-fight."
+  },
+  "games/jetFighter/src/view/flightHud.h": {
+   "does": "Declares the flight instrument drawing functions.",
+   "why": "The main HUD calls them."
+  },
+  "games/jetFighter/src/view/flightHud.cpp": {
+   "does": "Draws the compass tape, speed and height scales, gun sight and radar.",
+   "why": "The pilot needs speed, height and direction."
+  },
+  "games/jetFighter/src/view/gameAudio.h": {
+   "does": "Declares game audio and the short chime names.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/gameAudio.cpp": {
+   "does": "Loads all sounds and sets engine, wind and music loops for menu or flight.",
+   "why": "One place decides what is heard when."
+  },
+  "games/jetFighter/src/view/gateMarkers.h": {
+   "does": "Declares the gate rings in the world.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/gateMarkers.cpp": {
+   "does": "Creates the ten rings, highlights the next one and hides passed ones.",
+   "why": "The player must see where to fly."
+  },
+  "games/jetFighter/src/view/ghostView.h": {
+   "does": "Declares the ghost's on-screen object.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/ghostView.cpp": {
+   "does": "Records the current run and shows the best run's ghost jet unless it is right on top of you.",
+   "why": "Makes the best time visible."
+  },
+  "games/jetFighter/src/view/hud.h": {
+   "does": "Declares the HUD state and the screen drawing functions.",
+   "why": "The game and the screen files share them."
+  },
+  "games/jetFighter/src/view/hud.cpp": {
+   "does": "Draws the in-flight display: mission, score or time, countdown and notices, and picks the pause or result screen.",
+   "why": "It is the single entry for in-game text."
+  },
+  "games/jetFighter/src/view/instruments.h": {
+   "does": "Declares the instrument calculations.",
+   "why": "HUD code and tests use them."
+  },
+  "games/jetFighter/src/view/instruments.cpp": {
+   "does": "Computes compass marks, radar dots, clock bearing, hull segments and the rank letter.",
+   "why": "Kept free of drawing so the maths can be tested."
+  },
+  "games/jetFighter/src/view/landmarks.h": {
+   "does": "Declares the lighthouse, watchtower and standing stones.",
+   "why": "Scenery must keep clear of them."
+  },
+  "games/jetFighter/src/view/landmarks.cpp": {
+   "does": "Finds a spot for each on the terrain and builds its shape.",
+   "why": "Gives the valley places to recognise."
+  },
+  "games/jetFighter/src/view/models.h": {
+   "does": "Declares the Model type (corners and colours) and the world shape builders.",
+   "why": "All shape code uses it."
+  },
+  "games/jetFighter/src/view/models.cpp": {
+   "does": "Builds the land, water, gate rings and engine flame.",
+   "why": "The world is generated, not loaded from files."
+  },
+  "games/jetFighter/src/view/noise.h": {
+   "does": "A small repeatable random generator and a sine tone function.",
+   "why": "The sound generators share them."
+  },
+  "games/jetFighter/src/view/plants.h": {
+   "does": "Declares plant kinds and the cone-band shape.",
+   "why": "Scenery and landmarks use them."
+  },
+  "games/jetFighter/src/view/plants.cpp": {
+   "does": "Builds spruce, pine, birch, shrubs and rocks from triangles.",
+   "why": "Gives the land detail."
+  },
+  "games/jetFighter/src/view/render.h": {
+   "does": "Turns a formula over time into a block of sound samples.",
+   "why": "Each generated sound reuses this loop."
+  },
+  "games/jetFighter/src/view/resultScreen.cpp": {
+   "does": "Draws the race finish, sortie result with rank, and pause screens.",
+   "why": "End and pause screens share one banner style."
+  },
+  "games/jetFighter/src/view/scenery.h": {
+   "does": "Declares ground colouring and planting functions.",
+   "why": "Models and tests use them."
+  },
+  "games/jetFighter/src/view/scenery.cpp": {
+   "does": "Picks ground colour by height and slope, and decides which plants grow where.",
+   "why": "Makes the land look natural yet the same each run."
+  },
+  "games/jetFighter/src/view/shaders.h": {
+   "does": "Declares the function that gives the game's shaders.",
+   "why": "The game class returns it to the engine."
+  },
+  "games/jetFighter/src/view/shaders.cpp": {
+   "does": "Hands the engine the compiled sky and surface shaders and the dawn sun and haze values.",
+   "why": "This is where the look is tuned."
+  },
+  "games/jetFighter/src/view/shapes.h": {
+   "does": "Declares triangle, hull and spike builders.",
+   "why": "Most model files use them."
+  },
+  "games/jetFighter/src/view/shapes.cpp": {
+   "does": "Implements them, turning faces outwards.",
+   "why": "Avoids writing triangles by hand everywhere."
+  },
+  "games/jetFighter/src/view/show.h": {
+   "does": "Declares screen-effect timers: countdown, flash, pop, score roll, mute.",
+   "why": "The game and HUD share this state."
+  },
+  "games/jetFighter/src/view/show.cpp": {
+   "does": "Advances and resets those timers, keeping mute across resets.",
+   "why": "Animation timing stays out of the rules."
+  },
+  "games/jetFighter/src/view/sortieHud.h": {
+   "does": "Declares the sortie drawing functions.",
+   "why": "The HUD and result screen use them."
+  },
+  "games/jetFighter/src/view/sortieHud.cpp": {
+   "does": "Draws ammunition, hull, lock distance, missile warning and radio messages.",
+   "why": "Only the sortie needs these."
+  },
+  "games/jetFighter/src/view/sounds.h": {
+   "does": "Declares the sample rate and engine and crash sounds.",
+   "why": "Audio code shares it."
+  },
+  "games/jetFighter/src/view/sounds.cpp": {
+   "does": "Computes the engine loop and crash sound.",
+   "why": "Flying needs them without any sound files."
+  },
+  "games/jetFighter/src/view/speaker.h": {
+   "does": "Wraps audio output with the mute setting.",
+   "why": "Every sound respects mute without checking it itself."
+  },
+  "games/jetFighter/src/view/startScreen.cpp": {
+   "does": "Draws the title, menu entries, best time and controls list.",
+   "why": "This is the first screen the player sees."
+  },
+  "games/jetFighter/src/view/style.h": {
+   "does": "Shared HUD colours, text sizes and drawing helpers.",
+   "why": "All screens look consistent."
+  },
+  "games/jetFighter/src/view/uiSounds.h": {
+   "does": "Declares menu, countdown, gate, finish, wind and music generators.",
+   "why": "Game audio loads them."
+  },
+  "games/jetFighter/src/view/uiSounds.cpp": {
+   "does": "Computes those sounds and both music loops.",
+   "why": "No sound files are needed."
+  },
+  "games/jetFighter/src/view/vapourTrail.h": {
+   "does": "Declares the wingtip trail.",
+   "why": "The game owns one."
+  },
+  "games/jetFighter/src/view/vapourTrail.cpp": {
+   "does": "Leaves fading streaks from the wingtips on boost or hard banking.",
+   "why": "Gives a sense of speed."
+  },
+  "games/jetFighter/tests/cockpitGameTest.cpp": {
+   "does": "Plays sessions to check when the cockpit and ghost appear.",
+   "why": "Guards the camera view and ghost in the real game loop."
+  },
+  "games/jetFighter/tests/flightTest.cpp": {
+   "does": "Tests steering, boost, crash, respawn, map edges and terrain.",
+   "why": "Guards the flight feel."
+  },
+  "games/jetFighter/tests/gameTest.cpp": {
+   "does": "Plays free flight to check controls, pause, mouse, camera and sounds.",
+   "why": "Guards basic play."
+  },
+  "games/jetFighter/tests/gateRunTest.cpp": {
+   "does": "Flies the gate race to the finish, restarts and returns to the menu.",
+   "why": "Guards the race mode end to end."
+  },
+  "games/jetFighter/tests/ghostTest.cpp": {
+   "does": "Tests recording and replaying the best run.",
+   "why": "Guards the ghost rules."
+  },
+  "games/jetFighter/tests/instrumentsTest.cpp": {
+   "does": "Tests compass, radar, clock bearing, hull segments and rank.",
+   "why": "Guards HUD maths."
+  },
+  "games/jetFighter/tests/polishTest.cpp": {
+   "does": "Checks countdown, menu sounds, music, mute and gate and finish feedback.",
+   "why": "Guards the presentation."
+  },
+  "games/jetFighter/tests/raceTest.cpp": {
+   "does": "Tests gate counting, order, direction, clock and best time.",
+   "why": "Guards race rules."
+  },
+  "games/jetFighter/tests/sceneryTest.cpp": {
+   "does": "Tests where plants grow, landmarks, mountains and the land's triangle count.",
+   "why": "Guards the world and keeps its size in bounds."
+  },
+  "games/jetFighter/tests/session.h": {
+   "does": "A test harness: runs the whole game with a fake window, audio and recording renderer, and presses keys.",
+   "why": "All full-game tests are built on it."
+  },
+  "games/jetFighter/tests/sortieGameTest.cpp": {
+   "does": "Plays the sortie from the menu to the result screen.",
+   "why": "Guards combat as the player sees it."
+  },
+  "games/jetFighter/tests/sortieTest.cpp": {
+   "does": "Tests waves, gun, lock, missiles, flares, win and loss.",
+   "why": "Guards combat rules."
+  },
+  "games/jetFighter/tests/soundsTest.cpp": {
+   "does": "Checks the engine and crash sounds are in range, loop cleanly and fade.",
+   "why": "Guards against silent or clicking sound."
+  },
+  "games/jetFighter/tests/startScreenTest.cpp": {
+   "does": "Tests the title screen, menu choice, controls page and return from pause.",
+   "why": "Guards menus."
+  },
+  "games/jetFighter/tests/viewTest.cpp": {
+   "does": "Tests key bindings, chase camera, vapour trail, models and more flight rules.",
+   "why": "Guards the pieces between input and picture."
+  },
+  "tests/application/applicationTest.cpp": {
+   "does": "Checks the frame loop: the game starts once, gets elapsed time and input, and shapes and HUD are drawn.",
+   "why": "Every game relies on this loop."
+  },
+  "tests/application/fakeAudio.h": {
+   "does": "A stand-in audio device that records what was played.",
+   "why": "Tests, including the game's, can check sound silently."
+  },
+  "tests/application/fakeRenderer.h": {
+   "does": "A stand-in renderer that counts and records draw calls.",
+   "why": "Drawing can be checked with no graphics card."
+  },
+  "tests/application/fakeWindow.h": {
+   "does": "A stand-in window whose keys, mouse, focus and clock a test sets.",
+   "why": "Makes input and time repeatable."
+  },
+  "tests/application/hudTest.cpp": {
+   "does": "Checks where HUD text and boxes land on screen.",
+   "why": "Guards screen layout."
+  },
+  "tests/application/inputActionsTest.cpp": {
+   "does": "Checks how bound keys become actions.",
+   "why": "Guards controls for every game."
+  },
+  "tests/application/modelLibraryTest.cpp": {
+   "does": "Checks models are uploaded once and bad shapes refused.",
+   "why": "Avoids duplicate or empty uploads."
+  },
+  "tests/assets/assetPackTest.cpp": {
+   "does": "Reads a small pack and checks damaged or cut-short packs give nothing.",
+   "why": "Guards asset loading."
+  },
+  "tests/assets/meshPack.h": {
+   "does": "A tiny ready-made pack holding one triangle mesh.",
+   "why": "Tests share it instead of keeping a binary file."
+  },
+  "tests/base/canaryAssert.cpp": {
+   "does": "A program that fails an assert on purpose; the test passes only if it crashes.",
+   "why": "Proves asserts are switched on in development builds."
+  },
+  "tests/base/canaryBounds.cpp": {
+   "does": "A program that writes past an array on purpose and must crash.",
+   "why": "Proves bounds checking is switched on."
+  },
+  "tests/base/configTest.cpp": {
+   "does": "Tests reading settings files, user overrides, fallbacks and log settings.",
+   "why": "Every program reads its settings this way."
+  },
+  "tests/base/logDefaultTest.cpp": {
+   "does": "Checks the default log level for debug and optimised builds.",
+   "why": "Guards how much is logged by default."
+  },
+  "tests/base/logTest.cpp": {
+   "does": "Tests log levels, files and long messages.",
+   "why": "The log is the main way to see what happened."
+  },
+  "tests/base/typesTest.cpp": {
+   "does": "Checks the fixed-width number types have their sizes.",
+   "why": "Other code assumes these sizes."
+  },
+  "tests/base/versionTest.cpp": {
+   "does": "Checks the version stamp has a version, commit, build kind and platform.",
+   "why": "Builds must be identifiable."
+  },
+  "tests/math/mathTest.cpp": {
+   "does": "Checks type alignment and that a transform scales, rotates, then moves.",
+   "why": "Guards object placement."
+  },
+  "tests/raylib/geometryTest.cpp": {
+   "does": "Tests vertex and normal building and camera axes in odd cases.",
+   "why": "Guards what is sent to the graphics library."
+  },
+  "tests/raylib/raylibLogTest.cpp": {
+   "does": "Checks raylib warnings reach the engine log and chatter does not.",
+   "why": "One log for the whole program."
+  },
+  "tests/raylib/windowTest.cpp": {
+   "does": "Checks the window resize and high-resolution flags per platform.",
+   "why": "Web and desktop size windows differently."
+  },
+  "tests/runtime/runTest.cpp": {
+   "does": "Tests window settings, their limits and the app bundle's resource folder.",
+   "why": "Guards how a game starts."
+  },
+  "tests/runtime/splashTest.cpp": {
+   "does": "Tests the splash screen: release builds only, fade, timing, shape and handover to the game.",
+   "why": "Guards what every released game shows first."
+  },
+  "tests/tooling/assets/cookerTest.cpp": {
+   "does": "Tests packing source assets, including refusing broken ones and packing the real jet.",
+   "why": "Bad assets fail at build time."
+  },
+  "tests/tooling/package/checkTest.cpp": {
+   "does": "Tests the check on a finished app: no private files or links, licences, version stamp and splash present.",
+   "why": "Guards what gets shipped."
+  },
+  "tests/tooling/package/commandTest.cpp": {
+   "does": "Tests how bfrostTool reads its test and package commands.",
+   "why": "Wrong input is refused, not guessed."
+  },
+  "tests/tooling/package/settingsTest.cpp": {
+   "does": "Tests merging a game's settings over the engine's.",
+   "why": "A game overrides only what it sets."
+  },
+  "tests/tooling/test_architecture.py": {
+   "does": "Tests the generator of architecture diagrams and its stale-page check.",
+   "why": "Keeps generated docs true to the code."
+  },
+  "tests/tooling/test_assets.py": {
+   "does": "Checks the jet model is closed, symmetrical, the right size and within a face budget.",
+   "why": "A bad model edit is caught without looking at it."
+  },
+  "tests/tooling/test_bfrost.py": {
+   "does": "Tests the bfrost command: parsing, setup, build, check, run, clean, Makefile and pinned versions.",
+   "why": "It is the front door for all development work."
+  },
+  "tests/tooling/test_dist_symbols.py": {
+   "does": "Builds a small release program and checks function names are not left in it.",
+   "why": "Release builds stay stripped."
+  },
+  "tests/tooling/test_engine_ini.py": {
+   "does": "Checks every setting in engine.ini documents its default.",
+   "why": "Settings stay described."
+  },
+  "tests/tooling/test_rules.py": {
+   "does": "Tests several repository rule checks, such as who may include raylib and pinned build inputs.",
+   "why": "A rule that silently stops working would let violations in."
+  },
+  "tests/tooling/test_staged.py": {
+   "does": "Tests the copy of staged changes that the commit check runs on.",
+   "why": "The check sees what will be committed and leaves your work alone."
+  },
+  "tests/world/canaryDestroyInLoop.cpp": {
+   "does": "Destroys an object while looping over the world and must crash.",
+   "why": "Proves that misuse is caught."
+  },
+  "tests/world/canaryRemoveInLoop.cpp": {
+   "does": "Removes data while looping over the world and must crash.",
+   "why": "Proves that misuse is caught."
+  },
+  "tests/world/canaryStaleAdd.cpp": {
+   "does": "Adds data using the id of a destroyed object and must crash.",
+   "why": "Proves stale ids are caught."
+  },
+  "tests/world/worldTest.cpp": {
+   "does": "Tests creating, finding, looping over and destroying game objects.",
+   "why": "The world holds every object a game draws."
+  }
+ }
+}
