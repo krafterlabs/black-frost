@@ -3,18 +3,10 @@ import shutil
 import subprocess
 import sys
 
+import architecture
 import builder
 import machine
 import project
-
-
-def require_staged_diagrams():
-    status = project.run(
-        "git", "status", "--porcelain", "--untracked-files=all", "--", "docs/diagrams", capture_output=True, text=True
-    ).stdout
-    changed = [line[3:] for line in status.splitlines() if line[1] != " "]
-    if changed:
-        project.fail(f"the diagrams changed, run ./bfrost check --quick, stage them and try again: {' '.join(changed)}")
 
 
 def format_code():
@@ -52,8 +44,22 @@ def staged_copy():
     return copy, clean
 
 
+def require_current_architecture(copy):
+    changed = architecture.write(copy)
+    for name in changed:
+        source, target = copy / name, project.ROOT / name
+        if source.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        else:
+            target.unlink(missing_ok=True)
+    if changed:
+        project.fail(f"the architecture pages were redrawn, stage them and commit again: {' '.join(changed)}")
+
+
 def check_staged():
     copy, clean = staged_copy()
+    require_current_architecture(copy)
     project.run(sys.executable, copy / "bfrost", "check", "--quick", cwd=copy, env=clean)
 
 
@@ -80,9 +86,6 @@ def check(quick):
     scripts = project.ROOT / "tools"
     project.run(sys.executable, scripts / "rules.py")
     test()
-    project.run(sys.executable, scripts / "diagrams.py")
-    if quick and not os.environ.get("CI"):
-        require_staged_diagrams()
 
     project.run(scripts / "lint.sh")
     if quick:
