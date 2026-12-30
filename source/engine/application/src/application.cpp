@@ -15,6 +15,11 @@ namespace bfrost::application
           MaxFrameSeconds(maxFrameSeconds)
     {
         Renderer->SetShaders(Game->Shaders());
+        if (const std::string_view font = Game->Font(); !font.empty())
+        {
+            Renderer->SetFont(Assets.Find(font));
+        }
+
         Game->OnStart(Context);
         LastMicroseconds = Window->Microseconds();
     }

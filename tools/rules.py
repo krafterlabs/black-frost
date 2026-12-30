@@ -5,6 +5,8 @@ import subprocess
 import sys
 import urllib.parse
 
+import architecture
+
 SECRETS = (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36}|\bgithub_pat_\w{60}"
     r"|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32}",
@@ -415,6 +417,7 @@ def main():
     errors += third_party()
     errors += broken_rules()
     errors += code_rules(paths)
+    errors += architecture.stale(pathlib.Path.cwd())
     print("\n".join(errors) or f"{len(paths)} files, all checks passed")
     return 1 if errors else 0
 

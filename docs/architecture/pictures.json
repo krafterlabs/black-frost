@@ -1,0 +1,626 @@
+{
+ "system": {
+  "title": "System map: who calls whom",
+  "boxes": [
+   {
+    "at": [
+     60,
+     60,
+     440,
+     80
+    ],
+    "kind": "game",
+    "lines": [
+     "Game: games/jetFighter",
+     "rules, view, sound and keys",
+     "one class derives from Game: RimeGame"
+    ]
+   },
+   {
+    "at": [
+     60,
+     230,
+     440,
+     80
+    ],
+    "kind": "runtime",
+    "lines": [
+     "Runtime: source/runtime",
+     "reads settings, makes window, renderer, audio",
+     "adds the splash, starts Application"
+    ]
+   },
+   {
+    "at": [
+     60,
+     400,
+     440,
+     80
+    ],
+    "kind": "application",
+    "lines": [
+     "Engine, application layer",
+     "Application (the loop), GameContext, Game,",
+     "InputActions, Hud, ModelLibrary"
+    ]
+   },
+   {
+    "at": [
+     60,
+     570,
+     440,
+     80
+    ],
+    "kind": "systems",
+    "lines": [
+     "Engine, systems layer",
+     "Renderer, Audio, World, AssetPack"
+    ]
+   },
+   {
+    "at": [
+     60,
+     740,
+     440,
+     80
+    ],
+    "kind": "core",
+    "lines": [
+     "Engine, core layer",
+     "Window, main loop, math, log, settings"
+    ]
+   },
+   {
+    "at": [
+     760,
+     570,
+     300,
+     80
+    ],
+    "kind": "adapter",
+    "lines": [
+     "Adapter: source/adapters/raylib",
+     "RaylibRenderer, RaylibAudio,",
+     "RaylibWindow"
+    ]
+   },
+   {
+    "at": [
+     760,
+     740,
+     300,
+     80
+    ],
+    "kind": "plain",
+    "lines": [
+     "raylib",
+     "library in vendor/"
+    ]
+   },
+   {
+    "at": [
+     760,
+     60,
+     300,
+     80
+    ],
+    "kind": "tooling",
+    "lines": [
+     "Tooling: bfrostTool",
+     "a separate program on the",
+     "developer's Mac"
+    ]
+   },
+   {
+    "at": [
+     760,
+     230,
+     300,
+     80
+    ],
+    "kind": "ghost",
+    "lines": [
+     "Editor: NOT BUILT",
+     "designed; there is no source/editor/"
+    ]
+   }
+  ],
+  "arrows": [
+   {
+    "points": [
+     [
+      280,
+      140
+     ],
+     [
+      280,
+      230
+     ]
+    ],
+    "labelAt": [
+     290,
+     180
+    ],
+    "label": [
+     "1. main() calls runtime::Run(title, game)"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      280,
+      310
+     ],
+     [
+      280,
+      400
+     ]
+    ],
+    "labelAt": [
+     290,
+     350
+    ],
+    "label": [
+     "2. makes Application with Services, calls Run()"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      60,
+      440
+     ],
+     [
+      30,
+      440
+     ],
+     [
+      30,
+      100
+     ],
+     [
+      60,
+      100
+     ]
+    ],
+    "labelAt": [
+     40,
+     170
+    ],
+    "label": [
+     "3. calls OnStart,",
+     "OnUpdate, OnDrawHud",
+     "each frame"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      500,
+      100
+     ],
+     [
+      560,
+      100
+     ],
+     [
+      560,
+      440
+     ],
+     [
+      500,
+      440
+     ]
+    ],
+    "labelAt": [
+     568,
+     190
+    ],
+    "label": [
+     "4. the game uses GameContext:",
+     "World, Input, Renderer,",
+     "Audio, Assets, Models"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      280,
+      480
+     ],
+     [
+      280,
+      570
+     ]
+    ],
+    "labelAt": [
+     290,
+     530
+    ],
+    "label": [
+     "calls the interfaces"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      280,
+      650
+     ],
+     [
+      280,
+      740
+     ]
+    ],
+    "labelAt": [
+     290,
+     700
+    ],
+    "label": [
+     "uses"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      760,
+      610
+     ],
+     [
+      500,
+      610
+     ]
+    ],
+    "labelAt": [
+     515,
+     602
+    ],
+    "label": [
+     "implements the interfaces"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      760,
+      630
+     ],
+     [
+      640,
+      630
+     ],
+     [
+      640,
+      780
+     ],
+     [
+      500,
+      780
+     ]
+    ],
+    "labelAt": [
+     515,
+     772
+    ],
+    "label": [
+     "implements Window"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      910,
+      650
+     ],
+     [
+      910,
+      740
+     ]
+    ],
+    "labelAt": [
+     920,
+     700
+    ],
+    "label": [
+     "calls"
+    ],
+    "dashed": false
+   },
+   {
+    "points": [
+     [
+      760,
+      100
+     ],
+     [
+      500,
+      100
+     ]
+    ],
+    "labelAt": [
+     600,
+     92
+    ],
+    "label": [
+     "builds and packages"
+    ],
+    "dashed": false
+   }
+  ]
+ },
+ "sequences": [
+  {
+   "file": "flow-startup",
+   "title": "Start-up, from main() to the first frame",
+   "space": 215,
+   "actors": [
+    "main",
+    "Runtime",
+    "Back ends",
+    "Application",
+    "Game"
+   ],
+   "kinds": {
+    "main": "game",
+    "Runtime": "runtime",
+    "Back ends": "adapter",
+    "Application": "application",
+    "Game": "game"
+   },
+   "steps": [
+    [
+     "main",
+     "Game",
+     "CreateJetFighter()",
+     "games/jetFighter/src/mainModule.cpp",
+     "CreateJetFighter"
+    ],
+    [
+     "main",
+     "Runtime",
+     "Run(title, game)",
+     "games/jetFighter/src/mainModule.cpp",
+     "Run"
+    ],
+    [
+     "Runtime",
+     "Runtime",
+     "enter Resources folder (.app only)",
+     "source/runtime/src/run.cpp",
+     "EnterResourceFolder"
+    ],
+    [
+     "Runtime",
+     "Runtime",
+     "LoadEngineSettings",
+     "source/runtime/src/run.cpp",
+     "LoadEngineSettings"
+    ],
+    [
+     "Runtime",
+     "Back ends",
+     "Window::Create",
+     "source/runtime/src/run.cpp",
+     "Create"
+    ],
+    [
+     "Back ends",
+     "Runtime",
+     "returns nothing: log, exit 1",
+     "source/runtime/src/run.cpp",
+     "window"
+    ],
+    [
+     "Runtime",
+     "Back ends",
+     "Renderer::Create, Audio::Create",
+     "source/runtime/src/run.cpp",
+     "Audio"
+    ],
+    [
+     "Runtime",
+     "Back ends",
+     "AssetPack::LoadFromFile",
+     "source/runtime/src/run.cpp",
+     "LoadFromFile"
+    ],
+    [
+     "Runtime",
+     "Runtime",
+     "AddSplash(game)",
+     "source/runtime/src/run.cpp",
+     "AddSplash"
+    ],
+    [
+     "Runtime",
+     "Application",
+     "Application(services, game)",
+     "source/runtime/src/run.cpp",
+     "make_unique"
+    ],
+    [
+     "Application",
+     "Game",
+     "Shaders()",
+     "source/engine/application/src/application.cpp",
+     "Shaders"
+    ],
+    [
+     "Application",
+     "Back ends",
+     "SetShaders",
+     "source/engine/application/src/application.cpp",
+     "SetShaders"
+    ],
+    [
+     "Application",
+     "Game",
+     "OnStart(context)",
+     "source/engine/application/src/application.cpp",
+     "OnStart"
+    ],
+    [
+     "Runtime",
+     "Application",
+     "Run()",
+     "source/runtime/src/run.cpp",
+     "Run"
+    ],
+    [
+     "Application",
+     "Back ends",
+     "RunMainLoop(Step)",
+     "source/engine/application/src/application.cpp",
+     "RunMainLoop"
+    ]
+   ],
+   "notes": [
+    "Back ends: the window, renderer, audio and asset pack. Debug builds skip the splash."
+   ]
+  },
+  {
+   "file": "flow-frame",
+   "title": "One frame: Application::Frame",
+   "space": 210,
+   "actors": [
+    "Application",
+    "Window",
+    "Game",
+    "World",
+    "Renderer"
+   ],
+   "kinds": {
+    "Application": "application",
+    "Window": "adapter",
+    "Game": "game",
+    "World": "systems",
+    "Renderer": "adapter"
+   },
+   "steps": [
+    [
+     "Application",
+     "Window",
+     "PumpEvents()",
+     "source/engine/application/src/application.cpp",
+     "PumpEvents"
+    ],
+    [
+     "Window",
+     "Application",
+     "returns false: the loop ends",
+     "source/engine/application/src/application.cpp",
+     "false"
+    ],
+    [
+     "Application",
+     "Window",
+     "Microseconds()",
+     "source/engine/application/src/application.cpp",
+     "Microseconds"
+    ],
+    [
+     "Application",
+     "Window",
+     "Input.Read(window): keys into actions",
+     "source/engine/application/src/application.cpp",
+     "Read"
+    ],
+    [
+     "Application",
+     "Game",
+     "OnUpdate(context, seconds)",
+     "source/engine/application/src/application.cpp",
+     "OnUpdate"
+    ],
+    [
+     "Game",
+     "World",
+     "create, move, hide entities",
+     "games/jetFighter/src/game/rimeGame.cpp",
+     "World"
+    ],
+    [
+     "Application",
+     "World",
+     "ApplyDeferred(): destroy queued",
+     "source/engine/application/src/application.cpp",
+     "ApplyDeferred"
+    ],
+    [
+     "Application",
+     "Application",
+     "Audio->Update()",
+     "source/engine/application/src/application.cpp",
+     "Update"
+    ],
+    [
+     "Application",
+     "Renderer",
+     "BeginFrame(camera)",
+     "source/engine/application/src/application.cpp",
+     "BeginFrame"
+    ],
+    [
+     "Application",
+     "World",
+     "Each<Transform, Shape>",
+     "source/engine/application/src/application.cpp",
+     "Each"
+    ],
+    [
+     "Application",
+     "Renderer",
+     "DrawBox or DrawMesh",
+     "source/engine/application/src/application.cpp",
+     "DrawMesh"
+    ],
+    [
+     "Application",
+     "Renderer",
+     "EndWorld()",
+     "source/engine/application/src/application.cpp",
+     "EndWorld"
+    ],
+    [
+     "Application",
+     "Game",
+     "OnDrawOverlay(context)",
+     "source/engine/application/src/application.cpp",
+     "OnDrawOverlay"
+    ],
+    [
+     "Application",
+     "Game",
+     "OnDrawHud(hud)",
+     "source/engine/application/src/application.cpp",
+     "OnDrawHud"
+    ],
+    [
+     "Game",
+     "Renderer",
+     "Hud text and rectangles",
+     "source/engine/application/src/hud.cpp",
+     "DrawText"
+    ],
+    [
+     "Application",
+     "Renderer",
+     "EndFrame()",
+     "source/engine/application/src/application.cpp",
+     "EndFrame"
+    ]
+   ],
+   "notes": [
+    "The frame time passed to the game is capped by the max frame setting."
+   ]
+  }
+ ]
+}

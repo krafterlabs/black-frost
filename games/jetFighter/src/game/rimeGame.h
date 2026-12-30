@@ -35,6 +35,7 @@ namespace rimerun
     {
     public:
         bfrost::renderer::GameShaders Shaders() const override;
+        std::string_view Font() const override;
         void OnStart(bfrost::application::GameContext& context) override;
         void OnUpdate(bfrost::application::GameContext& context, bfrost::f32 seconds) override;
         void OnDrawHud(bfrost::application::Hud& hud) override;

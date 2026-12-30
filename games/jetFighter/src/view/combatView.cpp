@@ -25,7 +25,7 @@ namespace rimerun
 
         ModelId AddMesh(bfrost::application::GameContext& context, const Model& model)
         {
-            return {context.Renderer.AddMesh(model.Corners, model.Tints)};
+            return context.Models.Add(model.Corners, model.Tints);
         }
 
         EntityId Add(World& world, ModelId model)

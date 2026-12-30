@@ -10,7 +10,7 @@ ARG BLACK_VERSION=24.10.0
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         ccache clang-${LLVM} clang-format-${LLVM} clang-tidy-${LLVM} clangd-${LLVM} llvm-${LLVM} cmake ninja-build \
-        glslang-tools spirv-cross graphviz trash-cli pipx xz-utils \
+        glslang-tools spirv-cross trash-cli pipx xz-utils \
         libgl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev \
     && rm -rf /var/lib/apt/lists/*
 

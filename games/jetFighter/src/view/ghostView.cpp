@@ -17,7 +17,7 @@ namespace rimerun
         Phantom = context.World.Create();
         context.World.Add<Transform>(Phantom, {});
         context.World.Add<bfrost::world::Shape>(
-            Phantom, {.Tint = {}, .Model = {context.Renderer.AddMesh(model.Corners, model.Tints)}, .IsHidden = true});
+            Phantom, {.Tint = {}, .Model = context.Models.Add(model.Corners, model.Tints), .IsHidden = true});
     }
 
     void GhostView::Show(bfrost::world::World& world, const Flight& jet, const Race* run)
