@@ -90,17 +90,27 @@ namespace bfrost::raylib
 
             u32 Add(std::span<const f32> samples, u32 rate) override
             {
-                if (!IsAudioDeviceReady() || samples.empty() || rate == 0)
+                if (samples.empty() || rate == 0)
                 {
                     return 0;
                 }
 
-                Sound loaded{.Bytes = Wave(samples, rate)};
+                return AddWave(Wave(samples, rate));
+            }
+
+            u32 AddWave(std::span<const unsigned char> wave) override
+            {
+                if (!IsAudioDeviceReady() || wave.empty())
+                {
+                    return 0;
+                }
+
+                Sound loaded{.Bytes{wave.begin(), wave.end()}};
                 loaded.Stream =
                     LoadMusicStreamFromMemory(".wav", loaded.Bytes.data(), static_cast<int>(loaded.Bytes.size()));
                 if (!IsMusicValid(loaded.Stream))
                 {
-                    BFROST_LOG_ERROR(Engine, "sound not loaded samples={}", samples.size());
+                    BFROST_LOG_ERROR(Engine, "sound not loaded bytes={}", wave.size());
                     return 0;
                 }
 

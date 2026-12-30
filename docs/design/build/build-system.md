@@ -39,7 +39,7 @@ The tests are in `bin/<Config>-<system>-<arch>/`; CMake's own files are in `bin-
 | `cmake/tests.cmake` | every test, canary and layer check |
 | `cmake/install.cmake` | the engine's package: libraries, headers, shaders, licences, CMake config |
 | `cmake/game/` | the game build and the tool's build, apart from the engine's ([decision 129](../modules/game-tooling.md#decision-the-game-build-has-its-own-cmake-apart-from-the-engines)) |
-| `cmake/scripts/embedShader.cmake`, `embedImages.cmake` | write the shader and splash art headers |
+| `cmake/scripts/embedShader.cmake`, `embedImages.cmake` | write the shader headers and the splash files |
 | `cmake/scripts/version.cmake` | the version stamp, run on every build |
 | `cmake/scripts/expectCrash.cmake` | run by tests that must crash |
 

@@ -3,7 +3,7 @@
 #include <application/game.h>
 
 #include <memory>
-#include <vector>
+#include <span>
 
 namespace bfrost::runtime
 {
@@ -11,7 +11,8 @@ namespace bfrost::runtime
     class Splash final : public application::Game
     {
     public:
-        explicit Splash(std::unique_ptr<application::Game> game);
+        Splash(std::unique_ptr<application::Game> game, std::span<const std::span<const unsigned char>> frames,
+               std::span<const unsigned char> wave);
 
         renderer::GameShaders Shaders() const override;
         void OnStart(application::GameContext& context) override;
@@ -20,11 +21,17 @@ namespace bfrost::runtime
         void OnDrawHud(application::Hud& hud) override;
 
     private:
+        usize Frame() const;
+
+    private:
         std::unique_ptr<application::Game> Game;
-        std::vector<u32> Images;
+        std::span<const std::span<const unsigned char>> Frames;
+        std::span<const unsigned char> Wave;
+        u32 Image = 0;
         u32 Sound = 0;
-        bool HasSounded = false;
+        usize Shown = 0;
         u64 Microseconds = 0;
+        bool HasSounded = false;
         bool IsShowing = true;
     };
 

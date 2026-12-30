@@ -49,6 +49,7 @@ add_subdirectory(
     ${PROJECT_BINARY_DIR}/vendor/raylib
     SYSTEM
     EXCLUDE_FROM_ALL)
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 foreach(BFROST_LIBRARY spdlog raylib glfw bfrost_inih)
     if(TARGET ${BFROST_LIBRARY})

@@ -44,12 +44,11 @@ include(cmake/shaders.cmake)
 bfrost_add_shader(bfrost_raylib mesh_vertex mesh.hlsl vert VertexMain)
 bfrost_add_shader(bfrost_raylib mesh_pixel mesh.hlsl frag PixelMain)
 
-file(GLOB BFROST_SPLASH_ART CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/docs/design/assets/splash/*.png)
+file(GLOB BFROST_SPLASH_ART CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/docs/design/assets/splash/*)
 add_library(bfrost_runtime STATIC
     ${PROJECT_SOURCE_DIR}/source/runtime/src/run.cpp
     ${PROJECT_SOURCE_DIR}/source/runtime/src/runSettings.cpp
-    ${PROJECT_SOURCE_DIR}/source/runtime/src/splash.cpp
-    ${PROJECT_SOURCE_DIR}/source/runtime/src/splashSound.cpp)
+    ${PROJECT_SOURCE_DIR}/source/runtime/src/splash.cpp)
 add_library(bfrost::runtime ALIAS bfrost_runtime)
 target_sources(bfrost_runtime PUBLIC
     FILE_SET HEADERS
@@ -61,12 +60,14 @@ bfrost_warnings(bfrost_runtime)
 target_link_libraries(bfrost_runtime
     PUBLIC bfrost::application bfrost::base
     PRIVATE bfrost::raylib)
-add_custom_command(OUTPUT ${BFROST_GENERATED}/splash/splashArt.h
+add_custom_command(OUTPUT ${BFROST_GENERATED}/splash/splashArt.h ${BFROST_GENERATED}/splash/splashArt.cpp
     COMMAND ${CMAKE_COMMAND}
         -DBFROST_ART=${PROJECT_SOURCE_DIR}/docs/design/assets/splash
-        -DBFROST_HEADER=${BFROST_GENERATED}/splash/splashArt.h
+        -DBFROST_MADE=${BFROST_GENERATED}/splash
         -P ${PROJECT_SOURCE_DIR}/cmake/scripts/embedImages.cmake
     DEPENDS ${PROJECT_SOURCE_DIR}/cmake/scripts/embedImages.cmake ${BFROST_SPLASH_ART}
     VERBATIM)
-target_sources(bfrost_runtime PRIVATE ${BFROST_GENERATED}/splash/splashArt.h)
+target_sources(bfrost_runtime PRIVATE
+    ${BFROST_GENERATED}/splash/splashArt.h
+    ${BFROST_GENERATED}/splash/splashArt.cpp)
 target_include_directories(bfrost_runtime PRIVATE ${BFROST_GENERATED})

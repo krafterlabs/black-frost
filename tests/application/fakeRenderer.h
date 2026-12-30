@@ -41,6 +41,8 @@ public:
         return 1;
     }
 
+    void ReplaceImage(bfrost::u32, std::span<const unsigned char>) override {}
+
     void SetShaders(const bfrost::renderer::GameShaders& shaders) override
     {
         Seen.HasShaders = shaders.SurfaceCode != nullptr;
@@ -80,7 +82,7 @@ public:
         Seen.Rects.push_back({at, size});
     }
 
-    void DrawImage(bfrost::u32, const bfrost::renderer::ImagePlacement&) override {}
+    void DrawImage(bfrost::u32, bfrost::Vec2, bfrost::Vec2) override {}
 
     void EndFrame() override {}
 
