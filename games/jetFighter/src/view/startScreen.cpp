@@ -77,8 +77,9 @@ namespace rimerun
             Print(hud, Anchor::TopRight, Px(-432.0F, 540.0F), SMALL, ICE, "{}", ENTRIES[choice].About);
             if (choice == 0 && best.has_value())
             {
-                Print(hud, Anchor::TopRight, Px(-432.0F, 572.0F), MID, AMBER, "BEST  {:02}:{:05.2f}",
-                      static_cast<u32>(*best) / 60U, std::fmod(*best, 60.0F));
+                const ClockTime time = SplitTime(*best);
+                Print(hud, Anchor::TopRight, Px(-432.0F, 572.0F), MID, AMBER, "BEST  {:02}:{:05.2f}", time.Minutes,
+                      time.Seconds);
             }
         }
 

@@ -10,8 +10,8 @@ namespace rimerun
     {
         const Model next = NextGateModel();
         const Model other = OtherGateModel();
-        Next = {context.Renderer.AddMesh(next.Corners, next.Tints)};
-        Other = {context.Renderer.AddMesh(other.Corners, other.Tints)};
+        Next = context.Models.Add(next.Corners, next.Tints);
+        Other = context.Models.Add(other.Corners, other.Tints);
         for (usize gate = 0; gate < GATE_COUNT; ++gate)
         {
             const Gate& at = race.Gates()[gate];
@@ -26,14 +26,6 @@ namespace rimerun
         for (usize gate = 0; gate < GATE_COUNT; ++gate)
         {
             Set(world, gate, gate == passed ? Next : Other, gate < passed);
-        }
-    }
-
-    void GateMarkers::ShowAll(bfrost::world::World& world)
-    {
-        for (usize gate = 0; gate < GATE_COUNT; ++gate)
-        {
-            Set(world, gate, Other, false);
         }
     }
 

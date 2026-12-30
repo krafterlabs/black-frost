@@ -289,6 +289,54 @@ class Commands(unittest.TestCase):
         self.assertEqual(error.exception.code, 3)
 
 
+class RunGame(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.game = self.root / "games" / "jetFighter"
+        self.game.mkdir(parents=True)
+        (self.game / "game.json").write_text('{"name": "RimeRun"}')
+        self.run_command = self.patch(project, "run")
+        self.install = self.patch(builder, "install")
+        self.patch(project, "ROOT", self.root)
+        self.patch(sys, "platform", "darwin")
+
+    def patch(self, target, name, *value):
+        patcher = mock.patch.object(target, name, *value)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def test_run_installs_packages_and_opens_a_new_copy_of_the_game(self):
+        bfrost.main(["run", "jetFighter"])
+
+        tool = self.root / "build" / "sdk" / "bin" / "bfrostTool"
+        app = self.game / "dist" / "RimeRun.app"
+        self.install.assert_called_once_with()
+        self.assertEqual(
+            self.run_command.call_args_list,
+            [mock.call(tool, "package", self.game), mock.call("open", "-n", app)],
+        )
+
+    def test_run_refuses_a_name_that_is_not_a_game_folder(self):
+        for name in ("missing", "..", "../games/jetFighter", ""):
+            with self.subTest(name=name):
+                with self.assertRaises(SystemExit) as error:
+                    bfrost.main(["run", name])
+
+                self.assertIn("jetFighter", str(error.exception))
+                self.install.assert_not_called()
+
+    def test_run_off_a_mac_stops_before_building(self):
+        self.patch(sys, "platform", "linux")
+
+        with self.assertRaises(SystemExit) as error:
+            bfrost.main(["run", "jetFighter"])
+
+        self.assertIn("Mac", str(error.exception))
+        self.install.assert_not_called()
+
+
 class MakefileFrontDoor(unittest.TestCase):
     def recipe(self, *words):
         outer = ("MAKEFLAGS", "MAKEOVERRIDES", "CONFIG", "PLATFORM", "GAME", "PORT", "FOR")
@@ -300,6 +348,9 @@ class MakefileFrontDoor(unittest.TestCase):
         self.assertIn("--platform web", self.recipe("build", "PLATFORM=web"))
         self.assertIn("--config release", self.recipe("build", "CONFIG=release"))
         self.assertIn("--for web check", self.recipe("setup", "FOR=web check"))
+
+    def test_run_passes_the_game_to_the_tool(self):
+        self.assertIn("./bfrost run jetFighter", self.recipe("run", "GAME=jetFighter"))
 
     def test_all_calls_the_tool(self):
         self.assertIn("./bfrost all", self.recipe("all"))

@@ -35,8 +35,8 @@ Edit: [`system-map.drawio`](../diagrams/system-map.drawio) (generated; change `p
 | Life cycle | `Game` with five calls | `application/game.h` |
 | World | create and destroy entities, add components, loop over them | `context.World` |
 | Drawing 3D | upload a mesh once, then place it with `Transform` and `Shape`; set the camera | `context.Renderer`, `context.Camera` |
-| Models by name | load a mesh from the pack, uploaded once | `context.Models` |
-| Look | its own surface and sky shaders, its own font | `Game::Shaders`, `Renderer::SetFont` |
+| Models by name | a mesh from the pack, or one the game builds, uploaded once | `context.Models` |
+| Look | its own surface and sky shaders, its own font | `Game::Shaders`, `Game::Font` |
 | 2D overlay | text, bars and rectangles that follow the window size | `Hud` |
 | Input | named actions, mouse movement, cursor capture | `context.Input` |
 | Sound | add samples or a WAV, play, loop | `context.Audio` |
@@ -44,8 +44,6 @@ Edit: [`system-map.drawio`](../diagrams/system-map.drawio) (generated; change `p
 | Support | log, asserts, ini reader, number and vector types | `engine.h` |
 
 The engine does not give: physics, collision, animation, scene files, saves, networking, a UI toolkit, jobs or threads. A game writes what it needs itself. The jet game writes its own flight, combat, race, models and sounds.
-
-Pending, not on `master` yet: `Game::Font()` (a game names its font) and `ModelLibrary::Add(corners, tints)` (a mesh made in code goes through the library).
 
 ## What the runtime gives
 

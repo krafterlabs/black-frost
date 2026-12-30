@@ -522,6 +522,10 @@
     "The camera follows the jet",
     "Moves the camera behind the jet or into the cockpit"
    ],
+   "ClockTime": [
+    "Three screens show a time the same way",
+    "Holds minutes and seconds split from a number of seconds"
+   ],
    "CockpitView": [
     "The cockpit is seen only from inside",
     "Shows the cockpit model in front of the camera"
@@ -655,7 +659,6 @@
   "games/jetFighter/src/combat/sortie.h": "Start and step a sortie and ask it questions",
   "games/jetFighter/src/flight/flight.h": "Time in whole nanoseconds, and the direction a jet points",
   "games/jetFighter/src/jetFighter.h": "Make the game; mainModule.cpp passes it to the runtime",
-  "games/jetFighter/src/view/bearing.h": "Which way to a point, in words",
   "games/jetFighter/src/view/chaseCamera.h": "The start screen drift and the cockpit eye point",
   "games/jetFighter/src/view/cockpitModels.h": "Cockpit and ghost meshes",
   "games/jetFighter/src/view/combatModels.h": "Projectile, blast and marker meshes",

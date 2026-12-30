@@ -236,14 +236,15 @@
 <rect x="20" y="3167" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="64.4" y="3186" text-anchor="middle" font-weight="bold">game play</text>
 <text x="64.4" y="3202" text-anchor="middle">module</text>
-<rect x="243.2" y="3127" width="261.6" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="374" y="3146" text-anchor="middle" font-weight="bold">RimeGame</text>
-<text x="374" y="3162" text-anchor="middle">This is the game the engine calls</text>
-<text x="374" y="3178" text-anchor="middle">——————————</text>
-<text x="374" y="3194" text-anchor="middle">Shaders()</text>
-<text x="374" y="3210" text-anchor="middle">OnStart()</text>
-<text x="374" y="3226" text-anchor="middle">OnUpdate()</text>
-<text x="374" y="3242" text-anchor="middle">OnDrawHud()</text>
+<rect x="243.2" y="3119" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="374" y="3138" text-anchor="middle" font-weight="bold">RimeGame</text>
+<text x="374" y="3154" text-anchor="middle">This is the game the engine calls</text>
+<text x="374" y="3170" text-anchor="middle">——————————</text>
+<text x="374" y="3186" text-anchor="middle">Shaders()</text>
+<text x="374" y="3202" text-anchor="middle">Font()</text>
+<text x="374" y="3218" text-anchor="middle">OnStart()</text>
+<text x="374" y="3234" text-anchor="middle">OnUpdate()</text>
+<text x="374" y="3250" text-anchor="middle">OnDrawHud()</text>
 <rect x="632" y="2727" width="81.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="672.8" y="2746" text-anchor="middle" font-weight="bold">EntityId</text>
 <text x="672.8" y="2762" text-anchor="middle">(world)</text>

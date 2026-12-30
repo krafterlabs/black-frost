@@ -33,7 +33,7 @@ namespace rimerun
                 place.z = std::clamp(place.z, -SPAWN_EDGE, SPAWN_EDGE);
                 const bool isAce = sortie.Wave == WAVE_COUNT && at == 0;
                 sortie.Enemies[at] = {.Position = place,
-                                      .Heading = std::atan2(player.Position.x - place.x, place.z - player.Position.z),
+                                      .Heading = HeadingTo(player.Position - place),
                                       .Health = isAce ? ACE_HEALTH : ENEMY_HEALTH,
                                       .GunWait = 2.0F + static_cast<f32>(at),
                                       .MissileWait = 8.0F + static_cast<f32>(at) * 4.0F,

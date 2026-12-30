@@ -10,7 +10,7 @@ updatedAt: 2026-12-30
 
 ## The short answer
 
-`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Tried on macOS only, for macOS and web builds. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `run` or `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md).
+`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Tried on macOS only, for macOS and web builds. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md). `make run GAME=jetFighter` does the steps to play a game on a Mac: `install`, `bfrostTool package`, then open a new copy of the app.
 
 ## What is built
 

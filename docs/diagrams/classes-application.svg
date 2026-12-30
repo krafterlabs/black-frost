@@ -105,11 +105,12 @@
 <rect x="2100.8" y="415" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="2148.8" y="434" text-anchor="middle" font-weight="bold">Button</text>
 <text x="2148.8" y="450" text-anchor="middle">(platform)</text>
-<rect x="1013.6" y="555" width="247.2" height="78" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="1137.2" y="574" text-anchor="middle" font-weight="bold">ModelLibrary</text>
-<text x="1137.2" y="590" text-anchor="middle">The same model must upload once</text>
-<text x="1137.2" y="606" text-anchor="middle">——————————</text>
-<text x="1137.2" y="622" text-anchor="middle">Find()</text>
+<rect x="1013.6" y="547" width="247.2" height="94" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="1137.2" y="566" text-anchor="middle" font-weight="bold">ModelLibrary</text>
+<text x="1137.2" y="582" text-anchor="middle">The same model must upload once</text>
+<text x="1137.2" y="598" text-anchor="middle">——————————</text>
+<text x="1137.2" y="614" text-anchor="middle">Find()</text>
+<text x="1137.2" y="630" text-anchor="middle">Add()</text>
 <rect x="1380.8" y="543" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="1425.2" y="562" text-anchor="middle" font-weight="bold">AssetPack</text>
 <text x="1425.2" y="578" text-anchor="middle">(assets)</text>
@@ -131,16 +132,17 @@
 <rect x="1013.6" y="879" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="1050.8" y="898" text-anchor="middle" font-weight="bold">World</text>
 <text x="1050.8" y="914" text-anchor="middle">(world)</text>
-<rect x="624.8" y="963" width="240" height="158" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="744.8" y="982" text-anchor="middle" font-weight="bold">Game</text>
-<text x="744.8" y="998" text-anchor="middle">The engine must call a game it</text>
-<text x="744.8" y="1014" text-anchor="middle">does not know</text>
-<text x="744.8" y="1030" text-anchor="middle">——————————</text>
-<text x="744.8" y="1046" text-anchor="middle">Shaders()</text>
-<text x="744.8" y="1062" text-anchor="middle">OnStart()</text>
-<text x="744.8" y="1078" text-anchor="middle">OnUpdate()</text>
-<text x="744.8" y="1094" text-anchor="middle">OnDrawOverlay()</text>
-<text x="744.8" y="1110" text-anchor="middle">OnDrawHud()</text>
+<rect x="624.8" y="955" width="240" height="174" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="744.8" y="974" text-anchor="middle" font-weight="bold">Game</text>
+<text x="744.8" y="990" text-anchor="middle">The engine must call a game it</text>
+<text x="744.8" y="1006" text-anchor="middle">does not know</text>
+<text x="744.8" y="1022" text-anchor="middle">——————————</text>
+<text x="744.8" y="1038" text-anchor="middle">Shaders()</text>
+<text x="744.8" y="1054" text-anchor="middle">Font()</text>
+<text x="744.8" y="1070" text-anchor="middle">OnStart()</text>
+<text x="744.8" y="1086" text-anchor="middle">OnUpdate()</text>
+<text x="744.8" y="1102" text-anchor="middle">OnDrawOverlay()</text>
+<text x="744.8" y="1118" text-anchor="middle">OnDrawHud()</text>
 <rect x="1013.6" y="935" width="247.2" height="158" rx="6" fill="#fff3b0" stroke="#555"/>
 <text x="1137.2" y="954" text-anchor="middle" font-weight="bold">Splash</text>
 <text x="1137.2" y="970" text-anchor="middle">Every optimised build shows the</text>
