@@ -61,8 +61,6 @@ namespace
             return 1;
         }
 
-        void ReplaceImage(u32, std::span<const unsigned char>) override {}
-
         void DrawImage(u32, bfrost::Vec2, bfrost::Vec2) override {}
 
         void BeginFrame(const bfrost::renderer::Camera& camera) override

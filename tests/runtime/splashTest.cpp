@@ -19,19 +19,7 @@ namespace
 
     using Bytes = std::span<const unsigned char>;
 
-    constexpr std::size_t FRAMES = 48;
-
-    constexpr auto PICTURES = []
-    {
-        std::array<unsigned char, FRAMES> pictures{};
-        for (std::size_t at = 0; at < FRAMES; ++at)
-        {
-            pictures[at] = static_cast<unsigned char>(at);
-        }
-
-        return pictures;
-    }();
-
+    constexpr std::array<unsigned char, 1> PICTURE{'p'};
     constexpr std::array<unsigned char, 1> WAVE{'w'};
 
     struct Seen
@@ -40,8 +28,8 @@ namespace
         bfrost::Vec2 Covered{0.0F, 0.0F};
         bfrost::Vec2 At{0.0F, 0.0F};
         bfrost::Vec2 Size{0.0F, 0.0F};
+        bfrost::u8 Veil = 0;
         std::vector<Bytes> Added;
-        Bytes Shown;
         u32 Starts = 0;
         u32 Updates = 0;
         u32 Overlays = 0;
@@ -61,13 +49,7 @@ namespace
         u32 AddImage(Bytes picture) override
         {
             Record.Added.push_back(picture);
-            Record.Shown = picture;
             return 1;
-        }
-
-        void ReplaceImage(u32, Bytes picture) override
-        {
-            Record.Shown = picture;
         }
 
         void SetShaders(const bfrost::renderer::GameShaders&) override {}
@@ -87,9 +69,10 @@ namespace
 
         void DrawText(std::string_view, bfrost::Vec2, f32, bfrost::Color) override {}
 
-        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color) override
+        void DrawRect(bfrost::Vec2, bfrost::Vec2 size, bfrost::Color tint) override
         {
             Record.Covered = size;
+            Record.Veil = tint.A;
         }
 
         void DrawImage(u32, bfrost::Vec2 at, bfrost::Vec2 size) override
@@ -144,11 +127,6 @@ namespace
         explicit Show(bfrost::Vec2 screen = {1280.0F, 720.0F})
         {
             Record.Screen = screen;
-            for (std::size_t at = 0; at < FRAMES; ++at)
-            {
-                Frames[at] = Bytes{PICTURES}.subspan(at, 1);
-            }
-
             Splash.OnStart(Shared);
         }
 
@@ -160,11 +138,6 @@ namespace
                 Splash.OnDrawOverlay(Shared);
                 Splash.OnDrawHud(Overlay);
             }
-        }
-
-        std::size_t Shown() const
-        {
-            return Record.Shown.front();
         }
 
         bfrost::renderer::GameShaders Shaders() const
@@ -189,7 +162,6 @@ namespace
 
     private:
         Seen Record;
-        std::array<Bytes, FRAMES> Frames;
         FakeRenderer Renderer{Record};
         FakeMixer Mixer;
         FakeAudio Audio{Mixer};
@@ -199,7 +171,7 @@ namespace
         bfrost::application::ModelLibrary Models{Renderer, Assets};
         bfrost::application::Hud Overlay{Renderer};
         bfrost::application::GameContext Shared{World, Input, Renderer, Audio, Assets, {}, Models};
-        bfrost::runtime::Splash Splash{std::make_unique<SpyGame>(Record), Frames, WAVE};
+        bfrost::runtime::Splash Splash{std::make_unique<SpyGame>(Record), PICTURE, WAVE};
     };
 
     TEST_CASE("SplashIsAddedInReleaseAndDistOnlyWithItsPicturesAndSound")
@@ -223,42 +195,42 @@ namespace
         CHECK(mixer.Sounds == (bfrost::IS_OPTIMIZED ? 1 : 0));
     }
 
-    TEST_CASE("SplashStartsOnTheFirstFrame")
+    TEST_CASE("SplashFadesThePictureIn")
     {
         Show show;
 
         show.Play(1, 0.0F);
 
-        CHECK(show.Shown() == 0);
         CHECK(show.Saw().Starts == 1);
         CHECK(show.Saw().Added.size() == 1);
+        CHECK(show.Saw().Veil == 255);
     }
 
-    TEST_CASE("SplashShowsTheFrameForTheElapsedTime")
+    TEST_CASE("SplashHoldsThePictureClear")
     {
         Show show;
 
-        show.Play(10);
+        show.Play(12);
 
-        CHECK(show.Shown() == 24);
-        CHECK(show.Saw().Added.size() == 1);
-    }
-
-    TEST_CASE("SplashHoldsTheGameUntilTheLastFrame")
-    {
-        Show show;
-
-        show.Play(20);
-
-        CHECK(show.Shown() == FRAMES - 1);
+        CHECK(show.Saw().Veil == 0);
         CHECK(show.Saw().Updates == 0);
         CHECK(show.Saw().Overlays == 0);
     }
 
-    TEST_CASE("SplashAfterTheLastFrameHandsOverToTheGame")
+    TEST_CASE("SplashFadesThePictureOutByItsEnd")
     {
         Show show;
-        show.Play(20);
+
+        show.Play(25);
+
+        CHECK(show.Saw().Veil == 255);
+        CHECK(show.Saw().Updates == 0);
+    }
+
+    TEST_CASE("SplashAfterTwoAndAHalfSecondsHandsOverToTheGame")
+    {
+        Show show;
+        show.Play(25);
 
         show.Play(1);
 

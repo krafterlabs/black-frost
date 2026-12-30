@@ -41,7 +41,6 @@ namespace bfrost::renderer
 
         virtual u32 AddMesh(std::span<const Vec3> corners, std::span<const Color> tints) = 0;
         virtual u32 AddImage(std::span<const unsigned char> picture) = 0;
-        virtual void ReplaceImage(u32 image, std::span<const unsigned char> picture) = 0;
         virtual void SetShaders(const GameShaders& shaders) = 0;
 
         virtual void BeginFrame(const Camera& camera) = 0;

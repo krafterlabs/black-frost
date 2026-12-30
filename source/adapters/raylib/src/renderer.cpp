@@ -118,7 +118,7 @@ namespace bfrost::raylib
 
             u32 AddImage(std::span<const unsigned char> picture) override
             {
-                const Image image = Decode(picture);
+                const Image image = LoadImageFromMemory(".png", picture.data(), static_cast<int>(picture.size()));
                 const Texture2D texture = LoadTextureFromImage(image);
                 UnloadImage(image);
                 if (texture.id == 0)
@@ -130,28 +130,6 @@ namespace bfrost::raylib
                 SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
                 Images.push_back(texture);
                 return static_cast<u32>(Images.size());
-            }
-
-            void ReplaceImage(u32 image, std::span<const unsigned char> picture) override
-            {
-                if (image == 0 || image > Images.size())
-                {
-                    return;
-                }
-
-                const Texture2D& texture = Images[image - 1];
-                const Image next = Decode(picture);
-                if (next.data != nullptr && next.width == texture.width && next.height == texture.height &&
-                    next.format == texture.format)
-                {
-                    UpdateTexture(texture, next.data);
-                }
-                else
-                {
-                    BFROST_LOG_ERROR(Engine, "image not replaced bytes={}", picture.size());
-                }
-
-                UnloadImage(next);
             }
 
             void SetShaders(const renderer::GameShaders& gameShaders) override
@@ -259,12 +237,6 @@ namespace bfrost::raylib
             }
 
         private:
-            static Image Decode(std::span<const unsigned char> picture)
-            {
-                const bool isJpeg = picture.size() > 1 && picture[0] == 0xFF && picture[1] == 0xD8;
-                return LoadImageFromMemory(isJpeg ? ".jpg" : ".png", picture.data(), static_cast<int>(picture.size()));
-            }
-
             void DrawBackground(const ViewBasis& view, f32 fieldOfView)
             {
                 const f32 spread = std::tan(glm::radians(fieldOfView) * 0.5F);

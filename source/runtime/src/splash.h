@@ -11,7 +11,7 @@ namespace bfrost::runtime
     class Splash final : public application::Game
     {
     public:
-        Splash(std::unique_ptr<application::Game> game, std::span<const std::span<const unsigned char>> frames,
+        Splash(std::unique_ptr<application::Game> game, std::span<const unsigned char> picture,
                std::span<const unsigned char> wave);
 
         renderer::GameShaders Shaders() const override;
@@ -21,15 +21,11 @@ namespace bfrost::runtime
         void OnDrawHud(application::Hud& hud) override;
 
     private:
-        usize Frame() const;
-
-    private:
         std::unique_ptr<application::Game> Game;
-        std::span<const std::span<const unsigned char>> Frames;
+        std::span<const unsigned char> Picture;
         std::span<const unsigned char> Wave;
         u32 Image = 0;
         u32 Sound = 0;
-        usize Shown = 0;
         u64 Microseconds = 0;
         bool HasSounded = false;
         bool IsShowing = true;

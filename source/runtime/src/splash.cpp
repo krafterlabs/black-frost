@@ -15,7 +15,8 @@ namespace bfrost::runtime
 {
     namespace
     {
-        constexpr u64 FRAMES_PER_SECOND = 24;
+        constexpr u64 DURATION_MICROSECONDS = 2'500'000;
+        constexpr f32 FADE_MICROSECONDS = 500'000.0F;
         constexpr f32 MAX_STEP_SECONDS = 0.1F;
         constexpr Color BACKGROUND{3, 6, 11, 255};
         const Vec2 SHAPE{16.0F, 9.0F};
@@ -33,7 +34,7 @@ namespace bfrost::runtime
     {
         if constexpr (IS_OPTIMIZED)
         {
-            return std::make_unique<Splash>(std::move(game), SPLASH_FRAMES, SPLASH_SOUND);
+            return std::make_unique<Splash>(std::move(game), SPLASH_PICTURE, SPLASH_SOUND);
         }
         else
         {
@@ -41,10 +42,10 @@ namespace bfrost::runtime
         }
     }
 
-    Splash::Splash(std::unique_ptr<application::Game> game, std::span<const std::span<const unsigned char>> frames,
+    Splash::Splash(std::unique_ptr<application::Game> game, std::span<const unsigned char> picture,
                    std::span<const unsigned char> wave)
         : Game(std::move(game)),
-          Frames(frames),
+          Picture(picture),
           Wave(wave)
     {
     }
@@ -57,14 +58,14 @@ namespace bfrost::runtime
     void Splash::OnStart(application::GameContext& context)
     {
         BFROST_LOG_INFO(Engine, "splash shown marker={}", SPLASH_MARKER);
-        Image = context.Renderer.AddImage(Frames.front());
+        Image = context.Renderer.AddImage(Picture);
         Sound = context.Audio.AddWave(Wave);
         Game->OnStart(context);
     }
 
     void Splash::OnUpdate(application::GameContext& context, f32 seconds)
     {
-        if (Frame() < Frames.size())
+        if (Microseconds < DURATION_MICROSECONDS)
         {
             if (!std::exchange(HasSounded, true))
             {
@@ -87,21 +88,15 @@ namespace bfrost::runtime
             return;
         }
 
-        const usize frame = std::min(Frame(), Frames.size() - 1);
-        if (frame != std::exchange(Shown, frame))
-        {
-            context.Renderer.ReplaceImage(Image, Frames[frame]);
-        }
-
         const Vec2 screen = context.Renderer.ScreenSize();
         const Vec2 size = SHAPE * std::min(screen.x / SHAPE.x, screen.y / SHAPE.y);
+        const u64 left = DURATION_MICROSECONDS - std::min(Microseconds, DURATION_MICROSECONDS);
+        const f32 shown = std::min(static_cast<f32>(std::min(Microseconds, left)) / FADE_MICROSECONDS, 1.0F);
+        Color veil = BACKGROUND;
+        veil.A = static_cast<u8>(255.0F * (1.0F - shown));
         context.Renderer.DrawRect({0.0F, 0.0F}, screen, BACKGROUND);
         context.Renderer.DrawImage(Image, (screen - size) * 0.5F, size);
-    }
-
-    usize Splash::Frame() const
-    {
-        return static_cast<usize>(Microseconds * FRAMES_PER_SECOND / 1'000'000);
+        context.Renderer.DrawRect({0.0F, 0.0F}, screen, veil);
     }
 
 }  // namespace bfrost::runtime

@@ -351,15 +351,15 @@ Code: `source/engine/application/src/input/`, from `platform` events. Step 8.
 
 ### Splash screen and version stamp
 
-Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It is a short video with sound ([decision](#decision-the-splash-is-a-sequence-of-pictures-and-one-sound)).
+Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It is one picture with a short sound ([decision](#decision-the-splash-is-one-picture)).
 
-In a game it plays once, for 5 s, before the first game frame: the emblem assembles, the name arrives and both fade to `#03060b`.
+In a game it shows once, for 2.5 s, before the first game frame: the picture fades in from `#03060b`, holds and fades out.
 
 #### Built today
 
-`runtime::Run` wraps the game in a `Splash`, a `Game` that shows one picture after another and plays the sound once, then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall cannot skip it. The picture is scaled to fit any window, centred, with `#03060b` around it. The sound plays at `[audio] volume`; with no audio device it is skipped, and a browser may keep it silent until the player clicks or presses a key.
+`runtime::Run` wraps the game in a `Splash`, a `Game` that draws the picture and plays the sound once, then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall cannot skip it. The picture is scaled to fit any window and centred. The sound plays at `[audio] volume`; with no audio device it is skipped, and a browser may keep it silent until the player clicks or presses a key.
 
-`cmake/scripts/embedImages.cmake` writes the files in `docs/design/assets/splash/` into the runtime library. One texture holds the picture on screen, and the next is decoded into it when its time comes.
+`cmake/scripts/embedImages.cmake` writes `splash.png` and `sound.wav` from `docs/design/assets/splash/` into the runtime library.
 
 Not watched on a Mac or the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
 
@@ -518,14 +518,14 @@ Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-
 - **How:** the layers are rendered from `blackfrost-splash.svg`; the name is the earlier image enlarged with hardened edges. `AddImage` builds mipmaps, which the web build may skip for the name.
 - **Impact:** the splash textures use about 50 MB of video memory until the game ends. Above 2560 px wide the images are enlarged.
 
-## Decision: the splash is a sequence of pictures and one sound
+## Decision: the splash is one picture
 
 Supersedes: [the splash is crisp and has a sound](#decision-the-splash-is-crisp-and-has-a-sound).
 
-- **What:** the splash is a video kept as pictures: `frame-000.jpg` onwards and `sound.wav` in `docs/design/assets/splash/`, at 24 pictures a second.
-- **Why:** you chose this on 2026-12-30: the splash is a video that is played, not an animation written in code, with no new library. Rejected: a video decoding library such as pl_mpeg; the animation in code.
-- **How:** the player is `source/runtime/src/splash.cpp`. To replace the video, put your files in that folder and build the engine again: JPEG pictures named `frame-000.jpg`, `frame-001.jpg` and so on, all one size in a 16:9 shape (now 1280 by 720), and one PCM `sound.wav`. The number of pictures sets the length. The rate is `FRAMES_PER_SECOND` in `splash.cpp`. `ffmpeg -i video.mp4 -vf fps=24 -start_number 0 frame-%03d.jpg` makes the pictures. raylib reads JPEG because `cmake/libraries.cmake` turns `SUPPORT_FILEFORMAT_JPG` on.
-- **Impact:** every game carries about 3.5 MB of splash. Above 1280 by 720 the picture is enlarged, and the splash no longer shows the game behind it as it ends.
+- **What:** `splash.png`, 16:9, fades in, holds and fades out in 2.5 s, with `sound.wav`.
+- **Why:** you chose this on 2026-12-30: show a quick image and go away for now; an animated video comes later.
+- **How:** `source/runtime/src/splash.cpp`. Replace the two files in `docs/design/assets/splash/` and build the engine again.
+- **Impact:** no animation until the video is built.
 
 ## Decision: one update each drawn frame
 

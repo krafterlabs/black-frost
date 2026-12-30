@@ -41,8 +41,6 @@ public:
         return 1;
     }
 
-    void ReplaceImage(bfrost::u32, std::span<const unsigned char>) override {}
-
     void SetShaders(const bfrost::renderer::GameShaders& shaders) override
     {
         Seen.HasShaders = shaders.SurfaceCode != nullptr;
