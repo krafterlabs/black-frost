@@ -49,7 +49,7 @@ Three levels, each hiding the one below.
 
 ## Built today
 
-`renderer/renderer.h` has `Renderer`, `Camera` and `GameShaders`, used on the main thread only. `AddMesh` takes vertices from the caller; reading them from a file is `assets`' job. `Camera` holds the near and far view distances. `SetLook` takes a game's own surface shader, background shader and constants. Without one, meshes show their plain vertex colour and nothing is drawn behind them. Directions that cannot be normalised fall back to a fixed one, so a zero sun direction, a degenerate triangle or a camera looking straight down does not draw NaN.
+`renderer/renderer.h` has `Renderer`, `Camera` and `GameShaders`, used on the main thread only. `AddMesh` takes vertices from the caller; reading them from a file is `assets`' job. `Camera` holds the near and far view distances. `SetLook` takes a game's own surface shader, background shader and constants. Without one, meshes show their plain vertex colour and nothing is drawn behind them. `SetFont` takes the bytes of a game's TrueType font for all text; without one, or if it does not load, text uses the built-in font. Directions that cannot be normalised fall back to a fixed one, so a zero sun direction, a degenerate triangle or a camera looking straight down does not draw NaN.
 
 ## Public headers
 
@@ -419,3 +419,10 @@ If you later need both in one running program, turn `Renderer` into an interface
 - **Why:** you chose this on 2026-12-29, after a review found one game's look in the engine. Rejected: an `Atmosphere` type in the interface; a material system, which nothing asks for yet.
 - **How:** the engine owns the vertex stage and two constant blocks, `Draw` and `View`, plus `Screen` for the background; `source/shaders/common/` declares them for a game to include. The game's constants are the `Look` block. A shader that does not load is logged and the plain one stays.
 - **Impact:** one look for each game at a time. Per-mesh materials are not built.
+
+## Decision: a game supplies its own font
+
+- **What:** `Renderer::SetFont` takes the bytes of one TrueType font, and all text is drawn with it. It returns false and keeps the current font when the bytes do not load.
+- **Why:** you allowed this on 2026-12-30: the built-in pixel font looks poor in menus and the HUD. Rejected: a signed-distance-field atlas library, until text is seen to be soft; a font per call, which nothing asks for.
+- **How:** the raylib adapter rasterises the font once at 96 pixels with mipmaps. A font is the game's own trusted asset: raylib's font reader does not check offsets, so never load one a player or a server supplies.
+- **Impact:** one font for each game, ASCII only, and no way to measure text yet.
