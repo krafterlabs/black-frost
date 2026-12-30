@@ -19,7 +19,7 @@ GROUPS = {
     "core": ("Core layer", ["base", "math", "platform"]),
     "systems": ("Systems layer", ["renderer", "world", "audio", "assets"]),
     "application": ("Application layer and runtime", ["application", "runtime"]),
-    "adapter": ("raylib adapter", ["raylib adapter"]),
+    "adapter": ("Adapters", ["raylib adapter", "imgui adapter"]),
     "tooling": ("Tooling: bfrostTool", ["tooling assets", "tooling package"]),
     "game-rules": ("Game rules", ["game", "game flight", "game combat", "game race", "game play"]),
     "game-view": ("Game view and sound", ["game view"]),

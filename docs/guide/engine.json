@@ -1104,6 +1104,38 @@
   "tools/guide.py": {
    "does": "Builds the engineer's guide into bin/guide from the page in docs/guide, the docs, the diagrams and the class notes.",
    "why": "The guide is made from the repository, so nothing is written twice and it can be rebuilt by anyone."
+  },
+  "source/engine/application/include/application/debugWindow.h": {
+   "does": "Declares the debug window and the figures the engine hands it each frame.",
+   "why": "The engine says what it needs; only the adapter knows Dear ImGui."
+  },
+  "source/adapters/imgui/src/debugWindow.cpp": {
+   "does": "Draws the Debug window with Dear ImGui through the engine renderer.",
+   "why": "Keeps the library in one folder, so it can be swapped."
+  },
+  "source/engine/core/platform/include/platform/process.h": {
+   "does": "Declares how much memory the process has used at most.",
+   "why": "Reading it differs by platform."
+  },
+  "source/engine/core/platform/src/desktop/process.cpp": {
+   "does": "Reads peak memory from the operating system.",
+   "why": "Mac and Linux report it in different units."
+  },
+  "source/engine/core/platform/src/web/process.cpp": {
+   "does": "Reports peak memory as not measured.",
+   "why": "The browser gives no such figure."
+  },
+  "source/runtime/src/debugWindow.h": {
+   "does": "Declares how the runtime gets a debug window.",
+   "why": "The runtime puts it in, so games need no code."
+  },
+  "source/runtime/src/debugWindow.cpp": {
+   "does": "Makes the Dear ImGui window.",
+   "why": "Built for debug and release."
+  },
+  "source/runtime/src/debugWindowNone.cpp": {
+   "does": "Makes no window.",
+   "why": "Built for dist, so shipped games hold no debug tools."
   }
  }
 }

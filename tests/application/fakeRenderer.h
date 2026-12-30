@@ -25,6 +25,9 @@ public:
     std::vector<std::string> Texts;
     std::vector<Placed> TextPlaces;
     std::vector<Placed> Rects;
+    bfrost::u32 PixelUploads = 0;
+    std::size_t Corners = 0;
+    std::size_t Indices = 0;
 };
 
 class FakeRenderer final : public bfrost::renderer::Renderer
@@ -88,6 +91,34 @@ public:
     }
 
     void DrawImage(bfrost::u32, bfrost::Vec2, bfrost::Vec2) override {}
+
+    bfrost::u32 SetPixels(bfrost::u32 image, bfrost::Extent2, std::span<const unsigned char> rgba) override
+    {
+        if (rgba.empty())
+        {
+            return 0;
+        }
+
+        ++Seen.PixelUploads;
+        return image == 0 ? Seen.PixelUploads : image;
+    }
+
+    void DrawTriangles(bfrost::u32, std::span<const bfrost::renderer::Corner> corners,
+                       std::span<const bfrost::u16> indices, bfrost::Vec2, bfrost::Vec2) override
+    {
+        Seen.Corners += corners.size();
+        Seen.Indices += indices.size();
+    }
+
+    bfrost::renderer::FrameStats Stats() const override
+    {
+        return {.Meshes = Seen.Meshes, .Boxes = Seen.Boxes};
+    }
+
+    std::string_view Backend() const override
+    {
+        return "fake";
+    }
 
     void EndFrame() override {}
 

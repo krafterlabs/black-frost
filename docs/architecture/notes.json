@@ -184,6 +184,13 @@
     "physics, animation, project",
     "bindings, services, debug"
    ]
+  },
+  "imgui adapter": {
+   "area": "Adapter",
+   "why": "The only code that knows Dear ImGui",
+   "provides": [
+    "debug window"
+   ]
   }
  },
  "types": {
@@ -281,6 +288,14 @@
    "Renderer": [
     "Games and the loop draw without knowing the library",
     "The interface for meshes, images, fonts, boxes, text and frames"
+   ],
+   "Corner": [
+    "An adapter draws triangles without knowing raylib",
+    "Place, texture place and colour of one corner"
+   ],
+   "FrameStats": [
+    "The debug window shows what a frame drew",
+    "Meshes, boxes, triangles and loaded counts"
    ]
   },
   "world": {
@@ -353,6 +368,18 @@
    "ModelLibrary": [
     "The same model must upload once",
     "Loads a mesh from the pack by name and remembers its id"
+   ],
+   "DebugReport": [
+    "The window needs figures without reaching into the engine",
+    "The frame, graphics and process figures of one frame"
+   ],
+   "DebugPointer": [
+    "The window needs the mouse without a platform dependency",
+    "Where the pointer is, its button and wheel"
+   ],
+   "DebugWindow": [
+    "The engine must not know the UI library",
+    "Draws one report and says whether it took the mouse"
    ]
   },
   "runtime": {
@@ -632,6 +659,12 @@
     "A test plays the game as a player would",
     "Runs the Application with fakes, holds keys and reads the screen"
    ]
+  },
+  "imgui adapter": {
+   "ImguiWindow": [
+    "application::DebugWindow needs a real window",
+    "Lays it out with Dear ImGui and paints it through the renderer"
+   ]
   }
  },
  "headers": {
@@ -678,6 +711,8 @@
   "games/jetFighter/src/view/sounds.h": "Engine and crash samples",
   "games/jetFighter/src/view/style.h": "The game's colours, type sizes and HUD helpers",
   "games/jetFighter/src/view/uiSounds.h": "Menu, race and music samples",
-  "games/jetFighter/tests/session.h": "Build the fake asset pack the tests load"
+  "games/jetFighter/tests/session.h": "Build the fake asset pack the tests load",
+  "source/engine/core/platform/include/platform/process.h": "Read how much memory the process has used at most",
+  "source/runtime/src/debugWindow.h": "Give the runtime a debug window, or none in dist"
  }
 }

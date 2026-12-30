@@ -10,7 +10,7 @@ updatedAt: 2026-12-30
 
 ## The short answer
 
-The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. It is not built ([decision 112](../build/build-system.md#decision-keep-only-what-the-current-work-uses)). A panel reads engine data directly, but changes it only by sending a command.
+The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. One [debug window](#decision-a-dear-imgui-debug-window-in-debug-and-release-builds) is built; these panels are not. A panel reads engine data directly, but changes it only by sending a command.
 
 ## Module contract
 
@@ -169,3 +169,13 @@ There is no option like `REMOTE_IN_RELEASE` for the overlay. To debug on a playe
 - **Why:** you asked on 2026-12-29 for the engine, not each game, to show these. Rejected for now: Dear ImGui, a new library; the panels above are still the plan.
 - **How:** it draws with `renderer::Renderer` and reads `platform::Window`, so no library is added. GPU load reads "not measured": raylib and the web give no such figure.
 - **Impact:** every game has the view with no code. A game may add its own, such as Rime Run's map.
+
+## Decision: a Dear ImGui debug window in debug and release builds
+
+Supersedes: a small engine debug view first, the ImGui panels later.
+
+- **What:** every game shows one Dear ImGui window with performance, graphics and process figures. The backtick key hides and shows it. It takes the mouse only while the pointer is over it, and never while the game holds the cursor. `dist` builds do not contain it. The panels designed above are not built.
+- **Why:** the owner asked for it on 2026-12-30. Rejected: the earlier view drawn with our own text calls, which is gone from the code; a third-party raylib bridge, a second new library.
+- **How:** the engine declares `application::DebugWindow` and `source/adapters/imgui/` defines it. It draws through `renderer::Renderer` (`SetPixels`, `DrawTriangles`), so only that folder includes Dear ImGui. CMake leaves the adapter out of `dist`. Dear ImGui is `v1.93.1-docking` in `vendor/imgui`.
+- **Impact:** `make run GAME=<name> CONFIG=release` shows the window; without `CONFIG` it packages `dist`, which has none. GPU time is not measured, and memory is not measured on the web.
+

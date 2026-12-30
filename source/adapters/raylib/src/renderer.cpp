@@ -182,6 +182,7 @@ namespace bfrost::raylib
             void BeginFrame(const renderer::Camera& camera) override
             {
                 BeginDrawing();
+                Drawn = {};
                 ClearBackground(ToRaylib(camera.Clear));
                 const ViewBasis view = LookBasis(camera.Position, camera.Target, camera.Up);
                 if (Background.id != 0)
@@ -202,6 +203,8 @@ namespace bfrost::raylib
                 rlMultMatrixf(glm::value_ptr(matrix));
                 DrawCube({0.0F, 0.0F, 0.0F}, 1.0F, 1.0F, 1.0F, ToRaylib(tint));
                 rlPopMatrix();
+                ++Drawn.Boxes;
+                Drawn.Triangles += 12;
             }
 
             void DrawMesh(u32 mesh, const Transform& transform) override
@@ -215,6 +218,8 @@ namespace bfrost::raylib
                 const Mat4 mvp = FromRaylib(rlGetMatrixProjection()) * FromRaylib(rlGetMatrixModelview()) * model;
                 Send(Surface.shader, DrawAt, DrawConstants{.Mvp = glm::transpose(mvp), .Model = glm::transpose(model)});
                 ::DrawMesh(Meshes[mesh - 1], Surface, Matrix{1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
+                ++Drawn.Meshes;
+                Drawn.Triangles += static_cast<u64>(Meshes[mesh - 1].triangleCount);
             }
 
             void EndWorld() override
@@ -255,6 +260,109 @@ namespace bfrost::raylib
                 const Texture2D& texture = Images[image - 1];
                 const Rectangle source{0.0F, 0.0F, static_cast<f32>(texture.width), static_cast<f32>(texture.height)};
                 DrawTexturePro(texture, source, {at.x, at.y, size.x, size.y}, {0.0F, 0.0F}, 0.0F, {255, 255, 255, 255});
+            }
+
+            u32 SetPixels(u32 image, Extent2 size, std::span<const unsigned char> rgba) override
+            {
+                const usize needed = static_cast<usize>(size.Width) * size.Height * 4;
+                if (image > Images.size() || (!rgba.empty() && (needed == 0 || rgba.size() < needed)))
+                {
+                    return 0;
+                }
+
+                if (image != 0)
+                {
+                    UnloadTexture(Images[image - 1]);
+                    Images[image - 1] = {};
+                }
+
+                if (rgba.empty())
+                {
+                    return 0;
+                }
+
+                const Image picture{.data = const_cast<unsigned char*>(rgba.data()),
+                                    .width = static_cast<int>(size.Width),
+                                    .height = static_cast<int>(size.Height),
+                                    .mipmaps = 1,
+                                    .format = PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+                const Texture2D texture = LoadTextureFromImage(picture);
+                if (texture.id == 0)
+                {
+                    BFROST_LOG_ERROR(Engine, "pixels not loaded width={} height={}", size.Width, size.Height);
+                    return 0;
+                }
+
+                SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR);
+                if (image != 0)
+                {
+                    Images[image - 1] = texture;
+                    return image;
+                }
+
+                Images.push_back(texture);
+                return static_cast<u32>(Images.size());
+            }
+
+            void DrawTriangles(u32 image, std::span<const renderer::Corner> corners, std::span<const u16> indices,
+                               Vec2 clipAt, Vec2 clipSize) override
+            {
+                if (image == 0 || image > Images.size() || clipSize.x <= 0.0F || clipSize.y <= 0.0F)
+                {
+                    return;
+                }
+
+                BeginScissorMode(static_cast<int>(clipAt.x), static_cast<int>(clipAt.y), static_cast<int>(clipSize.x),
+                                 static_cast<int>(clipSize.y));
+                rlDisableBackfaceCulling();
+                rlSetTexture(Images[image - 1].id);
+                rlBegin(RL_TRIANGLES);
+                for (const u16 index : indices)
+                {
+                    if (index >= corners.size())
+                    {
+                        continue;
+                    }
+
+                    const renderer::Corner& corner = corners[index];
+                    rlColor4ub(corner.Tint.R, corner.Tint.G, corner.Tint.B, corner.Tint.A);
+                    rlTexCoord2f(corner.Uv.x, corner.Uv.y);
+                    rlVertex2f(corner.At.x, corner.At.y);
+                }
+
+                rlEnd();
+                rlSetTexture(0);
+                EndScissorMode();
+                rlEnableBackfaceCulling();
+            }
+
+            renderer::FrameStats Stats() const override
+            {
+                renderer::FrameStats stats = Drawn;
+                stats.LoadedMeshes = static_cast<u32>(Meshes.size());
+                stats.LoadedImages = static_cast<u32>(Images.size());
+                return stats;
+            }
+
+            std::string_view Backend() const override
+            {
+                switch (rlGetVersion())
+                {
+                case RL_OPENGL_11:
+                    return "OpenGL 1.1";
+                case RL_OPENGL_21:
+                    return "OpenGL 2.1";
+                case RL_OPENGL_33:
+                    return "OpenGL 3.3";
+                case RL_OPENGL_43:
+                    return "OpenGL 4.3";
+                case RL_OPENGL_ES_20:
+                    return "OpenGL ES 2.0 (WebGL)";
+                case RL_OPENGL_ES_30:
+                    return "OpenGL ES 3.0 (WebGL 2)";
+                default:
+                    return "unknown graphics API";
+                }
             }
 
             void EndFrame() override
@@ -340,6 +448,7 @@ namespace bfrost::raylib
             Font TextFont{};
             std::vector<Mesh> Meshes;
             std::vector<Texture2D> Images;
+            renderer::FrameStats Drawn;
             std::string Line;
         };
     }  // namespace

@@ -40,12 +40,14 @@ def parse(arguments):
     check.add_argument("--staged", action="store_true", help="the quick check on what is staged: what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
-    add("run", "install the engine, then package and open a game: GAME=<name> (Mac)").add_argument("game")
+    add("run", "package and open a game: GAME=<name>, CONFIG=debug|release adds the debug window (Mac)").add_argument(
+        "game"
+    )
     add("guide", "build the engineer's guide into bin/guide/")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
 
-    options.config = options.config or "debug"
+    options.config = options.config or ("dist" if options.command == "run" else "debug")
     options.platform = options.platform or "mac"
     return options
 
@@ -62,7 +64,7 @@ def main(arguments=None):
         "clean": builder.clean,
         "guide": guide.guide,
         "install": builder.install,
-        "run": lambda: runner.run(options.game),
+        "run": lambda: runner.run(options.game, options.config),
     }
     try:
         actions[options.command]()

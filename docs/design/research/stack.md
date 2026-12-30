@@ -184,7 +184,7 @@ The install commands are in [set up a Mac](../build/build-and-ship.md#install-th
 | planned | [Tracy](https://github.com/wolfpld/tracy) | profiler | frame-level timing | native only in practice | browser profiler |
 | planned | [GameNetworkingSockets](https://github.com/ValveSoftware/GameNetworkingSockets), BSD-3 | multiplayer transport | reliable and unreliable messages | native only | WebTransport or WebSocket |
 
-On 2026-12-30 the owner chose to add no library for now: GLM and spdlog are in, stb image comes inside raylib if it is needed, and Dear ImGui waits.
+On 2026-12-30 the owner chose to add no library for now: GLM and spdlog are in, stb image comes inside raylib if it is needed, and Dear ImGui waits. Later that day the owner asked for Dear ImGui, for the [debug window](../modules/debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds).
 
 ### Rules for adding one
 
