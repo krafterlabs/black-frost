@@ -63,7 +63,7 @@ docs/
     plan/                    build-plan  goals-and-graphics
     build/                   layout  build-system  tooling  build-and-ship  safety-and-testing  performance
     game/                    rime-run
-    research/                stack  research  web-trial
+    research/                stack  research  web-trial  graphics-and-audio
     assets/                  logo, icons, splash, editor screens
 ```
 
