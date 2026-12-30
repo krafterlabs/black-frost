@@ -112,6 +112,11 @@ namespace
             return {.SurfaceCode = "surface", .BackgroundCode = nullptr, .Values = {}};
         }
 
+        std::string_view Font() const override
+        {
+            return "spy.ttf";
+        }
+
         void OnDrawHud(bfrost::application::Hud&) override
         {
             ++Record.Huds;
@@ -143,6 +148,11 @@ namespace
         bfrost::renderer::GameShaders Shaders() const
         {
             return Splash.Shaders();
+        }
+
+        std::string_view Font() const
+        {
+            return Splash.Font();
         }
 
         bfrost::application::GameContext& Context() [[clang::lifetimebound]]
@@ -286,6 +296,15 @@ namespace
         const bfrost::renderer::GameShaders shaders = show.Shaders();
 
         CHECK(shaders.SurfaceCode != nullptr);
+    }
+
+    TEST_CASE("SplashGivesTheGameFont")
+    {
+        const Show show;
+
+        const std::string_view font = show.Font();
+
+        CHECK(font == "spy.ttf");
     }
 
 }  // namespace
