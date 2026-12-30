@@ -8,6 +8,8 @@
 namespace rimerun
 {
 
+    void DriftAlongValley(bfrost::renderer::Camera& camera, bfrost::f32 seconds);
+
     class ChaseCamera
     {
     public:

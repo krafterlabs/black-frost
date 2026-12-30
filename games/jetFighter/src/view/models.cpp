@@ -1,8 +1,11 @@
 #include "models.h"
 
+#include "race/race.h"
+
 #include <algorithm>
 #include <cmath>
 #include <initializer_list>
+#include <numbers>
 
 namespace rimerun
 {
@@ -19,6 +22,9 @@ namespace rimerun
         constexpr f32 EDGE = MAP_HALF * 3.0F;
         constexpr Color WATER{24, 52, 68, 200};
         constexpr Color HOT{255, 196, 96, 100};
+        constexpr Color NEXT_GATE{255, 150, 24, 100};
+        constexpr Color OTHER_GATE{120, 190, 225, 100};
+        constexpr usize RING_SIDES = 16;
 
         void Triangle(Model& model, const Vec3& a, const Vec3& b, const Vec3& c, Color tint)
         {
@@ -46,6 +52,26 @@ namespace rimerun
                     const bool isOutward = glm::dot(glm::cross(b - a, c - a), a - middle) > 0.0F;
                     Triangle(model, a, isOutward ? b : c, isOutward ? c : b, tint);
                 }
+            }
+        }
+
+        void Ring(Model& model, f32 width, Color tint)
+        {
+            constexpr f32 TURN = 2.0F * std::numbers::pi_v<f32> / static_cast<f32>(RING_SIDES);
+            const auto corner = [width](usize at, f32 out, f32 z)
+            {
+                const f32 angle = static_cast<f32>(at) * TURN;
+                const f32 radius = GATE_RADIUS + out * width;
+                return Vec3{std::cos(angle) * radius, std::sin(angle) * radius, z * width * 0.5F};
+            };
+
+            for (usize side = 0; side < RING_SIDES; ++side)
+            {
+                Hull(model,
+                     {corner(side, 0.0F, -1.0F), corner(side + 1, 0.0F, -1.0F), corner(side + 1, 1.0F, -1.0F),
+                      corner(side, 1.0F, -1.0F), corner(side, 0.0F, 1.0F), corner(side + 1, 0.0F, 1.0F),
+                      corner(side + 1, 1.0F, 1.0F), corner(side, 1.0F, 1.0F)},
+                     {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {3, 2, 6, 7}, {0, 3, 7, 4}, {1, 2, 6, 5}}, tint);
             }
         }
 
@@ -169,6 +195,24 @@ namespace rimerun
         const Vec3 d{-EDGE, SEA_LEVEL, EDGE};
         Triangle(model, a, d, c, WATER);
         Triangle(model, a, c, b, WATER);
+        return model;
+    }
+
+    Model NextGateModel()
+    {
+        Model model;
+        Ring(model, 3.0F, NEXT_GATE);
+        const f32 tip = GATE_RADIUS + 6.0F;
+        const f32 top = tip + 12.0F;
+        Hull(model, {{-6.0F, top, 0.0F}, {0.0F, top, 6.0F}, {6.0F, top, 0.0F}, {0.0F, top, -6.0F}, {0.0F, tip, 0.0F}},
+             {{0, 1, 4}, {1, 2, 4}, {2, 3, 4}, {3, 0, 4}, {0, 1, 2, 3}}, NEXT_GATE);
+        return model;
+    }
+
+    Model OtherGateModel()
+    {
+        Model model;
+        Ring(model, 1.2F, OTHER_GATE);
         return model;
     }
 

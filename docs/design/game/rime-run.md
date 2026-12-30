@@ -6,7 +6,7 @@ updatedAt: 2026-12-30
 
 # Rime Run: the first game
 
-> **Context**: What the first game is and the order to build it. Up: [start here](../start-here.md). Milestone 1, fly, is built; gates, combat and sound are not.
+> **Context**: What the first game is and the order to build it. Up: [start here](../start-here.md). Milestone 1, fly, is built, and so are the start screen and the gate run without its ghost; combat is not.
 
 A jet game in the browser and on the Mac: fly low, race through gates, fight off waves. It lives in `games/jetFighter/`. Rime Run is a working name; change it when you like.
 
@@ -22,6 +22,10 @@ The owner pointed to [Low Sun](https://github.com/Tanveer-rajpurohit/low-sun) as
 
 The camera sits behind the jet, with a cockpit view as a second choice. Hitting land or water ends the run; restart is one key. Today a crash puts the jet back at its last safe point after 2 seconds.
 
+The game opens on a start screen (after the splash in Release and Dist) with "New game", which is the gate run, and "Free flight", over a camera drifting down the valley. There is no "Quit": the engine gives a game no call to close itself, so close the window.
+
+Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: the ghost, and keeping the best time after the game closes.
+
 ## Controls
 
 | Action | Keyboard and mouse | Built |
@@ -33,13 +37,15 @@ The camera sits behind the jet, with a cockpit view as a second choice. Hitting 
 | Cockpit view | C | yes |
 | Pause, free the mouse | P or Esc | yes |
 | Restart | R | yes |
+| Choose on the start screen | W S or up and down, Enter or Space | yes |
+| Back to the start screen | Enter or Space while paused or on the finish screen | yes |
 | Mute | M | no |
 
 ## On screen
 
-Built: speed and a boost bar bottom left, height bottom right, run time top centre, a centre dot, "PAUSED" and "CRASHED", and key help for the first 10 seconds and while paused.
+Built: speed and a boost bar bottom left, height bottom right, run time top centre, a centre dot, "PAUSED" and "CRASHED", and key help for the first 10 seconds and while paused. In the gate run, the gate count top right, the direction and distance of the next gate under the clock, and the finish screen.
 
-Not built: wave, health and ammunition top left, gate count, score or landmarks top right, a marker for the next gate or target, a diamond that closes on an enemy while a missile locks, and short messages above the centre.
+Not built: wave, health and ammunition top left, score or landmarks top right, a marker for the next target, a diamond that closes on an enemy while a missile locks, and short messages above the centre.
 
 ## Look and sound
 
@@ -53,7 +59,7 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 | meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; no particles or lines | raylib behind `renderer` |
 | mouse, more keys, Escape for the game | built | raylib behind `platform` |
 | sound | engine hum that follows speed and boost, and a crash, both made in code | raylib behind `audio` |
-| pause, restart, menu | pause and restart | the game |
+| pause, restart, menu | pause, restart and a keyboard start screen | the game |
 | hit tests and ground height | ground height and crash test in the game; no hit tests | the game first; the engine when a second game needs them |
 | best time kept | settings files | `base` config |
 

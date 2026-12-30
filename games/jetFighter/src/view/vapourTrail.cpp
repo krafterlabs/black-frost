@@ -30,6 +30,17 @@ namespace rimerun
         }
     }
 
+    void VapourTrail::Clear(bfrost::world::World& world)
+    {
+        for (const Wing& wing : Wings)
+        {
+            for (const bfrost::world::EntityId piece : wing.Pieces)
+            {
+                world.Find<Transform>(piece)->Scale = Vec3{0.0F};
+            }
+        }
+    }
+
     void VapourTrail::Update(bfrost::world::World& world, const Flight& jet, f32 seconds)
     {
         const bfrost::Quat attitude = jet.Attitude();
