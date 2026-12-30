@@ -45,7 +45,11 @@ bfrost_add_shader(bfrost_raylib mesh_vertex mesh.hlsl vert VertexMain)
 bfrost_add_shader(bfrost_raylib mesh_pixel mesh.hlsl frag PixelMain)
 
 if(NOT BFROST_KIND STREQUAL "dist")
-    add_library(bfrost_imgui STATIC ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugWindow.cpp)
+    add_library(bfrost_imgui STATIC
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugPanel.cpp
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugWindow.cpp
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/host.cpp
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/theme.cpp)
     add_library(bfrost::imgui ALIAS bfrost_imgui)
     bfrost_warnings(bfrost_imgui)
     target_link_libraries(bfrost_imgui

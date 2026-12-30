@@ -31,6 +31,22 @@ namespace bfrost::application
         bool IsAvailable = false;
     };
 
+    enum class DebugTheme : u8
+    {
+        Dark,
+        Light
+    };
+
+    struct DebugStyle
+    {
+    public:
+        static constexpr f32 MIN_SCALE = 0.5F;
+        static constexpr f32 MAX_SCALE = 4.0F;
+
+        f32 Scale = 1.0F;
+        DebugTheme Theme = DebugTheme::Dark;
+    };
+
     class DebugWindow
     {
     public:
@@ -39,7 +55,7 @@ namespace bfrost::application
 
         DebugWindow(DebugWindow&&) = delete;
 
-        static std::unique_ptr<DebugWindow> Create();
+        static std::unique_ptr<DebugWindow> Create(const DebugStyle& style = {});
 
         virtual bool Draw(const DebugReport& report, const DebugPointer& pointer, renderer::Renderer& renderer) = 0;
     };

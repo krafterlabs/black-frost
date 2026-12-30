@@ -3,9 +3,9 @@
 namespace bfrost::runtime
 {
 
-    std::unique_ptr<application::DebugWindow> MakeDebugWindow()
+    std::unique_ptr<application::DebugWindow> MakeDebugWindow(const application::DebugStyle& style)
     {
-        return application::DebugWindow::Create();
+        return application::DebugWindow::Create(style);
     }
 
 }  // namespace bfrost::runtime

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="2234" height="2763" viewBox="0 0 2234 2763" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="2234" height="2899" viewBox="0 0 2234 2899" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="2234" height="2763" fill="#ffffff"/>
+<rect width="2234" height="2899" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Application layer and runtime</text>
-<polyline points="123.2,1258 137.2,1258 137.2,150 243.2,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1326 137.2,1326 137.2,150 243.2,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="879.2,310 914.8,310 914.8,310 1020.8,310" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="490.4,1042 526,1042 526,310 632,310" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="1988,470 2002,470 2002,470 2108,470" fill="none" stroke="#333" marker-end="url(#arrow)"/>
@@ -32,19 +32,21 @@
 <polyline points="490.4,1042 526,1042 526,1694 632,1694" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="490.4,1042 526,1042 526,1750 632,1750" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="490.4,1042 526,1042 526,1806 632,1806" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1258 137.2,1258 137.2,1042 243.2,1042" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1258 137.2,1258 137.2,1910 243.2,1910" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1326 137.2,1326 137.2,1042 243.2,1042" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1326 137.2,1326 137.2,1910 243.2,1910" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="497.6,2086 526,2086 526,2086 632,2086" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1258 137.2,1258 137.2,2086 243.2,2086" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,2326 526,2326 526,2214 632,2214" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,2326 526,2326 526,2270 632,2270" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,2326 526,2326 526,2326 632,2326" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,2326 526,2326 526,2382 632,2382" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,2326 526,2326 526,2438 632,2438" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1258 137.2,1258 137.2,2326 243.2,2326" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<rect x="20" y="1235" width="103.2" height="46" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="71.6" y="1254" text-anchor="middle" font-weight="bold">application</text>
-<text x="71.6" y="1270" text-anchor="middle">module</text>
+<polyline points="123.2,1326 137.2,1326 137.2,2086 243.2,2086" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="497.6,2254 526,2254 526,2254 632,2254" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1326 137.2,1326 137.2,2254 243.2,2254" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,2462 526,2462 526,2350 632,2350" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,2462 526,2462 526,2406 632,2406" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,2462 526,2462 526,2462 632,2462" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,2462 526,2462 526,2518 632,2518" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,2462 526,2462 526,2574 632,2574" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1326 137.2,1326 137.2,2462 243.2,2462" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="1303" width="103.2" height="46" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="71.6" y="1322" text-anchor="middle" font-weight="bold">application</text>
+<text x="71.6" y="1338" text-anchor="middle">module</text>
 <rect x="243.2" y="55" width="254.4" height="190" rx="6" fill="#d8efd3" stroke="#555"/>
 <text x="370.4" y="74" text-anchor="middle" font-weight="bold">Anchor</text>
 <text x="370.4" y="90" text-anchor="middle">HUD items must stay put when the</text>
@@ -233,47 +235,61 @@
 <rect x="632" y="2063" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="680" y="2082" text-anchor="middle" font-weight="bold">FrameStats</text>
 <text x="680" y="2098" text-anchor="middle">(renderer)</text>
-<rect x="243.2" y="2247" width="261.6" height="158" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="374" y="2266" text-anchor="middle" font-weight="bold">Services</text>
-<text x="374" y="2282" text-anchor="middle">The loop must not choose its back</text>
-<text x="374" y="2298" text-anchor="middle">ends, so tests can pass fakes</text>
-<text x="374" y="2314" text-anchor="middle">——————————</text>
-<text x="374" y="2330" text-anchor="middle">Window</text>
-<text x="374" y="2346" text-anchor="middle">Renderer</text>
-<text x="374" y="2362" text-anchor="middle">Audio</text>
-<text x="374" y="2378" text-anchor="middle">Assets</text>
-<text x="374" y="2394" text-anchor="middle">Debug</text>
-<rect x="632" y="2191" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2210" text-anchor="middle" font-weight="bold">DebugWindow</text>
-<text x="690.8" y="2226" text-anchor="middle">(see its box)</text>
-<rect x="632" y="2247" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="680" y="2266" text-anchor="middle" font-weight="bold">Window</text>
-<text x="680" y="2282" text-anchor="middle">(platform)</text>
-<rect x="632" y="2303" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="676.4" y="2322" text-anchor="middle" font-weight="bold">AssetPack</text>
-<text x="676.4" y="2338" text-anchor="middle">(assets)</text>
-<rect x="632" y="2359" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="669.2" y="2378" text-anchor="middle" font-weight="bold">Audio</text>
-<text x="669.2" y="2394" text-anchor="middle">(audio)</text>
-<rect x="632" y="2415" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="680" y="2434" text-anchor="middle" font-weight="bold">Renderer</text>
-<text x="680" y="2450" text-anchor="middle">(renderer)</text>
-<rect x="20" y="2503" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="2517" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2529" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="2543" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2555" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="2569" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2581" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="2595" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2607" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="2621" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2633" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="2647" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2659" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="2673" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2685" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="2699" text-anchor="middle" font-weight="bold"></text>
+<rect x="243.2" y="2191" width="254.4" height="126" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="370.4" y="2210" text-anchor="middle" font-weight="bold">DebugStyle</text>
+<text x="370.4" y="2226" text-anchor="middle">The look must come from settings</text>
+<text x="370.4" y="2242" text-anchor="middle">——————————</text>
+<text x="370.4" y="2258" text-anchor="middle">MIN_SCALE</text>
+<text x="370.4" y="2274" text-anchor="middle">MAX_SCALE</text>
+<text x="370.4" y="2290" text-anchor="middle">Scale</text>
+<text x="370.4" y="2306" text-anchor="middle">Theme</text>
+<rect x="632" y="2207" width="153.6" height="94" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="708.8" y="2226" text-anchor="middle" font-weight="bold">DebugTheme</text>
+<text x="708.8" y="2242" text-anchor="middle">One of a fixed set</text>
+<text x="708.8" y="2258" text-anchor="middle">——————————</text>
+<text x="708.8" y="2274" text-anchor="middle">Dark</text>
+<text x="708.8" y="2290" text-anchor="middle">Light</text>
+<rect x="243.2" y="2383" width="261.6" height="158" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="374" y="2402" text-anchor="middle" font-weight="bold">Services</text>
+<text x="374" y="2418" text-anchor="middle">The loop must not choose its back</text>
+<text x="374" y="2434" text-anchor="middle">ends, so tests can pass fakes</text>
+<text x="374" y="2450" text-anchor="middle">——————————</text>
+<text x="374" y="2466" text-anchor="middle">Window</text>
+<text x="374" y="2482" text-anchor="middle">Renderer</text>
+<text x="374" y="2498" text-anchor="middle">Audio</text>
+<text x="374" y="2514" text-anchor="middle">Assets</text>
+<text x="374" y="2530" text-anchor="middle">Debug</text>
+<rect x="632" y="2327" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="2346" text-anchor="middle" font-weight="bold">DebugWindow</text>
+<text x="690.8" y="2362" text-anchor="middle">(see its box)</text>
+<rect x="632" y="2383" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="680" y="2402" text-anchor="middle" font-weight="bold">Window</text>
+<text x="680" y="2418" text-anchor="middle">(platform)</text>
+<rect x="632" y="2439" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="676.4" y="2458" text-anchor="middle" font-weight="bold">AssetPack</text>
+<text x="676.4" y="2474" text-anchor="middle">(assets)</text>
+<rect x="632" y="2495" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="669.2" y="2514" text-anchor="middle" font-weight="bold">Audio</text>
+<text x="669.2" y="2530" text-anchor="middle">(audio)</text>
+<rect x="632" y="2551" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="680" y="2570" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="680" y="2586" text-anchor="middle">(renderer)</text>
+<rect x="20" y="2639" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="2653" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2665" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="2679" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2691" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="2705" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2717" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="2731" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2743" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="2757" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2769" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="2783" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2795" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="2809" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2821" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="2835" text-anchor="middle" font-weight="bold"></text>
 <text x="920.8" y="305" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
 <text x="532" y="305" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="2008" y="465" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
@@ -304,20 +320,21 @@
 <text x="532" y="1745" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="1801" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="2081" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2209" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2265" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2321" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2377" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2433" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="2491" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="2517" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="2543" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="2569" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="2595" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="2621" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="2647" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="2673" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="2699" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="2721" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="2743" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="532" y="2249" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2345" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2401" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2457" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2513" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2569" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="2627" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="2653" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="2679" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="2705" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="2731" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="2757" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="2783" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="2809" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="2835" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="2857" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="2879" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

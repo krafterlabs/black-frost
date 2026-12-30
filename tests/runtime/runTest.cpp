@@ -131,4 +131,36 @@ namespace
 
         CHECK(seconds == doctest::Approx(0.001));
     }
+
+    TEST_CASE("RuntimeDebugStyleWithNoSettingsIsDarkAtNormalScale")
+    {
+        const bfrost::Config settings;
+
+        const bfrost::application::DebugStyle style = bfrost::runtime::ReadDebugStyle(settings);
+
+        CHECK(style.Scale == doctest::Approx(1.0));
+        CHECK(style.Theme == bfrost::application::DebugTheme::Dark);
+    }
+
+    TEST_CASE("RuntimeDebugStyleComesFromTheSettings")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[tools]\nuiScale = 2\ntheme = light\n");
+
+        const bfrost::application::DebugStyle style = bfrost::runtime::ReadDebugStyle(settings);
+
+        CHECK(style.Scale == doctest::Approx(2.0));
+        CHECK(style.Theme == bfrost::application::DebugTheme::Light);
+    }
+
+    TEST_CASE("RuntimeDebugStyleOutOfRangeIsBroughtInside")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[tools]\nuiScale = 99\ntheme = neon\n");
+
+        const bfrost::application::DebugStyle style = bfrost::runtime::ReadDebugStyle(settings);
+
+        CHECK(style.Scale == doctest::Approx(4.0));
+        CHECK(style.Theme == bfrost::application::DebugTheme::Dark);
+    }
 }  // namespace

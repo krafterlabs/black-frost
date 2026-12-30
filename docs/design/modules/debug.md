@@ -179,3 +179,10 @@ Supersedes: a small engine debug view first, the ImGui panels later.
 - **How:** the engine declares `application::DebugWindow` and `source/adapters/imgui/` defines it. It draws through `renderer::Renderer` (`SetPixels`, `DrawTriangles`), so only that folder includes Dear ImGui. CMake leaves the adapter out of `dist`. Dear ImGui is `v1.93.1-docking` in `vendor/imgui`.
 - **Impact:** `make run GAME=<name> CONFIG=release` shows the window; without `CONFIG` it packages `dist`, which has none. GPU time is not measured, and memory is not measured on the web.
 
+## Decision: one Dear ImGui layer, with each screen drawn on top
+
+- **What:** `source/adapters/imgui/` has one layer (`Host`) that owns the Dear ImGui context, its input, font textures and drawing, with docking on. One theme file sets every colour and size, from the [editor's colour tokens](editor.md#colour-tokens), dark or light. The debug window is one panel on it (`DebugPanel`); the editor's panels go on the same layer. `[tools] uiScale` and `theme` in `config/engine.ini` change the look.
+- **Why:** the owner asked on 2026-12-30 for a base an editor can use, with the look customised. Rejected for now: windows dragged outside the game window and a gizmo library, which the renderer and a new library would have to pay for before anything needs them.
+- **How:** the engine declares `application::DebugReport` (the frame's figures), `DebugPointer` (the mouse), `DebugStyle` (scale and theme) and `DebugWindow`. The runtime reads the settings and passes the style in. No public header shows a Dear ImGui type.
+- **Impact:** an editor still needs keyboard and typed text input, a game view drawn into a texture and a saved layout: open work in [TODO](../../TODO.md).
+
