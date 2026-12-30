@@ -43,6 +43,36 @@ class GameBuildIsolation(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
+class Pinned(unittest.TestCase):
+    def errors(self, path, text):
+        return list(rules.pinned(pathlib.Path(path), text))
+
+    def test_a_build_input_named_by_tag_is_refused(self):
+        for path, text in (
+            (".github/workflows/a.yml", "      - uses: actions/checkout@v4\n"),
+            (".github/workflows/a.yaml", "    uses: owner/repo/.github/workflows/b.yml@main\n"),
+            (".devcontainer/Dockerfile", "FROM ubuntu:24.04\n"),
+            (".devcontainer/devcontainer.json", '"features": {"ghcr.io/owner/features/node:1": {}}'),
+        ):
+            with self.subTest(path=path, text=text):
+                errors = self.errors(path, text)
+
+                self.assertEqual(len(errors), 1)
+
+    def test_a_build_input_named_by_hash_is_allowed(self):
+        digest = "sha256:" + "0" * 64
+        for path, text in (
+            (".github/workflows/a.yml", f"      - uses: actions/checkout@{'a' * 40} # v4.2.2\n"),
+            (".github/workflows/a.yml", "      - uses: ./.github/actions/local\n"),
+            (".devcontainer/Dockerfile", f"FROM ubuntu:24.04@{digest}\n"),
+            (".devcontainer/devcontainer.json", f'"features": {{"ghcr.io/owner/features/node@{digest}": {{}}}}'),
+        ):
+            with self.subTest(path=path, text=text):
+                errors = self.errors(path, text)
+
+                self.assertEqual(errors, [])
+
+
 class AdapterReach(unittest.TestCase):
     def test_runtime_naming_the_adapter_is_refused(self):
         path = pathlib.Path("source/runtime/src/planted.cpp")
