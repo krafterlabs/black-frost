@@ -315,6 +315,20 @@ def umbrella(path, text):
             yield f"engine.h does not include {name}"
 
 
+UNPINNED = {
+    "workflows": r"(?m)^\s*(?:- +)?uses: +(?!\./)(?![^\s@]+@[0-9a-f]{40}(?!\S))(\S+)",
+    "Dockerfile": r"(?m)^FROM +(?!\S+@sha256:[0-9a-f]{64}(?!\S))(\S+)",
+    "devcontainer.json": r'"([\w-]+(?:\.[\w-]+)+/(?![^"]*@sha256:[0-9a-f]{64}")[^"]*)"\s*:\s*\{',
+}
+
+
+def pinned(path, text):
+    kind = path.parent.name if path.parent.name == "workflows" else path.name
+    if path.parts[0] in {".github", ".devcontainer"} and kind in UNPINNED:
+        for name in re.findall(UNPINNED[kind], text):
+            yield f"{name} is not pinned by hash"
+
+
 FAKE = "abcd" + "efgh1234"
 RULES = {
     umbrella: ("source/engine/application/include/engine.h", "#pragma once\n"),
@@ -339,6 +353,7 @@ RULES = {
     job_names: ("source/utils/a.cpp", ""),
     game_build_reach: ("cmake/engine.cmake", "include(cmake/game/tool.cmake)\n"),
     headers: ("source/planted.h", "using namespace std;\n"),
+    pinned: (".devcontainer/Dockerfile", "FROM ubuntu:24.04\n"),
 }
 
 

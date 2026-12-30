@@ -161,7 +161,7 @@ Supersedes: [decision 104](build-system.md#decision-a-python-tool-for-everything
 
 ## Decision: the dev container reads, formats and builds native only
 
-- **What:** `.devcontainer/` is an Ubuntu image with Clang 20 (`clang-format`, `clang-tidy`, `clangd`), CMake, Ninja, Black, `shfmt`, `shellcheck`, `actionlint`, ccache, the GitHub CLI and Claude Code. It runs as `vscode` with no privilege escalation, keeps the compiler cache in a volume, and in a codespace on `master` creates a `chore/codespace-<name>` branch.
+- **What:** `.devcontainer/` is an Ubuntu image with Clang 20 (`clang-format`, `clang-tidy`, `clangd`), CMake, Ninja, Black, `shfmt`, `shellcheck`, `actionlint`, ccache, the GitHub CLI and Claude Code. It runs as `vscode` with no privilege escalation, keeps the compiler cache in a volume, and in a codespace on `master` creates a `chore/codespace-<name>` branch. The base image and the features are pinned by digest; `tools/rules.py` refuses a workflow action, image or feature named by tag.
 - **Why:** you asked on 2026-12-30 for a review machine where C++ and Python read and format well and a build works, at low cost. Rejected: the web toolchain (Emscripten), which adds size and build time; CI builds the web.
 - **How:** `updateContentCommand` runs `./bfrost setup --for build`, then `make build` works. No prebuild.
 - **Impact:** the web build and `make check` do not run there. Tried on 2026-12-30 in a local amd64 container: setup, build, tests, `clangd` and a cached rebuild. Not tried: a real codespace, the dev container features and arm64.
