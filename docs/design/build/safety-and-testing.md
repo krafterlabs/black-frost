@@ -106,7 +106,7 @@ No build runs a sanitiser ([decision 112](build-system.md#decision-keep-only-wha
 | Tool | Runs | State |
 |---|---|---|
 | compiler warnings | every build | ready |
-| `clang-format` | `.githooks/pre-commit`, `tools/lint.sh`; `tools/format.sh` applies it | built |
+| `clang-format` | `.githooks/pre-commit`, `tools/lint.sh`; `tools/lint.sh format` applies it | built |
 | `black`, `shfmt`, ShellCheck, actionlint | `tools/lint.sh` | built |
 | `clang-tidy` | all files in `make check` and the pre-commit hook | built |
 | Clang static analyzer | with `clang-tidy`, as `clang-analyzer-*` | built |

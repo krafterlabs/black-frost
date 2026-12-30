@@ -144,5 +144,5 @@ Start with Blender alone. Add Blockbench if Blender feels too heavy for simple p
 
 - **What:** built. `AssetPack::LoadFromFile` and `LoadFromMemory`, which were `Load` and `Read`.
 - **Why:** you asked on 2026-12-30: the names should say where the bytes come from.
-- **How:** task RV-29 in [open work](../../TODO.md#from-your-2026-12-30-review).
+- **How:** task RV-29 in [open work](../../TODO.md).
 - **Impact:** callers and tests are renamed.

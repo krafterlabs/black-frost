@@ -18,4 +18,4 @@ git diff --cached --name-only --diff-filter=ACMR -- '*.h' '*.cpp' | {
 }
 
 cd "$(git rev-parse --show-toplevel)"
-exec ./bfrost check --quick
+exec ./bfrost check --staged

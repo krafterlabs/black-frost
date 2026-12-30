@@ -3,14 +3,13 @@ import subprocess
 
 import machine
 import project
-import shell
 
 
 def generate(config, target):
     machine.submodules()
     name = project.output_name(config, target)
     wrapper = ["emcmake"] if target == "web" else []
-    shell.run(
+    project.run(
         *wrapper,
         "cmake",
         "--preset",
@@ -19,7 +18,7 @@ def generate(config, target):
         project.ROOT / "bin-int" / name,
         f"-DBFROST_OUTPUT={project.ROOT / 'bin' / name}",
         "-DCMAKE_MESSAGE_LOG_LEVEL=ERROR",
-        env=shell.environment(),
+        env=project.environment(),
         stdout=subprocess.DEVNULL,
     )
     editor = project.ROOT / "bin-int" / "editor" / target
@@ -33,7 +32,7 @@ def generate(config, target):
 
 def compile_code(config, target):
     name = generate(config, target)
-    shell.run(
+    project.run(
         "cmake",
         "--build",
         project.ROOT / "bin-int" / name,
@@ -42,7 +41,7 @@ def compile_code(config, target):
         "all_verify_interface_header_sets",
         "--",
         "--quiet",
-        env=shell.environment(),
+        env=project.environment(),
     )
     print(f"built bin/{name}/", flush=True)
     return name
@@ -65,12 +64,12 @@ def build(config, target):
             ],
             stdout=out,
             stderr=subprocess.STDOUT,
-            env=shell.environment(),
+            env=project.environment(),
         )
     text = log.read_text(errors="replace")
     if result.returncode:
         print(text)
-        shell.fail(f"tests failed, full log in {log.relative_to(project.ROOT)}")
+        project.fail(f"tests failed, full log in {log.relative_to(project.ROOT)}")
     print(
         f"{name}: {next(line for line in text.splitlines() if 'tests passed' in line)}",
         flush=True,
@@ -80,7 +79,7 @@ def build(config, target):
 
 def package_engine(config, prefix):
     name = compile_code(config, "mac")
-    shell.run(
+    project.run(
         "cmake", "--install", project.ROOT / "bin-int" / name, "--prefix", prefix / config, stdout=subprocess.DEVNULL
     )
 
@@ -90,7 +89,7 @@ def build_tool(config, prefix):
     source.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(project.ROOT / "cmake" / "game" / "tool.cmake", source / "CMakeLists.txt")
     output = project.ROOT / "bin-int" / "tooling" / config
-    shell.run(
+    project.run(
         "cmake",
         "-G",
         "Ninja",
@@ -104,9 +103,9 @@ def build_tool(config, prefix):
         "-DCMAKE_MESSAGE_LOG_LEVEL=ERROR",
         stdout=subprocess.DEVNULL,
     )
-    shell.run("cmake", "--build", output, "--", "--quiet")
-    shell.run("ctest", "--test-dir", output, "--output-on-failure", "--no-tests=error")
-    shell.run("cmake", "--install", output, "--prefix", prefix, stdout=subprocess.DEVNULL)
+    project.run("cmake", "--build", output, "--", "--quiet")
+    project.run("ctest", "--test-dir", output, "--output-on-failure", "--no-tests=error")
+    project.run("cmake", "--install", output, "--prefix", prefix, stdout=subprocess.DEVNULL)
     print(f"built the {config} tool", flush=True)
 
 
@@ -123,6 +122,6 @@ def clean():
     if not present:
         return
     if not shutil.which("trash"):
-        shell.fail(f"no trash command here, remove these yourself: {' '.join(present)}")
-    shell.run("trash", *present)
+        project.fail(f"no trash command here, remove these yourself: {' '.join(present)}")
+    project.run("trash", *present)
     print(f"moved to the Trash: {' '.join(present)}")

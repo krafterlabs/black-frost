@@ -30,7 +30,7 @@ xcode-select --install
 make setup FOR="build web check"
 ```
 
-The tools and their versions are in [tooling](tooling.md#tools). Homebrew installs the newest version, and nothing is pinned, glslang included. The web build was tried with Emscripten 7.0.5.
+The tools and their versions are in [tooling](tooling.md#tools). Homebrew installs the newest version; nothing is enforced, and a version that differs from `tools/project.py` is warned about. The web build was tried with Emscripten 7.0.5.
 
 The engine borrows nothing from the dotfiles C++ template (owner, 2026-12-28; [C++20 and C++23](../research/stack.md#c20-here-c23-in-the-dotfiles-template)).
 

@@ -4,6 +4,7 @@ import importlib.util
 import io
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -21,10 +22,15 @@ import builder
 import checker
 import machine
 import project
-import shell
 
 
 class CommandLine(unittest.TestCase):
+    def test_format_runs_the_format_mode_of_the_lint_script(self):
+        with mock.patch.object(project, "run") as run:
+            bfrost.main(["format"])
+
+        run.assert_called_once_with(project.ROOT / "tools" / "lint.sh", "format")
+
     def test_defaults(self):
         options = bfrost.parse(["build"])
         self.assertEqual((options.config, options.platform), ("debug", "mac"))
@@ -68,10 +74,11 @@ class Commands(unittest.TestCase):
         (self.root / "games" / "jetFighter" / "game.json").write_text("{}")
         self.output = io.StringIO()
         self.patch(project, "ROOT", self.root)
-        self.run_command = self.patch(shell, "run")
+        self.run_command = self.patch(project, "run")
         self.install = builder.install
         self.package_engine = self.patch(builder, "package_engine")
         self.build_tool = self.patch(builder, "build_tool")
+        self.check_versions = self.patch(machine, "check_versions")
 
     def patch(self, target, name, *value, **options):
         patcher = mock.patch.object(target, name, *value, **options)
@@ -97,6 +104,19 @@ class Commands(unittest.TestCase):
         self.quietly(machine.setup, ["build"])
 
         self.assertEqual(self.run_command.call_args.args, ("brew", "install", "ninja"))
+
+    def test_setup_and_check_compare_the_pinned_versions(self):
+        self.patch(machine, "submodules")
+        self.patch(builder, "generate")
+        self.patch(builder, "build")
+        self.patch(shutil, "which", return_value="/usr/bin/tool")
+
+        self.quietly(machine.setup, ["web"])
+        self.quietly(checker.check, True)
+        self.quietly(checker.check, False)
+
+        jobs = [set(call.args[0]) for call in self.check_versions.call_args_list]
+        self.assertEqual(jobs, [{"build", "web"}, {"build", "check"}, {"build", "check", "web"}])
 
     def test_setup_without_homebrew_names_what_to_install(self):
         self.patch(machine, "submodules")
@@ -275,6 +295,16 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(self.programs()[-1], "lint.sh")
 
+    def test_the_staged_check_runs_the_copy_without_the_hook_variables(self):
+        copy = self.root / "build" / "staged"
+        self.patch(checker, "staged_copy", return_value=(copy, {"PATH": "x"}))
+
+        bfrost.main(["check", "--staged"])
+
+        self.run_command.assert_called_once_with(
+            sys.executable, copy / "bfrost", "check", "--quick", cwd=copy, env={"PATH": "x"}
+        )
+
     def test_a_missing_tool_points_to_setup(self):
         self.run_command.side_effect = FileNotFoundError(2, "no such file", "cmake")
         self.patch(machine, "submodules")
@@ -317,6 +347,36 @@ class MakefileFrontDoor(unittest.TestCase):
         self.assertNotIn("--", self.recipe("build"))
 
 
+class PinnedVersions(unittest.TestCase):
+    def warnings(self, printed, which="/usr/bin/tool"):
+        output = io.StringIO()
+        with mock.patch.object(project, "VERSIONS", {"cmake": "4.5.2"}):
+            with mock.patch.object(shutil, "which", return_value=which), contextlib.redirect_stdout(output):
+                with mock.patch.object(subprocess, "run", return_value=mock.Mock(stdout=printed, stderr="")):
+                    machine.check_versions(["build"])
+        return output.getvalue()
+
+    def test_another_version_is_warned_about(self):
+        self.assertEqual(self.warnings("cmake version 3.28.3\n"), "warning: cmake is 3.28.3, pinned 4.5.2\n")
+
+    def test_the_pinned_version_is_silent(self):
+        self.assertEqual(self.warnings("cmake version 4.5.2\n"), "")
+
+    def test_an_unreadable_version_is_warned_about(self):
+        self.assertEqual(self.warnings("oops"), "warning: cmake is unknown, pinned 4.5.2\n")
+
+    def test_a_missing_tool_is_left_to_setup(self):
+        self.assertEqual(self.warnings("", which=None), "")
+
+    def test_the_dev_container_installs_the_pinned_versions(self):
+        text = (ROOT / ".devcontainer" / "Dockerfile").read_text()
+
+        installed = {name.lower(): version for name, version in re.findall(r"ARG (\w+)_VERSION=(\S+)", text)}
+
+        self.assertEqual(installed, {name: project.VERSIONS[name] for name in installed})
+        self.assertEqual(len(installed), 4)
+
+
 class Housekeeping(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
@@ -326,7 +386,7 @@ class Housekeeping(unittest.TestCase):
     def test_clean_moves_only_the_output_folders(self):
         for name in ("bin", "bin-int", "source"):
             (self.root / name).mkdir()
-        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(shell, "run") as run:
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "run") as run:
             with mock.patch.object(shutil, "which", return_value="/usr/bin/trash"):
                 with contextlib.redirect_stdout(io.StringIO()):
                     builder.clean()
@@ -334,14 +394,14 @@ class Housekeeping(unittest.TestCase):
 
     def test_clean_without_a_trash_command_removes_nothing(self):
         (self.root / "bin").mkdir()
-        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(shell, "run") as run:
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "run") as run:
             with mock.patch.object(shutil, "which", return_value=None), self.assertRaises(SystemExit):
                 builder.clean()
         run.assert_not_called()
 
     def test_only_missing_libraries_are_fetched(self):
         status = "-abc vendor/glm\n 123 vendor/raylib (6.0)\n"
-        with mock.patch.object(shell, "run", return_value=mock.Mock(stdout=status)) as run:
+        with mock.patch.object(project, "run", return_value=mock.Mock(stdout=status)) as run:
             machine.submodules()
         self.assertEqual(run.call_args.args[-2:], ("--", "vendor/glm"))
 
@@ -352,7 +412,7 @@ class Housekeeping(unittest.TestCase):
                 folder.mkdir(parents=True)
                 (folder / "compile_commands.json").write_text(command[command.index("--preset") + 1])
 
-        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(shell, "run", side_effect=configure):
+        with mock.patch.object(project, "ROOT", self.root), mock.patch.object(project, "run", side_effect=configure):
             with mock.patch.object(machine, "submodules"):
                 builder.generate("debug", "mac")
                 builder.generate("release", "web")
@@ -362,7 +422,9 @@ class Housekeeping(unittest.TestCase):
         self.assertEqual((editor / "web" / "compile_commands.json").read_text(), "bfrost-release")
 
     def test_setup_prepares_the_editor(self):
-        with mock.patch.object(machine, "submodules"), mock.patch.object(shell, "run"):
+        with mock.patch.object(machine, "submodules"), mock.patch.object(project, "run"):
+            self.addCleanup(mock.patch.stopall)
+            mock.patch.object(machine, "check_versions").start()
             with mock.patch.object(shutil, "which", return_value="/usr/bin/tool"):
                 with mock.patch.object(builder, "generate") as generate, contextlib.redirect_stdout(io.StringIO()):
                     machine.setup(["build", "web"])

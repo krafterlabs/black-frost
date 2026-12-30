@@ -32,18 +32,19 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, CMake's files to `bin-int/`
 
 | Command | Steps |
 |---|---|
-| `setup` | fetch missing submodules; set `core.hooksPath` to `.githooks`; `brew install` the missing tools of the jobs; configure the debug builds of those jobs |
+| `setup` | fetch missing submodules; set `core.hooksPath` to `.githooks`; `brew install` the missing tools of the jobs; warn about [versions](#tools) that differ; configure the debug builds of those jobs |
 | `all` | `setup` for build, web and check; `format`; `check` |
 | `build` | print the profile and platform; fetch missing submodules; `cmake --preset` (through `emcmake` for web); copy `compile_commands.json` to `bin-int/editor/<platform>/`; `cmake --build`, with a check that each public header compiles alone; `ctest --parallel 8`, log in `bin-int/<name>/test.log` |
 | `test` | tooling tests; debug build and tests; `bfrostTool` and its tests; the jet game's tests, on a copy in `bin-int/tooling/`: what CI runs |
-| `check --quick` | `rules.py`; `test`; diagrams; `lint.sh` |
+| `check --quick` | version warnings; `rules.py`; `test`; diagrams; `lint.sh` |
+| `check --staged` | copy what is staged to `build/staged/`, then `check --quick` there |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
-| `format` | `format.sh` |
+| `format` | `lint.sh format` |
 | `clean` | move `bin/`, `bin-int/` and `build/` to the Trash |
 
 `check --quick` fails when a diagram was redrawn and not staged, except when the `CI` variable is set. `check` and `all` only redraw them.
 
-A commit runs a format check of the staged C++ files and then `check --quick`. A push refuses `master` and runs `check --quick`.
+A commit runs a format check of the staged C++ files and then `check --staged`. A push refuses `master` and runs `check --quick`.
 
 ## The tooling files
 
@@ -51,15 +52,13 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 |---|---|
 | `Makefile` | one short line per command; calls `./bfrost` |
 | `bfrost` | the command line: arguments and errors |
-| `tools/project.py` | what gets built: configurations, platforms, output names, the tools of each job |
-| `tools/shell.py` | runs other programs |
-| `tools/machine.py` | setup and submodules |
+| `tools/project.py` | what gets built: configurations, platforms, output names, the tools of each job and their versions; runs other programs |
+| `tools/machine.py` | setup, submodules and version warnings |
 | `tools/builder.py` | generate, build, clean |
-| `tools/checker.py` | the order of `check` |
+| `tools/checker.py` | the order of `check`, and the staged copy |
 | `tools/rules.py` | repository rules: docs, links, rule IDs, secrets, submodules, code rules |
 | `tools/diagrams.py` | diagrams of built code, from `clang-uml` through Graphviz |
-| `tools/lint.sh` | format check, shell and workflow lint, `clang-tidy` |
-| `tools/format.sh` | formats C++, Python and shell |
+| `tools/lint.sh` | format check, shell and workflow lint, `clang-tidy`; `lint.sh format` formats C++, Python and shell |
 | `tests/tooling/` | tests of the Python tool |
 
 | Path in `cmake/` | Does |
@@ -73,7 +72,7 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 
 ## Tools
 
-"Here" is what one Mac had on 2026-12-29, from each tool's `--version` and `brew list --versions`. Homebrew installs the newest version, so another machine may differ. "Job" is the `make setup FOR=` value that installs the tool; every setup also does `build`.
+"Here" is what one Mac had on 2026-12-29, from each tool's `--version` and `brew list --versions`. Homebrew installs the newest version, so another machine may differ: `VERSIONS` in `tools/project.py` states the expected versions, and `setup` and `check` warn when a tool differs. LLVM (`clang-format`, `clang-tidy`) and SPIRV-Cross have no stated version. "Job" is the `make setup FOR=` value that installs the tool; every setup also does `build`.
 
 | Tool | Why | Job | Here |
 |---|---|---|---|
@@ -110,7 +109,7 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 - Building and packaging games is `bfrostTool`'s job, not this tool's ([game tooling](../modules/game-tooling.md)). Nothing runs a game.
 - Cooking assets.
 - CI: the workflow exists and has never run.
-- Versions of the Homebrew tools are not pinned.
+- Tool versions are warned about, not enforced; LLVM is Clang 20 on Linux and newer on the Mac, and SPIRV-Cross cannot report its version.
 - CMake files have no formatter.
 - Nothing runs a web build in a browser.
 - Leak detection and fuzzing.
@@ -137,12 +136,12 @@ A debug build shows `trace` and up, release and dist show `info` and up; errors 
 | `... is not installed` | `make setup FOR="build web check"` |
 | editor shows errors that the build does not | `make setup` (`FOR=web` for web files); needed after `make clean` |
 | commit refused: `not formatted` | run the command it prints, then commit again |
-| commit refused: `the diagrams changed` | stage `docs/diagrams/` and commit again |
-| commit refused otherwise | run `./bfrost check --quick` and fix the first failure |
+| commit refused: `the diagrams changed` | run `./bfrost check --quick`, stage `docs/diagrams/` and commit again |
+| commit refused otherwise | run `./bfrost check --staged` and fix the first failure |
 
 ## Git hooks
 
-`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --quick`: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, the jet game's tests, diagrams and lint. Before a push they refuse a push to `master` and run the same quick check. The full check, `make check`, is run by hand on a Mac.
+`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --staged`, which builds and tests what is staged, not the working tree: it keeps a copy, with its own build cache, in `build/staged/` (the first run builds everything). That is the quick check: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, the jet game's tests, diagrams and lint. Before a push they refuse a push to `master` and run the same quick check. The full check, `make check`, is run by hand on a Mac.
 
 ## Decision: the tooling lives in tools/, split by job
 

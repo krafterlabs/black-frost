@@ -215,7 +215,7 @@ Decisions 36 to 87 are mostly **Proposed**, not agreed. Do not present them as s
 - The restructure is committed and merged into `master` ([PR 24](https://github.com/krafterlabs/black-frost/pull/24), 2026-12-30).
 - The GitHub repository is **public**, though the rules and notes call the project private. The owner has not decided what to do.
 - On the owner's Mac, `git config core.hooksPath` is `.githooks` and `agents.allowMainCheckout` is `true`. A fresh clone has neither.
-- `.githooks/pre-commit` checks formatting of staged C++ and then runs `./bfrost check --quick` on the working tree.
+- `.githooks/pre-commit` checks formatting of staged C++ and then runs `./bfrost check --staged`, the quick check on what is staged.
 
 ### Last verification
 

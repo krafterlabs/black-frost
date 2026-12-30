@@ -74,7 +74,7 @@ The [check rules](../build/safety-and-testing.md#what-is-read) say what each rul
 
 Since 2026-12-29 the order is the [Rime Run milestones](../game/rime-run.md#build-order); the iterations below are the earlier plan.
 
-This is the priority order. Each iteration adds only what the [jet game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) calls next, and ends with something you can see in the browser. The [step table](#steps-2-to-11) says what a module must pass; an iteration takes only the part of a step it needs. The tasks are in the [task list](../../TODO.md#iterations-the-order-of-work).
+This is the priority order. Each iteration adds only what the [jet game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) calls next, and ends with something you can see in the browser. The [step table](#steps-2-to-11) says what a module must pass; an iteration takes only the part of a step it needs. The tasks are in the [task list](../../TODO.md).
 
 | Iteration | You see | The game code gains | Engine gains | From steps |
 |---|---|---|---|---|
@@ -86,7 +86,7 @@ This is the priority order. Each iteration adds only what the [jet game](../star
 | 6 | grass, foliage, sun reflections | nothing new | instanced plants, sky light for reflections | 4, after 10 |
 | 7 | a 3D test scene | a second scene in the sample | only what that scene shows is missing | none |
 
-After the iterations, in this order when you want them: saves and settings (step 9), packaging and budgets (step 10), Windows and Linux (step 11), then Luau scripting and the editor, each when its trigger in the [task list](../../TODO.md#deferred-until-something-asks-for-it) happens.
+After the iterations, in this order when you want them: saves and settings (step 9), packaging and budgets (step 10), Windows and Linux (step 11), then Luau scripting and the editor, each when its trigger in the [task list](../../TODO.md#no-priority-yet) happens.
 
 ### How one iteration runs
 

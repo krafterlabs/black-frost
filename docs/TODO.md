@@ -1,6 +1,6 @@
 ---
 title: "Open work"
-description: "Every piece of open work, where it comes from, its state and what done means, in build order."
+description: "Every piece of open work by priority, then feature, then task, with its state and what done means."
 updatedAt: 2026-12-30
 ---
 
@@ -10,14 +10,16 @@ Step 0 is done; step 1 pieces are built when a feature needs them.
 
 Next: milestone 2, the gate run, starting at RR-09 in [Rime Run](design/game/rime-run.md).
 
-The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. No CI job builds `games/jetFighter`.
+The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
 
 ## How to use this list
 
-- Work from the [iterations](#iterations-the-order-of-work), top to bottom. The step sections hold the detail and are not an order.
+- Take P0 before P1 before P2. A priority is the label of the row's issue, or of the issue that tracks its step or the open choices; other rows have none yet.
+- Within Rime Run, do the milestones in order; they replace IT2-01 to IT7-01. Iteration 1, the window with a box jet, is built; its two checks by eye (IT1-04, IT1-06) happen with milestone 1.
 - The first task of each step from 2 on is to agree its module signatures with you.
+- Only you can close an OWN row. Work goes on with the default until then.
 - When an item is done, move its row to [Done](#done), keeping its ID in the text, with the evidence: a command and its result, or a file.
-- Never reuse an ID. New work gets the next number in its section.
+- Never reuse an ID. New work gets the next number for its prefix.
 - This page is the record until its rows are issues (REP-02).
 
 | State | Means |
@@ -27,132 +29,113 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | Blocked | waits for the item it names |
 | Deferred | starts only when the event it names happens |
 
-| Section | Items |
+| Priority | Open rows |
 |---|---|
-| [Your 2026-12-30 review](#from-your-2026-12-30-review) | 29 |
-| [Iterations](#iterations-the-order-of-work) | 23 for Rime Run |
-| [When we leave raylib](#when-we-leave-raylib) | 6 |
-| [Your decisions](#your-decisions) | 22 |
-| [Repository and documents](#repository-and-documents) | 4 |
-| [Step 2: platform and the web page](#step-2-platform-and-the-web-page) | 4 |
-| [Step 3: GPU and shaders](#step-3-gpu-and-shaders) | 9 |
-| [Step 4: meshes](#step-4-meshes) | 5 |
-| [Step 5: assets and text](#step-5-assets-and-text) | 12 |
-| [Step 6: entities and scenes](#step-6-entities-and-scenes) | 6 |
-| [Step 7: a running game](#step-7-a-running-game) | 12 |
-| [Step 8: play](#step-8-play) | 10 |
-| [Step 9: saves and settings](#step-9-saves-and-settings) | 5 |
-| [Step 10: package and measure](#step-10-package-and-measure) | 13 |
-| [Step 11: Windows and Linux](#step-11-windows-and-linux) | 5 |
-| [After step 10: picture quality](#after-step-10-picture-quality) | 8 |
-| [Before a public release](#before-a-public-release) | 8 |
-| [Deferred until something asks for it](#deferred-until-something-asks-for-it) | 40 |
+| [P0](#p0) | 3 |
+| [P1](#p1) | 97 |
+| [P2](#p2) | 41 |
+| [No priority yet](#no-priority-yet) | 74 |
+| [Done](#done) | 50 |
 
-## From the 2026-12-28 session
+## P0
 
-Open points from the last review, outside the counts above.
+### P0: Games and their tooling
 
-| ID | Item | State |
-|---|---|---|
-| R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | Blocked: needs a Windows machine or CI |
-| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | Open |
-| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | Open |
-| R-09 | Build Dawn from source as a submodule, before the renderer step | Deferred |
-| R-10 ([#28](https://github.com/krafterlabs/black-frost/issues/28)) | Logging allocates memory, against the design; decide whether to keep spdlog | Needs you |
-| R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | Deferred |
-| R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | Deferred |
-| R-13 | Flight cannot loop (pitch is limited); use a quaternion flight model when loops are wanted | Deferred |
-| R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | Open |
-| R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | Open |
-| R-16 ([#31](https://github.com/krafterlabs/black-frost/issues/31)) | The pre-commit hook builds and tests the working tree, not the staged content; only the C++ format check reads the staged files | Open |
-| R-17 ([#32](https://github.com/krafterlabs/black-frost/issues/32)) | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | Open: approved 2026-12-30, not built |
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
+| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
 
-## From your 2026-12-30 review
+### P0: Splash
 
-| Priority | ID | What | Why | Impact | State |
-|---|---|---|---|---|---|
-| P1 | RV-06 ([#35](https://github.com/krafterlabs/black-frost/issues/35)) | Classes instead of free functions (`Settings`, `Runtime`) | easier to follow and manage | interfaces only where there are two implementations (ENG-02) | Open: approved 2026-12-30, not built |
-| P1 | RV-08 ([#37](https://github.com/krafterlabs/black-frost/issues/37)) | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | one class does two jobs | game HUD and look code change | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built |
-| P2 | RV-09 ([#38](https://github.com/krafterlabs/black-frost/issues/38)) | Engine shaders: keep only used ones | nothing unused should ship | none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | Open: not seen on screen |
-| P2 | RV-10 ([#39](https://github.com/krafterlabs/black-frost/issues/39)) | Sound made from numbers (`Wave` in audio) or from files | remove our audio code if files are enough | the game's two sounds need real files | Needs you |
-| P1 | RV-11 ([#40](https://github.com/krafterlabs/black-frost/issues/40)) | Trim `tools/`: delete the unused `packer.py` and its test, merge `shell.py` and `format.sh` into neighbours, shrink `rules.py` and `diagrams.py` | only what is needed now stays | about 150 lines for the delete and merges | Open: `packer.py` and its test are gone (RV-31); the other trims are not built |
-| P2 | RV-12 ([#41](https://github.com/krafterlabs/black-frost/issues/41)) | Decide whether the `Services` struct is needed | you asked; it only carries window, renderer, audio and pack from the runtime to `Application` | without it the constructor takes six arguments, past the limit of five | Needs you |
-| P2 | RV-13 ([#42](https://github.com/krafterlabs/black-frost/issues/42)) | Rename "engine settings" to "settings" | shorter, and one word for one thing | `engineSettings` files, `LoadEngineSettings` and docs | Open |
-| P1 | RV-14 ([#43](https://github.com/krafterlabs/black-frost/issues/43)) | Proper audio settings, and no audio of our own where the library has it | only `[audio] volume` exists | new keys in `engine.ini`; the `Wave` code depends on RV-10 | Needs you: which settings |
-| P0 | RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | a game holds only its rules and input | the splash also needs another way to draw then | Needs you: sound files, and how flame and trees are supplied |
-| P0 | RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | it is a must | needs a package | Open: a Mac package without the splash is refused (RV-31); not watched on screen, web not built |
-| P1 | RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | you could not tell what `tools/` holds | imports, `bfrost` and `Makefile` paths change | Open |
-| P1 | RV-20 ([#49](https://github.com/krafterlabs/black-frost/issues/49)) | Rewrite this page by priority, feature and task, each with a done-when check | the list does not show progress | ids stay | Open |
-| P1 | RV-21 ([#50](https://github.com/krafterlabs/black-frost/issues/50)) | Check every doc page: frontmatter, date, what is built and what is not | pages describe much that is not built | docs only | Open |
-| P2 | RV-23 ([#52](https://github.com/krafterlabs/black-frost/issues/52)) | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | a name does not say what a file does | includes and CMake lists change | Open |
-| P2 | RV-24 ([#53](https://github.com/krafterlabs/black-frost/issues/53)) | Build a game's vertex shader when it has one | moving water or grass needs it | `cmake/shaders.cmake` and `SetLook` change | Open |
-| P2 | RV-25 ([#54](https://github.com/krafterlabs/black-frost/issues/54)) | Add edge checks to tests, one module at a time: empty, limit, unknown id, broken input | many cases check one value | may show real faults | Open |
-| P2 | RV-26 | A second compiler, when you name one | you may move to GCC or MSVC | one file in `cmake/compiler/` and one branch | Deferred |
-| P2 | RV-30 ([#56](https://github.com/krafterlabs/black-frost/issues/56)) | Format C++ compactly (decision 122) | your choice | one reformat of all C++; do it last | Open: approved, not built |
-| P0 | RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | a game must not need a build of its own | `source/tooling/`; unblocks the Rime Run rows | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux |
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Open: a Mac package without the splash is refused (RV-31); it is one image now; not watched on screen, web not built | it is seen on Mac and web, shows with an empty game pack, and packaging fails without it |
 
-## Iterations: the order of work
+## P1
 
-Do these from top to bottom. They build [Rime Run](design/game/rime-run.md), and replace IT2-01 to IT7-01. Iteration 1, the window with a box jet, is built; its two checks by eye (IT1-04, IT1-06) happen with milestone 1.
+### P1: Rendering
 
-### Milestone 1: fly
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| R-17 ([#32](https://github.com/krafterlabs/black-frost/issues/32)) | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | 2026-12-28 session | Open: approved 2026-12-30, not built | `Application::Frame` makes no virtual call per object |
+| RV-08 ([#37](https://github.com/krafterlabs/black-frost/issues/37)) | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | 2026-12-30 review | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built | 3D drawing and 2D drawing are separate classes, and `make check` passes |
 
-| ID | Work | State | Done when |
-|---|---|---|---|
-| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen | Seen in a browser; not watched on Mac | seen on Mac and in a browser |
+### P1: Audio
 
-### Milestone 2: gate run
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-14 ([#43](https://github.com/krafterlabs/black-frost/issues/43)) | Proper audio settings, and no audio of our own where the library has it | 2026-12-30 review | Needs you: which settings | you name the settings, and each is a tested key in `engine.ini` |
 
-| ID | Work | State | Done when |
-|---|---|---|---|
-| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | Open | passing out of order does not count |
-| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | Open | it survives a restart |
+### P1: Engine code
 
-### Milestone 3: sortie
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| R-10 ([#28](https://github.com/krafterlabs/black-frost/issues/28)) | Logging allocates memory, against the design; decide whether to keep spdlog | 2026-12-28 session | Needs you | you choose, and logging allocates nothing or the design says it may |
+| RV-06 ([#35](https://github.com/krafterlabs/black-frost/issues/35)) | Classes instead of free functions (`Settings`, `Runtime`) | 2026-12-30 review | Open: approved 2026-12-30, not built | `Settings` and `Runtime` are classes, interfaces only where there are two implementations (ENG-02), and `make check` passes |
 
-| ID | Work | State | Done when |
-|---|---|---|---|
-| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | Open | a test shows a hit and a miss |
-| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | Open | clearing a wave starts the next |
-| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | Open | a flare draws a missile away |
-| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | Open | seen in play |
-| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | Open | seen in play |
+### P1: Build, checks and CI
 
-### Milestone 4: look
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | 2026-12-28 session | Blocked: needs a Windows machine or CI | a `clang-cl` build with MSVC settings passes, and a planted warning fails it |
+| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | 2026-12-28 session | Open | the workflow has Mac and Windows jobs, and both pass |
+| R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | 2026-12-28 session | Open | `make check` fails on an unformatted CMake file |
+| R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | 2026-12-28 session | Needs you: which LLVM version (Linux uses 20, the Mac a newer one); the other tools are warned about, SPIRV-Cross cannot report its version | `clang-format` and `clang-tidy` have one stated version, and setup and check warn about another |
+| RV-11 ([#40](https://github.com/krafterlabs/black-frost/issues/40)) | Trim `tools/`: delete the unused `packer.py` and its test, merge `shell.py` and `format.sh` into neighbours, shrink `rules.py` and `diagrams.py` | 2026-12-30 review | Open: `shell.py` and `format.sh` are merged and `rules.py` is shorter; `diagrams.py` is not | `diagrams.py` is shorter, draws the same pictures, and `make check` passes |
+| RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | 2026-12-30 review | Open | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
+| REP-01 ([#72](https://github.com/krafterlabs/black-frost/issues/72)) | Add a private Git remote, so that CI can run | [build and ship](design/build/build-and-ship.md), [workflow](../.github/workflows/checks.yml) | Needs you: the remote exists and CI runs, but the repository is public | the repository is private |
+| REP-02 ([#73](https://github.com/krafterlabs/black-frost/issues/73)) | Move this list to issues once the remote exists | [doc rules](../.claude/rules/documentation.md) | Open: the rows of steps 2 to 11 share one issue for each step, and many rows have none | each open row has an issue, and this page links to them |
+| REP-07 ([#74](https://github.com/krafterlabs/black-frost/issues/74)) | Pin glslang on this Mac | [build and ship](design/build/build-and-ship.md) | Open | `brew list --pinned` prints it |
 
-| ID | Work | State | Done when |
-|---|---|---|---|
-| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | Open | you accept the screenshot |
-| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | Open | 60 frames a second on this Mac |
-| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | Open | each is picked from the menu |
+### P1: Documents
 
-### Milestone 5: finish
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-21 ([#50](https://github.com/krafterlabs/black-frost/issues/50)) | Check every doc page: frontmatter, date, what is built and what is not | 2026-12-30 review | Open | every doc page has front matter and a true date, and says what is not built |
 
-| ID | Work | State | Done when |
-|---|---|---|---|
-| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | Open | heard on both targets after the first key press |
-| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | Open | each mode starts from the menu |
-| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | Open | played through from the cockpit |
-| RR-23 | Touch controls | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
+### P1: Rime Run milestone 1: fly
 
-## When we leave raylib
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen | [Rime Run](design/game/rime-run.md) | Seen in a browser; not watched on Mac | seen on Mac and in a browser |
 
-raylib does these today ([decision](design/game/rime-run.md#decision-raylib-does-whatever-it-can)). Each starts only when we replace it.
+### P1: Rime Run milestone 2: gate run
 
-| ID | Work | Was |
-|---|---|---|
-| RL-01 | Our own `gpu` module over WebGPU | S3-02 to S3-06 |
-| RL-02 | Shader compiler and our own shaders | S3-07, S3-08 |
-| RL-03 | Asset builder and cooked meshes, textures and fonts | S5-04, S5-06 |
-| RL-04 | Text drawing of our own | S5-10 |
-| RL-05 | Audio of our own | S8-05 |
-| RL-06 | Window and input over SDL3 | S2-01, S2-02 |
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | Open | passing out of order does not count |
+| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Open | it survives a restart |
 
-## Your decisions
+### P1: Rime Run milestone 3: sortie
 
-Only you can close these. Work goes on with the default until then. They are in the order they are needed.
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | [Rime Run](design/game/rime-run.md) | Open | a test shows a hit and a miss |
+| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | [Rime Run](design/game/rime-run.md) | Open | clearing a wave starts the next |
+| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Open | a flare draws a missile away |
+| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Open | seen in play |
+| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Open | seen in play |
 
-| ID | Work | From | State | Done when |
+### P1: Rime Run milestone 4: look
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | [Rime Run](design/game/rime-run.md) | Open | you accept the screenshot |
+| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | [Rime Run](design/game/rime-run.md) | Open | 60 frames a second on this Mac |
+| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | [Rime Run](design/game/rime-run.md) | Open | each is picked from the menu |
+
+### P1: Rime Run milestone 5: finish
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Open | heard on both targets after the first key press |
+| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Open | each mode starts from the menu |
+| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Open | played through from the cockpit |
+
+### P1: Your decisions
+
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | OWN-05 | Confirm or change the Proposed decisions, 36 to 72 | [decisions](design/decisions.md) | Needs you, each before its step | no record there says Proposed |
 | OWN-06 | Review the module notes, the plan, the build notes and the layout | [start here](design/start-here.md) | Needs you, each before its step | start here names no note that waits for review |
@@ -169,7 +152,6 @@ Only you can close these. Work goes on with the default until then. They are in 
 | OWN-17 | Review `GameContext` | [GameContext](design/modules/app.md#gamecontext) | Needs you, step 7 | the note says confirmed |
 | OWN-18 | Choose the languages the game ships in | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, step 7 | the choice is in open choices |
 | OWN-19 | Confirm game UI made of sprites and text, without RmlUi | [defaults](design/decisions.md#defaults-for-open-technical-choices), [game UI](design/modules/app.md#game-ui) | Needs you, step 7 | the row says confirmed |
-| OWN-20 | Choose the jet game's camera: behind the jet, with a cockpit view | [Rime Run](design/game/rime-run.md) | Done 2026-12-29 | the note says which |
 | OWN-21 | Confirm Box2D | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 8 | decision 69 says Accepted or is superseded |
 | OWN-22 | Confirm Tiled as the only tile format | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Needs you, step 8 | the note says confirmed |
 | OWN-23 | Name the weakest phone, and confirm the tiers, budgets and targets | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 10 | the four rows say confirmed or hold new numbers |
@@ -177,33 +159,22 @@ Only you can close these. Work goes on with the default until then. They are in 
 | OWN-25 | Choose what analytics and crash reports may be sent | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, before a public release | the choice is in open choices; nothing is sent until then |
 | OWN-26 | Say how many hours a week you have | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, any time | the build plan has dates, or says it has none on purpose |
 
-## Repository and documents
-
-Work on this repository itself. None of it blocks step 0.
-
-| ID | Work | From | State | Done when |
-|---|---|---|---|---|
-| REP-01 ([#72](https://github.com/krafterlabs/black-frost/issues/72)) | Add a private Git remote, so that CI can run | [build and ship](design/build/build-and-ship.md), [workflow](../.github/workflows/checks.yml) | Needs you: the remote exists and CI runs, but the repository is public | the repository is private |
-| REP-02 ([#73](https://github.com/krafterlabs/black-frost/issues/73)) | Move this list to issues once the remote exists | [doc rules](../.claude/rules/documentation.md) | Open | each open row has an issue, and this page links to them |
-| REP-07 ([#74](https://github.com/krafterlabs/black-frost/issues/74)) | Pin glslang on this Mac | [build and ship](design/build/build-and-ship.md) | Open | `brew list --pinned` prints it |
-| REP-08 | Add rule pointers for another editor, if one is used again (`.cursor/` was removed on 2026-12-28) | [start here](design/start-here.md) | Deferred | a rule loads for a matching file in that editor |
-
-## Step 2: platform and the web page
+### P1: Step 2: platform and the web page
 
 Tracked in [#5](https://github.com/krafterlabs/black-frost/issues/5).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S2-01 | Build `platform` with `sdl`, `web` and `headless` | [build plan](design/plan/build-plan.md#steps-2-to-11), [platform tests](design/modules/platform.md#how-you-know-it-works) | Open | a headless program runs 60 frames and exits, and `platform_window_test` opens on Mac and in a browser |
 | S2-02 | Prove that SDL3 builds from source for the web | [stack](design/research/stack.md#not-verified) | Open | the window test runs in a browser with the pinned SDL3 |
 | S2-03 | Serve web builds locally | [build system](design/build/build-system.md), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Open | the page opens with the two isolation headers |
 | S2-04 | Test bad paths and interrupted writes | [platform tests](design/modules/platform.md#how-you-know-it-works), [safe write](design/modules/services.md#safe-write) | Open | `../x` and `/x` fail, and a loadable save remains after each step |
 
-## Step 3: GPU and shaders
+### P1: Step 3: GPU and shaders
 
 Tracked in [#6](https://github.com/krafterlabs/black-frost/issues/6).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S3-01 | Build the `formats` data views and `ImageData` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | `gpu` and `renderer` tests use them |
 | S3-02 | Build `gpu` with `webgpu` and `null`, and settle its headers | [build plan](design/plan/build-plan.md#steps-2-to-11), [gpu](design/modules/gpu.md#not-designed) | Open | a cleared pixel reads back on Mac and web, and `null` records the same calls |
@@ -214,11 +185,11 @@ Tracked in [#6](https://github.com/krafterlabs/black-frost/issues/6).
 | S3-08 | Trial Slang, then DXC with Tint if it fails | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Open | the trial shader works on both targets, and the result is in decision 61 or a new one |
 | S3-09 | Build a tiny project outside the repository | [build plan](design/plan/build-plan.md#steps-2-to-11), [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine) | Open | it configures, builds and runs on both targets |
 
-## Step 4: meshes
+### P1: Step 4: meshes
 
 Tracked in [#7](https://github.com/krafterlabs/black-frost/issues/7).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S4-01 | Agree the missing renderer types: `RenderFeature`, `Settings`, `PassList`, `PathContext`, `PathInput` | [renderer](design/modules/renderer.md#not-designed) | Open | signatures are in the note, and you agreed them |
 | S4-02 | Draw meshes with one sun light, targets and readback | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | a lit mesh passes the image check |
@@ -226,13 +197,11 @@ Tracked in [#7](https://github.com/krafterlabs/black-frost/issues/7).
 | S4-04 | Measure the cost of rebuilding `RenderFrame` | [unknowns](design/research/research.md#still-unknown) | Open | the time is in the note, against 0.8 ms |
 | S4-05 | Build the `null` renderer and the contract tests | [renderer](design/modules/renderer.md#not-designed), [tests](design/build/safety-and-testing.md#tests) | Open | both renderers pass the same tests |
 
-## Step 5: assets and text
+### P1: Step 5: assets and text
 
 Tracked in [#8](https://github.com/krafterlabs/black-frost/issues/8).
 
-The first three rows come before the rest.
-
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S5-01 | Design `reflect`, `scene` and `assets` signatures together | [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3), [assets](design/modules/assets.md#not-designed), [scene](design/modules/world.md#not-designed) | Open | the three notes have signatures you agreed |
 | S5-02 | Design the background file read, the background job queue and job cancelling | [build plan](design/plan/build-plan.md#steps-2-to-11), [jobs](design/modules/core.md#not-designed-2) | Open | signatures are in the jobs note |
@@ -247,11 +216,11 @@ The first three rows come before the rest.
 | S5-11 | Feed random bytes to every parser | [tests](design/build/safety-and-testing.md#tests) | Open | saved inputs run on every change; the nightly run needs Linux |
 | S5-12 | Reload changed textures while running | [hot reload](design/modules/assets.md#hot-reload) | Open | an edited texture shows without a restart, and its handle is the same |
 
-## Step 6: entities and scenes
+### P1: Step 6: entities and scenes
 
 Tracked in [#9](https://github.com/krafterlabs/black-frost/issues/9).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S6-01 | Build `reflect`, and design its description macro | [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3) | Open | a test lists the expected component names |
 | S6-02 | Try how yyjson handles type errors, then pin it | [library choices](design/research/stack.md#decision-libraries-chosen-and-rejected) | Open | a wrong type returns an error on Mac and web |
@@ -260,11 +229,11 @@ Tracked in [#9](https://github.com/krafterlabs/black-frost/issues/9).
 | S6-05 | Design the parent transform pass | [scene](design/modules/world.md#not-designed) | Open | a child follows its parent in a test |
 | S6-06 | Build `scene` and scene files | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | save and load give the same bytes, and a version 0 file upgrades |
 
-## Step 7: a running game
+### P1: Step 7: a running game
 
 Tracked in [#10](https://github.com/krafterlabs/black-frost/issues/10).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S7-01 | Agree the missing `application` types: `ProjectDesc`, `Clock`, `OverlayContext`, `Engine` start-up and `Run` | [application](design/modules/app.md#not-designed) | Open | signatures are in the note, and `Game` uses `f32` |
 | S7-02 | Agree `FrameData`, the `Bindings` class and how components map to sprites | [bindings](design/modules/app.md#not-designed-2) | Open | signatures are in the note |
@@ -279,11 +248,36 @@ Tracked in [#10](https://github.com/krafterlabs/black-frost/issues/10).
 | S7-11 | Show the log after a crash | [crashes](design/modules/core.md#crash-reporting) | Open | a planted crash shows the last lines on Mac and web |
 | S7-12 | Handle a hidden page and a lost graphics device | [app states](design/modules/app.md#decision-input-is-named-actions-and-the-app-has-states) | Open | hiding stops simulation and sound, returning adds no lost time, and a lost device reloads |
 
-## Step 8: play
+## P2
+
+### P2: Rendering
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-09 ([#38](https://github.com/krafterlabs/black-frost/issues/38)) | Engine shaders: keep only used ones | 2026-12-30 review | Open: not seen on screen; none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | every engine shader is used, and `mesh.hlsl` has been seen on screen |
+| RV-23 ([#52](https://github.com/krafterlabs/black-frost/issues/52)) | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | 2026-12-30 review | Open | `tools/rules.py` fails a wrongly named shader |
+| RV-24 ([#53](https://github.com/krafterlabs/black-frost/issues/53)) | Build a game's vertex shader when it has one | 2026-12-30 review | Open | a game with a vertex shader builds it and draws with it |
+
+### P2: Audio
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-10 ([#39](https://github.com/krafterlabs/black-frost/issues/39)) | Sound made from numbers (`Wave` in audio) or from files | 2026-12-30 review | Needs you | you choose, and the game's two sounds come from the chosen source only |
+
+### P2: Engine code
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-12 ([#41](https://github.com/krafterlabs/black-frost/issues/41)) | Decide whether the `Services` struct is needed | 2026-12-30 review | Needs you | you decide, and `Services` is kept with its reason or removed |
+| RV-13 ([#42](https://github.com/krafterlabs/black-frost/issues/42)) | Rename "engine settings" to "settings" | 2026-12-30 review | Open | no file, name or doc says "engine settings" |
+| RV-25 ([#54](https://github.com/krafterlabs/black-frost/issues/54)) | Add edge checks to tests, one module at a time: empty, limit, unknown id, broken input | 2026-12-30 review | Open | each module's tests cover empty, limit, unknown id and broken input |
+| RV-30 ([#56](https://github.com/krafterlabs/black-frost/issues/56)) | Format C++ compactly (decision 122) | 2026-12-30 review | Open: approved, not built | all C++ is in decision 122's style, and `make check` passes |
+
+### P2: Step 8: play
 
 Tracked in [#11](https://github.com/krafterlabs/black-frost/issues/11).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S8-01 | Build input actions and recording | [build plan](design/plan/build-plan.md#steps-2-to-11), [input](design/modules/app.md#input) | Open | the sample is playable with keys, mouse and touch |
 | S8-02 | Agree the `physics` interface and its components | [physics](design/modules/world.md#not-designed-1) | Open | bodies, shapes, queries, events and debug drawing have signatures |
@@ -296,11 +290,11 @@ Tracked in [#11](https://github.com/krafterlabs/black-frost/issues/11).
 | S8-09 | Build the camera component | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Open | it follows a target with a dead zone, bounds and shake |
 | S8-10 | Prove replays by a whole-state hash | [build plan](design/plan/build-plan.md#steps-2-to-11), [results differ](design/research/stack.md#results-differ-between-the-two-builds) | Open | the hash matches the committed value on Mac and web |
 
-## Step 9: saves and settings
+### P2: Step 9: saves and settings
 
 Tracked in [#12](https://github.com/krafterlabs/black-frost/issues/12).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S9-01 | Agree the `SaveStore` signatures, slot choice and settings schema | [services](design/modules/services.md#not-designed) | Open | all are in the note |
 | S9-02 | Build saves and settings | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | a save survives a browser reload and a Mac restart |
@@ -308,14 +302,14 @@ Tracked in [#12](https://github.com/krafterlabs/black-frost/issues/12).
 | S9-04 | Keep one real file per old version | [upgrades](design/modules/services.md#upgrading) | Open | `tests/compat` loads each one |
 | S9-05 | Add text size, captions and remapping data to the settings | [text](design/modules/app.md#decision-text-is-utf-8-and-looked-up-by-key) | Open | each is in the schema, and no signal uses colour alone |
 
-## Step 10: package and measure
+### P2: Step 10: package and measure
 
 Tracked in [#13](https://github.com/krafterlabs/black-frost/issues/13).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S10-01 | Build a packaging step for web and Mac | [build plan](design/plan/build-plan.md#steps-2-to-11), [packaging](design/build/build-and-ship.md#packaging) | Open: Mac built (RV-31); web and size budgets not built | the web zip passes its budgets on the phone, and the Mac app passes size and allocation budgets |
-| S10-02 | Refuse a package that lacks the splash marker or version stamp | [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp) | Done for Mac (RV-31): `tests/tooling/package/checkTest.cpp` | a package without either one fails |
+| S10-02 | Refuse a package that lacks the splash marker or version stamp | [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp) | Open: done for Mac (RV-31): `tests/tooling/package/checkTest.cpp`; web not built | a package without either one fails |
 | S10-03 | Scan packages for keys in file contents and for unlisted files (key and `.env` file names and home paths are checked for Mac) | [data leaks](design/build/safety-and-testing.md#data-leaks) | Open | a planted one of each fails |
 | S10-04 | Keep symbols, and write the licence list | [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue) | Open | both are stored with each package |
 | S10-05 | Add app icons for each target | [app icons](design/modules/app.md#app-icons) | Open | a game without its own icon gets the Blackfrost one |
@@ -328,11 +322,11 @@ Tracked in [#13](https://github.com/krafterlabs/black-frost/issues/13).
 | S10-12 | Load and unload a level 50 times | [leaks](design/build/safety-and-testing.md#memory-leaks) | Open | every counter equals its first value |
 | S10-13 | Check the other proposed goals: 90% of memory named, a changed file running in 10 s | [goals](design/plan/goals-and-graphics.md#the-six-goals) | Open | each is measured, and the target is kept or changed |
 
-## Step 11: Windows and Linux
+### P2: Step 11: Windows and Linux
 
 Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | S11-01 | Get a Windows and a Linux machine, or CI for both | [risks](architecture.md#risks), [platforms](design/build/build-and-ship.md#platforms) | Needs you | each can run a build |
 | S11-02 | Build with `clang-cl`, and write its warning spelling | [conventions](coding-conventions.md#not-decided-yet), [platforms](design/build/build-and-ship.md#platforms) | Blocked by S11-01 | one compiler is named in every note, and a warning fails the build |
@@ -340,9 +334,50 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | S11-04 | Link the right Dawn runtime for debug builds on Windows | [unknowns](design/research/research.md#still-unknown) | Blocked by S11-01 | a clear-screen debug build links and runs |
 | S11-05 | Add packager targets | [build plan](design/plan/build-plan.md#steps-2-to-11) | Blocked by S11-01 | steps 0 to 10 checks pass on both |
 
-## After step 10: picture quality
+## No priority yet
 
-| ID | Work | From | State | Done when |
+### No priority yet: Engine code
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-26 | A second compiler, when you name one | 2026-12-30 review | Deferred | the named compiler builds the engine and passes the tests |
+
+### No priority yet: Left from the 2026-12-28 session
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | 2026-12-28 session | Open | `make check` passes on Linux |
+| R-09 | Build Dawn from source as a submodule, before the renderer step | 2026-12-28 session | Deferred | Dawn builds from its source in `vendor/` |
+| R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | 2026-12-28 session | Deferred | the packaged app writes its log in the user's folder |
+| R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | 2026-12-28 session | Deferred | `ToSrgb` is gone and the picture looks the same |
+| R-13 | Flight cannot loop (pitch is limited); use a quaternion flight model when loops are wanted | 2026-12-28 session | Deferred | a test flies a full loop |
+
+### No priority yet: Rime Run milestone 5: finish
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-23 | Touch controls | [Rime Run](design/game/rime-run.md) | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
+
+### No priority yet: When we leave raylib
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RL-01 | Our own `gpu` module over WebGPU | was S3-02 to S3-06 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| RL-02 | Shader compiler and our own shaders | was S3-07, S3-08 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| RL-03 | Asset builder and cooked meshes, textures and fonts | was S5-04, S5-06 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| RL-04 | Text drawing of our own | was S5-10 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| RL-05 | Audio of our own | was S8-05 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| RL-06 | Window and input over SDL3 | was S2-01, S2-02 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+
+### No priority yet: Repository and documents
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| REP-08 | Add rule pointers for another editor, if one is used again (`.cursor/` was removed on 2026-12-28) | [start here](design/start-here.md) | Deferred | a rule loads for a matching file in that editor |
+
+### No priority yet: After step 10: picture quality
+
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | GFX-01 | Design the lighting fields of `Sprite` and `Light` | [lighting](design/plan/goals-and-graphics.md#2d-lighting) | Open | signatures are in the renderer note |
 | GFX-02 | Graphics A: linear target, tone map and lit sprites | [graphics](design/plan/goals-and-graphics.md#what-the-first-game-draws) | Open | the lit benchmark fits the GPU budget on the phone |
@@ -353,9 +388,9 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | GFX-07 | Check the Low tier, where lights clip at white | [tiers](design/plan/goals-and-graphics.md#quality-tiers) | Blocked by GFX-02 | you accept the picture |
 | GFX-08 | Build the `lit-sprites` benchmark, and measure GPU time per pass | [measures](design/plan/goals-and-graphics.md#what-is-measured) | Blocked by GFX-02 | measured numbers replace the proposed split |
 
-## Before a public release
+### No priority yet: Before a public release
 
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | REL-01 | Check trademarks, domains and repository names | [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost), [brand](../.claude/rules/brand.md) | Open | the brand assets note says what was checked, and when |
 | REL-02 | Convert the logo lettering in the SVG files to shapes | [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost) | Open | they look right on a machine without Archivo |
@@ -366,20 +401,18 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | REL-07 | Sign the pack manifest, or decide not to | [protection](design/modules/formats.md#what-can-and-cannot-be-protected) | Open | the note says which |
 | REL-08 | Require the splash in the licence, if the source is shared | [splash](design/modules/app.md#it-cannot-be-removed) | Needs you | the licence says so, or the source stays private |
 
-## From the 2026-12-29 review
+### No priority yet: Left from the 2026-12-29 review
 
-| Task | Done when |
-|---|---|
-| Parked, desktop first: touch controls, so the web build plays on a phone | the jet can be flown on an iPhone in Safari |
-| Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | a game with a texture and a sound loads them from a pack |
-| Draw the graphs on request, not on every dev build, and stop naming classes in `diagrams.py` | a rename cannot fail `make check` |
-| Table test for the key and button mapping in `platform` | a wrong mapping fails a test |
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| - | Parked, desktop first: touch controls, so the web build plays on a phone | 2026-12-29 review | Open | the jet can be flown on an iPhone in Safari |
+| - | Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | 2026-12-29 review | Open | a game with a texture and a sound loads them from a pack |
+| - | Draw the graphs on request, not on every dev build, and stop naming classes in `diagrams.py` | 2026-12-29 review | Open | a rename cannot fail `make check` |
+| - | Table test for the key and button mapping in `platform` | 2026-12-29 review | Open | a wrong mapping fails a test |
 
-## Deferred until something asks for it
+### No priority yet: Deferred until something asks for it
 
-Do not start these early. The state names the event that starts each one.
-
-| ID | Work | From | State | Done when |
+| ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | LAT-01 | Editor, phases 1 to 6 | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Deferred: placing content by text slows you | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
 | LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
@@ -451,25 +484,28 @@ Do not start these early. The state names the event that starts each one.
 | S1-05: format and static analysis run in the check | [build plan](design/plan/build-plan.md) | `make check` prints `format: clean` and `static analysis: clean` |
 | S1-09: `std::format` adds about 214 KB to the web download | [build plan](design/plan/build-plan.md) | [log](design/modules/core.md#decision-logging-through-spdlog) |
 | S1-10: every public header compiles alone | [build plan](design/plan/build-plan.md) | a planted header without its include failed `make check` |
-| R-01: Choose the engine name: Nilas, Verglas, Firn or Blackfrost, which is also a game title | [From the 2026-12-28 session](#from-the-2026-12-28-session) | Done: Blackfrost ([brand](../.claude/rules/brand.md#name)) |
-| RV-01: One word for one thing (member named after its type), as a rule | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: `CI=1 make check` passes |
-| RV-02: Mouse and keyboard only: remove gamepad, dead zone, `AxisBinding`, `LoopDesc` | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: `CI=1 make check` passes |
-| RV-03: Splash every game shows: animated, in the runtime | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: `CI=1 make check` passes; not watched running |
-| RV-04: All raylib code in `source/adapters/raylib/` | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: `CI=1 make check` passes |
-| RV-05: Simpler `config.cpp`: use `INIReader` from inih | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: decision 118; `CI=1 make check` |
-| RV-27: Review and commit the uncommitted work | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: merged in [PR 24](https://github.com/krafterlabs/black-frost/pull/24) |
-| RR-01: `scene`: destroy, remove, ids that go stale, loop over any set of components | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-02: Escape and P reach the game (was IT1-07) | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-03: Flight: pitch, yaw, roll, boost, brake, by mouse and keys | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-04: Chase camera behind the jet | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-05: Terrain from a seed, water and sky, drawn as meshes | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-06: A jet mesh made in code | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-07: Crash on land or water, restart on R | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| RR-10: Flying low fills boost | [Iterations: the order of work](#iterations-the-order-of-work) | Done |
-| R-18: Log rotation survives a failed rename | [From the 2026-12-28 session](#from-the-2026-12-28-session) | Done: a test blocks the rename and logging goes on |
-| R-19: Time counted in integers, not `f32` | [From the 2026-12-28 session](#from-the-2026-12-28-session) | Done: integer time in the jet game; a test steps to the respawn time |
-| RV-07: Rename the `scene` module to `world` | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: module, folders and docs renamed |
-| RV-19: Follow the screen by default | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: `vsync = true`, `fps = 0`; not watched on a screen |
-| RV-29: `AssetPack::LoadFromFile` and `LoadFromMemory` | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: renamed |
-| RV-22: Shorten `README.md` to about one screen | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: highlights first, detail moved to `docs/` |
-| RV-18: Regroup `config/engine.ini`, each key with its range and default, checked by a test | [From your 2026-12-30 review](#from-your-2026-12-30-review) | Done: levels in `[logLevels]`; unknown `user.ini` keys are logged; `./bfrost test` |
+| R-01: Choose the engine name: Nilas, Verglas, Firn or Blackfrost, which is also a game title | 2026-12-28 session | Done: Blackfrost ([brand](../.claude/rules/brand.md#name)) |
+| RV-01: One word for one thing (member named after its type), as a rule | 2026-12-30 review | Done: `CI=1 make check` passes |
+| RV-02: Mouse and keyboard only: remove gamepad, dead zone, `AxisBinding`, `LoopDesc` | 2026-12-30 review | Done: `CI=1 make check` passes |
+| RV-03: Splash every game shows, in the runtime | 2026-12-30 review | Done: `CI=1 make check` passes; one image since [PR 83](https://github.com/krafterlabs/black-frost/pull/83); not watched running |
+| RV-04: All raylib code in `source/adapters/raylib/` | 2026-12-30 review | Done: `CI=1 make check` passes |
+| RV-05: Simpler `config.cpp`: use `INIReader` from inih | 2026-12-30 review | Done: decision 118; `CI=1 make check` |
+| RV-27: Review and commit the uncommitted work | 2026-12-30 review | Done: merged in [PR 24](https://github.com/krafterlabs/black-frost/pull/24) |
+| RR-01: `scene`: destroy, remove, ids that go stale, loop over any set of components | [Rime Run](design/game/rime-run.md) | Done |
+| RR-02: Escape and P reach the game (was IT1-07) | [Rime Run](design/game/rime-run.md) | Done |
+| RR-03: Flight: pitch, yaw, roll, boost, brake, by mouse and keys | [Rime Run](design/game/rime-run.md) | Done |
+| RR-04: Chase camera behind the jet | [Rime Run](design/game/rime-run.md) | Done |
+| RR-05: Terrain from a seed, water and sky, drawn as meshes | [Rime Run](design/game/rime-run.md) | Done |
+| RR-06: A jet mesh made in code | [Rime Run](design/game/rime-run.md) | Done |
+| RR-07: Crash on land or water, restart on R | [Rime Run](design/game/rime-run.md) | Done |
+| RR-10: Flying low fills boost | [Rime Run](design/game/rime-run.md) | Done |
+| R-18: Log rotation survives a failed rename | 2026-12-28 session | Done: a test blocks the rename and logging goes on |
+| R-19: Time counted in integers, not `f32` | 2026-12-28 session | Done: integer time in the jet game; a test steps to the respawn time |
+| RV-07: Rename the `scene` module to `world` | 2026-12-30 review | Done: module, folders and docs renamed |
+| RV-19: Follow the screen by default | 2026-12-30 review | Done: `vsync = true`, `fps = 0`; not watched on a screen |
+| RV-29: `AssetPack::LoadFromFile` and `LoadFromMemory` | 2026-12-30 review | Done: renamed |
+| RV-22: Shorten `README.md` to about one screen | 2026-12-30 review | Done: highlights first, detail moved to `docs/` |
+| RV-18: Regroup `config/engine.ini`, each key with its range and default, checked by a test | 2026-12-30 review | Done: levels in `[logLevels]`; unknown `user.ini` keys are logged; `./bfrost test` |
+| OWN-20: Choose the jet game's camera: behind the jet, with a cockpit view | [Rime Run](design/game/rime-run.md) | the owner chose on 2026-12-29; the note says which |
+| R-16 ([#31](https://github.com/krafterlabs/black-frost/issues/31)): The pre-commit hook builds and tests what is staged | 2026-12-28 session | `tests/tooling/test_staged.py`; [Git hooks](design/build/tooling.md#git-hooks) |
+| RV-20 ([#49](https://github.com/krafterlabs/black-frost/issues/49)): This page by priority, feature and task, each open row with a done-when check | 2026-12-30 review | this page |

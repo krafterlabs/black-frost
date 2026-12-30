@@ -5,9 +5,11 @@ import subprocess
 import sys
 import urllib.parse
 
-SECRET = re.compile(
+SECRETS = (
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36}|\bgithub_pat_\w{60}"
-    r"|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32}"
+    r"|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32}",
+    r"\bxox[abposr]-[A-Za-z0-9-]{10,}",
+    r"""(?i)(key|secret|token|password)\w*["']?\s*[:=]\s*["'][^"'\s]{8,}["']""",
 )
 
 
@@ -171,8 +173,7 @@ def function_length(path, text):
 def secrets(path, text):
     if path.as_posix().startswith("docs/design/"):
         return
-    assigned = r"""(?i)(key|secret|token|password)\w*["']?\s*[:=]\s*["'][^"'\s]{8,}["']"""
-    for pattern in (SECRET.pattern, r"\bxox[abposr]-[A-Za-z0-9-]{10,}", assigned):
+    for pattern in SECRETS:
         for match in re.finditer(pattern, text):
             yield f"line {text.count(chr(10), 0, match.start()) + 1} looks like a secret"
 
@@ -254,10 +255,7 @@ def names(path, text):
         is_file = index == len(path.parts) - 1
         suffix = pathlib.Path(part).suffix
         stem = part[: len(part) - len(suffix)] if suffix else part
-        if not is_file or suffix == ".cmake":
-            if not CAMEL.fullmatch(stem):
-                yield f"{part} is not camelCase"
-        elif suffix in {".cpp", ".h", ".hlsl"}:
+        if not is_file or suffix in {".cmake", ".cpp", ".h", ".hlsl"}:
             if not CAMEL.fullmatch(stem):
                 yield f"{part} is not camelCase"
         elif suffix == ".py":
@@ -317,26 +315,9 @@ def umbrella(path, text):
             yield f"engine.h does not include {name}"
 
 
-CODE_RULES = (
-    umbrella,
-    includes,
-    file_length,
-    function_length,
-    secrets,
-    allocation,
-    block_spacing,
-    shared_ownership,
-    adapter_reach,
-    threads,
-    output,
-    names,
-    cmake_place,
-    game_build_reach,
-    job_names,
-    headers,
-)
 FAKE = "abcd" + "efgh1234"
-PLANTS = {
+RULES = {
+    umbrella: ("source/engine/application/include/engine.h", "#pragma once\n"),
     includes: (
         "source/engine/core/base/src/planted.cpp",
         "#include <math/types/types.h>\n",
@@ -358,13 +339,11 @@ PLANTS = {
     job_names: ("source/utils/a.cpp", ""),
     game_build_reach: ("cmake/engine.cmake", "include(cmake/game/tool.cmake)\n"),
     headers: ("source/planted.h", "using namespace std;\n"),
-    umbrella: ("source/engine/application/include/engine.h", "#pragma once\n"),
 }
 
 
 def broken_rules():
-    for rule in CODE_RULES:
-        path, text = PLANTS[rule]
+    for rule, (path, text) in RULES.items():
         if not list(rule(pathlib.Path(path), text)):
             yield f"the {rule.__name__} rule misses its planted fault"
 
@@ -377,7 +356,7 @@ def code_rules(paths):
             text = path.read_text("utf-8")
         except UnicodeDecodeError:
             text = ""
-        for rule in CODE_RULES:
+        for rule in RULES:
             for error in rule(path, text):
                 yield f"{path}: {error}"
 
