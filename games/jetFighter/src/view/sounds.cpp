@@ -1,7 +1,8 @@
 #include "view/sounds.h"
 
+#include "view/noise.h"
+
 #include <cmath>
-#include <numbers>
 
 namespace rimerun
 {
@@ -9,26 +10,6 @@ namespace rimerun
     {
         using bfrost::f32;
         using bfrost::u32;
-
-        class Noise
-        {
-        public:
-            f32 Next()
-            {
-                State ^= State << 13U;
-                State ^= State >> 17U;
-                State ^= State << 5U;
-                return static_cast<f32>(State >> 16U) / 32767.5F - 1.0F;
-            }
-
-        private:
-            u32 State = 0x2545F491U;
-        };
-
-        f32 Tone(f32 seconds, f32 hertz)
-        {
-            return std::sin(seconds * hertz * 2.0F * std::numbers::pi_v<f32>);
-        }
     }  // namespace
 
     std::vector<f32> EngineSamples()

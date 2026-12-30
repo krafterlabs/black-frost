@@ -20,8 +20,8 @@ namespace rimerun
         constexpr f32 LOOK_UP = 1.5F;
         constexpr f32 LEAN = 0.35F;
         constexpr f32 GROUND_CLEARANCE = 2.0F;
-        constexpr f32 SEAT_AHEAD = 4.0F;
-        constexpr f32 SEAT_UP = 1.2F;
+        constexpr f32 SEAT_AHEAD = 3.0F;
+        constexpr f32 SEAT_UP = 0.9F;
         constexpr f32 DRIFT_START = 1100.0F;
         constexpr f32 DRIFT_LENGTH = 2600.0F;
         constexpr f32 DRIFT_SPEED = 22.0F;
@@ -30,6 +30,11 @@ namespace rimerun
         constexpr f32 DRIFT_LOOK_HEIGHT = 40.0F;
         const Vec3 SKYWARD{0.0F, 1.0F, 0.0F};
     }  // namespace
+
+    Vec3 CockpitEye(const Flight& jet)
+    {
+        return jet.Now().Position + jet.Attitude() * Vec3{0.0F, SEAT_UP, -SEAT_AHEAD};
+    }
 
     void DriftAlongValley(bfrost::renderer::Camera& camera, f32 seconds)
     {
@@ -58,7 +63,7 @@ namespace rimerun
 
         if (IsInCockpit)
         {
-            camera.Position = at + ahead * SEAT_AHEAD + up * SEAT_UP;
+            camera.Position = CockpitEye(jet);
             camera.Target = camera.Position + ahead * LOOK_AHEAD;
             camera.Up = up;
             Behind = ahead;

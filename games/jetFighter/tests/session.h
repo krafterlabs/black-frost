@@ -5,6 +5,8 @@
 #include <application/application.h>
 #include <base/buildConfig.h>
 
+#include <assets/assetPack.h>
+#include <assets/packFormat.h>
 #include <doctest/doctest.h>
 #include <testing/fakeAudio.h>
 #include <testing/fakeWindow.h>
@@ -28,6 +30,19 @@ namespace rimerun::testing
     constexpr u32 FLAME = 4;
     constexpr u32 NEXT_GATE = 5;
     constexpr u32 OTHER_GATE = 6;
+    constexpr u32 CRASH_SOUND = 2;
+    constexpr u32 GUN_SOUND = 3;
+    constexpr u32 MOVE_SOUND = 9;
+    constexpr u32 CONFIRM_SOUND = 10;
+    constexpr u32 COUNT_SOUND = 11;
+    constexpr u32 GO_SOUND = 12;
+    constexpr u32 GATE_SOUND = 13;
+    constexpr u32 FINISH_SOUND = 14;
+    constexpr u32 LOSE_SOUND = 15;
+    constexpr u32 WIND_SOUND = 16;
+    constexpr u32 MENU_MUSIC = 17;
+    constexpr u32 FLIGHT_MUSIC = 18;
+    constexpr int PAST_THE_COUNTDOWN = 200;
     constexpr bfrost::u64 FRAME_MICROSECONDS = 16'667;
 
     struct Screen
@@ -38,6 +53,7 @@ namespace rimerun::testing
         std::set<u32> Drawn;
         std::vector<std::size_t> Shapes;
         std::size_t LookValues = 0;
+        std::size_t FontBytes = 0;
         bool HasBothShaders = false;
         u32 MeshCount = 0;
         bfrost::renderer::Camera View;
@@ -59,6 +75,12 @@ namespace rimerun::testing
         {
             Seen.LookValues = shaders.Values.size();
             Seen.HasBothShaders = shaders.SurfaceCode != nullptr && shaders.BackgroundCode != nullptr;
+        }
+
+        bool SetFont(std::span<const unsigned char> font) override
+        {
+            Seen.FontBytes = font.size();
+            return true;
         }
 
         u32 AddImage(std::span<const unsigned char>) override
@@ -103,6 +125,40 @@ namespace rimerun::testing
         Screen& Seen;
     };
 
+    inline void Append(std::vector<unsigned char>& bytes, bfrost::u64 value, int size)
+    {
+        for (int part = 0; part < size; ++part)
+        {
+            bytes.push_back(static_cast<unsigned char>(value >> (part * 8)));
+        }
+    }
+
+    inline std::vector<unsigned char> JetAndFontPack()
+    {
+        namespace assets = bfrost::assets;
+        const std::vector<unsigned char> jet = bfrost::testing::MeshPack();
+        const std::vector<unsigned char> font{'f', 'o', 'n', 't'};
+        const bfrost::u64 fontName = assets::HashName("Rajdhani-SemiBold.ttf");
+        std::vector<unsigned char> blob = assets::Deflate(font);
+        assets::Scramble(blob, fontName);
+
+        const std::size_t jetBlob = assets::PACK_HEADER_SIZE + assets::PACK_ENTRY_SIZE;
+        const std::size_t first = assets::PACK_HEADER_SIZE + (2 * assets::PACK_ENTRY_SIZE);
+        std::vector<unsigned char> pack(jet.begin(), jet.begin() + 8);
+        Append(pack, 2, 4);
+        pack.insert(pack.end(), jet.begin() + 12, jet.begin() + 20);
+        Append(pack, first, 4);
+        pack.insert(pack.end(), jet.begin() + 24, jet.begin() + static_cast<std::ptrdiff_t>(jetBlob));
+        Append(pack, fontName, 8);
+        Append(pack, first + jet.size() - jetBlob, 4);
+        Append(pack, blob.size(), 4);
+        Append(pack, font.size(), 4);
+        Append(pack, assets::Checksum(font), 4);
+        pack.insert(pack.end(), jet.begin() + static_cast<std::ptrdiff_t>(jetBlob), jet.end());
+        pack.insert(pack.end(), blob.begin(), blob.end());
+        return pack;
+    }
+
     class Session
     {
     public:
@@ -110,13 +166,14 @@ namespace rimerun::testing
             : App({.Window = std::make_unique<FakeWindow>(WindowState),
                    .Renderer = std::make_unique<RecordingRenderer>(Seen),
                    .Audio = std::make_unique<FakeAudio>(Mixer),
-                   .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack())},
+                   .Assets = bfrost::assets::AssetPack::LoadFromMemory(JetAndFontPack())},
                   rimerun::CreateJetFighter())
         {
             WindowState.IsFocused = isFocused;
             Play(1);
             if (isInFreeFlight)
             {
+                Tap(Button::S);
                 Tap(Button::S);
                 Tap(Button::Enter);
             }
@@ -165,10 +222,26 @@ namespace rimerun::testing
             WindowState.Down.erase(button);
         }
 
+        std::ptrdiff_t Heard(u32 sound) const
+        {
+            return std::ranges::count(Mixer.Played, sound);
+        }
+
         bool Shows(std::string_view words) const
         {
             return std::ranges::any_of(Seen.Texts, [words](const std::string& text)
                                        { return text.find(words) != std::string::npos; });
+        }
+
+        std::string After(std::string_view label) const
+        {
+            const auto last = std::ranges::find(Seen.Texts.rbegin(), Seen.Texts.rend(), label);
+            return last == Seen.Texts.rbegin() || last == Seen.Texts.rend() ? std::string{} : *std::prev(last);
+        }
+
+        std::size_t FontBytes() const
+        {
+            return Seen.FontBytes;
         }
 
         bfrost::Vec3 JetPosition() const
@@ -206,6 +279,11 @@ namespace rimerun::testing
             return Seen.Drawn.contains(mesh) ? Seen.Meshes.at(mesh).Scale.x : 0.0F;
         }
 
+        u32 MeshCount() const
+        {
+            return Seen.MeshCount;
+        }
+
         FakeWindowState& Window() [[clang::lifetimebound]]
         {
             return WindowState;
@@ -219,7 +297,7 @@ namespace rimerun::testing
     private:
         void SteerAtTheNextGate()
         {
-            const bfrost::Transform& jet = Seen.Meshes.at(BODY);
+            const bfrost::Transform& jet = Seen.Meshes.at(Seen.Drawn.contains(BODY) ? BODY : Seen.MeshCount - 1U);
             const bfrost::Vec3 to = Seen.Meshes.at(NEXT_GATE).Position - jet.Position;
             const bfrost::Vec3 ahead = jet.Rotation * bfrost::Vec3{0.0F, 0.0F, -1.0F};
             const f32 turn =

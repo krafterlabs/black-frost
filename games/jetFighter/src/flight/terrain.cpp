@@ -11,6 +11,9 @@ namespace rimerun
     namespace
     {
         constexpr f32 SEA_BED = -25.0F;
+        constexpr f32 WARP = 220.0F;
+        constexpr f32 PEAK = 440.0F;
+        constexpr int OCTAVES = 3;
 
         f32 Corner(u32 seed, f32 x, f32 z)
         {
@@ -33,6 +36,27 @@ namespace rimerun
         return glm::mix(near, far, v);
     }
 
+    f32 Terrain::Ridges(f32 x, f32 z) const
+    {
+        f32 sum = 0.0F;
+        f32 total = 0.0F;
+        f32 weight = 1.0F;
+        f32 scale = 560.0F;
+        f32 share = 1.0F;
+        for (int octave = 0; octave < OCTAVES; ++octave)
+        {
+            const f32 fold = 1.0F - std::abs(Noise(x / scale, z / scale) * 2.0F - 1.0F);
+            const f32 ridge = fold * fold;
+            sum += ridge * share * weight;
+            total += share;
+            weight = std::min(ridge * 1.6F + 0.2F, 1.0F);
+            scale *= 0.44F;
+            share *= 0.5F;
+        }
+
+        return sum / total;
+    }
+
     f32 Terrain::ChannelCentre(f32 z)
     {
         return std::sin(z * 0.0017F) * 340.0F + std::sin(z * 0.0041F) * 110.0F;
@@ -45,10 +69,12 @@ namespace rimerun
             return SEA_BED;
         }
 
-        const f32 broad = Noise(x / 620.0F, z / 620.0F);
-        const f32 ridge = 1.0F - std::abs(Noise(x / 230.0F, z / 230.0F) * 2.0F - 1.0F);
+        const f32 warpX = x + (Noise(x / 340.0F + 11.0F, z / 340.0F) - 0.5F) * WARP;
+        const f32 warpZ = z + (Noise(x / 340.0F, z / 340.0F + 23.0F) - 0.5F) * WARP;
+        const f32 broad = Noise(x / 900.0F, z / 900.0F);
+        const f32 mass = glm::smoothstep(0.22F, 0.68F, Noise(x / 1100.0F + 17.0F, z / 1100.0F + 31.0F));
         const f32 detail = Noise(x / 70.0F, z / 70.0F);
-        const f32 hills = broad * broad * 330.0F + ridge * ridge * broad * 160.0F + detail * 18.0F - 22.0F;
+        const f32 hills = broad * 70.0F + mass * Ridges(warpX, warpZ) * PEAK + detail * 14.0F - 16.0F;
         const f32 wall = glm::smoothstep(70.0F, 420.0F, std::abs(x - ChannelCentre(z)));
         return glm::mix(SEA_BED, hills, wall);
     }

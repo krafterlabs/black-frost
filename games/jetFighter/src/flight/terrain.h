@@ -19,6 +19,7 @@ namespace rimerun
 
     private:
         bfrost::f32 Noise(bfrost::f32 x, bfrost::f32 z) const;
+        bfrost::f32 Ridges(bfrost::f32 x, bfrost::f32 z) const;
 
     private:
         bfrost::u32 Seed;

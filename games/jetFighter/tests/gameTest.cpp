@@ -4,27 +4,19 @@ namespace
 {
     using namespace rimerun::testing;
 
-    TEST_CASE("GameStartShowsSpeedHeightClockAndHelp")
+    TEST_CASE("GameStartShowsSpeedHeightAndClockWithoutAKeyList")
     {
         Session session;
 
         session.Play(1);
 
-        CHECK(session.Shows("342 km/h"));
-        CHECK(session.Shows("70 m"));
+        CHECK(session.Shows("KM/H"));
+        CHECK(session.Shows("342"));
+        CHECK(session.Shows("ALT M"));
+        CHECK(session.Shows("70"));
         CHECK(session.Shows("00:00"));
-        CHECK(session.Shows("SHIFT: boost"));
+        CHECK_FALSE(session.Shows("SHIFT"));
         CHECK_FALSE(session.Shows("PAUSED"));
-    }
-
-    TEST_CASE("GameHelpGoesAwayAfterTenSeconds")
-    {
-        Session session;
-
-        session.Play(620);
-
-        CHECK(session.Shows("00:10"));
-        CHECK_FALSE(session.Shows("SHIFT: boost"));
     }
 
     TEST_CASE("GameWithNoInputFliesTheJetNorth")
@@ -55,7 +47,7 @@ namespace
         session.Hold(Button::LeftShift, 60);
 
         CHECK(session.Size(FLAME) > 0.0F);
-        CHECK_FALSE(session.Shows("342 km/h"));
+        CHECK(session.After("KM/H") != "342");
     }
 
     TEST_CASE("GamePauseKeyStopsTheJetAndTheClock")
@@ -221,6 +213,15 @@ namespace
         CHECK(session.HasBothShaders());
     }
 
+    TEST_CASE("GameStartGivesTheRendererItsFont")
+    {
+        const std::size_t packedFontBytes = 4;
+
+        const Session session;
+
+        CHECK(session.FontBytes() == packedFontBytes);
+    }
+
     TEST_CASE("GameTakesTheJetFromTheAssetPack")
     {
         const Session session;
@@ -260,7 +261,7 @@ namespace
         session.PlayUntilShown("CRASHED", 600);
         session.Play(30);
 
-        CHECK(session.Audio().Played == std::vector<bfrost::u32>{2});
+        CHECK(session.Heard(CRASH_SOUND) == 1);
         CHECK(session.Audio().Looped.at(1).Volume == 0.0F);
     }
 

@@ -32,7 +32,7 @@ source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
-  assetsSrc/                      jet.obj  jet.mtl
+  assetsSrc/                      jet.obj  jet.mtl  Rajdhani-SemiBold.ttf  Rajdhani-OFL.txt
   shaders/                        surface  sky  common/
   src/                            jetFighter  bindings  mainModule
     flight/                       flight  terrain
@@ -368,7 +368,7 @@ games/jetFighter/
   shaders/               the game's look: surface and sky
   shell.html             the web page; not used yet
   tests/                 game rule and view tests
-  assetsSrc/             the jet model; plants and sounds are not built
+  assetsSrc/             the jet model and the font with its licence
   scenes/                (not built)
 ```
 

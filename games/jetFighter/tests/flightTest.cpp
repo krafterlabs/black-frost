@@ -123,8 +123,11 @@ namespace
     TEST_CASE("FlightAfterACrashComesBackInTheAir")
     {
         Flight flight{HIGH};
-        Fly(flight, {.Climb = -1.0F}, 9.0F);
-        REQUIRE(flight.IsCrashed());
+        const Terrain terrain{1};
+        while (!flight.IsCrashed())
+        {
+            flight.Step({.Climb = -1.0F}, terrain, STEP);
+        }
 
         Fly(flight, {}, rimerun::RESPAWN_SECONDS);
 
