@@ -9,6 +9,8 @@
 #include <audio/audio.h>
 #include <world/world.h>
 
+#include <string_view>
+
 namespace bfrost::application
 {
 
@@ -33,6 +35,11 @@ namespace bfrost::application
         Game(Game&&) = delete;
 
         virtual renderer::GameShaders Shaders() const
+        {
+            return {};
+        }
+
+        virtual std::string_view Font() const
         {
             return {};
         }

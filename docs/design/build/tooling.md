@@ -10,7 +10,7 @@ updatedAt: 2026-12-30
 
 ## The short answer
 
-`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Tried on macOS only, for macOS and web builds. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `run` or `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md).
+`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Tried on macOS only, for macOS and web builds. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md). `make run GAME=jetFighter` does the steps to play a game on a Mac: `install`, `bfrostTool package`, then open a new copy of the app.
 
 ## What is built
 
@@ -24,7 +24,7 @@ updatedAt: 2026-12-30
 | tests, canaries, layer checks | `tests/<module>/`, `cmake/tests.cmake` | CTest tests; the layer checks run on native builds only | `cmake/tests.cmake` |
 | version stamp | Git | `base/version.h` | `cmake/scripts/version.cmake` |
 
-Test programs go to `bin/<Config>-<system>-<arch>/`, CMake's files to `bin-int/`, and the diagram work files to `build/diagrams/`.
+Test programs go to `bin/<Config>-<system>-<arch>/`, and CMake's files to `bin-int/`.
 
 ## How a command runs
 
@@ -36,13 +36,13 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, CMake's files to `bin-int/`
 | `all` | `setup` for build, web and check; `format`; `check` |
 | `build` | print the profile and platform; fetch missing submodules; `cmake --preset` (through `emcmake` for web); copy `compile_commands.json` to `bin-int/editor/<platform>/`; `cmake --build`, with a check that each public header compiles alone; `ctest --parallel 8`, log in `bin-int/<name>/test.log` |
 | `test` | tooling tests; debug build and tests; `bfrostTool` and its tests; the jet game's tests, on a copy in `bin-int/tooling/`: what CI runs |
-| `check --quick` | version warnings; `rules.py`; `test`; diagrams; `lint.sh` |
+| `check --quick` | version warnings; `rules.py`; `test`; `lint.sh` |
 | `check --staged` | copy what is staged to `build/staged/`, then `check --quick` there |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
 | `format` | `lint.sh format` |
 | `clean` | move `bin/`, `bin-int/` and `build/` to the Trash |
 
-`check --quick` fails when a diagram was redrawn and not staged, except when the `CI` variable is set. `check` and `all` only redraw them.
+`rules.py` fails when the [generated architecture pages](../../architecture/how-it-connects.md#how-these-pages-stay-current) are stale. `check --staged` redraws them and stops the commit until they are staged.
 
 A commit runs a format check of the staged C++ files and then `check --staged`. A push refuses `master` and runs `check --quick`.
 
@@ -57,7 +57,7 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 | `tools/builder.py` | generate, build, clean |
 | `tools/checker.py` | the order of `check`, and the staged copy |
 | `tools/rules.py` | repository rules: docs, links, rule IDs, secrets, submodules, code rules |
-| `tools/diagrams.py` | diagrams of built code, from `clang-uml` through Graphviz |
+| `tools/architecture.py`, `tools/drawing.py` | the class list and diagrams of built code, and the staleness check |
 | `tools/lint.sh` | format check, shell and workflow lint, `clang-tidy`; `lint.sh format` formats C++, Python and shell |
 | `tests/tooling/` | tests of the Python tool |
 
@@ -90,7 +90,6 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 | shfmt | formats shell, 4 spaces | check | 3.15.0 |
 | Black | formats Python, 120 columns | check | 24.10.0 |
 | actionlint | lints the workflow | check | 1.7.12 |
-| clang-uml, Graphviz | draw the diagrams; skipped with a message when missing | check | 0.7.0, 16.1.2 |
 | `trash` | `clean` moves outputs instead of deleting | comes with macOS | |
 | ccache | faster rebuilds; used when installed | not installed by setup | |
 | GitHub Actions | the repository rules and `./bfrost test` on Ubuntu | [workflow](../../../.github/workflows/checks.yml) | runs on GitHub |
@@ -136,12 +135,13 @@ A debug build shows `trace` and up, release and dist show `info` and up; errors 
 | `... is not installed` | `make setup FOR="build web check"` |
 | editor shows errors that the build does not | `make setup` (`FOR=web` for web files); needed after `make clean` |
 | commit refused: `not formatted` | run the command it prints, then commit again |
-| commit refused: `the diagrams changed` | run `./bfrost check --quick`, stage `docs/diagrams/` and commit again |
+| commit refused: `the architecture pages were redrawn` | stage the files it names and commit again |
+| `... is stale` | `python3 tools/architecture.py`, then stage |
 | commit refused otherwise | run `./bfrost check --staged` and fix the first failure |
 
 ## Git hooks
 
-`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --staged`, which builds and tests what is staged, not the working tree: it keeps a copy, with its own build cache, in `build/staged/` (the first run builds everything). That is the quick check: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, the jet game's tests, diagrams and lint. Before a push they refuse a push to `master` and run the same quick check. The full check, `make check`, is run by hand on a Mac.
+`make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --staged`, which builds and tests what is staged, not the working tree: it keeps a copy, with its own build cache, in `build/staged/` (the first run builds everything). That is the quick check: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, the jet game's tests and lint. Before a push they refuse a push to `master` and run the same quick check. The full check, `make check`, is run by hand on a Mac.
 
 ## Decision: the tooling lives in tools/, split by job
 
@@ -180,4 +180,4 @@ Supersedes: [decision 131](#decision-the-macos-job-runs-only-when-more-than-docu
 - **What:** the build job runs on `ubuntu-24.04` with Clang 20 and runs `./bfrost test`: the tooling tests, the debug build and tests, `bfrostTool` and the jet game's tests. It is skipped when only `.md` files changed. The pre-push hook runs `check --quick`.
 - **Why:** you asked on 2026-12-30 for the cheapest check that the code compiles and its tests pass, since nothing is shipped. Rejected: the full check on macOS; the web compiler in CI or the dev container; a compiler cache, which adds storage.
 - **How:** the job installs only Clang, CMake, Ninja, the shader tools and the X11 and OpenGL headers; `setup --for build` fetches the libraries.
-- **Impact:** Mac, web, release and dist builds are no longer checked automatically, and CI runs no static analysis, format or script lint and draws no diagrams. `make check` on a Mac covers them, when someone runs it. So CI no longer builds the web, which [decision 130](#decision-the-dev-container-reads-formats-and-builds-native-only) assumed.
+- **Impact:** Mac, web, release and dist builds are no longer checked automatically, and CI runs no static analysis, format or script lint and draws no diagrams (changed by [137](../modules/app.md#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere): `rules.py` now checks them). `make check` on a Mac covers them, when someone runs it. So CI no longer builds the web, which [decision 130](#decision-the-dev-container-reads-formats-and-builds-native-only) assumed.

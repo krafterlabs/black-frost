@@ -1,278 +1,54 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
- "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!-- Title: G Pages: 1 -->
-<svg width="914pt" height="617pt"
- viewBox="0.00 0.00 914.00 617.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 613)">
-<title>G</title>
-<polygon fill="white" stroke="none" points="-4,4 -4,-613 909.5,-613 909.5,4 -4,4"/>
-<text xml:space="preserve" text-anchor="middle" x="452.75" y="-591.7" font-family="Helvetica,sans-Serif" font-size="14.00">Every frame, in number order. Green: application. Purple: systems. Orange: core. Yellow: runtime. Blue: adapters.</text>
-<!-- application::Application::Step -->
-<g id="node1" class="node">
-<title>application::Application::Step</title>
-<path fill="#d8efd3" stroke="black" d="M159.25,-311C159.25,-311 12,-311 12,-311 6,-311 0,-305 0,-299 0,-299 0,-287 0,-287 0,-281 6,-275 12,-275 12,-275 159.25,-275 159.25,-275 165.25,-275 171.25,-281 171.25,-287 171.25,-287 171.25,-299 171.25,-299 171.25,-305 165.25,-311 159.25,-311"/>
-<text xml:space="preserve" text-anchor="middle" x="85.62" y="-287.98" font-family="Helvetica,sans-Serif" font-size="12.00">application::Application::Step</text>
-</g>
-<!-- application::Application::Frame -->
-<g id="node2" class="node">
-<title>application::Application::Frame</title>
-<path fill="#d8efd3" stroke="black" d="M381.5,-311C381.5,-311 224.5,-311 224.5,-311 218.5,-311 212.5,-305 212.5,-299 212.5,-299 212.5,-287 212.5,-287 212.5,-281 218.5,-275 224.5,-275 224.5,-275 381.5,-275 381.5,-275 387.5,-275 393.5,-281 393.5,-287 393.5,-287 393.5,-299 393.5,-299 393.5,-305 387.5,-311 381.5,-311"/>
-<text xml:space="preserve" text-anchor="middle" x="303" y="-287.98" font-family="Helvetica,sans-Serif" font-size="12.00">application::Application::Frame</text>
-</g>
-<!-- application::Application::Step&#45;&gt;application::Application::Frame -->
-<g id="edge1" class="edge">
-<title>application::Application::Step&#45;&gt;application::Application::Frame</title>
-<path fill="none" stroke="black" d="M171.75,-293C181.3,-293 191.09,-293 200.82,-293"/>
-<polygon fill="black" stroke="black" points="200.67,-296.5 210.67,-293 200.67,-289.5 200.67,-296.5"/>
-<text xml:space="preserve" text-anchor="middle" x="191.88" y="-294.75" font-family="Helvetica,sans-Serif" font-size="10.00">1</text>
-</g>
-<!-- platform::Window::PumpEvents -->
-<g id="node3" class="node">
-<title>platform::Window::PumpEvents</title>
-<path fill="#ffe0c2" stroke="black" d="M622.5,-586C622.5,-586 464,-586 464,-586 458,-586 452,-580 452,-574 452,-574 452,-562 452,-562 452,-556 458,-550 464,-550 464,-550 622.5,-550 622.5,-550 628.5,-550 634.5,-556 634.5,-562 634.5,-562 634.5,-574 634.5,-574 634.5,-580 628.5,-586 622.5,-586"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-562.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::PumpEvents</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;platform::Window::PumpEvents -->
-<g id="edge2" class="edge">
-<title>application::Application::Frame&#45;&gt;platform::Window::PumpEvents</title>
-<path fill="none" stroke="black" d="M308.48,-311.47C320.78,-358.12 359.65,-481.33 440,-543 440.68,-543.52 441.37,-544.03 442.07,-544.53"/>
-<polygon fill="black" stroke="black" points="439.96,-547.35 450.3,-549.66 443.67,-541.41 439.96,-547.35"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-524.56" font-family="Helvetica,sans-Serif" font-size="10.00">1</text>
-</g>
-<!-- platform::Window::Microseconds -->
-<g id="node4" class="node">
-<title>platform::Window::Microseconds</title>
-<path fill="#ffe0c2" stroke="black" d="M625.5,-536C625.5,-536 461,-536 461,-536 455,-536 449,-530 449,-524 449,-524 449,-512 449,-512 449,-506 455,-500 461,-500 461,-500 625.5,-500 625.5,-500 631.5,-500 637.5,-506 637.5,-512 637.5,-512 637.5,-524 637.5,-524 637.5,-530 631.5,-536 625.5,-536"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-512.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::Microseconds</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;platform::Window::Microseconds -->
-<g id="edge3" class="edge">
-<title>application::Application::Frame&#45;&gt;platform::Window::Microseconds</title>
-<path fill="none" stroke="black" d="M311.01,-311.24C327.25,-350.93 371.35,-445.36 440,-493 440.43,-493.3 440.87,-493.6 441.3,-493.89"/>
-<polygon fill="black" stroke="black" points="439.21,-496.72 449.6,-498.76 442.75,-490.68 439.21,-496.72"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-478.66" font-family="Helvetica,sans-Serif" font-size="10.00">2</text>
-</g>
-<!-- application::InputActions::Read -->
-<g id="node5" class="node">
-<title>application::InputActions::Read</title>
-<path fill="#d8efd3" stroke="black" d="M622.12,-486C622.12,-486 464.38,-486 464.38,-486 458.38,-486 452.38,-480 452.38,-474 452.38,-474 452.38,-462 452.38,-462 452.38,-456 458.38,-450 464.38,-450 464.38,-450 622.12,-450 622.12,-450 628.12,-450 634.12,-456 634.12,-462 634.12,-462 634.12,-474 634.12,-474 634.12,-480 628.12,-486 622.12,-486"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-462.98" font-family="Helvetica,sans-Serif" font-size="12.00">application::InputActions::Read</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;application::InputActions::Read -->
-<g id="edge4" class="edge">
-<title>application::Application::Frame&#45;&gt;application::InputActions::Read</title>
-<path fill="none" stroke="black" d="M315.34,-311.46C335.99,-343.45 382.92,-409.01 440,-443 440.89,-443.53 441.8,-444.05 442.71,-444.56"/>
-<polygon fill="black" stroke="black" points="440.97,-447.6 451.48,-448.93 444.09,-441.34 440.97,-447.6"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-432.67" font-family="Helvetica,sans-Serif" font-size="10.00">3</text>
-</g>
-<!-- application::Game::OnUpdate -->
-<g id="node10" class="node">
-<title>application::Game::OnUpdate</title>
-<path fill="#d8efd3" stroke="black" d="M618,-436C618,-436 468.5,-436 468.5,-436 462.5,-436 456.5,-430 456.5,-424 456.5,-424 456.5,-412 456.5,-412 456.5,-406 462.5,-400 468.5,-400 468.5,-400 618,-400 618,-400 624,-400 630,-406 630,-412 630,-412 630,-424 630,-424 630,-430 624,-436 618,-436"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-412.98" font-family="Helvetica,sans-Serif" font-size="12.00">application::Game::OnUpdate</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;application::Game::OnUpdate -->
-<g id="edge9" class="edge">
-<title>application::Application::Frame&#45;&gt;application::Game::OnUpdate</title>
-<path fill="none" stroke="black" d="M323.57,-311.34C348.63,-333.86 394.33,-371.67 440,-393 441.76,-393.82 443.56,-394.62 445.38,-395.4"/>
-<polygon fill="black" stroke="black" points="444.03,-398.63 454.62,-399.01 446.58,-392.11 444.03,-398.63"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-384.24" font-family="Helvetica,sans-Serif" font-size="10.00">4</text>
-</g>
-<!-- scene::World::ApplyDeferred -->
-<g id="node11" class="node">
-<title>scene::World::ApplyDeferred</title>
-<path fill="#efe0fa" stroke="black" d="M615.75,-386C615.75,-386 470.75,-386 470.75,-386 464.75,-386 458.75,-380 458.75,-374 458.75,-374 458.75,-362 458.75,-362 458.75,-356 464.75,-350 470.75,-350 470.75,-350 615.75,-350 615.75,-350 621.75,-350 627.75,-356 627.75,-362 627.75,-362 627.75,-374 627.75,-374 627.75,-380 621.75,-386 615.75,-386"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-362.98" font-family="Helvetica,sans-Serif" font-size="12.00">scene::World::ApplyDeferred</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;scene::World::ApplyDeferred -->
-<g id="edge10" class="edge">
-<title>application::Application::Frame&#45;&gt;scene::World::ApplyDeferred</title>
-<path fill="none" stroke="black" d="M350.14,-311.43C376.26,-321.5 409.68,-333.75 440,-343 443.95,-344.2 447.99,-345.39 452.09,-346.55"/>
-<polygon fill="black" stroke="black" points="450.99,-349.88 461.56,-349.16 452.85,-343.13 450.99,-349.88"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-338.78" font-family="Helvetica,sans-Serif" font-size="10.00">5</text>
-</g>
-<!-- audio::Audio::Update -->
-<g id="node12" class="node">
-<title>audio::Audio::Update</title>
-<path fill="#efe0fa" stroke="black" d="M595.5,-336C595.5,-336 491,-336 491,-336 485,-336 479,-330 479,-324 479,-324 479,-312 479,-312 479,-306 485,-300 491,-300 491,-300 595.5,-300 595.5,-300 601.5,-300 607.5,-306 607.5,-312 607.5,-312 607.5,-324 607.5,-324 607.5,-330 601.5,-336 595.5,-336"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-312.98" font-family="Helvetica,sans-Serif" font-size="12.00">audio::Audio::Update</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;audio::Audio::Update -->
-<g id="edge11" class="edge">
-<title>application::Application::Frame&#45;&gt;audio::Audio::Update</title>
-<path fill="none" stroke="black" d="M393.73,-302.42C417.99,-304.96 443.98,-307.69 467.34,-310.14"/>
-<polygon fill="black" stroke="black" points="466.75,-313.6 477.06,-311.16 467.48,-306.64 466.75,-313.6"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-306.5" font-family="Helvetica,sans-Serif" font-size="10.00">6</text>
-</g>
-<!-- renderer::Renderer::BeginFrame -->
-<g id="node13" class="node">
-<title>renderer::Renderer::BeginFrame</title>
-<path fill="#efe0fa" stroke="black" d="M625.88,-286C625.88,-286 460.62,-286 460.62,-286 454.62,-286 448.62,-280 448.62,-274 448.62,-274 448.62,-262 448.62,-262 448.62,-256 454.62,-250 460.62,-250 460.62,-250 625.88,-250 625.88,-250 631.88,-250 637.88,-256 637.88,-262 637.88,-262 637.88,-274 637.88,-274 637.88,-280 631.88,-286 625.88,-286"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-262.98" font-family="Helvetica,sans-Serif" font-size="12.00">renderer::Renderer::BeginFrame</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;renderer::Renderer::BeginFrame -->
-<g id="edge12" class="edge">
-<title>application::Application::Frame&#45;&gt;renderer::Renderer::BeginFrame</title>
-<path fill="none" stroke="black" d="M393.73,-283.58C407.78,-282.11 422.42,-280.57 436.78,-279.07"/>
-<polygon fill="black" stroke="black" points="437.14,-282.55 446.72,-278.02 436.41,-275.59 437.14,-282.55"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-283" font-family="Helvetica,sans-Serif" font-size="10.00">7</text>
-</g>
-<!-- application::Application::DrawWorld -->
-<g id="node14" class="node">
-<title>application::Application::DrawWorld</title>
-<path fill="#d8efd3" stroke="black" d="M634.5,-236C634.5,-236 452,-236 452,-236 446,-236 440,-230 440,-224 440,-224 440,-212 440,-212 440,-206 446,-200 452,-200 452,-200 634.5,-200 634.5,-200 640.5,-200 646.5,-206 646.5,-212 646.5,-212 646.5,-224 646.5,-224 646.5,-230 640.5,-236 634.5,-236"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-212.97" font-family="Helvetica,sans-Serif" font-size="12.00">application::Application::DrawWorld</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;application::Application::DrawWorld -->
-<g id="edge13" class="edge">
-<title>application::Application::Frame&#45;&gt;application::Application::DrawWorld</title>
-<path fill="none" stroke="black" d="M350.14,-274.57C376.26,-264.5 409.68,-252.25 440,-243 443.95,-241.8 447.99,-240.61 452.09,-239.45"/>
-<polygon fill="black" stroke="black" points="452.85,-242.87 461.56,-236.84 450.99,-236.12 452.85,-242.87"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-253.25" font-family="Helvetica,sans-Serif" font-size="10.00">8</text>
-</g>
-<!-- renderer::Renderer::EndWorld -->
-<g id="node18" class="node">
-<title>renderer::Renderer::EndWorld</title>
-<path fill="#efe0fa" stroke="black" d="M619.5,-186C619.5,-186 467,-186 467,-186 461,-186 455,-180 455,-174 455,-174 455,-162 455,-162 455,-156 461,-150 467,-150 467,-150 619.5,-150 619.5,-150 625.5,-150 631.5,-156 631.5,-162 631.5,-162 631.5,-174 631.5,-174 631.5,-180 625.5,-186 619.5,-186"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-162.97" font-family="Helvetica,sans-Serif" font-size="12.00">renderer::Renderer::EndWorld</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;renderer::Renderer::EndWorld -->
-<g id="edge17" class="edge">
-<title>application::Application::Frame&#45;&gt;renderer::Renderer::EndWorld</title>
-<path fill="none" stroke="black" d="M323.57,-274.66C348.63,-252.14 394.33,-214.33 440,-193 441.76,-192.18 443.56,-191.38 445.38,-190.6"/>
-<polygon fill="black" stroke="black" points="446.58,-193.89 454.62,-186.99 444.03,-187.37 446.58,-193.89"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-209.94" font-family="Helvetica,sans-Serif" font-size="10.00">9</text>
-</g>
-<!-- application::Game::OnDrawOverlay -->
-<g id="node19" class="node">
-<title>application::Game::OnDrawOverlay</title>
-<path fill="#d8efd3" stroke="black" d="M633.38,-136C633.38,-136 453.12,-136 453.12,-136 447.12,-136 441.12,-130 441.12,-124 441.12,-124 441.12,-112 441.12,-112 441.12,-106 447.12,-100 453.12,-100 453.12,-100 633.38,-100 633.38,-100 639.38,-100 645.38,-106 645.38,-112 645.38,-112 645.38,-124 645.38,-124 645.38,-130 639.38,-136 633.38,-136"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-112.97" font-family="Helvetica,sans-Serif" font-size="12.00">application::Game::OnDrawOverlay</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;application::Game::OnDrawOverlay -->
-<g id="edge18" class="edge">
-<title>application::Application::Frame&#45;&gt;application::Game::OnDrawOverlay</title>
-<path fill="none" stroke="black" d="M315.34,-274.54C335.99,-242.55 382.92,-176.99 440,-143 440.89,-142.47 441.8,-141.95 442.71,-141.44"/>
-<polygon fill="black" stroke="black" points="444.09,-144.66 451.48,-137.07 440.97,-138.4 444.09,-144.66"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-163.55" font-family="Helvetica,sans-Serif" font-size="10.00">10</text>
-</g>
-<!-- application::Game::OnDrawHud -->
-<g id="node20" class="node">
-<title>application::Game::OnDrawHud</title>
-<path fill="#d8efd3" stroke="black" d="M624,-86C624,-86 462.5,-86 462.5,-86 456.5,-86 450.5,-80 450.5,-74 450.5,-74 450.5,-62 450.5,-62 450.5,-56 456.5,-50 462.5,-50 462.5,-50 624,-50 624,-50 630,-50 636,-56 636,-62 636,-62 636,-74 636,-74 636,-80 630,-86 624,-86"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-62.98" font-family="Helvetica,sans-Serif" font-size="12.00">application::Game::OnDrawHud</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;application::Game::OnDrawHud -->
-<g id="edge19" class="edge">
-<title>application::Application::Frame&#45;&gt;application::Game::OnDrawHud</title>
-<path fill="none" stroke="black" d="M311.01,-274.76C327.25,-235.07 371.35,-140.64 440,-93 440.43,-92.7 440.87,-92.4 441.3,-92.11"/>
-<polygon fill="black" stroke="black" points="442.75,-95.32 449.6,-87.24 439.21,-89.28 442.75,-95.32"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-115.24" font-family="Helvetica,sans-Serif" font-size="10.00">11</text>
-</g>
-<!-- renderer::Renderer::EndFrame -->
-<g id="node21" class="node">
-<title>renderer::Renderer::EndFrame</title>
-<path fill="#efe0fa" stroke="black" d="M621,-36C621,-36 465.5,-36 465.5,-36 459.5,-36 453.5,-30 453.5,-24 453.5,-24 453.5,-12 453.5,-12 453.5,-6 459.5,0 465.5,0 465.5,0 621,0 621,0 627,0 633,-6 633,-12 633,-12 633,-24 633,-24 633,-30 627,-36 621,-36"/>
-<text xml:space="preserve" text-anchor="middle" x="543.25" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00">renderer::Renderer::EndFrame</text>
-</g>
-<!-- application::Application::Frame&#45;&gt;renderer::Renderer::EndFrame -->
-<g id="edge20" class="edge">
-<title>application::Application::Frame&#45;&gt;renderer::Renderer::EndFrame</title>
-<path fill="none" stroke="black" d="M308.47,-274.52C320.75,-227.85 359.59,-104.59 440,-43 441.14,-42.12 442.31,-41.28 443.5,-40.46"/>
-<polygon fill="black" stroke="black" points="444.97,-43.67 451.77,-35.54 441.39,-37.65 444.97,-43.67"/>
-<text xml:space="preserve" text-anchor="middle" x="416.75" y="-70.44" font-family="Helvetica,sans-Serif" font-size="10.00">12</text>
-</g>
-<!-- platform::Window::IsFocused -->
-<g id="node6" class="node">
-<title>platform::Window::IsFocused</title>
-<path fill="#ffe0c2" stroke="black" d="M869.5,-561C869.5,-561 723.75,-561 723.75,-561 717.75,-561 711.75,-555 711.75,-549 711.75,-549 711.75,-537 711.75,-537 711.75,-531 717.75,-525 723.75,-525 723.75,-525 869.5,-525 869.5,-525 875.5,-525 881.5,-531 881.5,-537 881.5,-537 881.5,-549 881.5,-549 881.5,-555 875.5,-561 869.5,-561"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-537.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::IsFocused</text>
-</g>
-<!-- application::InputActions::Read&#45;&gt;platform::Window::IsFocused -->
-<g id="edge5" class="edge">
-<title>application::InputActions::Read&#45;&gt;platform::Window::IsFocused</title>
-<path fill="none" stroke="black" d="M628.62,-486.43C634.74,-488.44 640.76,-490.62 646.5,-493 666.31,-501.2 667.89,-509.92 687.75,-518 691.89,-519.68 696.17,-521.27 700.52,-522.76"/>
-<polygon fill="black" stroke="black" points="699.44,-526.09 710.03,-525.8 701.58,-519.42 699.44,-526.09"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-509.32" font-family="Helvetica,sans-Serif" font-size="10.00">1</text>
-</g>
-<!-- platform::Window::SetCursorCaptured -->
-<g id="node7" class="node">
-<title>platform::Window::SetCursorCaptured</title>
-<path fill="#ffe0c2" stroke="black" d="M893.5,-511C893.5,-511 699.75,-511 699.75,-511 693.75,-511 687.75,-505 687.75,-499 687.75,-499 687.75,-487 687.75,-487 687.75,-481 693.75,-475 699.75,-475 699.75,-475 893.5,-475 893.5,-475 899.5,-475 905.5,-481 905.5,-487 905.5,-487 905.5,-499 905.5,-499 905.5,-505 899.5,-511 893.5,-511"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-487.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::SetCursorCaptured</text>
-</g>
-<!-- application::InputActions::Read&#45;&gt;platform::Window::SetCursorCaptured -->
-<g id="edge6" class="edge">
-<title>application::InputActions::Read&#45;&gt;platform::Window::SetCursorCaptured</title>
-<path fill="none" stroke="black" d="M634.29,-476.95C647.85,-478.3 662.02,-479.71 676.08,-481.11"/>
-<polygon fill="black" stroke="black" points="675.52,-484.57 685.82,-482.08 676.21,-477.61 675.52,-484.57"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-481.88" font-family="Helvetica,sans-Serif" font-size="10.00">2</text>
-</g>
-<!-- platform::Window::MouseDelta -->
-<g id="node8" class="node">
-<title>platform::Window::MouseDelta</title>
-<path fill="#ffe0c2" stroke="black" d="M874,-461C874,-461 719.25,-461 719.25,-461 713.25,-461 707.25,-455 707.25,-449 707.25,-449 707.25,-437 707.25,-437 707.25,-431 713.25,-425 719.25,-425 719.25,-425 874,-425 874,-425 880,-425 886,-431 886,-437 886,-437 886,-449 886,-449 886,-455 880,-461 874,-461"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-437.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::MouseDelta</text>
-</g>
-<!-- application::InputActions::Read&#45;&gt;platform::Window::MouseDelta -->
-<g id="edge7" class="edge">
-<title>application::InputActions::Read&#45;&gt;platform::Window::MouseDelta</title>
-<path fill="none" stroke="black" d="M634.29,-459.05C654.26,-457.06 675.54,-454.94 695.87,-452.92"/>
-<polygon fill="black" stroke="black" points="695.94,-456.43 705.55,-451.96 695.25,-449.47 695.94,-456.43"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-457.62" font-family="Helvetica,sans-Serif" font-size="10.00">3</text>
-</g>
-<!-- platform::Window::IsDown -->
-<g id="node9" class="node">
-<title>platform::Window::IsDown</title>
-<path fill="#ffe0c2" stroke="black" d="M862,-411C862,-411 731.25,-411 731.25,-411 725.25,-411 719.25,-405 719.25,-399 719.25,-399 719.25,-387 719.25,-387 719.25,-381 725.25,-375 731.25,-375 731.25,-375 862,-375 862,-375 868,-375 874,-381 874,-387 874,-387 874,-399 874,-399 874,-405 868,-411 862,-411"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-387.98" font-family="Helvetica,sans-Serif" font-size="12.00">platform::Window::IsDown</text>
-</g>
-<!-- application::InputActions::Read&#45;&gt;platform::Window::IsDown -->
-<g id="edge8" class="edge">
-<title>application::InputActions::Read&#45;&gt;platform::Window::IsDown</title>
-<path fill="none" stroke="black" d="M628.62,-449.57C634.74,-447.56 640.76,-445.38 646.5,-443 666.31,-434.8 667.89,-426.08 687.75,-418 694.24,-415.36 701.06,-412.97 707.99,-410.8"/>
-<polygon fill="black" stroke="black" points="708.89,-414.19 717.5,-408.01 706.92,-407.47 708.89,-414.19"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-434.23" font-family="Helvetica,sans-Serif" font-size="10.00">4</text>
-</g>
-<!-- scene::World::Each -->
-<g id="node15" class="node">
-<title>scene::World::Each</title>
-<path fill="#efe0fa" stroke="black" d="M844.38,-286C844.38,-286 748.88,-286 748.88,-286 742.88,-286 736.88,-280 736.88,-274 736.88,-274 736.88,-262 736.88,-262 736.88,-256 742.88,-250 748.88,-250 748.88,-250 844.38,-250 844.38,-250 850.38,-250 856.38,-256 856.38,-262 856.38,-262 856.38,-274 856.38,-274 856.38,-280 850.38,-286 844.38,-286"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-262.98" font-family="Helvetica,sans-Serif" font-size="12.00">scene::World::Each</text>
-</g>
-<!-- application::Application::DrawWorld&#45;&gt;scene::World::Each -->
-<g id="edge14" class="edge">
-<title>application::Application::DrawWorld&#45;&gt;scene::World::Each</title>
-<path fill="none" stroke="black" d="M637.14,-236.48C666.39,-242.3 698.2,-248.62 725.59,-254.07"/>
-<polygon fill="black" stroke="black" points="724.66,-257.45 735.15,-255.97 726.03,-250.59 724.66,-257.45"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-244" font-family="Helvetica,sans-Serif" font-size="10.00">1</text>
-</g>
-<!-- renderer::Renderer::DrawBox -->
-<g id="node16" class="node">
-<title>renderer::Renderer::DrawBox</title>
-<path fill="#efe0fa" stroke="black" d="M871,-236C871,-236 722.25,-236 722.25,-236 716.25,-236 710.25,-230 710.25,-224 710.25,-224 710.25,-212 710.25,-212 710.25,-206 716.25,-200 722.25,-200 722.25,-200 871,-200 871,-200 877,-200 883,-206 883,-212 883,-212 883,-224 883,-224 883,-230 877,-236 871,-236"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-212.97" font-family="Helvetica,sans-Serif" font-size="12.00">renderer::Renderer::DrawBox</text>
-</g>
-<!-- application::Application::DrawWorld&#45;&gt;renderer::Renderer::DrawBox -->
-<g id="edge15" class="edge">
-<title>application::Application::DrawWorld&#45;&gt;renderer::Renderer::DrawBox</title>
-<path fill="none" stroke="black" d="M646.86,-218C664.01,-218 681.75,-218 698.75,-218"/>
-<polygon fill="black" stroke="black" points="698.29,-221.5 708.29,-218 698.29,-214.5 698.29,-221.5"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-219.75" font-family="Helvetica,sans-Serif" font-size="10.00">2</text>
-</g>
-<!-- renderer::Renderer::DrawMesh -->
-<g id="node17" class="node">
-<title>renderer::Renderer::DrawMesh</title>
-<path fill="#efe0fa" stroke="black" d="M875.12,-186C875.12,-186 718.12,-186 718.12,-186 712.12,-186 706.12,-180 706.12,-174 706.12,-174 706.12,-162 706.12,-162 706.12,-156 712.12,-150 718.12,-150 718.12,-150 875.12,-150 875.12,-150 881.12,-150 887.12,-156 887.12,-162 887.12,-162 887.12,-174 887.12,-174 887.12,-180 881.12,-186 875.12,-186"/>
-<text xml:space="preserve" text-anchor="middle" x="796.62" y="-162.97" font-family="Helvetica,sans-Serif" font-size="12.00">renderer::Renderer::DrawMesh</text>
-</g>
-<!-- application::Application::DrawWorld&#45;&gt;renderer::Renderer::DrawMesh -->
-<g id="edge16" class="edge">
-<title>application::Application::DrawWorld&#45;&gt;renderer::Renderer::DrawMesh</title>
-<path fill="none" stroke="black" d="M637.14,-199.52C655.84,-195.8 675.59,-191.88 694.56,-188.1"/>
-<polygon fill="black" stroke="black" points="695.02,-191.58 704.14,-186.2 693.65,-184.71 695.02,-191.58"/>
-<text xml:space="preserve" text-anchor="middle" x="667.12" y="-195.5" font-family="Helvetica,sans-Serif" font-size="10.00">3</text>
-</g>
-</g>
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1040" height="818" viewBox="0 0 1040 818" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
+<rect width="1040" height="818" fill="#ffffff"/>
+<text x="20" y="28" font-size="17" font-weight="bold">One frame: Application::Frame</text>
+<polyline points="950,80 950,750" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="740,80 740,750" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="530,80 530,750" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="320,80 320,750" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="110,80 110,750" fill="none" stroke="#333" stroke-dasharray="6 4"/>
+<polyline points="110,110 320,110" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="320,150 110,150" fill="none" stroke="#333" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<polyline points="110,190 320,190" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,230 320,230" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,270 530,270" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="530,310 740,310" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,350 740,350" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,382 140,382 140,398 112,398" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,430 950,430" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,470 740,470" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,510 950,510" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,550 950,550" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,590 530,590" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,630 530,630" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="530,670 950,670" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="110,710 950,710" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="50" y="46" width="120" height="34" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="110" y="67" text-anchor="middle" font-weight="bold">Application</text>
+<rect x="260" y="46" width="120" height="34" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="320" y="67" text-anchor="middle" font-weight="bold">Window</text>
+<rect x="470" y="46" width="120" height="34" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="530" y="67" text-anchor="middle" font-weight="bold">Game</text>
+<rect x="680" y="46" width="120" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="740" y="67" text-anchor="middle" font-weight="bold">World</text>
+<rect x="890" y="46" width="120" height="34" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="950" y="67" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="215" y="104" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">PumpEvents()</text>
+<text x="215" y="144" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">returns false: the loop ends</text>
+<text x="215" y="184" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Microseconds()</text>
+<text x="215" y="224" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Input.Read(window): keys into actions</text>
+<text x="320" y="264" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">OnUpdate(context, seconds)</text>
+<text x="635" y="304" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">create, move, hide entities</text>
+<text x="425" y="344" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">ApplyDeferred(): destroy queued</text>
+<text x="146" y="394" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Audio-&gt;Update()</text>
+<text x="530" y="424" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">BeginFrame(camera)</text>
+<text x="425" y="464" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Each&lt;Transform, Shape&gt;</text>
+<text x="530" y="504" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">DrawBox or DrawMesh</text>
+<text x="530" y="544" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">EndWorld()</text>
+<text x="320" y="584" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">OnDrawOverlay(context)</text>
+<text x="320" y="624" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">OnDrawHud(hud)</text>
+<text x="740" y="664" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Hud text and rectangles</text>
+<text x="530" y="704" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">EndFrame()</text>
+<text x="20" y="776" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend: read top to bottom. Solid arrow: a call. Dashed arrow: what comes back.</text>
+<text x="20" y="798" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">The frame time passed to the game is capped by the max frame setting.</text>
 </svg>

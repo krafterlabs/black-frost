@@ -6,6 +6,7 @@
 #include <world/world.h>
 
 #include <map>
+#include <span>
 #include <string>
 #include <string_view>
 
@@ -19,6 +20,7 @@ namespace bfrost::application
                      const assets::AssetPack& pack [[clang::lifetimebound]]);
 
         world::ModelId Find(std::string_view name);
+        world::ModelId Add(std::span<const Vec3> corners, std::span<const Color> tints);
 
     private:
         renderer::Renderer& Renderer;

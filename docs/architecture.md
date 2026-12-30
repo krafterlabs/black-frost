@@ -8,6 +8,49 @@ updatedAt: 2026-12-30
 
 > **Context**: The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks. Up: [start here](design/start-here.md).
 
+**Six parts: a game, the runtime around it, the engine (application, systems and core layers), one raylib adapter, and `bfrostTool`. The editor is not built.**
+
+Read in this order:
+
+| Page | Answers |
+|---|---|
+| this section | what the parts are |
+| [How the parts connect](architecture/how-it-connects.md) | who calls whom, what each part gives, start-up, one frame |
+| [Every class, struct and interface](architecture/classes.md) | why each type exists, what it does, who uses it |
+| [The design](#the-design), below | what is planned, mostly not built |
+
+```text
+docs/
+  architecture.md        this page: what is built, then the design
+  architecture/          how the parts connect, the class list, notes.json, pictures.json
+  diagrams/              generated .svg and .drawio, never edited by hand
+  design/                design notes and decisions
+```
+
+## The whole system
+
+![Mind map of the whole system](diagrams/mind-map.svg)
+
+Edit: [`mind-map.drawio`](diagrams/mind-map.drawio)
+
+## Who calls whom
+
+![System map](diagrams/system-map.svg)
+
+Edit: [`system-map.drawio`](diagrams/system-map.drawio)
+
+## Start-up and one frame
+
+![Start-up](diagrams/flow-startup.svg)
+
+![One frame](diagrams/flow-frame.svg)
+
+Edit: [`flow-startup.drawio`](diagrams/flow-startup.drawio), [`flow-frame.drawio`](diagrams/flow-frame.drawio)
+
+## The design
+
+Everything from here down is the design. Where it differs from the pages above, those show what is built.
+
 How each module works inside is in the [module notes](design/build/layout.md#every-module-and-how-far-its-design-is). Folders are in [layout](design/build/layout.md). A word you do not know is probably in [words used here](#words-used-here).
 
 ## The short answer
@@ -37,7 +80,7 @@ A game links the engine from source and supplies `CreateGame`.
 
 ## Layers and modules
 
-![Which part uses which](diagrams/modules.svg)
+Built today: ![Module links](diagrams/module-links.svg)
 
 | Layer | Holds | Rule |
 |---|---|---|
@@ -108,9 +151,7 @@ A part needs a "without it" you would suffer. A later part has a trigger, not a 
 
 The main classes, who owns them and what a game touches. Every name is designed; you approved `Manifest` and `SaveStore` on 2026-12-27.
 
-![How the built types are linked](diagrams/core-classes.svg)
-
-The picture is what is built. The table is the design.
+What is built is in [every class](architecture/classes.md). The table is the design.
 
 ### Main classes
 
@@ -169,15 +210,11 @@ You write `MyGame` and one function, `CreateGame`. [`GameContext`](design/module
 
 ### Start-up
 
-![Start-up as built, in order](diagrams/flow-startup.svg)
-
 No arrow blocks, as a browser cannot. A lost graphics device saves and reloads; any other failure shows one message and stops.
 
 ### One frame
 
-![One frame as built, in order](diagrams/flow-frame.svg)
-
-The picture is what is built. The designed order, which is fixed:
+The designed order, which is fixed:
 
 1. Platform events become input actions.
 2. `CommandQueue::Drain` applies editor, agent and network edits. Edits happen nowhere else.

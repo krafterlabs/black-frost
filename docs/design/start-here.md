@@ -48,7 +48,7 @@ docs/
   architecture.md            the whole engine on one page
   coding-conventions.md      how code is written, why, and rule sources
   TODO.md                    open work
-  diagrams/                  SVGs generated from the code
+  diagrams/                  SVGs and .drawio files generated from the code
   design/
     start-here.md            this page
     decisions.md             every choice and its state

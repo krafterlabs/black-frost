@@ -169,13 +169,6 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(steps, ["setup ['build', 'web', 'check']", "format", "check quick=False"])
 
-    def test_full_check_does_not_fail_on_redrawn_diagrams(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n")
-
-        self.quietly(checker.check, False)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
-
     def test_quick_check_stops_before_the_other_builds(self):
         build = self.patch(builder, "build")
 
@@ -201,7 +194,7 @@ class Commands(unittest.TestCase):
             ],
         )
         ran = [" ".join(str(part) for part in call.args) for call in self.run_command.call_args_list]
-        for step in ("rules.py", "unittest", "diagrams.py", "lint.sh web"):
+        for step in ("rules.py", "unittest", "lint.sh web"):
             self.assertTrue(any(step in command for command in ran), step)
 
     def test_check_builds_the_tool_against_a_debug_package(self):
@@ -267,34 +260,6 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(str(error.exception), "bfrost: not found: /gone/compile_commands.json")
 
-    def test_ci_does_not_fail_on_redrawn_diagrams(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n")
-        self.patch(os, "environ", {"CI": "true"})
-
-        self.quietly(checker.check, True)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
-
-    def diagrams(self, status):
-        self.patch(builder, "build")
-        self.run_command.return_value.stdout = status
-        self.patch(os, "environ", {name: value for name, value in os.environ.items() if name != "CI"})
-
-    def test_a_redrawn_diagram_that_is_not_staged_fails_the_check(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n?? docs/diagrams/new.svg\n")
-
-        with self.assertRaises(SystemExit) as error:
-            self.quietly(checker.check, True)
-
-        self.assertIn("docs/diagrams/modules.svg docs/diagrams/new.svg", str(error.exception))
-
-    def test_staged_diagrams_pass_the_check(self):
-        self.diagrams("M  docs/diagrams/modules.svg\n")
-
-        self.quietly(checker.check, True)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
-
     def test_the_staged_check_runs_the_copy_without_the_hook_variables(self):
         copy = self.root / "build" / "staged"
         self.patch(checker, "staged_copy", return_value=(copy, {"PATH": "x"}))
@@ -324,6 +289,54 @@ class Commands(unittest.TestCase):
         self.assertEqual(error.exception.code, 3)
 
 
+class RunGame(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.game = self.root / "games" / "jetFighter"
+        self.game.mkdir(parents=True)
+        (self.game / "game.json").write_text('{"name": "RimeRun"}')
+        self.run_command = self.patch(project, "run")
+        self.install = self.patch(builder, "install")
+        self.patch(project, "ROOT", self.root)
+        self.patch(sys, "platform", "darwin")
+
+    def patch(self, target, name, *value):
+        patcher = mock.patch.object(target, name, *value)
+        self.addCleanup(patcher.stop)
+        return patcher.start()
+
+    def test_run_installs_packages_and_opens_a_new_copy_of_the_game(self):
+        bfrost.main(["run", "jetFighter"])
+
+        tool = self.root / "build" / "sdk" / "bin" / "bfrostTool"
+        app = self.game / "dist" / "RimeRun.app"
+        self.install.assert_called_once_with()
+        self.assertEqual(
+            self.run_command.call_args_list,
+            [mock.call(tool, "package", self.game), mock.call("open", "-n", app)],
+        )
+
+    def test_run_refuses_a_name_that_is_not_a_game_folder(self):
+        for name in ("missing", "..", "../games/jetFighter", ""):
+            with self.subTest(name=name):
+                with self.assertRaises(SystemExit) as error:
+                    bfrost.main(["run", name])
+
+                self.assertIn("jetFighter", str(error.exception))
+                self.install.assert_not_called()
+
+    def test_run_off_a_mac_stops_before_building(self):
+        self.patch(sys, "platform", "linux")
+
+        with self.assertRaises(SystemExit) as error:
+            bfrost.main(["run", "jetFighter"])
+
+        self.assertIn("Mac", str(error.exception))
+        self.install.assert_not_called()
+
+
 class MakefileFrontDoor(unittest.TestCase):
     def recipe(self, *words):
         outer = ("MAKEFLAGS", "MAKEOVERRIDES", "CONFIG", "PLATFORM", "GAME", "PORT", "FOR")
@@ -335,6 +348,9 @@ class MakefileFrontDoor(unittest.TestCase):
         self.assertIn("--platform web", self.recipe("build", "PLATFORM=web"))
         self.assertIn("--config release", self.recipe("build", "CONFIG=release"))
         self.assertIn("--for web check", self.recipe("setup", "FOR=web check"))
+
+    def test_run_passes_the_game_to_the_tool(self):
+        self.assertIn("./bfrost run jetFighter", self.recipe("run", "GAME=jetFighter"))
 
     def test_all_calls_the_tool(self):
         self.assertIn("./bfrost all", self.recipe("all"))

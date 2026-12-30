@@ -14,8 +14,6 @@ TOOLS = {
         "clang-tidy": "llvm",
         "shellcheck": "shellcheck",
         "actionlint": "actionlint",
-        "clang-uml": "clang-uml",
-        "dot": "graphviz",
         "black": "black",
         "shfmt": "shfmt",
     },
@@ -29,8 +27,6 @@ VERSIONS = {
     "actionlint": "1.7.12",
     "shfmt": "3.15.0",
     "black": "24.10.0",
-    "clang-uml": "0.7.0",
-    "dot": "16.1.2",
 }
 OUTPUTS = ("bin", "bin-int", "build")
 LLVM = os.pathsep.join(("/opt/homebrew/opt/llvm/bin", "/usr/local/opt/llvm/bin"))

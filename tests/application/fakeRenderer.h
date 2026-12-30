@@ -21,6 +21,7 @@ public:
     bfrost::u32 Meshes = 0;
     bfrost::u32 Uploads = 0;
     bool HasShaders = false;
+    std::size_t FontBytes = 0;
     std::vector<std::string> Texts;
     std::vector<Placed> TextPlaces;
     std::vector<Placed> Rects;
@@ -34,6 +35,12 @@ public:
     bfrost::u32 AddMesh(std::span<const bfrost::Vec3>, std::span<const bfrost::Color>) override
     {
         return ++Seen.Uploads;
+    }
+
+    bool SetFont(std::span<const unsigned char> font) override
+    {
+        Seen.FontBytes = font.size();
+        return true;
     }
 
     bfrost::u32 AddImage(std::span<const unsigned char>) override

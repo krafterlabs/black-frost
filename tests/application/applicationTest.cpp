@@ -29,6 +29,7 @@ namespace
         bfrost::Vec2 Mouse{0.0F, 0.0F};
         f32 Seconds = 0.0F;
         f32 MoveX = 0.0F;
+        std::string_view FontName;
     };
 
     class SpyGame final : public bfrost::application::Game
@@ -64,6 +65,11 @@ namespace
         bfrost::renderer::GameShaders Shaders() const override
         {
             return {.SurfaceCode = "surface", .BackgroundCode = nullptr, .Values = {}};
+        }
+
+        std::string_view Font() const override
+        {
+            return Record.FontName;
         }
 
         void OnDrawHud(bfrost::application::Hud& hud) override
@@ -104,6 +110,26 @@ namespace
 
         CHECK(keepRunning);
         CHECK(seen.Mixer.Updates == before + 1);
+    }
+
+    TEST_CASE("ApplicationCreatedWithANamedFontGivesItToTheRenderer")
+    {
+        Seen seen;
+        seen.FontName = "jet.mesh";
+        const std::size_t packedBytes = 52;
+
+        const bfrost::application::Application application = MakeApplication(seen);
+
+        CHECK(seen.Screen.FontBytes == packedBytes);
+    }
+
+    TEST_CASE("ApplicationCreatedWithNoFontKeepsTheBuiltInOne")
+    {
+        Seen seen;
+
+        const bfrost::application::Application application = MakeApplication(seen);
+
+        CHECK(seen.Screen.FontBytes == 0);
     }
 
     TEST_CASE("ApplicationCreatedStartsTheGameOnce")

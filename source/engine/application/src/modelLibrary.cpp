@@ -24,10 +24,23 @@ namespace bfrost::application
         }
         else
         {
-            model.Index = Renderer.AddMesh(mesh.Corners, mesh.Tints);
+            model = Add(mesh.Corners, mesh.Tints);
         }
 
         Found.emplace(name, model);
+        return model;
+    }
+
+    world::ModelId ModelLibrary::Add(std::span<const Vec3> corners, std::span<const Color> tints)
+    {
+        world::ModelId model;
+        if (corners.empty() || corners.size() != tints.size())
+        {
+            BFROST_LOG_WARN(Engine, "shape not added corners={} tints={}", corners.size(), tints.size());
+            return model;
+        }
+
+        model.Index = Renderer.AddMesh(corners, tints);
         return model;
     }
 

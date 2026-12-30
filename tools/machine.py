@@ -29,8 +29,7 @@ def check_versions(jobs):
             found = shutil.which(program, path=search_path())
             if not pinned or not found:
                 continue
-            flag = "-V" if tool == "dot" else "--version"
-            result = subprocess.run([found, flag], capture_output=True, text=True, env=project.environment())
+            result = subprocess.run([found, "--version"], capture_output=True, text=True, env=project.environment())
             match = re.search(r"\d+\.\d+\.\d+", result.stdout + result.stderr)
             version = match[0] if match else "unknown"
             if version != pinned:
