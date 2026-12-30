@@ -43,6 +43,11 @@ namespace bfrost::renderer
         virtual u32 AddImage(std::span<const unsigned char> picture) = 0;
         virtual void SetShaders(const GameShaders& shaders) = 0;
 
+        virtual bool SetFont(std::span<const unsigned char>)
+        {
+            return false;
+        }
+
         virtual void BeginFrame(const Camera& camera) = 0;
         virtual void DrawBox(const Transform& transform, Color tint) = 0;
         virtual void DrawMesh(u32 mesh, const Transform& transform) = 0;

@@ -56,6 +56,8 @@ namespace bfrost::raylib
             Vec4 Resolution;
         };
 
+        constexpr int FONT_PIXELS = 96;
+
         static_assert(sizeof(DrawConstants) == 8 * sizeof(Vec4));
         static_assert(sizeof(ViewConstants) == sizeof(Vec4));
         static_assert(sizeof(ScreenConstants) == 4 * sizeof(Vec4));
@@ -88,6 +90,7 @@ namespace bfrost::raylib
                     UnloadTexture(image);
                 }
 
+                DropFont();
                 DropShaders();
                 Surface.shader = PlainShader;
                 UnloadMaterial(Surface);
@@ -159,6 +162,23 @@ namespace bfrost::raylib
                 }
             }
 
+            bool SetFont(std::span<const unsigned char> font) override
+            {
+                Font made =
+                    LoadFontFromMemory(".ttf", font.data(), static_cast<int>(font.size()), FONT_PIXELS, nullptr, 0);
+                if (made.texture.id == 0 || made.texture.id == GetFontDefault().texture.id)
+                {
+                    BFROST_LOG_ERROR(Engine, "font not loaded bytes={}", font.size());
+                    return false;
+                }
+
+                GenTextureMipmaps(&made.texture);
+                SetTextureFilter(made.texture, TEXTURE_FILTER_TRILINEAR);
+                DropFont();
+                TextFont = made;
+                return true;
+            }
+
             void BeginFrame(const renderer::Camera& camera) override
             {
                 BeginDrawing();
@@ -210,6 +230,12 @@ namespace bfrost::raylib
             void DrawText(std::string_view text, Vec2 at, f32 height, Color tint) override
             {
                 Line.assign(text);
+                if (TextFont.texture.id != 0)
+                {
+                    DrawTextEx(TextFont, Line.c_str(), {at.x, at.y}, height, 0.0F, ToRaylib(tint));
+                    return;
+                }
+
                 ::DrawText(Line.c_str(), static_cast<int>(at.x), static_cast<int>(at.y), static_cast<int>(height),
                            ToRaylib(tint));
             }
@@ -276,6 +302,16 @@ namespace bfrost::raylib
                 ViewAt = GetShaderLocation(shader, "View");
             }
 
+            void DropFont()
+            {
+                if (TextFont.texture.id != 0)
+                {
+                    UnloadFont(TextFont);
+                }
+
+                TextFont = {};
+            }
+
             void DropShaders()
             {
                 UseSurface(PlainShader);
@@ -301,6 +337,7 @@ namespace bfrost::raylib
             int ViewAt = -1;
             int ScreenAt = -1;
             Material Surface{};
+            Font TextFont{};
             std::vector<Mesh> Meshes;
             std::vector<Texture2D> Images;
             std::string Line;
