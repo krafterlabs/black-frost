@@ -11,9 +11,12 @@ namespace
         session.Play(1);
 
         CHECK(session.Shows("RIME RUN"));
-        CHECK(session.Shows("> New game"));
-        CHECK(session.Shows("Free flight"));
-        CHECK_FALSE(session.Shows("km/h"));
+        CHECK(session.Shows("GATE RACE"));
+        CHECK(session.Shows("10 GATES AGAINST THE CLOCK"));
+        CHECK(session.Shows("FREE FLIGHT"));
+        CHECK(session.Shows("ENTER  START"));
+        CHECK_FALSE(session.Shows("STEER"));
+        CHECK_FALSE(session.Shows("KM/H"));
         CHECK(session.Size(BODY) == 0.0F);
         CHECK(session.Audio().Looped.at(1).Volume == 0.0F);
     }
@@ -39,16 +42,50 @@ namespace
         CHECK_FALSE(session.Shows("PAUSED"));
     }
 
-    TEST_CASE("GameDownThenUpSelectsNewGameAgain")
+    TEST_CASE("GameDownThenUpSelectsTheGateRaceAgain")
     {
         Session session{true, false};
 
         session.Tap(Button::Down);
-        const bool wasOnFreeFlight = session.Shows("> Free flight");
+        const bool wasOnSortie = session.Shows("THREE WAVES OF ENEMY JETS");
         session.Tap(Button::Up);
 
-        CHECK(wasOnFreeFlight);
-        CHECK(session.Shows("> New game"));
+        CHECK(wasOnSortie);
+        CHECK(session.Shows("10 GATES AGAINST THE CLOCK"));
+    }
+
+    void OpenControls(Session& session)
+    {
+        session.Tap(Button::Down);
+        session.Tap(Button::Down);
+        session.Tap(Button::Down);
+        session.Tap(Button::Enter);
+    }
+
+    TEST_CASE("GameControlsEntryListsTheKeys")
+    {
+        Session session{true, false};
+
+        OpenControls(session);
+
+        CHECK(session.Shows("CONTROLS"));
+        CHECK(session.Shows("STEER"));
+        CHECK(session.Shows("MISSILE"));
+    }
+
+    TEST_CASE("GameEnterOrEscapeLeavesTheControls")
+    {
+        Session session{true, false};
+        OpenControls(session);
+        session.Tap(Button::Enter);
+        const bool isBackAfterEnter = !session.Shows("STEER");
+        session.Tap(Button::Enter);
+
+        session.Tap(Button::Escape);
+
+        CHECK(isBackAfterEnter);
+        CHECK_FALSE(session.Shows("STEER"));
+        CHECK(session.Shows("RIME RUN"));
     }
 
     TEST_CASE("GameEnterWhilePausedReturnsToTheStartScreen")

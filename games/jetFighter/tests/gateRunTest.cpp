@@ -48,8 +48,8 @@ namespace
         session.Play(60);
 
         CHECK(session.Shows("FINISH"));
-        CHECK(session.Shows("TIME 00:"));
-        CHECK(session.Shows("BEST 00:"));
+        CHECK(session.Shows("TIME"));
+        CHECK(session.Shows("BEST"));
         CHECK(session.JetPosition() == held);
         CHECK(session.Audio().Looped.at(1).Volume == 0.0F);
     }

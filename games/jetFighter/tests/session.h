@@ -28,6 +28,19 @@ namespace rimerun::testing
     constexpr u32 FLAME = 4;
     constexpr u32 NEXT_GATE = 5;
     constexpr u32 OTHER_GATE = 6;
+    constexpr u32 CRASH_SOUND = 2;
+    constexpr u32 GUN_SOUND = 3;
+    constexpr u32 MOVE_SOUND = 9;
+    constexpr u32 CONFIRM_SOUND = 10;
+    constexpr u32 COUNT_SOUND = 11;
+    constexpr u32 GO_SOUND = 12;
+    constexpr u32 GATE_SOUND = 13;
+    constexpr u32 FINISH_SOUND = 14;
+    constexpr u32 LOSE_SOUND = 15;
+    constexpr u32 WIND_SOUND = 16;
+    constexpr u32 MENU_MUSIC = 17;
+    constexpr u32 FLIGHT_MUSIC = 18;
+    constexpr int PAST_THE_COUNTDOWN = 200;
     constexpr bfrost::u64 FRAME_MICROSECONDS = 16'667;
 
     struct Screen
@@ -118,6 +131,7 @@ namespace rimerun::testing
             if (isInFreeFlight)
             {
                 Tap(Button::S);
+                Tap(Button::S);
                 Tap(Button::Enter);
             }
         }
@@ -165,10 +179,21 @@ namespace rimerun::testing
             WindowState.Down.erase(button);
         }
 
+        std::ptrdiff_t Heard(u32 sound) const
+        {
+            return std::ranges::count(Mixer.Played, sound);
+        }
+
         bool Shows(std::string_view words) const
         {
             return std::ranges::any_of(Seen.Texts, [words](const std::string& text)
                                        { return text.find(words) != std::string::npos; });
+        }
+
+        std::string After(std::string_view label) const
+        {
+            const auto last = std::ranges::find(Seen.Texts.rbegin(), Seen.Texts.rend(), label);
+            return last == Seen.Texts.rbegin() || last == Seen.Texts.rend() ? std::string{} : *std::prev(last);
         }
 
         bfrost::Vec3 JetPosition() const
@@ -206,6 +231,11 @@ namespace rimerun::testing
             return Seen.Drawn.contains(mesh) ? Seen.Meshes.at(mesh).Scale.x : 0.0F;
         }
 
+        u32 MeshCount() const
+        {
+            return Seen.MeshCount;
+        }
+
         FakeWindowState& Window() [[clang::lifetimebound]]
         {
             return WindowState;
@@ -219,7 +249,7 @@ namespace rimerun::testing
     private:
         void SteerAtTheNextGate()
         {
-            const bfrost::Transform& jet = Seen.Meshes.at(BODY);
+            const bfrost::Transform& jet = Seen.Meshes.at(Seen.Drawn.contains(BODY) ? BODY : Seen.MeshCount - 1U);
             const bfrost::Vec3 to = Seen.Meshes.at(NEXT_GATE).Position - jet.Position;
             const bfrost::Vec3 ahead = jet.Rotation * bfrost::Vec3{0.0F, 0.0F, -1.0F};
             const f32 turn =

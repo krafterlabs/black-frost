@@ -98,7 +98,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen | [Rime Run](design/game/rime-run.md) | Seen in a browser; not watched on Mac | seen on Mac and in a browser |
+| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen | [Rime Run](design/game/rime-run.md) | Built; seen on Linux with a virtual display, not watched on Mac or in a browser | seen on Mac and in a browser |
 
 ### P1: Rime Run milestone 2: gate run
 
@@ -111,11 +111,11 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | [Rime Run](design/game/rime-run.md) | Open | a test shows a hit and a miss |
-| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | [Rime Run](design/game/rime-run.md) | Open | clearing a wave starts the next |
-| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Open | a flare draws a missile away |
-| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Open | seen in play |
-| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Open | seen in play |
+| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | [Rime Run](design/game/rime-run.md) | Built; a test shows a hit and a miss; not played by hand | a test shows a hit and a miss |
+| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | [Rime Run](design/game/rime-run.md) | Built; a test shows the next wave start; not played by hand | clearing a wave starts the next |
+| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Built; a test shows a flare drawing a missile away; not played by hand | a flare draws a missile away |
+| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Built; seen in scripted play on Linux, not played by hand | seen in play |
+| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Explosions, tracers and trails seen in scripted play on Linux; particles are not built ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | seen in play |
 
 ### P1: Rime Run milestone 4: look
 
@@ -129,8 +129,8 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Open | heard on both targets after the first key press |
-| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Start screen and pause built; mute is not | each mode starts from the menu |
+| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Built; not heard by ear; a web game cannot be built yet | heard on both targets after the first key press |
+| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Built; tests start each mode from the menu; not played on a Mac | each mode starts from the menu |
 | RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Open | played through from the cockpit |
 
 ### P1: Your decisions

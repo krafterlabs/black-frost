@@ -1,0 +1,188 @@
+#include "view/combatView.h"
+
+#include "view/combatModels.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace rimerun
+{
+    using bfrost::f32;
+    using bfrost::Transform;
+    using bfrost::usize;
+    using bfrost::Vec3;
+    using bfrost::world::EntityId;
+    using bfrost::world::ModelId;
+    using bfrost::world::Shape;
+    using bfrost::world::World;
+
+    namespace
+    {
+        constexpr f32 ACE_SCALE = 1.8F;
+        constexpr f32 MARKER_RANGE = 180.0F;
+        constexpr f32 LOCK_HIDE_RANGE = 80.0F;
+
+        ModelId AddMesh(bfrost::application::GameContext& context, const Model& model)
+        {
+            return {context.Renderer.AddMesh(model.Corners, model.Tints)};
+        }
+
+        EntityId Add(World& world, ModelId model)
+        {
+            const EntityId entity = world.Create();
+            world.Add<Transform>(entity, {});
+            world.Add<Shape>(entity, {.Tint = {}, .Model = model, .IsHidden = true});
+            return entity;
+        }
+
+        void Hide(World& world, EntityId entity)
+        {
+            world.Find<Shape>(entity)->IsHidden = true;
+        }
+
+        void Place(World& world, EntityId entity, const Transform& at)
+        {
+            *world.Find<Transform>(entity) = at;
+            world.Find<Shape>(entity)->IsHidden = false;
+        }
+
+        bfrost::Quat Along(Vec3 velocity)
+        {
+            const f32 heading = std::atan2(velocity.x, -velocity.z);
+            const f32 pitch = std::atan2(velocity.y, std::hypot(velocity.x, velocity.z));
+            return glm::angleAxis(-heading, Vec3{0.0F, 1.0F, 0.0F}) * glm::angleAxis(pitch, Vec3{1.0F, 0.0F, 0.0F});
+        }
+    }  // namespace
+
+    void CombatView::Start(bfrost::application::GameContext& context)
+    {
+        World& world = context.World;
+        const ModelId jet = context.Models.Find("jet");
+        Tracer = AddMesh(context, TracerModel());
+        HostileTracer = AddMesh(context, HostileTracerModel());
+        const ModelId missile = AddMesh(context, MissileModel());
+        const ModelId flare = AddMesh(context, FlareModel());
+        const ModelId blast = AddMesh(context, BlastModel());
+        const ModelId marker = AddMesh(context, MarkerModel());
+        Locking = AddMesh(context, LockModel(false));
+        Locked = AddMesh(context, LockModel(true));
+        for (usize at = 0; at < ENEMY_COUNT; ++at)
+        {
+            Enemies[at] = Add(world, jet);
+            Markers[at] = Add(world, marker);
+        }
+
+        const auto fill = [&world](auto& entities, ModelId model)
+        {
+            std::ranges::generate(entities, [&world, model] { return Add(world, model); });
+        };
+
+        fill(Shots, Tracer);
+        fill(Missiles, missile);
+        fill(Flares, flare);
+        fill(Blasts, blast);
+        Lock = Add(world, Locking);
+    }
+
+    void CombatView::Show(World& world, const Sortie& sortie, const Aircraft& player)
+    {
+        ShowEnemies(world, sortie, player);
+        ShowLock(world, sortie, player);
+        ShowProjectiles(world, sortie);
+    }
+
+    void CombatView::Hide(World& world)
+    {
+        const auto hide = [&world](const auto& entities)
+        {
+            for (const EntityId entity : entities)
+            {
+                rimerun::Hide(world, entity);
+            }
+        };
+
+        hide(Enemies);
+        hide(Markers);
+        hide(Shots);
+        hide(Missiles);
+        hide(Flares);
+        hide(Blasts);
+        rimerun::Hide(world, Lock);
+    }
+
+    void CombatView::ShowEnemies(World& world, const Sortie& sortie, const Aircraft& player)
+    {
+        for (usize at = 0; at < ENEMY_COUNT; ++at)
+        {
+            const Enemy& enemy = sortie.Enemies[at];
+            if (!enemy.IsAlive())
+            {
+                rimerun::Hide(world, Enemies[at]);
+                rimerun::Hide(world, Markers[at]);
+                continue;
+            }
+
+            const f32 size = enemy.IsAce ? ACE_SCALE : 1.0F;
+            const f32 range = glm::length(enemy.Position - player.Position);
+            Place(world, Enemies[at], {enemy.Position, enemy.Attitude(), Vec3{size}});
+            Place(world, Markers[at], {enemy.Position, player.Attitude, Vec3{std::max(range / MARKER_RANGE, size)}});
+        }
+    }
+
+    void CombatView::ShowLock(World& world, const Sortie& sortie, const Aircraft& player)
+    {
+        const Enemy& target = sortie.Enemies[sortie.LockTarget];
+        if (sortie.LockedFor <= 0.0F || !target.IsAlive() ||
+            glm::length(target.Position - player.Position) < LOCK_HIDE_RANGE)
+        {
+            rimerun::Hide(world, Lock);
+            return;
+        }
+
+        const f32 left = std::max(1.0F - sortie.LockedFor / LOCK_SECONDS, 0.0F);
+        const f32 range = glm::length(target.Position - player.Position);
+        world.Find<Shape>(Lock)->Model = IsLocked(sortie) ? Locked : Locking;
+        Place(world, Lock,
+              {target.Position, player.Attitude, Vec3{std::max(range / MARKER_RANGE, 1.0F) * (1.0F + left * 2.0F)}});
+    }
+
+    void CombatView::ShowProjectiles(World& world, const Sortie& sortie)
+    {
+        for (usize at = 0; at < SHOT_COUNT; ++at)
+        {
+            const Shot& shot = sortie.Shots[at];
+            if (shot.Life <= 0.0F)
+            {
+                rimerun::Hide(world, Shots[at]);
+                continue;
+            }
+
+            world.Find<Shape>(Shots[at])->Model = shot.IsHostile ? HostileTracer : Tracer;
+            Place(world, Shots[at], {shot.Position, Along(shot.Velocity), Vec3{1.0F}});
+        }
+
+        for (usize at = 0; at < MISSILE_COUNT; ++at)
+        {
+            const Missile& missile = sortie.Missiles[at];
+            missile.Life > 0.0F ? Place(world, Missiles[at], {missile.Position, Along(missile.Velocity), Vec3{1.0F}})
+                                : rimerun::Hide(world, Missiles[at]);
+        }
+
+        for (usize at = 0; at < FLARE_COUNT; ++at)
+        {
+            const Flare& flare = sortie.Flares[at];
+            flare.Life > 0.0F ? Place(world, Flares[at], {flare.Position, {1.0F, 0.0F, 0.0F, 0.0F}, Vec3{1.0F}})
+                              : rimerun::Hide(world, Flares[at]);
+        }
+
+        for (usize at = 0; at < BLAST_COUNT; ++at)
+        {
+            const Blast& blast = sortie.Blasts[at];
+            const f32 grown = 2.0F + std::max(1.0F - blast.Life / BLAST_SECONDS, 0.0F) * 14.0F;
+            blast.Life > 0.0F
+                ? Place(world, Blasts[at], {blast.Position, {1.0F, 0.0F, 0.0F, 0.0F}, Vec3{grown * blast.Size}})
+                : rimerun::Hide(world, Blasts[at]);
+        }
+    }
+
+}  // namespace rimerun

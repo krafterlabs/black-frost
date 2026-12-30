@@ -6,7 +6,7 @@ updatedAt: 2026-12-30
 
 # Rime Run: the first game
 
-> **Context**: What the first game is and the order to build it. Up: [start here](../start-here.md). Milestone 1, fly, is built, and so are the start screen and the gate run without its ghost; combat is not.
+> **Context**: What the first game is and the order to build it. Up: [start here](../start-here.md). Milestone 1, fly, is built, and so are the start screen, the gate run, the cockpit view, and the sortie. The ghost of your best gate run lasts only until the game closes.
 
 A jet game in the browser and on the Mac: fly low, race through gates, fight off waves. It lives in `games/jetFighter/`. Rime Run is a working name; change it when you like.
 
@@ -22,9 +22,11 @@ The owner pointed to [Low Sun](https://github.com/Tanveer-rajpurohit/low-sun) as
 
 The camera sits behind the jet, with a cockpit view as a second choice. Hitting land or water ends the run; restart is one key. Today a crash puts the jet back at its last safe point after 2 seconds.
 
-The game opens on a start screen (after the splash in Release and Dist) with "New game", which is the gate run, and "Free flight", over a camera drifting down the valley. There is no "Quit": the engine gives a game no call to close itself, so close the window.
+The game opens on a start screen (after the splash in Release and Dist) with "New game", which is the gate run, "Free flight" and "Sortie", over a camera drifting down the valley. The gate run and the sortie begin with a 3-2-1-GO countdown. There is no "Quit": the engine gives a game no call to close itself, so close the window.
 
 Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: the ghost, and keeping the best time after the game closes.
+
+Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stronger one. Enemies turn onto you, fire guns and missiles, break away and come back. Guns aim themselves a little at a jet close to the nose; a missile needs a lock held for 1.2 seconds; a flare draws missiles away. Ammunition, missiles and flares refill with each wave, health does not. A crash costs about a third of the health. The result screen shows the score and the wave. Not built: keeping the best score.
 
 ## Controls
 
@@ -33,23 +35,23 @@ Built in the gate run: ten gates along the valley, passed only in order and from
 | Steer | mouse after a click, W A S D or arrows | yes |
 | Boost, brake | Shift, Space | yes |
 | Roll | Q, E | yes |
-| Guns, missile, flares | left click, right click, F | no |
+| Guns, missile, flares | left click or J, right click or K, F | yes |
 | Cockpit view | C | yes |
 | Pause, free the mouse | P or Esc | yes |
 | Restart | R | yes |
 | Choose on the start screen | W S or up and down, Enter or Space | yes |
 | Back to the start screen | Enter or Space while paused or on the finish screen | yes |
-| Mute | M | no |
+| Mute | M | yes |
 
 ## On screen
 
-Built: speed and a boost bar bottom left, height bottom right, run time top centre, a centre dot, "PAUSED" and "CRASHED", and key help for the first 10 seconds and while paused. In the gate run, the gate count top right, the direction and distance of the next gate under the clock, and the finish screen.
+Built: speed and boost bottom left, height bottom right, run time top centre, a centre dot, a countdown, screen fades, a red flash on damage, pause, crash and result panels, and key help for the first seconds and while paused. In the gate run, the gate count and pips top right, the direction and distance of the next gate under the clock, and "GATE CLEARED". In the sortie, health and stores top left, wave and score top right, the direction of the nearest enemy, a pointer over each enemy, a diamond in the world that closes on a locked enemy, and short messages above the centre.
 
-Not built: wave, health and ammunition top left, score or landmarks top right, a marker for the next target, a diamond that closes on an enemy while a missile locks, and short messages above the centre.
+The text is the engine's one font, and a game cannot measure it, so text is placed by hand and aligned left.
 
 ## Look and sound
 
-Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, trees, jets and sounds are made in code. A downloaded asset needs a licence that allows it, and your yes before the download.
+Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, trees, jets, sounds and music are made in code. A downloaded asset needs a licence that allows it, and your yes before the download.
 
 ## What the engine needs
 
@@ -58,8 +60,8 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 | destroy and remove, ids that go stale, loops over any set of components | built | our `world` |
 | meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; no particles or lines | raylib behind `renderer` |
 | mouse, more keys, Escape for the game | built | raylib behind `platform` |
-| sound | engine hum that follows speed and boost, and a crash, both made in code | raylib behind `audio` |
-| pause, restart, menu | pause, restart and a keyboard start screen | the game |
+| sound | engine, wind, music, weapons, warnings and menu sounds, all made in code; no master volume call | raylib behind `audio` |
+| pause, restart, menu | pause, restart and a keyboard start screen; no quit call, mouse position or text measuring | the game |
 | hit tests and ground height | ground height and crash test in the game; no hit tests | the game first; the engine when a second game needs them |
 | best time kept | settings files | `base` config |
 
@@ -94,3 +96,7 @@ Each milestone runs on the Mac before the next starts. The browser and phones ar
 ## The jet today
 
 `bfrostTool package games/jetFighter` puts the jet into `assets.pack` and builds the Mac app ([game tooling](../modules/game-tooling.md)). The web game is not built.
+
+## Screen layout
+
+In flight: mission and wave top-left, heading strip top-centre, score or time top-right, speed and altitude scales beside a centre sight, radar bottom-left, weapons and hull bottom-right (sortie only), radio line bottom-centre. The start screen lists Gate race, Sortie, Free flight and Controls. Pause and results share one layout; a sortie result shows a rank from the hull left (S 90, A 70, B 40, else C, D on a loss). Lock brackets around a world target are not built (#98).

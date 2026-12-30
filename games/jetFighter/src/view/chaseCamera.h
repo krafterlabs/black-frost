@@ -9,6 +9,7 @@ namespace rimerun
 {
 
     void DriftAlongValley(bfrost::renderer::Camera& camera, bfrost::f32 seconds);
+    bfrost::Vec3 CockpitEye(const Flight& jet);
 
     class ChaseCamera
     {

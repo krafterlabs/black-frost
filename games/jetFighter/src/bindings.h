@@ -14,6 +14,10 @@ namespace rimerun
         Controls Read(const bfrost::application::InputActions& input) const;
 
         bfrost::application::ActionId Confirm;
+        bfrost::application::ActionId Fire;
+        bfrost::application::ActionId Launch;
+        bfrost::application::ActionId Flare;
+        bfrost::application::ActionId Mute;
         bfrost::application::ActionId Pause;
         bfrost::application::ActionId Restart;
         bfrost::application::ActionId View;

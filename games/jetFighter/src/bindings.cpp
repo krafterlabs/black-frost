@@ -12,6 +12,10 @@ namespace rimerun
         Boost = input.AddButton({Button::LeftShift, Button::RightShift});
         Brake = input.AddButton({Button::Space});
         Confirm = input.AddButton({Button::Enter, Button::KpEnter});
+        Fire = input.AddButton({Button::MouseLeft, Button::J});
+        Launch = input.AddButton({Button::MouseRight, Button::K});
+        Flare = input.AddButton({Button::F});
+        Mute = input.AddButton({Button::M});
         View = input.AddButton({Button::C});
         Restart = input.AddButton({Button::R});
         Pause = input.AddButton({Button::P, Button::Escape});

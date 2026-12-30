@@ -1,110 +1,152 @@
 #include "hud.h"
 
-#include "view/print.h"
+#include "view/flightHud.h"
+#include "view/sortieHud.h"
+#include "view/style.h"
 
 #include <cmath>
-#include <numbers>
 
 namespace rimerun
 {
     using bfrost::f32;
     using bfrost::u32;
-    using bfrost::Vec3;
+    using bfrost::Vec2;
     using bfrost::application::Anchor;
     using bfrost::application::Hud;
 
     namespace
     {
-        constexpr f32 HELP_SECONDS = 10.0F;
-        constexpr f32 AHEAD = 0.35F;
-        constexpr f32 BEHIND = 2.4F;
-
-        std::string_view Way(const Flight& jet, Vec3 to)
+        void Time(Hud& hud, Vec2 at, f32 size, bfrost::Color tint, f32 seconds, std::string_view label)
         {
-            const f32 bearing =
-                std::remainder(std::atan2(to.x, -to.z) - jet.Now().Heading, 2.0F * std::numbers::pi_v<f32>);
-            if (std::abs(bearing) < AHEAD)
+            Print(hud, Anchor::TopRight, at, size, tint, "{}{:02}:{:04.1f}", label, static_cast<u32>(seconds) / 60U,
+                  std::fmod(seconds, 60.0F));
+        }
+
+        void DrawMission(Hud& hud, const HudState& state)
+        {
+            hud.Rect(Anchor::TopLeft, Px(36.0F, 30.0F), Px(352.0F, 96.0F), PANEL);
+            Print(hud, Anchor::TopLeft, Px(48.0F, 40.0F), SMALL, DIM, "MISSION");
+            if (state.Fight != nullptr)
             {
-                return "AHEAD";
+                Print(hud, Anchor::TopLeft, Px(48.0F, 66.0F), SMALL, ICE, "CLEAR THE VALLEY");
+                Print(hud, Anchor::TopLeft, Px(48.0F, 98.0F), SMALL, AMBER, "WAVE {}/{}   BANDITS {}",
+                      state.Fight->Wave, WAVE_COUNT, EnemiesLeft(*state.Fight));
+            }
+            else if (state.Run != nullptr)
+            {
+                Print(hud, Anchor::TopLeft, Px(48.0F, 66.0F), SMALL, ICE, "GATE RACE");
+                Print(hud, Anchor::TopLeft, Px(48.0F, 98.0F), SMALL, AMBER, "GATES {}/{}", state.Run->Passed(),
+                      GATE_COUNT);
+            }
+            else
+            {
+                Print(hud, Anchor::TopLeft, Px(48.0F, 66.0F), SMALL, ICE, "FREE FLIGHT");
+                Print(hud, Anchor::TopLeft, Px(48.0F, 98.0F), SMALL, AMBER, "THE VALLEY IS YOURS");
+            }
+        }
+
+        void DrawScore(Hud& hud, const HudState& state)
+        {
+            hud.Rect(Anchor::TopRight, Px(-236.0F, 30.0F), Px(200.0F, 96.0F), PANEL);
+            if (state.Fight == nullptr)
+            {
+                Print(hud, Anchor::TopRight, Px(-108.0F, 40.0F), SMALL, DIM, "TIME");
+                Time(hud, Px(-220.0F, 62.0F), MID, ICE, state.Seconds, "");
+                if (state.Run != nullptr && state.Run->Best().has_value())
+                {
+                    Time(hud, Px(-220.0F, 104.0F), SMALL, DIM, *state.Run->Best(), "BEST ");
+                }
+
+                return;
             }
 
-            if (std::abs(bearing) > BEHIND)
+            const u32 score = static_cast<u32>(state.Fx.Score);
+            const bool isCounting = score < state.Fight->Score;
+            Print(hud, Anchor::TopRight, Px(-118.0F, 40.0F), SMALL, DIM, "SCORE");
+            Print(hud, Anchor::TopRight, Px(-220.0F, 62.0F), MID, isCounting ? AMBER : ICE, "{:03} {:03}",
+                  score / 1000U, score % 1000U);
+            Time(hud, Px(-140.0F, 104.0F), SMALL, DIM, state.Seconds, "");
+        }
+
+        void DrawCountdown(Hud& hud, const Show& show)
+        {
+            if (show.Countdown > 0.0F)
             {
-                return "TURN BACK";
+                const f32 part = show.Countdown - std::floor(show.Countdown);
+                Print(hud, Anchor::Centre, Px(-54.0F, -250.0F), SMALL, ICE, "GET READY");
+                Print(hud, Anchor::Centre, Px(-24.0F, -220.0F), BIG, Faded(AMBER, 0.4F + part), "{:.0f}",
+                      std::ceil(show.Countdown));
+            }
+            else if (show.Go > 0.0F)
+            {
+                Print(hud, Anchor::Centre, Px(-56.0F, -220.0F), BIG, Faded(AMBER, show.Go * 2.0F), "GO");
+            }
+        }
+
+        void DrawVeils(Hud& hud, const Show& show)
+        {
+            if (show.Flash > 0.0F)
+            {
+                Veil(hud, Faded({255, 40, 30, 90}, show.Flash / Show::FLASH_SECONDS));
             }
 
-            return bearing < 0.0F ? "<< LEFT" : "RIGHT >>";
+            Veil(hud, Faded({0, 0, 0}, 1.0F - show.Age * 3.0F));
         }
 
-        void DrawSpeed(Hud& hud, const Flight& jet)
+        void DrawNotices(Hud& hud, const Flight& jet, const Show& show)
         {
-            Print(hud, Anchor::BottomLeft, {1.0F, -4.0F}, 1.6F, INK, "{:.0f} km/h", jet.Speed() * 3.6F);
-            hud.Rect(Anchor::BottomLeft, {1.0F, -2.0F}, {10.0F, 0.45F}, SHADOW);
-            hud.Bar(Anchor::BottomLeft, {1.0F, -2.0F}, {10.0F, 0.45F}, jet.Boost(), AMBER);
-        }
+            if (show.Pop > 0.0F)
+            {
+                Print(hud, Anchor::Bottom, Px(-72.0F, -84.0F), SMALL, Faded(AMBER, show.Pop * 2.0F), "GATE CLEARED");
+            }
 
-        void DrawHelp(Hud& hud)
-        {
-            Print(hud, Anchor::TopLeft, {1.0F, 1.0F}, 1.0F, INK, "WASD or click for mouse: steer    Q E: roll");
-            Print(hud, Anchor::TopLeft, {1.0F, 2.3F}, 1.0F, INK, "SHIFT: boost    SPACE: brake    C: view");
-            Print(hud, Anchor::TopLeft, {1.0F, 3.6F}, 1.0F, INK, "P: pause    R: restart    fly low to refill boost");
-        }
+            if (jet.IsCrashed())
+            {
+                Print(hud, Anchor::Centre, Px(-90.0F, -160.0F), MID, DANGER, "CRASHED");
+            }
 
-        void DrawGates(Hud& hud, const Flight& jet, const Race& race)
-        {
-            Print(hud, Anchor::TopRight, {-9.0F, 1.0F}, 1.3F, INK, "GATES {}/{}", race.Passed(), GATE_COUNT);
-            const Vec3 to = race.Gates()[race.Passed()].Centre - jet.Now().Position;
-            hud.Rect(Anchor::Top, {-6.0F, 2.7F}, {12.0F, 1.8F}, SHADOW);
-            Print(hud, Anchor::Top, {-5.0F, 2.9F}, 1.3F, AMBER, "{}  {:.0f} m", Way(jet, to), glm::length(to));
-        }
-
-        void DrawFinish(Hud& hud, const Race& race)
-        {
-            const f32 time = race.Seconds();
-            const f32 best = race.Best().value_or(time);
-            hud.Rect(Anchor::Centre, {-11.0F, -9.0F}, {22.0F, 14.0F}, SHADOW);
-            Print(hud, Anchor::Centre, {-4.6F, -8.0F}, 2.6F, AMBER, "FINISH");
-            Print(hud, Anchor::Centre, {-6.0F, -4.0F}, 1.8F, INK, "TIME {:02}:{:05.2f}", static_cast<u32>(time) / 60U,
-                  std::fmod(time, 60.0F));
-            Print(hud, Anchor::Centre, {-6.0F, -1.6F}, 1.8F, INK, "BEST {:02}:{:05.2f}", static_cast<u32>(best) / 60U,
-                  std::fmod(best, 60.0F));
-            Print(hud, Anchor::Centre, {-9.5F, 2.4F}, 1.0F, INK, "R: fly again    ENTER: start screen");
+            if (show.IsMuted)
+            {
+                Print(hud, Anchor::Bottom, Px(-36.0F, -44.0F), SMALL, DIM, "MUTED");
+            }
         }
     }  // namespace
 
     void DrawHud(Hud& hud, const Flight& jet, const HudState& state)
     {
-        if (state.Run != nullptr && state.Run->IsFinished())
+        const Show& show = state.Fx;
+        if (state.Fight != nullptr && state.Fight->Result != Outcome::Flying)
         {
-            DrawFinish(hud, *state.Run);
+            DrawSortieResult(hud, *state.Fight, state.Seconds, show);
             return;
         }
 
-        const u32 whole = static_cast<u32>(state.Seconds);
-
-        DrawSpeed(hud, jet);
-        Print(hud, Anchor::BottomRight, {-9.0F, -4.0F}, 1.6F, INK, "{:.0f} m", jet.Now().Position.y);
-        Print(hud, Anchor::Top, {-1.6F, 1.0F}, 1.3F, INK, "{:02}:{:02}", whole / 60U, whole % 60U);
-        hud.Rect(Anchor::Centre, {-0.1F, -0.1F}, {0.2F, 0.2F}, INK);
-        if (state.Run != nullptr)
+        if (state.Run != nullptr && state.Run->IsFinished())
         {
-            DrawGates(hud, jet, *state.Run);
+            DrawFinish(hud, *state.Run, show);
+            return;
         }
 
-        if (jet.IsCrashed())
+        DrawVeils(hud, show);
+        if (state.IsPaused)
         {
-            Print(hud, Anchor::Centre, {-3.4F, -6.48F}, 2.0F, AMBER, "CRASHED");
-        }
-        else if (state.IsPaused)
-        {
-            Print(hud, Anchor::Centre, {-3.0F, -6.48F}, 2.0F, INK, "PAUSED");
-            Print(hud, Anchor::Centre, {-10.0F, -3.6F}, 1.0F, INK, "P: resume    ENTER: start screen");
+            DrawPause(hud, state);
+            return;
         }
 
-        if (state.IsPaused || state.Seconds < HELP_SECONDS)
+        DrawHeading(hud, jet);
+        DrawScales(hud, jet);
+        DrawSight(hud);
+        DrawMission(hud, state);
+        DrawScore(hud, state);
+        DrawRadar(hud, jet, state.Run, state.Fight);
+        if (state.Fight != nullptr)
         {
-            DrawHelp(hud);
+            DrawSortie(hud, jet, *state.Fight, show);
         }
+
+        DrawCountdown(hud, show);
+        DrawNotices(hud, jet, show);
     }
 
 }  // namespace rimerun
