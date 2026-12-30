@@ -1,12 +1,12 @@
 # - The entry point: names the project and includes cmake/ in order.
-# - Stops a build inside the source folder, which would scatter build files among the code.
-# - Keep targets and flags out, so this file stays a table of contents.
+# - Gives one place to see how the whole build fits together.
+# - Stops a build inside the source folder, which would litter the code with build files.
 
 cmake_minimum_required(VERSION 3.28)
 
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_CURRENT_BINARY_DIR)
     message(FATAL_ERROR
-        "Do not configure in the source folder. Run: cmake --workflow --preset bfrost-develop\n"
+        "Do not configure in the source folder. Run: make build\n"
         "Then remove the CMakeCache.txt and CMakeFiles that this attempt wrote here.")
 endif()
 
@@ -20,5 +20,6 @@ include(cmake/engine.cmake)
 
 if(PROJECT_IS_TOP_LEVEL)
     enable_testing()
-    include(cmake/programs.cmake)
+    include(cmake/tests.cmake)
+    include(cmake/install.cmake)
 endif()

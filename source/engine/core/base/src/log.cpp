@@ -2,30 +2,37 @@
 
 #include <base/diagnostics/log.h>
 
-namespace bfrost {
+namespace bfrost
+{
 
-    Log& Log::Instance() {
+    Log& Log::Instance()
+    {
         static Log log;
         return log;
     }
 
-    Log::Log() : Sinks(std::make_unique<detail::LogSinks>()) {
-        for (std::atomic<LogLevel>& level : Levels) {
-            level.store(LogLevel::Info, std::memory_order_relaxed);
+    Log::Log() : Sinks(std::make_unique<detail::LogSinks>())
+    {
+        for (std::atomic<LogLevel>& level : Levels)
+        {
+            level.store(DEFAULT_LOG_LEVEL, std::memory_order_relaxed);
         }
     }
 
     Log::~Log() = default;
 
-    void Log::SetLevel(Channel channel, LogLevel level) {
+    void Log::SetLevel(Channel channel, LogLevel level)
+    {
         Levels[static_cast<usize>(channel)].store(level, std::memory_order_relaxed);
     }
 
-    bool Log::OpenFile(std::string_view path, FileRotation rotation) {
+    bool Log::OpenFile(std::string_view path, FileRotation rotation)
+    {
         return Sinks->OpenFile(path, rotation);
     }
 
-    void Log::Emit(Channel channel, LogLevel level, std::string_view message) {
+    void Log::Emit(Channel channel, LogLevel level, std::string_view message)
+    {
         Sinks->Write(channel, level, message);
     }
 

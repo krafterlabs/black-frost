@@ -4,91 +4,136 @@
 
 #include <doctest/doctest.h>
 
-namespace {
-    using bfrost::platform::Key;
-    using bfrost::platform::PadAxis;
-    using bfrost::platform::PadButton;
+namespace
+{
+    using bfrost::platform::Button;
 
-    bfrost::application::AxisBinding MoveRight() {
-        return {{{Key::A, Key::D}, {Key::Left, Key::Right}},
-                {{PadButton::DpadLeft, PadButton::DpadRight}},
-                {PadAxis::LeftX}};
+    std::vector<bfrost::application::ButtonPair> MoveRight()
+    {
+        return {{Button::A, Button::D}, {Button::Left, Button::Right}};
     }
 
-    TEST_CASE("InputActionsAnyBoundKeyMovesTheAxis") {
-        // Arrange
-        FakeHost host;
-        const FakeWindow window{host};
+    TEST_CASE("InputActionsAnyBoundKeyMovesTheAxis")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
         bfrost::application::InputActions input;
         const bfrost::application::ActionId move = input.AddAxis(MoveRight());
-        host.Keys = {Key::Left};
+        state.Down = {Button::Left};
 
-        // Act
         input.Read(window);
 
-        // Assert
         CHECK(input.Axis(move) == -1.0F);
     }
 
-    TEST_CASE("InputActionsKeyAndPadTogetherStayWithinOne") {
-        // Arrange
-        FakeHost host;
-        const FakeWindow window{host};
+    TEST_CASE("InputActionsWindowLosingFocusIsReportedOnce")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
         bfrost::application::InputActions input;
-        const bfrost::application::ActionId move = input.AddAxis(MoveRight());
-        host.Keys = {Key::D};
-        host.Buttons = {PadButton::DpadRight};
-        host.Stick = 1.0F;
+        input.Read(window);
+        state.IsFocused = false;
 
-        // Act
+        input.Read(window);
+        const bool isLost = input.HasLostFocus();
         input.Read(window);
 
-        // Assert
+        CHECK(isLost);
+        CHECK_FALSE(input.HasLostFocus());
+    }
+
+    TEST_CASE("InputActionsWindowThatNeverHadFocusLosesNone")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
+        state.IsFocused = false;
+
+        input.Read(window);
+
+        CHECK_FALSE(input.HasLostFocus());
+    }
+
+    TEST_CASE("InputActionsDefaultIdIsStill")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
+        input.AddAxis(MoveRight());
+        state.Down = {Button::D};
+
+        input.Read(window);
+
+        CHECK(input.Axis(bfrost::application::ActionId{}) == 0.0F);
+    }
+
+    TEST_CASE("InputActionsTwoKeysTheSameWayStayWithinOne")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
+        const bfrost::application::ActionId move = input.AddAxis(MoveRight());
+        state.Down = {Button::D, Button::Right};
+
+        input.Read(window);
+
         CHECK(input.Axis(move) == 1.0F);
     }
 
-    TEST_CASE("InputActionsStickInsideTheDeadZoneIsStill") {
-        // Arrange
-        FakeHost host;
-        const FakeWindow window{host};
+    TEST_CASE("InputActionsOppositeKeysCancel")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
         bfrost::application::InputActions input;
         const bfrost::application::ActionId move = input.AddAxis(MoveRight());
-        host.Stick = 0.15F;
+        state.Down = {Button::A, Button::D};
 
-        // Act
         input.Read(window);
 
-        // Assert
         CHECK(input.Axis(move) == 0.0F);
     }
 
-    TEST_CASE("InputActionsStickInsideAWiderDeadZoneIsStill") {
-        // Arrange
-        FakeHost host;
-        const FakeWindow window{host};
-        bfrost::application::InputActions input{0.6F};
+    TEST_CASE("InputActionsReleasedKeyStopsTheAxis")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
         const bfrost::application::ActionId move = input.AddAxis(MoveRight());
-        host.Stick = 0.5F;
+        state.Down = {Button::D};
+        input.Read(window);
+        state.Down.clear();
 
-        // Act
         input.Read(window);
 
-        // Assert
         CHECK(input.Axis(move) == 0.0F);
     }
 
-    TEST_CASE("InputActionsStickBeyondTheDeadZoneGivesItsValue") {
-        // Arrange
-        FakeHost host;
-        const FakeWindow window{host};
+    TEST_CASE("InputActionsTwoActionsKeepTheirOwnValues")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
         bfrost::application::InputActions input;
         const bfrost::application::ActionId move = input.AddAxis(MoveRight());
-        host.Stick = -0.5F;
+        const bfrost::application::ActionId jump = input.AddAxis({{Button::Down, Button::Up}});
+        state.Down = {Button::Up};
 
-        // Act
         input.Read(window);
 
-        // Assert
-        CHECK(input.Axis(move) == -0.5F);
+        CHECK(input.Axis(move) == 0.0F);
+        CHECK(input.Axis(jump) == 1.0F);
+    }
+
+    TEST_CASE("ReadOneSidedBindingIgnoresEveryOtherKey")
+    {
+        FakeWindowState state;
+        state.Down = {Button::Left, Button::A};
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
+        const auto fire = input.AddAxis({{Button::None, Button::P}});
+
+        input.Read(window);
+
+        CHECK(input.Axis(fire) == 0.0F);
+        CHECK_FALSE(input.WasPressed(fire));
     }
 }  // namespace

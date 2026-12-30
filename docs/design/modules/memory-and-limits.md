@@ -1,7 +1,7 @@
 ---
 title: "Memory and limits: who owns what, and every maximum"
 description: "Ownership, handles, containers, and what happens at each maximum."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Memory and limits: who owns what, and every maximum
@@ -74,7 +74,7 @@ private:
 | reference member | borrowed for my whole life | a dependency given to the constructor that is built before me and destroyed after me; the class is not assignable | anything that can be destroyed first | the object that built both, usually `application::Engine` |
 | raw `T*` parameter or return | borrowed, may be null | `Find` results, optional arguments, C library calls inside their wrapper | owning; `delete`; kept after the next change to the source | the container or owner it came from |
 | raw `T*` member | optional dependency | same rule as a reference member | a result of `Find` | as for a reference member |
-| `std::shared_ptr`, `std::weak_ptr` | shared | `source/editor/` and `source/tools/` only, with `// shared: <why>` | `source/engine/`, `source/runtime/`, `samples/`, a game | the last holder |
+| `std::shared_ptr`, `std::weak_ptr` | shared | `source/editor/` and `source/tools/` only, with `// shared: <why>` | `source/engine/`, `source/runtime/`, `samples/`, `games/`, a game | the last holder |
 | handle or `Id<Tag>` | someone else owns it | stored references across modules | dereferenced without `Find` | the module that issued it |
 
 `new` and `delete` appear only inside `base`'s `memory/` folders and tests. A C resource is wrapped at once:
@@ -239,7 +239,7 @@ Add a custom allocator only after a profile shows the need.
 | `return std::move(local)` | `-Wpessimizing-move`, part of `-Wall` | compiler |
 | Temporary bound through `lifetimebound` | `-Wdangling` | compiler |
 | `new`, `delete`, `shared_ptr`, `weak_ptr` in a banned folder | a text rule in the check script | not built |
-| Dangling pointer at run time | AddressSanitizer, handle generation check | designed |
+| Dangling pointer at run time | handle generation check | designed |
 | Rest | review | by hand |
 
 ### Limits and containers
@@ -250,9 +250,9 @@ Add a custom allocator only after a profile shows the need.
 | No large stack frame | compiler | `-Wframe-larger-than=16384` |
 | No silent narrowing of a count | compiler | `-Wconversion -Wsign-conversion` |
 | Every vector names its limit | review | a `vector<` member has a known maximum |
-| Banned containers | review | `std::list` and `std::deque` need a measured reason |
+| Banned containers | review | `std::list` and `std::deque` need a measurement, or items that must not move |
 | A limit behaves as its class says | unit test per constant | fill to the maximum, add one, expect the class's result |
-| No allocation in a warm frame | test | a counting `operator new` in `base/src/memory/heapCounter.cpp`, built in profiling kinds; 0 after 120 frames |
+| No allocation in a warm frame | test | a counting `operator new` in `base/src/memory/heapCounter.cpp`, built in debug and release; 0 after 120 frames |
 | Nothing is kept | [load loop test](../build/safety-and-testing.md#memory-leaks) | counters return to the start |
 
 The counting `operator new` sees C++ allocations only, not a library's `malloc`. None of these checks is built.

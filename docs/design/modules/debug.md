@@ -1,7 +1,7 @@
 ---
 title: "debug: the overlay in non-release builds"
 description: "The on-screen panels, how they are switched on, what they cost and how release stays free of them."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # debug: the overlay in non-release builds
@@ -10,7 +10,7 @@ updatedAt: 2026-12-28
 
 ## The short answer
 
-The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. A panel reads engine data directly, but changes it only by sending a command.
+The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. It is not built ([decision 112](../build/build-system.md#decision-keep-only-what-the-current-work-uses)). A panel reads engine data directly, but changes it only by sending a command.
 
 ## Module contract
 
@@ -19,7 +19,7 @@ The overlay is a set of panels drawn over the running game with the Dear ImGui l
 | Responsibility | the debug overlay and its panels, shared with the editor |
 | Libraries | Dear ImGui (private) |
 | Main types and ownership | `Engine` owns it as `OverlayLayer`, set by the Blackfrost runtime through `AttachOverlay` |
-| Lifecycle | built when `BFROST_PROFILING` is 1; destroyed first |
+| Lifecycle | built when `BFROST_DEV_TOOLS` is 1; destroyed first |
 | Errors | none designed; a missing GPU time shows `n/a` |
 | Threading | main thread |
 | Tests | release scan and configure test; 1.0 ms and 2 MB budget |
@@ -35,7 +35,6 @@ The overlay is a set of panels drawn over the running game with the Dear ImGui l
 |---|---|
 | Desktop | backquote key; or start with `--debug` |
 | Web | backquote key; or `?debug=1` in the address |
-| Touch | hold three fingers for one second |
 | Any | console variable `debug.overlay 1`, or the same command from an agent |
 
 While a panel has the keyboard or pointer, the game's input actions do not see it.
@@ -44,14 +43,14 @@ While a panel has the keyboard or pointer, the game's input actions do not see i
 
 | Kind | Overlay | Read panels | Write panels | Default |
 |---|---|---|---|---|
-| `develop`, `sanitize` | compiled in | yes | yes | hidden |
-| `release` | **absent** | no | no | cannot exist |
+| `debug`, `release` | compiled in | yes | yes | hidden |
+| `dist` | **absent** | no | no | cannot exist |
 
-It follows the existing switches: the module is built when `BFROST_PROFILING` is 1, and write panels when `BFROST_DEV_TOOLS` is 1. There is no new flag.
+It follows the existing switches: the module and its write panels are built when `BFROST_DEV_TOOLS` is 1. There is no new flag.
 
 ```cmake
 # cmake/engine.cmake
-if(NOT BFROST_KIND STREQUAL "release")
+if(NOT BFROST_KIND STREQUAL "dist")
     bfrost_add_module(debug LAYER application DEPENDS application)
 endif()
 ```
@@ -65,7 +64,7 @@ if constexpr (base::HAS_DEV_TOOLS) {
 `application` never depends on `debug`, the same way it never depends on `remote`. The overlay is an [`application::Layer`](app.md#the-loop), and `main` gives it to the engine through one function with two bodies. CMake picks the file, so there is no `#ifdef`:
 
 ```cmake
-# cmake/programs.cmake
+# cmake/engine.cmake
 if(TARGET bfrost::debug)
   target_sources(bfrost_runtime PRIVATE source/runtime/src/attachOverlay.cpp)        # engine.SetLayer(debug::MakeOverlay(engine))
   target_link_libraries(bfrost_runtime PRIVATE bfrost::debug)
@@ -74,7 +73,7 @@ else()
 endif()
 ```
 
-Both files define `void AttachOverlay(application::Engine&)`, declared in `source/runtime/src/attachOverlay.h`. `bfrost_add_game` does the same for a game.
+Both files define `void AttachOverlay(application::Engine&)`, declared in `source/runtime/src/attachOverlay.h`. The game build system, not built, would do the same for a game.
 
 ## Panels
 
@@ -143,7 +142,7 @@ Metrics and the log run in every kind anyway ([decision](core.md#decision-number
 1. The CMake lines above never add the module in release builds, so there is no target to link.
 2. A configure test of the release preset requires that `bfrost::debug` does not exist.
 3. `source/tools/checks/release_scan` reads the **link map** and the unstripped symbols of the release program, before the packager strips it. It fails on `bfrost_debug`, `bfrost::debug` or `imgui`.
-4. The same scan must **find** all of them in a develop build. If it finds nothing there, the scan is broken and the check fails.
+4. The same scan must **find** all of them in a debug build. If it finds nothing there, the scan is broken and the check fails.
 
 Points 2 to 4 run from step 7. The link map comes from `-Wl,-map,<file>` with Apple's linker and `-Wl,-Map=<file>` for WebAssembly.
 
@@ -163,3 +162,10 @@ There is no option like `REMOTE_IN_RELEASE` for the overlay. To debug on a playe
 - **Why:** one inspector, one log view. Rejected: separate overlay and editor panels, which drift; a web page connected to the game, which needs a server and fails offline; drawing our own widgets.
 - **How:** the public headers expose no ImGui type. The editor owns its own `PanelList`, calls `AddStandardPanels`, adds its panels and drives `ImGuiHost`; it links Dear ImGui itself for those.
 - **Impact:** Dear ImGui becomes a dependency of every non-release build, so it is pinned from step 7.
+
+## Decision: a small engine debug view first, the ImGui panels later
+
+- **What:** `application::DebugOverlay` is built into the engine, shown from the start and hidden or shown with the backtick key (`` ` ``). F3 is not used: on a Mac keyboard it opens Mission Control without `fn`. It shows frames per second, frame time, build time (update and draw, before the frame is presented), that time as a share of the frame under the label CPU, the camera position and the entity count. It can be dragged while the game does not hold the cursor, and a click on it does not reach the game. `dist` compiles it out. `GameContext::IsDebugShown` tells a game, so its own debug drawing follows the same key.
+- **Why:** you asked on 2026-12-29 for the engine, not each game, to show these. Rejected for now: Dear ImGui, a new library; the panels above are still the plan.
+- **How:** it draws with `renderer::Renderer` and reads `platform::Window`, so no library is added. GPU load reads "not measured": raylib and the web give no such figure.
+- **Impact:** every game has the view with no code. A game may add its own, such as Rime Run's map.

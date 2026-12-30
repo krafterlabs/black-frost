@@ -1,7 +1,7 @@
 ---
 title: "renderer: turns a frame description into pictures"
 description: "The public API, the frame data, what happens inside a frame, and how paths and whole renderers are swapped."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-29
 ---
 
 # renderer: turns a frame description into pictures
@@ -46,6 +46,10 @@ Three levels, each hiding the one below.
 - The editor registers its own path for picking, outlines, grid and gizmos.
 - ImGui triangles arrive as a draw list in a `View`, so the editor never touches `gpu`.
 - WebGPU is the only back end: Dawn natively, the browser on the web.
+
+## Built today
+
+`renderer/renderer.h` has `Renderer`, `Camera` and `GameShaders`, used on the main thread only. `AddMesh` takes vertices from the caller; reading them from a file is `assets`' job. `Camera` holds the near and far view distances. `SetLook` takes a game's own surface shader, background shader and constants. Without one, meshes show their plain vertex colour and nothing is drawn behind them. Directions that cannot be normalised fall back to a fixed one, so a zero sun direction, a degenerate triangle or a camera looking straight down does not draw NaN.
 
 ## Public headers
 
@@ -131,14 +135,14 @@ public:
         Key() = default;
     };
 
-    [[nodiscard]] static Result<std::unique_ptr<Renderer>> Create(gpu::Device&, const RendererDesc&);
+    static Result<std::unique_ptr<Renderer>> Create(gpu::Device&, const RendererDesc&);
     explicit Renderer(Key);                      // public for make_unique, unusable outside
     ~Renderer();                                 // defined where Impl is complete
-    [[nodiscard]] MeshHandle CreateMesh(const formats::MeshView&);
-    [[nodiscard]] TextureHandle CreateTexture(const formats::TextureView&);
-    [[nodiscard]] MaterialHandle CreateMaterial(const MaterialDesc&);
-    [[nodiscard]] ShaderHandle CreateShader(const formats::ShaderView&);  // a game's own
-    [[nodiscard]] FontHandle CreateFont(const formats::FontView&);
+    MeshHandle CreateMesh(const formats::MeshView&);
+    TextureHandle CreateTexture(const formats::TextureView&);
+    MaterialHandle CreateMaterial(const MaterialDesc&);
+    ShaderHandle CreateShader(const formats::ShaderView&);                // a game's own
+    FontHandle CreateFont(const formats::FontView&);
     void Replace(MeshHandle, const formats::MeshView&);       // hot reload keeps the handle
     void Replace(TextureHandle, const formats::TextureView&);
     void Replace(FontHandle, const formats::FontView&);
@@ -147,15 +151,15 @@ public:
     void Destroy(TextureHandle);
     void Destroy(MaterialHandle);
     void Destroy(ShaderHandle);
-    [[nodiscard]] TargetHandle CreateTarget(const TargetDesc&);   // offscreen; TargetHandle{} is the screen
-    [[nodiscard]] TextureHandle ColourOf(TargetHandle) const;     // show a target inside a draw list
+    TargetHandle CreateTarget(const TargetDesc&);                 // offscreen; TargetHandle{} is the screen
+    TextureHandle ColourOf(TargetHandle) const;                   // show a target inside a draw list
     void Destroy(TargetHandle);
     void Resize(Extent2 screen);                 // window or canvas size changed
-    [[nodiscard]] Ticket Readback(TargetHandle);                  // copy a target to main memory
-    [[nodiscard]] std::optional<formats::ImageData> TakeReadback(Ticket);  // empty until ready
+    Ticket Readback(TargetHandle);                                // copy a target to main memory
+    std::optional<formats::ImageData> TakeReadback(Ticket);                // empty until ready
     void Render(const RenderFrame&, std::span<const View>);
-    [[nodiscard]] bool IsReady() const;          // pipelines built; image tests wait for it
-    [[nodiscard]] Stats FrameStats() const;
+    bool IsReady() const;                        // pipelines built; image tests wait for it
+    Stats FrameStats() const;
 
 private:
     struct Impl;
@@ -307,10 +311,10 @@ Sorting by key groups state changes and makes order repeatable. Temporary textur
 class RenderPath {
 public:
     virtual ~RenderPath() = default;
-    [[nodiscard]] virtual std::string_view Name() const = 0;
-    [[nodiscard]] virtual bool Supports(const gpu::Limits&) const = 0;
+    virtual std::string_view Name() const = 0;
+    virtual bool Supports(const gpu::Limits&) const = 0;
     virtual void Prepare(PathContext&) = 0;   // start building pipelines
-    [[nodiscard]] virtual bool IsReady() const = 0;
+    virtual bool IsReady() const = 0;
     virtual void Build(PassList&, const PathInput&, const View&) = 0;
 };
 ```
@@ -401,3 +405,31 @@ If you later need both in one running program, turn `Renderer` into an interface
 - **Why:** blending and lighting are wrong on sRGB values. Rejected: each shader converting itself.
 - **How:** colour textures load as sRGB, data textures such as normals as linear; the tone-map pass converts, and 2D layers after it follow the same rule.
 - **Impact:** every texture states its kind. The trial approximates the conversion with a power of 2.2.
+
+## How other engines do it
+
+Read from their public documentation and source on 2026-12-29 (Unreal from documentation only). "Flux" was taken to mean Flax.
+
+| Engine | Shaders | Sky, water, fog | Game interface |
+|---|---|---|---|
+| [Hazel](https://github.com/TheCherno/Hazel) | GLSL, through SPIR-V and SPIRV-Cross at run time | none found | `Layer` |
+| [Flax](https://docs.flaxengine.com/manual/graphics/shaders/index.html) | HLSL to SPIR-V, at edit and cook time | built-in sky and fog actors | `Script` |
+| [O3DE](https://github.com/o3de/o3de) (Lumberyard's successor) | AZSL, an HLSL dialect, through DXC and SPIRV-Cross | optional Gems | `Component` |
+| [Unreal](https://dev.epicgames.com/documentation/en-us/unreal-engine/shader-development-in-unreal-engine) | HLSL, cross-compiled and cached | sky and fog components; water is a plugin | actors and components |
+| [Unity](https://docs.unity.com/en-us/engine/6000.0/manual/materials-and-shaders/shaders/shader-troubleshooting/shader-reducing/shader-compilation) | HLSL in ShaderLab | skybox setting | `MonoBehaviour` |
+
+In all of them a game's HUD is game content drawn through a general 2D or UI system, and a game's shaders live with the game's project.
+
+## Decision: HLSL shaders, compiled through SPIR-V at build time
+
+- **What:** every shader is HLSL: the engine's in `source/shaders/`, a game's in `games/<name>/shaders/`. The build compiles it with `glslang` to SPIR-V and `spirv-cross` turns that into GLSL 330 for the Mac and GLSL ES 100 for the web, embedded in the renderer. You chose HLSL on 2026-12-29 for OpenGL, Vulkan and DirectX; only OpenGL is built. `glslang` has deprecated HLSL, so DXC or Slang replaces it later.
+- **Why:** you chose this on 2026-12-29. Rejected: GLSL written by hand in C++ strings. This replaces the shader part of [decision 97](../game/rime-run.md#decision-raylib-does-whatever-it-can).
+- **How:** `spirv-cross` does the second step; it is a new host tool and is not installed. Prove one shader on both targets first, because uniform and attribute names may change on the way.
+- **Impact:** one new build tool. `glslang`'s HLSL input is deprecated, so DXC replaces it later with the sources unchanged.
+
+## Decision: a game supplies its own look
+
+- **What:** `Renderer::SetLook` takes a surface pixel shader, a background pixel shader and an array of constants. The sky, haze, water and glow of Rime Run are in `games/jetFighter/shaders/` and `view/look.cpp`; the renderer keeps plain vertex colour.
+- **Why:** you chose this on 2026-12-29, after a review found one game's look in the engine. Rejected: an `Atmosphere` type in the interface; a material system, which nothing asks for yet.
+- **How:** the engine owns the vertex stage and two constant blocks, `Draw` and `View`, plus `Screen` for the background; `source/shaders/common/` declares them for a game to include. The game's constants are the `Look` block. A shader that does not load is logged and the plain one stays.
+- **Impact:** one look for each game at a time. Per-mesh materials are not built.

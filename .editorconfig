@@ -1,4 +1,3 @@
-# What every editor applies while typing. C++ layout beyond this is in .clang-format.
 root = true
 
 [*]
@@ -16,7 +15,7 @@ max_line_length = 120
 [{CMakeLists.txt,*.cmake,*.py}]
 max_line_length = 120
 
-[{*.json,*.yml,*.yaml,*.md,*.sh,.clang-format,.clang-tidy,.clangd,.githooks/*}]
+[{*.yml,*.yaml,*.md,.clang-format,.clang-tidy,.clangd}]
 indent_size = 2
 
 [.gitmodules]

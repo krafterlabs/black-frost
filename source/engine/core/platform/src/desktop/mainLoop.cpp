@@ -1,9 +1,13 @@
 #include <platform/mainLoop.h>
 
-namespace bfrost::platform {
+namespace bfrost::platform
+{
 
-    void RunMainLoop(FrameFn frame, void* user) {
-        while (frame(user)) {}
+    void RunMainLoop(FrameFn frame, void* user)
+    {
+        while (frame(user))
+        {
+        }
     }
 
 }  // namespace bfrost::platform

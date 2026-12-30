@@ -4,9 +4,10 @@
 
 #include <string_view>
 
-namespace bfrost {
+namespace bfrost
+{
 
-    [[nodiscard]] bool LoadEngineSettings(Config& settings, std::string_view directory = "config");
+    bool LoadEngineSettings(Config& settings, std::string_view directory = "config");
 
     void ApplyLogSettings(const Config& settings);
 

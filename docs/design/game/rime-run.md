@@ -1,0 +1,90 @@
+---
+title: "Rime Run: the first game"
+description: "Our jet game: what it plays like, its controls, what the engine still needs, and the order to build it."
+updatedAt: 2026-12-30
+---
+
+# Rime Run: the first game
+
+> **Context**: What the first game is and the order to build it. Up: [start here](../start-here.md). Milestone 1, fly, is built; gates, combat and sound are not.
+
+A jet game in the browser and on the Mac: fly low, race through gates, fight off waves. It lives in `games/jetFighter/`. Rime Run is a working name; change it when you like.
+
+The owner pointed to [Low Sun](https://github.com/Tanveer-rajpurohit/low-sun) as the kind of game to reach (2026-12-29). We build our own: its name, art, maps, sounds, lettering and code are not used. The repository has no licence.
+
+## What you play
+
+| Mode | Goal |
+|---|---|
+| Free flight | explore; find the landmarks on the map |
+| Gate run | fly through gates against the clock; flying low fills boost; your best run returns as a ghost |
+| Sortie | guns, lock-on missiles and flares against waves of enemy jets, the last with a stronger one |
+
+The camera sits behind the jet, with a cockpit view as a second choice. Hitting land or water ends the run; restart is one key. Today a crash puts the jet back at its last safe point after 2 seconds.
+
+## Controls
+
+| Action | Keyboard and mouse | Built |
+|---|---|---|
+| Steer | mouse after a click, W A S D or arrows | yes |
+| Boost, brake | Shift, Space | yes |
+| Roll | Q, E | yes |
+| Guns, missile, flares | left click, right click, F | no |
+| Cockpit view | C | yes |
+| Pause, free the mouse | P or Esc | yes |
+| Restart | R | yes |
+| Mute | M | no |
+
+## On screen
+
+Built: speed and a boost bar bottom left, height bottom right, run time top centre, a centre dot, "PAUSED" and "CRASHED", and key help for the first 10 seconds and while paused.
+
+Not built: wave, health and ammunition top left, gate count, score or landmarks top right, a marker for the next gate or target, a diamond that closes on an enemy while a missile locks, and short messages above the centre.
+
+## Look and sound
+
+Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, trees, jets and sounds are made in code. A downloaded asset needs a licence that allows it, and your yes before the download.
+
+## What the engine needs
+
+| Need | Today | From |
+|---|---|---|
+| destroy and remove, ids that go stale, loops over any set of components | built | our `scene` |
+| meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; no particles or lines | raylib behind `renderer` |
+| mouse, more keys, Escape for the game | built | raylib behind `platform` |
+| sound | engine hum that follows speed and boost, and a crash, both made in code | raylib behind `audio` |
+| pause, restart, menu | pause and restart | the game |
+| hit tests and ground height | ground height and crash test in the game; no hit tests | the game first; the engine when a second game needs them |
+| best time kept | settings files | `base` config |
+
+## Build order
+
+Each milestone runs on the Mac before the next starts. The browser and phones are parked: the owner chose the desktop app first on 2026-12-29. The tasks are in the [task list](../../TODO.md#iterations-the-order-of-work).
+
+| Milestone | You can |
+|---|---|
+| 1. Fly | fly over a valley with water, boost and brake, crash and restart, read speed and height |
+| 2. Gate run | race the gates, fill boost low, beat your best time |
+| 3. Sortie | shoot, lock, drop flares, clear the waves |
+| 4. Look | see the low-sun style, trees, trails and explosions, three maps |
+| 5. Finish | hear it, pause it, and the cockpit view |
+
+## Decision: raylib does whatever it can
+
+> The folder and the switch below are replaced by [decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters) and [116](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter).
+
+- **What:** drawing, models, input, sound and text come from raylib, behind our own module interfaces. Our own shader compiler, asset builder, `gpu` module and audio wait until we leave raylib.
+- **Why:** you chose this on 2026-12-29, to get a game out. Rejected: building our own versions first.
+- **How:** raylib stays inside `src/backend/raylib/`; game code never names it. The mesh and sky shaders are GLSL there, one body for both targets.
+- **Impact:** the look is limited to what raylib draws on both targets, and leaving raylib later means new back ends, not a new game.
+
+## Decision: the jet is our own `.obj` file, loaded by the engine
+
+- **What:** `games/jetFighter/assetsSrc/jet.obj` and `jet.mtl` are a model we made ourselves. The build converts it into `assets.pack` ([decision 108](../modules/formats.md#decision-packed-assets-are-converted-compressed-and-scrambled)), and the game reads the mesh from the pack.
+- **Why:** you chose this on 2026-12-29, to test with a detailed jet now and replace it later. Rejected: a downloaded model, for the doubt about its safety and licence; building the jet in C++, which mixes art into game code.
+- **How:** `bfrostTool package` reads the file. Each material's diffuse colour becomes the vertex colour; textures are ignored. A mesh that does not load is logged and the jet is not drawn.
+- **Impact:** replacing the jet means replacing two files. glTF through `assetBuilder` stays the designed route and is not built.
+
+## The jet today
+
+`bfrostTool package games/jetFighter` puts the jet into `assets.pack` and builds the Mac app ([game tooling](../modules/game-tooling.md)). The web game is not built.

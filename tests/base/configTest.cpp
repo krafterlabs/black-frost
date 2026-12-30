@@ -5,179 +5,278 @@
 
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
 
-namespace {
+namespace
+{
 
-    void Write(const std::string& path, const char* text) {
+    void Write(const std::string& path, const char* text)
+    {
         std::filesystem::create_directories(std::filesystem::path(path).parent_path());
         std::ofstream(path, std::ios::trunc) << text;
     }
 
-    TEST_CASE("LoadEngineSettingsUserFileOverridesEngineFile") {
-        // Arrange
+    std::string Read(const std::string& path)
+    {
+        std::ifstream file(path);
+        return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+    }
+
+    TEST_CASE("LoadEngineSettingsUserFileOverridesEngineFile")
+    {
         Write("configTest/override/engine.ini", "[log]\nbase = warn\ngame = info\nfile =\n");
         Write("configTest/override/user.ini", "[log]\ngame = trace\n");
         bfrost::Config settings;
 
-        // Act
         const bool isLoaded = bfrost::LoadEngineSettings(settings, "configTest/override");
 
-        // Assert
         CHECK_MESSAGE((isLoaded), "engine settings load");
         CHECK_MESSAGE((settings.Find("log", "base") == "warn"), "value from engine.ini");
         CHECK_MESSAGE((settings.Find("log", "game") == "trace"), "user.ini overrides engine.ini");
     }
 
-    TEST_CASE("ApplyLogSettingsLevelInFileSetsChannelLevel") {
-        // Arrange
+    TEST_CASE("LoadAnIndentedLineIsItsOwnKey")
+    {
+        Write("configTest/indented/engine.ini", "[window]\nwidth = 800\n  height = 600\n");
         bfrost::Config settings;
-        CHECK_MESSAGE((settings.Set("log", "base", "warn")), "set base level");
-        CHECK_MESSAGE((settings.Set("log", "game", "trace")), "set game level");
 
-        // Act
+        const bool isLoaded = settings.Load("configTest/indented/engine.ini");
+
+        CHECK(isLoaded);
+        CHECK(settings.Find("window", "width") == "800");
+        CHECK(settings.Find("window", "height") == "600");
+    }
+
+    TEST_CASE("ApplyLogSettingsLevelInFileSetsChannelLevel")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[log]\nbase = warn\ngame = trace\n");
+
         bfrost::ApplyLogSettings(settings);
 
-        // Assert
         const bfrost::Log& log = bfrost::Log::Instance();
         CHECK_MESSAGE((log.IsEnabled(bfrost::Channel::Game, bfrost::LogLevel::Trace)), "level applied to game");
         CHECK_MESSAGE((!log.IsEnabled(bfrost::Channel::Base, bfrost::LogLevel::Info)), "level applied to base");
     }
 
-    TEST_CASE("FindAbsentKeyReturnsNothing") {
-        // Arrange
+    TEST_CASE("FindAbsentKeyReturnsNothing")
+    {
         const bfrost::Config settings;
 
-        // Act
         const auto value = settings.Find("log", "missing");
 
-        // Assert
         CHECK_MESSAGE((!value), "absent key");
     }
 
-    TEST_CASE("SetInvalidEntryIsRefused") {
-        // Arrange
+    TEST_CASE("LoadAbsentFileFails")
+    {
         bfrost::Config settings;
 
-        // Act
-        const bool isNewLineAccepted = settings.Set("log", "game", "two\nlines");
-        const bool isBadKeyAccepted = settings.Set("log", "a=b", "1");
-
-        // Assert
-        CHECK_MESSAGE((!isNewLineAccepted), "new line refused");
-        CHECK_MESSAGE((!isBadKeyAccepted), "bad key refused");
-    }
-
-    TEST_CASE("SaveTwoSectionsLoadsTheSameValues") {
-        // Arrange
-        std::filesystem::create_directories("configTest");
-        bfrost::Config settings;
-        CHECK_MESSAGE((settings.Set("log", "game", "error")), "set first section");
-        CHECK_MESSAGE((settings.Set("window", "width", "1280")), "set second section");
-
-        // Act
-        const bool isSaved = settings.Save("configTest/saved.ini");
-        bfrost::Config reloaded;
-        const bool isLoaded = reloaded.Load("configTest/saved.ini");
-
-        // Assert
-        CHECK_MESSAGE((isSaved && isLoaded), "save and load");
-        CHECK_MESSAGE((reloaded.Find("log", "game") == "error"), "saved value");
-        CHECK_MESSAGE((reloaded.Find("window", "width") == "1280"), "saved second section");
-    }
-
-    TEST_CASE("LoadAbsentFileFails") {
-        // Arrange
-        bfrost::Config settings;
-
-        // Act
         const bool isLoaded = settings.Load("configTest/absent.ini");
 
-        // Assert
         CHECK_MESSAGE((!isLoaded), "absent file");
     }
 
-    TEST_CASE("LoadMalformedLineFails") {
-        // Arrange
+    TEST_CASE("LoadMalformedLineFails")
+    {
         Write("configTest/bad.ini", "[log]\nnot a setting\n");
         bfrost::Config settings;
 
-        // Act
         const bool isLoaded = settings.Load("configTest/bad.ini");
 
-        // Assert
         CHECK_MESSAGE((!isLoaded), "malformed line");
     }
 
-    TEST_CASE("SaveVeryLongValueLoadsItWhole") {
-        // Arrange
-        std::filesystem::create_directories("configTest");
-        const std::string longValue(5000, 'x');
+    TEST_CASE("ReadPresentValuesGivesThem")
+    {
         bfrost::Config settings;
-        REQUIRE(settings.Set("log", "long", longValue));
+        settings.LoadText("[a]\ncount = 7\namount = 0.5\non = true\n");
 
-        // Act
-        const bool isSaved = settings.Save("configTest/long.ini");
-        bfrost::Config reloaded;
-        const bool isLoaded = reloaded.Load("configTest/long.ini");
-
-        // Assert
-        CHECK_MESSAGE((isSaved && isLoaded), "save and load");
-        CHECK_MESSAGE((reloaded.Find("log", "long") == longValue), "whole value");
-    }
-
-    TEST_CASE("ReadPresentValuesGivesThem") {
-        // Arrange
-        bfrost::Config settings;
-        REQUIRE(settings.Set("a", "count", "7"));
-        REQUIRE(settings.Set("a", "amount", "0.5"));
-        REQUIRE(settings.Set("a", "on", "true"));
-
-        // Act
         const bfrost::u32 count = settings.ReadU32("a", "count", 1);
         const bfrost::f32 amount = settings.ReadF32("a", "amount", 1.0F);
         const bool isOn = settings.ReadBool("a", "on", false);
 
-        // Assert
         CHECK(count == 7);
         CHECK(amount == 0.5F);
         CHECK(isOn);
     }
 
-    TEST_CASE("ReadBrokenValuesGivesTheFallbacks") {
-        // Arrange
+    TEST_CASE("ReadBrokenValuesGivesTheFallbacks")
+    {
         bfrost::Config settings;
-        REQUIRE(settings.Set("a", "count", "-7"));
-        REQUIRE(settings.Set("a", "amount", "half"));
-        REQUIRE(settings.Set("a", "on", "yes"));
+        settings.LoadText("[a]\ncount = -7\namount = half\non = maybe\n");
 
-        // Act
         const bfrost::u32 count = settings.ReadU32("a", "count", 1);
         const bfrost::f32 amount = settings.ReadF32("a", "amount", 1.0F);
         const bool isOn = settings.ReadBool("a", "on", false);
 
-        // Assert
         CHECK(count == 1);
         CHECK(amount == 1.0F);
         CHECK_FALSE(isOn);
     }
 
-    TEST_CASE("ApplyLogSettingsFileSizeAndCountRotateTheFile") {
-        // Arrange
+    TEST_CASE("ApplyLogSettingsFileSizeAndCountRotateTheFile")
+    {
         std::filesystem::remove_all("configTest/rotate");
         bfrost::Config settings;
-        REQUIRE(settings.Set("log", "file", "configTest/rotate/game.log"));
-        REQUIRE(settings.Set("log", "fileMegabytes", "1"));
-        REQUIRE(settings.Set("log", "fileCount", "1"));
+        settings.LoadText("[log]\nfile = configTest/rotate/game.log\nfileMegabytes = 1\nfileCount = 1\ngame = warn\n");
         const std::string message(600'000, 'x');
 
-        // Act
         bfrost::ApplyLogSettings(settings);
         BFROST_LOG_WARN(Game, "{}", message);
         BFROST_LOG_WARN(Game, "{}", message);
 
-        // Assert
         CHECK(std::filesystem::exists("configTest/rotate/game.1.log"));
     }
 
+    TEST_CASE("ApplyLogSettingsEveryChannelNameSetsItsChannel")
+    {
+        bfrost::Config settings;
+        std::string text = "[log]\n";
+        for (const std::string_view name : bfrost::CHANNEL_NAMES)
+        {
+            text += std::string(name) + " = critical\n";
+        }
+
+        settings.LoadText(text);
+
+        bfrost::ApplyLogSettings(settings);
+
+        const bfrost::Log& log = bfrost::Log::Instance();
+        for (bfrost::usize index = 0; index < bfrost::CHANNEL_NAMES.size(); ++index)
+        {
+            const auto channel = static_cast<bfrost::Channel>(index);
+            CHECK_FALSE(log.IsEnabled(channel, bfrost::LogLevel::Warn));
+        }
+    }
+
+    TEST_CASE("LoadTextLaterTextWinsOnlyForItsKeys")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[a]\nkey = 1\n[b]\nkey = 2\n");
+
+        settings.LoadText("[a]\nkey = 3\n");
+
+        CHECK(settings.Find("a", "key") == "3");
+        CHECK(settings.Find("b", "key") == "2");
+    }
+
+    TEST_CASE("ReadU32AcceptsTheLargestValueAndRefusesMore")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[a]\nmost = 4294967295\nover = 4294967296\ntail = x7\n");
+
+        const bfrost::u32 most = settings.ReadU32("a", "most", 1);
+        const bfrost::u32 over = settings.ReadU32("a", "over", 1);
+        const bfrost::u32 tail = settings.ReadU32("a", "tail", 1);
+
+        CHECK(most == 4'294'967'295U);
+        CHECK(over == 1);
+        CHECK(tail == 1);
+    }
+
+    TEST_CASE("ReadF32RefusesValuesThatAreNotFinite")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[a]\nendless = inf\nunknown = nan\nempty = \n");
+
+        const bfrost::f32 endless = settings.ReadF32("a", "endless", 1.0F);
+        const bfrost::f32 unknown = settings.ReadF32("a", "unknown", 1.0F);
+        const bfrost::f32 empty = settings.ReadF32("a", "empty", 1.0F);
+
+        CHECK(endless == 1.0F);
+        CHECK(unknown == 1.0F);
+        CHECK(empty == 1.0F);
+    }
+
+    TEST_CASE("ReadAbsentKeyGivesTheFallback")
+    {
+        const bfrost::Config settings;
+
+        const bfrost::u32 count = settings.ReadU32("a", "count", 3);
+        const bfrost::f32 amount = settings.ReadF32("a", "amount", 0.5F);
+        const bool isOn = settings.ReadBool("a", "on", true);
+
+        CHECK(count == 3);
+        CHECK(amount == 0.5F);
+        CHECK(isOn);
+    }
+
+    TEST_CASE("ApplyLogSettingsUnknownLevelKeepsTheLevel")
+    {
+        bfrost::Log& log = bfrost::Log::Instance();
+        log.SetLevel(bfrost::Channel::Game, bfrost::LogLevel::Warn);
+        bfrost::Config settings;
+        settings.LoadText("[log]\ngame = loud\n");
+
+        bfrost::ApplyLogSettings(settings);
+
+        CHECK(log.IsEnabled(bfrost::Channel::Game, bfrost::LogLevel::Warn));
+        CHECK_FALSE(log.IsEnabled(bfrost::Channel::Game, bfrost::LogLevel::Info));
+    }
+
+    TEST_CASE("LoadEngineSettingsWithoutAFileReportsIt")
+    {
+        bfrost::Config settings;
+
+        const bool isLoaded = bfrost::LoadEngineSettings(settings, "configTest/nowhere");
+
+        CHECK_FALSE(isLoaded);
+    }
+
+    TEST_CASE("LoadEngineSettingsBrokenUserFileKeepsTheEngineSettings")
+    {
+        Write("configTest/brokenUser/engine.ini", "[window]\nwidth = 800\n");
+        Write("configTest/brokenUser/user.ini", "not a setting\n");
+        bfrost::Config settings;
+
+        const bool isLoaded = bfrost::LoadEngineSettings(settings, "configTest/brokenUser");
+
+        CHECK(isLoaded);
+        CHECK(settings.Find("window", "width") == "800");
+    }
+
+    TEST_CASE("ApplyLogSettingsAbsoluteFilePathIsRefusedWithAWarning")
+    {
+        std::filesystem::remove_all("configTest/absolute");
+        REQUIRE(bfrost::Log::Instance().OpenFile("configTest/absolute/warnings.log"));
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Base, bfrost::LogLevel::Warn);
+        const std::filesystem::path outside = std::filesystem::absolute("configTest/absolute/refused.log");
+        bfrost::Config settings;
+        settings.LoadText("[log]\nfile = " + outside.string() + "\n");
+
+        bfrost::ApplyLogSettings(settings);
+
+        CHECK_FALSE(std::filesystem::exists(outside));
+        CHECK(Read("configTest/absolute/warnings.log").find("log file refused") != std::string::npos);
+    }
+
+    TEST_CASE("ApplyLogSettingsParentFolderInFilePathIsRefusedWithAWarning")
+    {
+        std::filesystem::remove_all("configTest/parent");
+        REQUIRE(bfrost::Log::Instance().OpenFile("configTest/parent/warnings.log"));
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Base, bfrost::LogLevel::Warn);
+        bfrost::Config settings;
+        settings.LoadText("[log]\nfile = configTest/parent/inner/../refused.log\n");
+
+        bfrost::ApplyLogSettings(settings);
+
+        CHECK_FALSE(std::filesystem::exists("configTest/parent/refused.log"));
+        CHECK(Read("configTest/parent/warnings.log").find("log file refused") != std::string::npos);
+    }
+
+    TEST_CASE("LoadEngineSettingsBrokenFileWarnsThatItIsMissingOrHasABadLine")
+    {
+        std::filesystem::remove_all("configTest/warned");
+        REQUIRE(bfrost::Log::Instance().OpenFile("configTest/warned/warnings.log"));
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Base, bfrost::LogLevel::Warn);
+        Write("configTest/warned/engine.ini", "not a setting\n");
+        bfrost::Config settings;
+
+        const bool isLoaded = bfrost::LoadEngineSettings(settings, "configTest/warned");
+
+        CHECK_FALSE(isLoaded);
+        CHECK(Read("configTest/warned/warnings.log").find("missing or have a bad line") != std::string::npos);
+    }
 }  // namespace

@@ -1,7 +1,7 @@
 ---
 title: "core: base, math, jobs and reflect"
 description: "The modules everything else uses: types, errors, ids, memory, log, maths, jobs and type descriptions."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # core: base, math, jobs and reflect
@@ -22,7 +22,7 @@ Every module depends on `base`. It holds containers with a fixed size, `Result` 
 | Lifecycle | the log works before anything else is built; everything else lives and dies with its owner |
 | Errors | `Result<T>` with `ErrorCode`; `BFROST_VERIFY` for our own bugs; [what happens at a limit](memory-and-limits.md#at-a-limit) |
 | Threading | log: each worker writes its own buffer, the main thread merges. Thread safety of the containers is not stated |
-| Tests | per-item unit tests in the table below; canaries for assert, bounds and AddressSanitizer |
+| Tests | per-item unit tests in the table below; canaries for assert and bounds |
 | Built at | [steps 0 and 1](../plan/build-plan.md#step-0-skeleton-and-checks) |
 
 **Built today:** the number types, the assert, the log and the settings. The log may be called from any thread; `Config` is not safe to share between threads.
@@ -38,7 +38,7 @@ Under `source/engine/core/base/include/base/`: `types.h`, `assert.h`, `error/`, 
 | Item | Public surface | Accepted when |
 |---|---|---|
 | `base/Assert` | `BFROST_ASSERT(cond)`, `BFROST_ASSERT(cond, "why")`, `BFROST_VERIFY` in the same two forms | the verify canary dies in every kind |
-| `base/BuildConfig` | `inline constexpr bool HAS_ASSERTS, IS_PROFILING, HAS_DEV_TOOLS` | each matches its preset |
+| `base/BuildConfig` | `inline constexpr bool HAS_ASSERTS, HAS_DEV_TOOLS` | each matches its preset |
 | `base/Id` | `template <class Tag> struct Id { u32 Bits; u32 Index() const; u32 Generation() const; bool IsValid() const; }`; 20 and 12 bits; `Bits == 0` is no id | pack and unpack at the limits |
 | `base/Ticket` | `struct Ticket { u64 Value; }` | zero means none |
 | `error/Error` | `enum class ErrorCode : u16 { InvalidData, NotFound, IoFailed, Unsupported, OutOfBudget, Busy }`; `struct Error { ErrorCode Code; std::string Message; }` | |
@@ -60,15 +60,15 @@ Under `source/engine/core/base/include/base/`: `types.h`, `assert.h`, `error/`, 
 
 ```cpp
 template <class T>
-class [[nodiscard]] Result {
+class Result {
 public:
-    Result(T value);       // not explicit, on purpose: `return value;` must work
+    Result(T value);   
     Result(Error error);
-    [[nodiscard]] bool IsOk() const;
-    [[nodiscard]] T& Value();              // BFROST_VERIFY(IsOk())
-    [[nodiscard]] const Error& Failure() const;
-    [[nodiscard]] T TakeValue();
-    [[nodiscard]] Error TakeFailure();
+    bool IsOk() const;
+    T& Value();                            // BFROST_VERIFY(IsOk())
+    const Error& Failure() const;
+    T TakeValue();
+    Error TakeFailure();
 private:
     std::variant<T, Error> Stored;        // read with std::get_if: std::get throws
 };
@@ -125,9 +125,9 @@ template <class T, class Tag>
 class SlotMap {
 public:
     SlotMap(std::pmr::memory_resource& memory, u32 capacity);   // reserved once; never grows
-    [[nodiscard]] Id<Tag> Insert(T value);   // invalid id when full
-    [[nodiscard]] T* Find(Id<Tag>);          // nullptr when stale
-    [[nodiscard]] const T* Find(Id<Tag>) const;
+    Id<Tag> Insert(T value);                 // invalid id when full
+    T* Find(Id<Tag>);                        // nullptr when stale
+    const T* Find(Id<Tag>) const;
     void Erase(Id<Tag>);
 private:
     static constexpr u32 NO_SLOT = ~0U;
@@ -165,8 +165,10 @@ BFROST_LOG_WARN(Assets, "missing texture id={} scene={}", id, sceneName);
 | error | something failed | kept |
 | critical | the game cannot go on; the call only logs | kept, shown to the player |
 
+- Settings: `LoadEngineSettings` reads `engine.ini`, then `user.ini`, and returns false with a warning when `engine.ini` is missing or has a bad line. `ApplyLogSettings` sets channel levels and opens the log file. It refuses a file path that is absolute or has a `..` part. `FileRotation` holds the size of one log file in megabytes (5) and the number of old files kept (3).
 - Built today: the five levels, the `engine`, `base` and `game` channels, a console sink with colour at a terminal (`NO_COLOR` turns it off), a rotating file after `OpenFile`, and a 1,024-byte line. The rest of this list is designed.
 - Each message has a module channel, and `log.assets trace` raises one channel while running.
+- A channel nobody has set shows `trace` in a debug build and `info` in release and dist (`DEFAULT_LOG_LEVEL`).
 - `error` and `critical` are always written; a channel's level only hides what is below them.
 - A disabled message costs one comparison; its arguments are not formatted.
 - A message repeated every frame is printed once a second with a count.
@@ -277,7 +279,7 @@ One scheduler splits work into ranges, runs them on worker threads and waits for
 | Lifecycle | whoever owns a group cancels and waits in its destructor; a `JobGroup` destroyed with work pending stops the program |
 | Errors | none returned; a pending group at destruction is `BFROST_VERIFY` |
 | Threading | a job touches only what it was given and never the frame arena; frame and background work have separate queues |
-| Tests | every index visited once for counts 0, 1 and one over a chunk; a temporary lambda does not compile; thread sanitiser once workers exist |
+| Tests | every index visited once for counts 0, 1 and one over a chunk; a temporary lambda does not compile |
 | Built at | [step 1](../plan/build-plan.md#step-1-base-math-jobs-and-checks), inline only |
 
 ### Public headers
@@ -390,3 +392,10 @@ No signatures are designed. The names used elsewhere are `reflect::TypeRegistry`
 - **Why:** failures need evidence, and players' data is not yours to take. Rejected: a built-in tracing service.
 - **How:** the log keeps its last lines in memory for a crash report; the packager stores symbols. Sending reports or analytics is a `services` feature, off until you choose it and the player agrees.
 - **Impact:** until then you learn of crashes only when told.
+
+## Decision: settings are read with inih's INIReader
+
+- **What:** `Config` keeps one `INIReader` for each file it reads; a later file wins for the keys it has. `LoadText` reads settings from memory. A value that cannot be read gives the fallback without a log line.
+- **Why:** you approved it on 2026-12-30: typed reading was our own code. Rejected: keeping our parsing for the warning on a bad value.
+- **How:** `vendor/inih/cpp/INIReader.cpp` is built into the inih library; `Config` still refuses a negative or too large whole number and a number that is not finite.
+- **Impact:** keys are matched without regard to case; a key written twice in one file joins both values; a number with trailing text reads as its leading number; `yes`, `no`, `on`, `off`, `1` and `0` are booleans too; a broken value is no longer logged. A broken line is still logged.

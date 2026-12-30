@@ -32,9 +32,9 @@ source/runtime/src/main.cpp
   commands.Post(std::make_unique<SetPosition>(persistentId, dragged));    // Good (command name illustrative)
   ```
 
-- **DBG-03 · MUST** build the overlay only when `BFROST_PROFILING` is 1, and write panels only when `BFROST_DEV_TOOLS` is 1. Players must not get tools that change the game. *Check: configure test of the release preset (not built).*
-- **DBG-04 · MUST NOT** link `bfrost::debug` or ImGui into release builds. Size, and a way into the running game. *Check: symbol scan that must also find them in development (not built).*
-- **DBG-05 · MUST NOT** make `application` depend on `debug`. Attach the overlay from `main`, as an `application::Layer`; CMake picks the file, not `#ifdef`. Release could not then leave it out. *Check: configure (the order in `engine.cmake`).*
+- **DBG-03 · MUST** build the overlay and its write panels only when `BFROST_DEV_TOOLS` is 1. Players must not get tools that change the game. *Check: configure test of the release preset (not built).*
+- **DBG-04 · MUST NOT** link `bfrost::debug` or ImGui into `dist` builds. Size, and a way into the running game. *Check: symbol scan that must also find them in development (not built).*
+- **DBG-05 · MUST NOT** make `application` depend on `debug`. Attach the overlay from `main`, as an `application::Layer`; CMake picks the file, not `#ifdef`. `dist` could not then leave it out. *Check: configure (the order in `engine.cmake`).*
 - **DBG-06 · MUST** name a saved entity by `PersistentId` in commands and history. An `EntityId` or pointer dies at reload, and undo then edits another object. *Check: undo-after-reload test.*
 - **DBG-07 · MUST** give every edit an undo, or say it has none. One user action is one entry. Play edits are not recorded. An edit that cannot be undone surprises and loses work. *Check: test.*
 - **DBG-08 · MUST** draw ImGui through `View::Overlays`. No `gpu` or WebGPU include in `application/debug`. WebGPU types stay inside `gpu`. *Check: review (step 7, no automated check yet).*

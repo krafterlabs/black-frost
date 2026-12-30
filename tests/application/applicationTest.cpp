@@ -1,3 +1,6 @@
+#include "../assets/meshPack.h"
+#include "fakeAudio.h"
+#include "fakeRenderer.h"
 #include "fakeWindow.h"
 
 #include <application/application.h>
@@ -5,53 +8,72 @@
 #include <doctest/doctest.h>
 
 #include <memory>
+#include <string>
+#include <vector>
 
-namespace {
+namespace
+{
     using bfrost::f32;
     using bfrost::u32;
 
-    struct Seen {
-    public:
-        FakeHost Host;
-        u32 Boxes = 0;
+    struct Seen
+    {
+        FakeWindowState WindowState;
+        FakeScreen Screen;
         u32 Starts = 0;
         u32 Updates = 0;
+        u32 Huds = 0;
+        FakeMixer Mixer;
+        bool IsPressed = false;
+        bool WantsCursor = false;
+        bfrost::Vec2 Mouse{0.0F, 0.0F};
         f32 Seconds = 0.0F;
         f32 MoveX = 0.0F;
     };
 
-    class FakeRenderer final : public bfrost::renderer::Renderer {
-    public:
-        explicit FakeRenderer(Seen& seen) : Record(seen) {}
-
-        void BeginFrame(bfrost::Color /*clear*/, const bfrost::renderer::Camera& /*camera*/) override {}
-
-        void DrawBox(const bfrost::Transform& /*transform*/, bfrost::Color /*tint*/) override {
-            ++Record.Boxes;
-        }
-
-        void EndFrame() override {}
-
-    private:
-        Seen& Record;
-    };
-
-    class SpyGame final : public bfrost::application::Game {
+    class SpyGame final : public bfrost::application::Game
+    {
     public:
         explicit SpyGame(Seen& seen) : Record(seen) {}
 
-        void OnStart(bfrost::application::GameContext& context) override {
+        void OnStart(bfrost::application::GameContext& context) override
+        {
             ++Record.Starts;
-            Move = context.Input.AddAxis({{{bfrost::platform::Key::Left, bfrost::platform::Key::Right}}, {}, {}});
-            const bfrost::scene::EntityId box = context.SceneWorld.Create();
-            context.SceneWorld.Add<bfrost::Transform>(box, {});
-            context.SceneWorld.Add<bfrost::scene::Shape>(box, {});
+            Move = context.Input.AddAxis({{bfrost::platform::Button::Left, bfrost::platform::Button::Right}});
+            const bfrost::scene::EntityId box = context.World.Create();
+            context.World.Add<bfrost::Transform>(box, {});
+            context.World.Add<bfrost::scene::Shape>(box, {});
+            const bfrost::scene::EntityId jet = context.World.Create();
+            context.World.Add<bfrost::Transform>(jet, {});
+            context.World.Add<bfrost::scene::Shape>(jet, {.Model = context.Models.Find("jet")});
+            const bfrost::scene::EntityId hidden = context.World.Create();
+            context.World.Add<bfrost::Transform>(hidden, {});
+            context.World.Add<bfrost::scene::Shape>(hidden, {.IsHidden = true});
         }
 
-        void OnUpdate(bfrost::application::GameContext& context, f32 seconds) override {
+        void OnUpdate(bfrost::application::GameContext& context, f32 seconds) override
+        {
             ++Record.Updates;
             Record.Seconds = seconds;
             Record.MoveX = context.Input.Axis(Move);
+            Record.IsPressed = context.Input.WasPressed(Move);
+            Record.Mouse = context.Input.MouseDelta();
+            context.Input.SetCursorCaptured(Record.WantsCursor);
+        }
+
+        bfrost::renderer::GameShaders Shaders() const override
+        {
+            return {.SurfaceCode = "surface", .BackgroundCode = nullptr, .Values = {}};
+        }
+
+        void OnDrawHud(bfrost::application::Hud& hud) override
+        {
+            hud.Text(bfrost::application::Anchor::TopLeft, {1.0F, 1.0F}, 1.0F, "hud", {});
+        }
+
+        void OnDrawOverlay(bfrost::application::GameContext&) override
+        {
+            ++Record.Huds;
         }
 
     private:
@@ -59,80 +81,191 @@ namespace {
         bfrost::application::ActionId Move;
     };
 
-    bfrost::application::Application MakeApplication(Seen& seen) {
-        return {std::make_unique<FakeWindow>(seen.Host), std::make_unique<FakeRenderer>(seen),
-                std::make_unique<SpyGame>(seen)};
+    bfrost::application::Services MakeServices(Seen& seen)
+    {
+        return {.Window = std::make_unique<FakeWindow>(seen.WindowState),
+                .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
+                .Audio = std::make_unique<FakeAudio>(seen.Mixer),
+                .Assets = bfrost::assets::AssetPack::Read(bfrost::testing::MeshPack())};
     }
 
-    TEST_CASE("ApplicationCreatedStartsTheGameOnce") {
-        // Arrange
+    bfrost::application::Application MakeApplication(Seen& seen)
+    {
+        return {MakeServices(seen), std::make_unique<SpyGame>(seen)};
+    }
+
+    TEST_CASE("ApplicationFrameFeedsTheAudioOnce")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        const bfrost::u32 before = seen.Mixer.Updates;
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Mixer.Updates == before + 1);
+    }
+
+    TEST_CASE("ApplicationCreatedStartsTheGameOnce")
+    {
         Seen seen;
 
-        // Act
         const bfrost::application::Application application = MakeApplication(seen);
 
-        // Assert
         CHECK(seen.Starts == 1);
         CHECK(seen.Updates == 0);
     }
 
-    TEST_CASE("ApplicationFrameUpdatesOnceWithTheElapsedTimeAndDrawsEachShape") {
-        // Arrange
+    TEST_CASE("ApplicationFrameUpdatesOnceWithTheElapsedTimeAndDrawsEachShape")
+    {
         Seen seen;
         bfrost::application::Application application = MakeApplication(seen);
-        seen.Host.Microseconds = 20'000;
+        seen.WindowState.Microseconds += 20'000;
 
-        // Act
         const bool keepRunning = application.Frame();
 
-        // Assert
         CHECK(keepRunning);
         CHECK(seen.Updates == 1);
         CHECK(seen.Seconds == doctest::Approx(0.02F));
-        CHECK(seen.Boxes == 1);
+        CHECK(seen.Screen.Boxes == 1);
     }
 
-    TEST_CASE("ApplicationFrameAfterALongPauseGivesTheWholeTime") {
-        // Arrange
+    TEST_CASE("ApplicationFrameAfterALongPauseGivesAtMostTheLimit")
+    {
         Seen seen;
         bfrost::application::Application application = MakeApplication(seen);
-        seen.Host.Microseconds = 2'000'000;
+        seen.WindowState.Microseconds += 2'000'000;
 
-        // Act
         const bool keepRunning = application.Frame();
 
-        // Assert
         CHECK(keepRunning);
         CHECK(seen.Updates == 1);
-        CHECK(seen.Seconds == doctest::Approx(2.0F));
+        CHECK(seen.Seconds == doctest::Approx(0.1F));
     }
 
-    TEST_CASE("ApplicationFrameAfterTheWindowClosedStopsWithoutDrawing") {
-        // Arrange
+    TEST_CASE("ApplicationFrameAfterTheWindowClosedStopsWithoutDrawing")
+    {
         Seen seen;
         bfrost::application::Application application = MakeApplication(seen);
-        seen.Host.IsOpen = false;
+        seen.WindowState.IsOpen = false;
 
-        // Act
         const bool keepRunning = application.Frame();
 
-        // Assert
         CHECK_FALSE(keepRunning);
-        CHECK(seen.Boxes == 0);
+        CHECK(seen.Screen.Boxes == 0);
     }
 
-    TEST_CASE("ApplicationFrameWithRightKeyHeldMovesRight") {
-        // Arrange
+    TEST_CASE("ApplicationFrameWithRightKeyHeldMovesRight")
+    {
         Seen seen;
         bfrost::application::Application application = MakeApplication(seen);
-        seen.Host.Keys = {bfrost::platform::Key::Right};
-        seen.Host.Microseconds = 20'000;
+        seen.WindowState.Down = {bfrost::platform::Button::Right};
+        seen.WindowState.Microseconds += 20'000;
 
-        // Act
         const bool keepRunning = application.Frame();
 
-        // Assert
         CHECK(keepRunning);
         CHECK(seen.MoveX == 1.0F);
+    }
+
+    TEST_CASE("ApplicationSecondFrameGivesOnlyTheTimeSinceTheFirst")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        seen.WindowState.Microseconds += 20'000;
+        REQUIRE(application.Frame());
+        seen.WindowState.Microseconds += 10'000;
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Updates == 2);
+        CHECK(seen.Seconds == doctest::Approx(0.01F));
+    }
+
+    TEST_CASE("ApplicationFrameWithoutElapsedTimeGivesZero")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Updates == 1);
+        CHECK(seen.Seconds == 0.0F);
+    }
+
+    TEST_CASE("ApplicationFrameWithAKeyStillHeldIsNotPressedAgain")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        seen.WindowState.Down = {bfrost::platform::Button::Right};
+        REQUIRE(application.Frame());
+        REQUIRE(seen.IsPressed);
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK_FALSE(seen.IsPressed);
+        CHECK(seen.MoveX == 1.0F);
+    }
+
+    TEST_CASE("ApplicationFrameGivesTheGameTheMouseAndCapturesAndReleasesTheCursor")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        seen.WindowState.Mouse = {3.0F, -2.0F};
+        seen.WantsCursor = true;
+        REQUIRE(application.Frame());
+        REQUIRE(application.Frame());
+        REQUIRE(application.Frame());
+        const bool wasCaptured = seen.WindowState.IsMouseCaptured;
+        seen.WantsCursor = false;
+
+        const bool keepRunning = application.Frame() && application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Mouse.x == 3.0F);
+        CHECK(seen.Mouse.y == -2.0F);
+        CHECK(wasCaptured);
+        CHECK_FALSE(seen.WindowState.IsMouseCaptured);
+    }
+
+    TEST_CASE("ApplicationFrameThatCapturesTheCursorReportsNoMouseJump")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        seen.WindowState.Mouse = {600.0F, 400.0F};
+        seen.WantsCursor = true;
+        REQUIRE(application.Frame());
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Mouse.x == 0.0F);
+        CHECK(seen.Mouse.y == 0.0F);
+    }
+
+    TEST_CASE("ApplicationFrameDrawsBoxesAndNamedModelsButNotHiddenShapes")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Screen.Boxes == 1);
+        CHECK(seen.Screen.Meshes == 1);
+        CHECK(seen.Huds == 1);
+        CHECK(seen.Screen.Texts == std::vector<std::string>{"hud"});
+    }
+
+    TEST_CASE("ApplicationCreatedGivesTheRendererTheGameShaders")
+    {
+        Seen seen;
+
+        const bfrost::application::Application application = MakeApplication(seen);
+
+        CHECK(seen.Screen.HasShaders);
     }
 }  // namespace

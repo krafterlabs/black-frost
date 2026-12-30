@@ -1,7 +1,7 @@
 ---
 title: "application: the loop, the project file and the bindings"
 description: "Start-up, the frame loop, input, splash, game states, game UI and text, plus the modules project and bindings."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # application: the loop, the project file and the bindings
@@ -21,18 +21,20 @@ The engine core is what every game stands on: a window, a loop, input, drawing a
 | Engine, `source/engine/` | the loop, world, input actions, window and renderer interfaces | a settings file name, a window size, anything one game needs | built |
 | Runtime, `source/runtime/` | the program around a game: reads settings, opens the window and renderer, runs | game rules | built: `runtime::Run` |
 | Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | not built |
-| Game, `samples/jetFighter` | rules, its own components, which keys mean what | library calls | a box jet |
+| Game, `games/jetFighter` | rules, its own components, which keys mean what | library calls | a box jet |
 
 ### The contract
 
-| Header | What a game or a backend relies on |
+| Header | What a game or an adapter relies on |
 |---|---|
-| `application/game.h` | `Game` (`OnStart`, `OnUpdate`) and `GameContext` |
-| `application/inputActions.h` | named axes bound to key pairs, gamepad buttons and sticks |
+| `application/game.h` | `Game` (`Shaders`, `OnStart`, `OnUpdate`, `OnDrawOverlay`, `OnDrawHud`) and `GameContext` |
+| `application/hud.h`, `modelLibrary.h` | `Hud` widgets; `ModelLibrary`, models by name |
+| `application/inputActions.h` | named axes: an axis is a list of `ButtonPair`s, one key or mouse button per direction |
 | `application/application.h` | `Application::Frame`, one turn of the loop |
-| `platform/window.h`, `input.h` | the window interface; our own key and gamepad names |
+| `platform/window.h`, `input.h` | the window interface; our own key and mouse button names |
 | `platform/mainLoop.h` | the only thing that differs between Mac and web |
-| `renderer/renderer.h` | `BeginFrame`, `DrawBox`, `EndFrame` and the camera |
+| `renderer/renderer.h` | boxes, meshes, images, text, rectangles, a game's shaders and the camera |
+| `runtime/run.h` | `Run`; `ReadWindow` and `ReadMaxFrameSeconds`, which turn settings into a `platform::WindowDesc` and the longest frame step |
 
 None of them names a library. `tests/application/applicationTest.cpp` runs the whole loop with a fake window and renderer.
 
@@ -43,31 +45,24 @@ runtime::Run           read settings, open the window and renderer
   Application          OnStart, once
     platform::RunMainLoop: while (Frame())   (web: the browser calls Frame each frame)
       window->PumpEvents()      false ends the loop
-      Input.Read(window)        keys and gamepad into axes
+      Input.Read(window)        keys and mouse buttons into axes
       OnUpdate once, with the seconds since the last frame
       renderer: BeginFrame, DrawBox per entity with a Transform and a Shape, EndFrame
 ```
 
 ### Settings
 
-Settings are read from `config/engine.ini`, and `config/user.ini` overrides it. A missing or bad value keeps the default and logs a warning. The title comes from the game.
+[`config/engine.ini`](../../../config/engine.ini) holds every setting and `config/user.ini` overrides it. A missing or unreadable value gives the default, without a log line ([decision 118](core.md#decision-settings-are-read-with-inihs-inireader)). The title comes from the game.
 
-```ini
-[window]
-width = 1280
-height = 720
-fps = 60        ; 0 draws as fast as it can; the web build ignores it
-vsync = false
-
-[input]
-deadZone = 0.2  ; stick movement that is ignored, 0 to 1
-
-[log]
-file = logs/engine.log
-fileMegabytes = 5
-fileCount = 3
-engine = info   ; also base and game
-```
+| Setting | Meaning |
+|---|---|
+| `[window] width`, `height` | 1 to 16384 |
+| `[window] fps` | most frames a second; 0 is uncapped; the web build ignores it |
+| `[window] vsync` | wait for the screen before showing a frame |
+| `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
+| `[audio] volume` | 0 to 1 |
+| `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
+| `[log] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
 
 ### Library messages
 
@@ -75,7 +70,7 @@ raylib prints through the engine's logger, on the `engine` channel. Its warnings
 
 ### Changing the library
 
-Each module keeps library code in `src/backend/<name>/`, and `cmake/engine.cmake` picks it with `BFROST_BACKEND`. A new library means new `backend/` folders in `platform` and `renderer` and that one setting; updating raylib touches only those folders. Mac and web differences are in `desktop/` and `web/` folders, chosen the same way.
+Library code lives in `source/adapters/<library>/`, outside the engine ([decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters)). A new library means a new adapter folder, its target in `cmake/engine.cmake` which defines the engine's `Create` functions and `Inflate` ([decision 116](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter)); updating raylib touches only its folder. Mac and web differences are in `desktop/` and `web/` folders.
 
 ### Who calls whom
 
@@ -87,7 +82,7 @@ Each module keeps library code in `src/backend/<name>/`, and `cmake/engine.cmake
 
 ![How the types are linked](../../diagrams/core-classes.svg)
 
-Every `make dev` (so also `run`, `test`, `check` and `all`) redraws them all when code has changed, with [clang-uml](https://github.com/bkryza/clang-uml) and Graphviz (`brew install clang-uml graphviz`), showing our own code only. Dashed lines are jumps a tool cannot see in the code: the frame callback and the virtual calls into the game. `OnStart` runs once, after the window and renderer exist.
+Every `make check`, and every commit, redraws them all when code has changed, with [clang-uml](https://github.com/bkryza/clang-uml) and Graphviz (`brew install clang-uml graphviz`), showing our own code only. Dashed lines are jumps a tool cannot see in the code: the frame callback and the virtual calls into the game. `OnStart` runs once, after the window and renderer exist.
 
 ### Not built yet
 
@@ -107,8 +102,8 @@ Checked on 2026-12-29 against [Hazel](https://github.com/TheCherno/Hazel)'s `App
 |---|---|---|---|
 | Window | opens it | wraps GLFW behind `Window` | wraps raylib behind `platform::Window` |
 | Main loop | nothing; the program writes it | its own `while` in `Application::Run` | `platform::RunMainLoop`, because a browser calls the frame itself |
-| Keys and gamepad | current state of each | `Input::IsKeyPressed`, polled, plus events to layers | the same polling on `platform::Window`, with our own key names |
-| Named actions | nothing | nothing | `InputActions`: one axis from keys, gamepad buttons and sticks |
+| Keys and mouse | current state of each | `Input::IsKeyPressed`, polled, plus events to layers | the same polling on `platform::Window`, with our own key names |
+| Named actions | nothing | nothing | `InputActions`: one axis from keys and mouse buttons |
 | Entities | nothing | the EnTT library | our own small `scene::World` ([decision](world.md#decision-our-own-small-component-storage)) |
 | Start-up | nothing | the game supplies `CreateApplication`; the engine has `main` | the game has `main` and calls `runtime::Run` with its `Game` |
 | Passing systems | global calls | global `Application::Get()` and static classes | `GameContext`, handed to each call |
@@ -116,6 +111,8 @@ Checked on 2026-12-29 against [Hazel](https://github.com/TheCherno/Hazel)'s `App
 Named actions are the only input piece we add beyond Hazel. Passing systems in, not reaching for a global, is what lets the tests run the loop with a fake window.
 
 ### Decision: raylib under platform for now
+
+> The folder and the switch below are replaced by [decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters) and [116](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter).
 
 **Accepted** (2026-12-28). raylib 6.2 opens the window, reads input and draws, on Mac and web. Only the `src/backend/raylib/` folders of `platform` and `renderer` include it.
 
@@ -163,7 +160,7 @@ public:
     virtual void OnDestroy(GameContext&, scene::EntityId) {}   // before an entity is removed
     virtual void OnStop(GameContext&) {}                       // once, when the game ends
     virtual void Save(reflect::Writer& out) const = 0;                                  // step 9
-    [[nodiscard]] virtual Result<void> Load(reflect::Reader& in, u32 version) = 0;      // step 9
+    virtual Result<void> Load(reflect::Reader& in, u32 version) = 0;                    // step 9
 };
 std::unique_ptr<Game> CreateGame(const ProjectDesc&);   // the one symbol a game supplies
 ```
@@ -197,21 +194,20 @@ public:
     control::CommandRegistry Registry;
     control::CommandQueue Commands;
     std::unique_ptr<gpu::Device> GpuDevice;
-    std::unique_ptr<renderer::Renderer> SceneRenderer;
+    std::unique_ptr<renderer::Renderer> Renderer;
     assets::AssetManager Assets;
     audio::Mixer Audio;
     physics::World2d Physics;
     base::TrackedResource SceneMemory;
-    scene::World SceneWorld;              // World(SceneMemory)
+    scene::World World;              // World(SceneMemory)
     application::SceneLoader Scenes;
     Rng Random;
-    bindings::Bindings SceneBindings;
+    bindings::Bindings Bindings;
     services::SaveStore Saves;            // step 9
     bindings::FrameData FrameData;       // its type is not designed yet
     Extent2 ScreenSize;
     bool IsRunning = false;
-    application::SplashState Splash;              // runs before StartGame
-    std::unique_ptr<Game> ActiveGame;
+    std::unique_ptr<application::Game> Game;
     std::unique_ptr<application::Layer> OverlayLayer;   // optional overlay; last, so destroyed first
 };
 ```
@@ -226,32 +222,32 @@ Declaration order is shutdown order. With background work that is not enough: a 
 void Engine::Frame(Ticks now) {
     HostPlatform->PumpEvents();
     GpuDevice->Poll();                                 // device and readback callbacks
-    if (HostPlatform->Window().Pixels != ScreenSize) { ScreenSize = HostPlatform->Window().Pixels; SceneRenderer->Resize(ScreenSize); }
+    if (HostPlatform->Window().Pixels != ScreenSize) { ScreenSize = HostPlatform->Window().Pixels; Renderer->Resize(ScreenSize); }
     Input.Collect(*HostPlatform);
     if (OverlayLayer) { Input.Ignore(OverlayLayer->Claim(HostPlatform->Events())); }   // before the game sees input
     Commands.Drain(Context);                       // the only place edits happen
     const int steps = GameClock.StepsDue(now, 4);      // 0 when paused, 1 for a single step
     for (int n = IsRunning ? steps : 0; n > 0; --n) {
-        SceneWorld.KeepPreviousTransforms();
-        ActiveGame->OnStep(Context, GameClock.Step());
-        SceneBindings.CopyWorldToPhysics();                // what the game wrote goes in
+        World.KeepPreviousTransforms();
+        Game->OnStep(Context, GameClock.Step());
+        Bindings.CopyWorldToPhysics();                // what the game wrote goes in
         Physics.Step(GameClock.Step());
-        SceneBindings.CopyPhysicsToWorld();
-        SceneBindings.AdvanceAnimation(GameClock.Step());   // sprite clips
-        for (EntityId entity : SceneWorld.PendingDestroys()) { ActiveGame->OnDestroy(Context, entity); }
-        SceneWorld.ApplyDeferred();                        // DestroyLater, AddLater
+        Bindings.CopyPhysicsToWorld();
+        Bindings.AdvanceAnimation(GameClock.Step());   // sprite clips
+        for (EntityId entity : World.PendingDestroys()) { Game->OnDestroy(Context, entity); }
+        World.ApplyDeferred();                        // DestroyLater
     }
-    if (IsRunning && (steps > 0 || !GameClock.IsPaused())) { ActiveGame->OnFrame(Context, GameClock.FrameSeconds()); }
-    SceneWorld.UpdateTransforms();
-    SceneBindings.Build(FrameData, GameClock.Blend());
+    if (IsRunning && (steps > 0 || !GameClock.IsPaused())) { Game->OnFrame(Context, GameClock.FrameSeconds()); }
+    World.UpdateTransforms();
+    Bindings.Build(FrameData, GameClock.Blend());
     if (OverlayLayer) {
         OverlayLayer->Update(OverlayContext);      // builds panels, posts commands
         OverlayLayer->ContributeViews(FrameData.Views);   // may add views and draw lists
     }
-    SceneRenderer->Render(FrameData.Frame, FrameData.Views);
+    Renderer->Render(FrameData.Frame, FrameData.Views);
     Audio.Update();
     Assets.Pump();                                 // finished loads become visible
-    SceneBindings.UploadAssets(Assets, *SceneRenderer);      // and reach the renderer
+    Bindings.UploadAssets(Assets, *Renderer);      // and reach the renderer
     FrameArena.Reset();
 }
 ```
@@ -265,8 +261,8 @@ struct InputClaim { public: bool IsKeyboardClaimed = false; bool IsPointerClaime
 
 struct LayerContext {                      // reads are const; writes are commands
 public:
-    const scene::World& SceneWorld;
-    const renderer::Renderer& SceneRenderer; // FrameStats(), with passes and GPU bytes
+    const scene::World& World;
+    const renderer::Renderer& Renderer; // FrameStats(), with passes and GPU bytes
     const base::Metrics& EngineMetrics;
     const Clock& GameClock;
     const base::ConsoleVariables& Variables;
@@ -278,7 +274,7 @@ public:
 class Layer {
 public:
     virtual ~Layer() = default;
-    [[nodiscard]] virtual InputClaim Claim(std::span<const platform::InputEvent> events) = 0;
+    virtual InputClaim Claim(std::span<const platform::InputEvent> events) = 0;
     virtual void Update(LayerContext& context) = 0;
     virtual void ContributeViews(FixedVector<renderer::View, MAX_VIEWS>& views) = 0;
 };
@@ -313,22 +309,22 @@ using ActionId = Id<struct ActionTag>;
 
 class InputActions {                                  // the game sees only these queries
 public:
-    [[nodiscard]] ActionId Find(std::string_view name) const;   // invalid if game.json has none
-    [[nodiscard]] bool IsPressed(ActionId) const;       // latched until one fixed step reads it
-    [[nodiscard]] bool IsReleased(ActionId) const;
-    [[nodiscard]] bool IsHeld(ActionId) const;
-    [[nodiscard]] f32 Axis(ActionId) const;           // -1 to 1
+    ActionId Find(std::string_view name) const;                 // invalid if game.json has none
+    bool IsPressed(ActionId) const;                     // latched until one fixed step reads it
+    bool IsReleased(ActionId) const;
+    bool IsHeld(ActionId) const;
+    f32 Axis(ActionId) const;                         // -1 to 1
 };
 
 class SceneLoader {
 public:
-    [[nodiscard]] Ticket Load(std::string_view path); // switches between frames
-    [[nodiscard]] std::optional<Result<void>> Take(Ticket);
+    Ticket Load(std::string_view path);               // switches between frames
+    std::optional<Result<void>> Take(Ticket);
 };
 
 struct GameContext {
 public:
-    scene::World& SceneWorld;
+    scene::World& World;
     const InputActions& Input;
     SceneLoader& Scenes;
     assets::AssetManager& Assets;
@@ -346,17 +342,16 @@ public:
 
 Code: `source/engine/application/src/input/`, from `platform` events. Step 8.
 
-- A game reads **actions** (`jump`) and **axes** (`move`, -1 to 1), never keys. `game.json` maps them to keys, buttons, sticks and touch regions.
+- A game reads **actions** (`jump`) and **axes** (`move`, -1 to 1), never keys. `game.json` maps them to keys and mouse buttons.
 - `IsPressed` and `IsReleased` stay latched until one fixed step reads them; `IsHeld` is the current state.
 - Order of claim: debug overlay, then game UI, then game actions.
-- Gamepads are added and removed at run time; dead zone 0.2.
-- Touch: up to 10 points, on-screen buttons as `ui` regions.
+- [Mouse and keyboard only](#decision-mouse-and-keyboard-only-for-now) for now.
 - Recording stores action values per step, which is what replay tests use.
 - Deferred: a rebinding screen (first release to players), text input with an input method editor (first game that asks for a name).
 
 ### Splash screen and version stamp
 
-Every game built with Blackfrost starts with the Blackfrost splash. This is a must. The splash shows no version number. It has no sound for now. Step 7.
+Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It has no sound for now.
 
 ![Blackfrost splash](../assets/blackfrost-splash.svg)
 
@@ -372,22 +367,20 @@ The file above loops every 6 s with a second of black, for preview. In a game it
 | 2.7 to 4.4 s | the logo holds and drifts slightly closer | size |
 | 4.4 to 5.0 s | it fades to black and hands over to the game | opacity |
 
+#### Built today
+
+`runtime::Run` wraps the game in a `Splash`, a `Game` that draws the timeline above for the first 5 seconds of frame time and then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall or `[time] maxFrameSeconds` cannot shorten it. It is scaled to fit any window and centred.
+
+The 24 PNG files in `docs/design/assets/splash/` are written into a header of the runtime library by `cmake/scripts/embedImages.cmake`, and the renderer decodes them (`AddImage`, `DrawImage`). No asset pack holds them. Their textures stay in memory after the splash ends.
+
+Seen only as still frames from a hidden window on a Mac. Not watched running, and not tried on the web. The reduced motion form and a longer load holding the logo are not built. The packaging check is built for Mac.
+
 #### It cannot be removed
 
-- The splash images and timing are compiled into the engine library. They are not game assets.
-- `Engine` runs it before the first game frame, except in [headless runs](#splash-state-and-checks). No setting, API, build flag or manifest key skips, shortens or replaces it.
-- The packaging step fails if a shipped game lacks it (step 10).
+- No setting, call or other build flag skips, shortens or replaces it in `release` or `dist`.
+- It is added by `runtime::Run`. A program with its own `main` around `application::Application` shows none, so a game build must start with `runtime::Run`.
+- `bfrostTool package`, which always builds `dist`, fails if the program lacks the splash marker (Mac only).
 - Someone who has the engine's source can still edit it out. If the source is ever shared, the licence must require the splash.
-
-The game loads behind the splash; a longer load holds the logo and delays the fade. With reduced motion on (`WindowState::IsReducedMotion`), show the still logo for 2 s.
-
-#### How it is drawn
-
-The renderer only draws textured sprites with alpha blending, so the splash uses prepared images, one per moving part, in `assets/splash/`: `face`, `rim-0` to `rim-5`, `spike-left`, `spike-centre`, `spike-right`, `glow`, `wordmark` and `sweep-00` to `sweep-11`, all PNG. A build step decodes them and writes raw RGBA arrays into a `.cpp` file of the engine library. Movement is position, rotation, size and tint; there is no blur.
-
-#### Splash state and checks
-
-`Engine` holds a `SplashState` that ends before `StartGame()`. It is skipped only when the platform is headless, so smoke, replay and image tests reach the game; this exception is **not yet confirmed by the owner**. A test with a window asserts that the game's first update comes after the splash ends. From step 10, the packaging step scans a shipped program for the splash's marker symbol.
 
 #### App icons
 
@@ -403,6 +396,8 @@ The files are in `assets/appIcons/`. The editor, tools and sample programs use t
 | Android | `android/`: adaptive foreground and background, store icon |
 
 #### Version stamp
+
+Built: the header (by `cmake/scripts/version.cmake`) and the first log line of a game. A Mac package holds the same four in `manifest.ini`. Not built: the overlay. Nothing is shown on screen. The commit ends in `-dirty` when the build had uncommitted changes.
 
 The version has one source: `project(bfrost VERSION 0.1.0 ...)` in the root `CMakeLists.txt`, with `0.1.0` as the proposed first number (`MAJOR.MINOR.PATCH`). The matching Git tag is `v0.1.0`. A build-time target, owned by `cmake/engine.cmake`, writes `base/version.h` into `base`'s generated include folder on every build, with the version, short commit, build kind and platform. Nothing else types a version by hand.
 
@@ -461,11 +456,11 @@ The only module that sees both `scene` and the systems. It fills the `RenderFram
 No signatures. The calls used in [the loop](#the-loop):
 
 ```cpp
-SceneBindings.CopyWorldToPhysics();
-SceneBindings.CopyPhysicsToWorld();
-SceneBindings.AdvanceAnimation(GameClock.Step());
-SceneBindings.Build(FrameData, GameClock.Blend());
-SceneBindings.UploadAssets(Assets, *SceneRenderer);
+Bindings.CopyWorldToPhysics();
+Bindings.CopyPhysicsToWorld();
+Bindings.AdvanceAnimation(GameClock.Step());
+Bindings.Build(FrameData, GameClock.Blend());
+Bindings.UploadAssets(Assets, *Renderer);
 ```
 
 ### Not designed
@@ -488,7 +483,7 @@ Resize and pixel-ratio changes call `Renderer::Resize` between frames. Fullscree
 
 ### Game UI
 
-Game one: game code using `renderer` sprites and text, placed by anchors (corner or centre plus offset), rectangle buttons reading input, focus moved by gamepad or keys.
+Game one: game code using `renderer` sprites and text, placed by anchors (corner or centre plus offset), rectangle buttons reading input, focus moved by keys.
 
 Deferred: `systems/ui/` with [RmlUi](https://github.com/mikke89/RmlUi), when a game has more than about five menu screens. It needs a WebGPU renderer we would write; we do not write it for game one. **Default, not yet confirmed by the owner.** See [defaults](../decisions.md#defaults-for-open-technical-choices). Dear ImGui is never the player interface.
 
@@ -516,8 +511,17 @@ Text is UTF-8 and [looked up by key](#decision-text-is-utf-8-and-looked-up-by-ke
 
 - **What:** every game starts with the 5 second Blackfrost splash. No setting, API or build flag skips it, except a headless run.
 - **Why:** every game built with the engine carries its name. The notes record no rejected option.
-- **How:** the images and timing are compiled into the engine library, and the packaging step fails without the marker (designed, not built).
+- **How:** the images and timing are compiled into the engine library, and the packaging step fails without the marker (designed, not built). The [text form](#built-today) is built.
 - **Impact:** every game waits for it at start-up. If the source is ever shared, the licence must require it.
+
+## Decision: the runtime adds the splash in release and dist
+
+Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-the-blackfrost-splash), for where it is drawn and when.
+
+- **What:** the splash is a `Game` in `source/runtime/` that wraps the real one. `runtime::Run` adds it in `release` and `dist`, never in `debug`. `application::Application`, which runs the frame loop, stays in the engine. The runtime holds only start-up, settings and the splash.
+- **Why:** you chose this on 2026-12-30: the engine does not draw a splash, and the runtime stays thin. Rejected: moving the loop to the runtime; removing the runtime; a splash in `Application`; a switch of its own.
+- **How:** `AddSplash` asks the build kind (`IS_OPTIMIZED`).
+- **Impact:** a program that builds its own `main` around `Application` shows no splash, so game builds must use the runtime's entry point.
 
 ## Decision: one update each drawn frame
 
@@ -554,9 +558,65 @@ Text is UTF-8 and [looked up by key](#decision-text-is-utf-8-and-looked-up-by-ke
 - **How:** `game.json` maps actions to inputs; players may remap. Hidden stops simulation and audio, and returning clears the time debt. A lost graphics device saves and reloads. Sound starts after the first tap or key, as [browsers require](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay), on music, effects and interface buses with a mute.
 - **Impact:** a title screen waits for one press.
 
+## Decision: mouse and keyboard only, for now
+
+- **What:** games read the mouse and the keyboard. There is no gamepad support. Replaces the gamepad part of [input is named actions](#decision-input-is-named-actions-and-the-app-has-states).
+- **Why:** you chose this on 2026-12-30, to keep only what is used.
+- **How:** `platform::Button` holds keys and mouse buttons; an axis is a list of button pairs.
+- **Impact:** named actions stay, so another device can be added behind them.
+
 ## Decision: text is UTF-8 and looked up by key
 
 - **What:** player-facing text lives in one table per language, never in code.
 - **Why:** adding a language must not touch code. Rejected: text in scenes and scripts.
 - **How:** fonts are assets. Access: remapping, text size setting, captions for spoken lines, colour never the only signal.
 - **Impact:** right-to-left and complex scripts are not designed.
+
+## Built today: what a game is handed
+
+`GameContext` holds the world, input, renderer, `Audio`, `Assets` (the pack), the camera and `Models`. A game returns its shaders from `Shaders()` and draws its HUD in `OnDrawHud`. The runtime opens the window, renderer, audio and asset pack and gives them to `Application` as one `Services` value.
+
+## Decision: a game calls only the engine calls listed here
+
+- **What:** a game includes `engine.h` and calls the engine only as the code and table below show. It names files and describes things; the engine loads, builds and draws them.
+- **Why:** you agreed on 2026-12-30. `jetFighter.cpp` uploaded meshes itself, and view files built triangles, camera maths and HUD layout. Rejected: leaving the renderer, pack and camera open to games.
+- **How:** one row at a time (task RV-15 in [open work](../../TODO.md#from-your-2026-12-30-review)). Later decisions of the same day win over names here: mouse and keyboard only, one word per thing (`GameShaders`, not a second word for the look), and no renderer or library header of an adapter.
+- **Impact:** until the last row is built, `GameContext` still has `Renderer`, `Audio`, `Assets` and `Camera`, and the splash draws through `Renderer`.
+
+```cpp
+struct GameContext {
+public:
+    scene::World& World;
+    InputActions& Input;
+    ModelLibrary& Models;
+    SoundPlayer& Sounds;
+    Scenery& Land;
+    CameraRig& Camera;
+};
+
+class Game {
+public:
+    virtual renderer::GameShaders Shaders() const;
+    virtual void OnStart(GameContext& context) = 0;
+    virtual void OnUpdate(GameContext& context, f32 seconds) = 0;
+    virtual void OnDrawHud(Hud& hud);
+};
+```
+
+| A game calls | It replaces | State |
+|---|---|---|
+| `ModelId jet = context.Models.Find("jet")` once, then `scene::Shape{.Model = jet}`; `Shape::IsHidden` | reading the pack, `AddMesh`, hiding by a scale of 0 | built |
+| `SoundId crash = context.Sounds.Find("crash")`, `Play(crash)`, `Loop(engine, volume, pitch)` | sample generation in `sounds.cpp` | not built: needs sound files, which you have not approved |
+| `context.Land.AddGround({halfSize, cell, height, colour})`, `AddWater({level, halfSize, colour})`, `AddScatter({model, place})` | `models.cpp` | not built: see the open question below |
+| `context.Camera.Chase(entity, {distance, height, lookAhead, lean, turnEase})`, `Seat(entity, {ahead, up})`, `SetFieldOfView(degrees)`, `Snap()`, `Hold()` | `chaseCamera.cpp` | not built: the camera stays above the ground of the row before |
+| `hud.Text(anchor, offset, size, text, colour)`, `Bar(anchor, offset, size, fraction, colour)`, `Rect(anchor, offset, size, colour)` | screen maths in `hud.cpp` | built |
+| `Shaders()` returns the game's compiled shaders and their values | `Renderer.SetLook` | built |
+
+- **Names:** `Find` on a missing name logs once and returns an id that names nothing; a shape with such an id is drawn as a box.
+- **Functions:** `height`, `colour` and `place` run while loading, never each frame. Ground is baked into meshes, so thousands of trees cost no entities.
+- **Camera:** the engine moves it after `OnUpdate` and keeps it above the ground it built.
+- **HUD units:** 36 rows of screen height. An offset runs from the anchor to the item's top left.
+- **Where:** `ModelLibrary`, `SoundPlayer`, `CameraRig` and `Hud` live in `application`. Terrain building is a new `procedural` module.
+- **Stays with the game:** flight, terrain height and colour, where trees stand, the numbers for the camera, what the HUD says, its shaders, the key bindings.
+- **Open:** the flame and the trees are triangles built by the game. Do they become model files, or does the engine offer simple shapes, and what does `place` return (position, size, colour)?
+- **Not covered:** menus, saves and levels from files.

@@ -2,11 +2,13 @@
 description: Classes, functions, ownership, errors, number types, casts, containers and limits; use for any C++.
 paths:
   - "source/engine/**/*.{h,cpp}"
+  - "source/adapters/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
   - "source/tools/**/*.{h,cpp}"
   - "tests/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
+  - "games/**/*.{h,cpp}"
   - "src/**/*.{h,cpp}"
 ---
 
@@ -26,7 +28,7 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
   class Mixer {                 // Good
   public:
       void Update();
-      [[nodiscard]] u32 VoiceCount() const;
+      u32 VoiceCount() const;
   private:
       void Drop();
       u32 Voices = 0;
@@ -34,12 +36,12 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
   ```
 
 - **CLS-02 · SHOULD** use `struct` for plain data and `class` when there is an invariant. The keyword tells a reader whether they may write a member directly.
-- **CLS-03 · MUST** mark a single-argument constructor `explicit`. An implicit conversion turns a count into an object with no sign in the code. *Check: review; a `clang-tidy` check once one is added.*
+- **CLS-03 · MUST** mark a single-argument constructor `explicit`. An implicit conversion turns a count into an object with no sign in the code. *Check: `google-explicit-constructor`.*
 - **CLS-04 · MUST** create an object that can fail through a factory returning `Result`. Without exceptions a constructor cannot report failure, so the caller gets a half-built object. A factory using `std::make_unique` cannot call a private constructor. Make it public and take a passkey:
 
   ```cpp
   Device(const DeviceDesc& desc);   // Bad: needs IsValid()
-  [[nodiscard]] static Result<std::unique_ptr<Device>> Create(const DeviceDesc& desc);   // Good
+  static Result<std::unique_ptr<Device>> Create(const DeviceDesc& desc);   // Good
   ```
 
   ```cpp
@@ -62,31 +64,28 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
   ~Renderer();             // Good: = default in renderer.cpp
   ```
 
-- **CLS-07 · MUST** mark a query `const` and a result that must be used `[[nodiscard]]`. A dropped return value or a mutating "query" compiles and misbehaves. *Check: compiler for `[[nodiscard]]` callers; review for the marking.*
+- **CLS-07 · MUST** mark a query `const`. A "query" that mutates then fails to compile. Do not write `[[nodiscard]]`; the owner removed it on 2026-12-29.
 - **CLS-08 · SHOULD** return a result, not fill an output parameter. An output parameter is for a caller's buffer. The reader sees what comes out without opening the body.
 - **CLS-09 · SHOULD NOT** take a `bool` that changes what a function does. Use an `enum class`. `Load(path, true)` says nothing at the call.
 - **CLS-10 · MUST** inherit only to implement an interface. The interface needs a second implementation or a test double. A base class with state ties every child to its layout and order. Multiple inheritance of implementations is not allowed.
-- **CLS-11 · MUST** mark an override `override`. A changed base signature then fails to compile instead of adding a new function. *Check: review; a `clang-tidy` check once one is added.*
+- **CLS-11 · MUST** mark an override `override`. A changed base signature then fails to compile instead of adding a new function. *Check: `modernize-use-override`.*
 - **CLS-12 · MUST NOT** call a virtual function from a constructor or destructor. Call it after the factory has built the object. The derived part does not exist yet, so the base version runs.
 - **CLS-13 · MUST** declare members in the order they are built. They are destroyed in reverse, so a member built from an earlier one must come after it. *Check: `-Wall` for initialiser order; review.*
 - **CLS-14 · SHOULD** return early instead of nesting. The normal path then reads straight down.
-- **CLS-15 · SHOULD** comment only what the signature cannot say. The reason, the unit, the owner or the failure. Never restate the code (ENG-05).
+- **CLS-15 · MUST** say what a signature cannot with a name or a type, not a comment (ENG-05).
 - **CLS-16 · MUST** write `public:`, `protected:` or `private:` in every class and struct, and on every base. Leave nothing to the language default. The reader should not have to remember that `class` and `struct` default differently.
-- **CLS-17 · MUST** name each lambda capture. Never `[=]` or `[&]`. A blanket capture hides what the lambda can change or outlive.
+- **CLS-17 · MUST** name the captures of a lambda that is stored or given to a job, so what it can outlive is visible. A lambda used on the spot may capture `[&]`.
+- **CLS-18 · MUST** write one statement per line and brace every `if`, `for` and `while`. A packed line hides a second action, and a missing brace lets a new line fall outside the branch. *Check: `.clang-format`, `readability-braces-around-statements`.*
+- **CLS-20 · MUST** leave one empty line after a closing brace when more code follows. A block and the next step then read apart. Not before another closing brace or `else`. *Check: `tools/rules.py`.*
 
   ```cpp
-  // Bad
-  auto reset = [&] {
-      total = 0;
-  };
+  if (!window) {
+      return 1;
+  }
 
-  // Good
-  auto reset = [&total] {
-      total = 0;
-  };
+  application->Run();
   ```
 
-- **CLS-18 · MUST** write one statement per line and brace every `if`, `for` and `while`. A packed line hides a second action, and a missing brace lets a new line fall outside the branch. *Check: review; `.clang-format` once it exists.*
 - **CLS-19 · MUST** keep the variables of a `class` private, in their own `private:` section at the very end: public functions, then `private:` functions, then `private:` again for variables only. A `struct` of plain data has public fields and no private part. The reader finds the state in one place. *Check: `misc-non-private-member-variables-in-classes`; the separate section by review.*
 
 ## Memory and errors
@@ -149,8 +148,8 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
   }
   ```
 
-- **MEM-18 · MUST** use `BFROST_VERIFY` when continuing would corrupt state; it stops in every build kind. `BFROST_ASSERT` is removed in release builds.
-- **MEM-19 · MUST NOT** put needed work inside `BFROST_ASSERT`; assume it does not run in release builds.
+- **MEM-18 · MUST** use `BFROST_VERIFY` when continuing would corrupt state; it stops in every build kind. `BFROST_ASSERT` is removed in `dist` builds.
+- **MEM-19 · MUST NOT** put needed work inside `BFROST_ASSERT`; assume it does not run in `dist` builds.
 
   ```cpp
   [[maybe_unused]] const bool isQueued = queue.Push(event);
@@ -202,15 +201,8 @@ Ask what the value means, then take the first row that fits.
 - **TYP-22 · SHOULD** use the narrowest type only in stored or GPU data and large arrays. In ordinary locals and parameters use `i32`, `u32` or `usize`: `u8` and `u16` arithmetic turns into `int` and needs a cast back.
 
 - **TYP-01 · MUST** use a fixed-width type for anything stored, sent or shared with the GPU. `long` differs on Windows, so a file written on one platform reads wrong on another. *Check: `static_assert` on size; review.*
-- **TYP-02 · SHOULD** do arithmetic in signed types, as TYP-21 says. An unsigned difference below zero wraps to about four billion and passes a `>` check. *Check: `-Wsign-conversion` at mixed sites; review.*
-
-  ```cpp
-  const u32 left = capacity - used - need;                                  // Bad
-  const i64 left = i64{capacity} - i64{used} - i64{need};                   // Good
-  ```
-
 - **TYP-03 · MUST** check the range before a narrowing cast. `static_cast` cuts the value without a word, and a count of 65,537 becomes 1. *Check: `-Wconversion -Wsign-conversion` finds the silent ones.*
-- **TYP-04 · MUST NOT** let a signed integer overflow. Widen first, or compare before you add. It is undefined behaviour; an optimised build may delete the check you wrote after it. *Check: undefined-behaviour sanitiser.*
+- **TYP-04 · MUST NOT** let a signed integer overflow. Widen first, or compare before you add. It is undefined behaviour; an optimised build may delete the check you wrote after it. *Check: review.*
 - **TYP-05 · MUST NOT** compare floats for exact equality or count time in them. Use integer ticks for time and a tolerance for computed values. Rounding drifts, and a long session misses the moment. *Check: review; replay tests.*
 - **TYP-06 · MUST NOT** use a C cast, or `reinterpret_cast` outside `formats` and `gpu`. Use `static_cast` or `std::bit_cast`. A C cast picks whichever conversion compiles, including a wrong one. *Check: `-Wold-style-cast`; review.*
 
@@ -251,6 +243,7 @@ Use the first that fits.
 | 6 | others hold references | `SlotMap<T, Tag>` and `Id<Tag>` |
 | 7 | none of the above | `std::pmr::vector<T>` with a module resource |
 
+- **TYP-23 · MUST** read an INI file through `Config`, which uses inih's `INIReader` ([decision 118](../../../docs/design/modules/core.md#decision-settings-are-read-with-inihs-inireader)). Do not parse values again. One reader means one behaviour for a bad value. *Check: review.*
 - **TYP-08 · MUST NOT** put a fixed maximum on a collection or a message; a value worth tuning is a setting in `config/engine.ini`. The owner chose this ([decision 89](../../../docs/design/modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings)). A count from an untrusted file is still checked ([security](security.md)). *Check: review (no automated check yet).*
 - **TYP-09 · MUST** do the stated thing when a fixed-size container, chosen for speed, is full. Silent dropping loses game state. *Check: fill, add one, expect the class's result.*
 
@@ -319,13 +312,14 @@ Use the first that fits.
 
 | Rule | Who or where | The code must carry |
 |---|---|---|
-| CLS-03 | a value type that converts on purpose, as `Result(T)` | `// not explicit, on purpose: <why>` |
+| CLS-03 | a value type that converts on purpose, as `Result(T)` | nothing |
 | MEM-08 | `base`'s `memory/` folders, test folders, a method named like the call, `= delete`, `SDL_free` | nothing |
-| MEM-10 | `source/editor/`, `source/tools/` | `// shared: <why>` |
-| TYP-11 | a measured hot path | `// measured: <result>` |
+| MEM-10 | `source/editor/`, `source/tools/` | nothing |
+| TYP-11 | a measured hot path | nothing |
+| TYP-11 | a store whose items must not move while it grows | nothing |
 
 Any other exception: ask the owner and record a `## Decision:`.
 
 ## Checked by
 
-The memory rules. A tool: MEM-01, 06, 13, 16, 20; MEM-21 (keywords only); MEM-03 and 05 in part, by sanitisers. Planned, not built or not wired in: MEM-02, 07, 08, 10, 14 and the MEM-18 canary. MEM-11, 12 and 15 in part. The rest: review.
+The memory rules. A tool: MEM-01, 06, 13, 16; MEM-21 (keywords only); MEM-03 and 05 in part. Planned, not built or not wired in: MEM-02, 07, 08, 10, 14 and the MEM-18 canary. MEM-11, 12 and 15 in part. The rest: review.

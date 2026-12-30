@@ -1,7 +1,7 @@
 ---
 title: "assets: load, share and release data"
 description: "How data is made in Blender, built, loaded, shared, reloaded and released."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # assets: load, share and release data
@@ -40,6 +40,10 @@ template <class T> Handle<T> Request(AssetId);   // AssetManager: returns at onc
 void Pump();                                     // finished loads become visible
 ```
 
+## Built today
+
+`assets/assetPack.h` has `AssetPack` and `MeshData`. Decompression is `assets::Inflate`, declared here and defined by the adapter ([decision 116](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter)). The runtime loads `assets.pack` at start; a game asks it for an entry by name. A missing or damaged entry is logged and comes back empty. Ids, background loading and hot reload below are designed, not built.
+
 ## Assets at run time
 
 - `Request` returns a handle at once, and asking twice returns the same one.
@@ -56,8 +60,8 @@ The formats and pipeline are in [assets](formats.md). Rules for import: each sou
 
 | Kind | What reloads | Where |
 |---|---|---|
-| Textures, sounds, strings, scenes | changed source is rebuilt, the handle keeps its value | native develop builds, step 5 onward for textures |
-| Shaders | rebuild the shader, rebuild pipelines, keep the old one if it fails | native develop builds |
+| Textures, sounds, strings, scenes | changed source is rebuilt, the handle keeps its value | native debug builds, step 5 onward for textures |
+| Shaders | rebuild the shader, rebuild pipelines, keep the old one if it fails | native debug builds |
 | C++ game code | **not supported**; rebuild and restart, then reload the last scene | rejected: a reloadable library, which the web cannot do |
 | Web | reload the page | |
 
@@ -135,3 +139,10 @@ Start with Blender alone. Add Blockbench if Blender feels too heavy for simple p
 - **Why:** glTF is an open format made for real-time use. Rejected: FBX, which is closed; OBJ, which has no animation; Assimp, which adds size and differences between formats.
 - **How:** the builder checks the file and writes our own format. The game never reads glTF.
 - **Impact:** other tools must export glTF. Nothing 3D is in the minimal engine, so this waits for the 3D path.
+
+## Decision: the pack is opened by LoadFromFile or LoadFromMemory
+
+- **What:** not built. `AssetPack::Load` becomes `LoadFromFile` and `Read` becomes `LoadFromMemory`.
+- **Why:** you asked on 2026-12-30: the names should say where the bytes come from.
+- **How:** task RV-29 in [open work](../../TODO.md#from-your-2026-12-30-review).
+- **Impact:** callers and tests are renamed.

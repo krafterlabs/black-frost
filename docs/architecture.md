@@ -1,7 +1,7 @@
 ---
 title: "Architecture: the whole engine on one page"
 description: "The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Architecture: the whole engine on one page
@@ -12,9 +12,9 @@ How each module works inside is in the [module notes](design/build/layout.md#eve
 
 ## The short answer
 
-Blackfrost is a C++ library in three layers, and each game is a project of its own. Little is built yet ([what exists](design/build/layout.md#what-exists-today)); the [web trial](design/research/web-trial.md) is not reused.
+Blackfrost is a C++ library in three layers, and each game is a target of its own, in `games/` for now ([decision 96](design/build/layout.md#decision-games-live-in-games-until-they-have-their-own-repository)). Little is built yet ([what exists](design/build/layout.md#what-exists-today)); the [web trial](design/research/web-trial.md) is not reused.
 
-What happens in a frame:
+What happens in a frame, as designed. Today `application::Application` draws the world itself through a raylib renderer; there is no `Engine`, `bindings`, `RenderFrame` or `gpu`:
 
 1. Your `Game` changes the `scene::World`, which holds everything in the game.
 2. `bindings` turns the world into a `RenderFrame`, a plain list of what to draw.
@@ -26,9 +26,9 @@ Goals and their measures are in [goals and graphics](design/plan/goals-and-graph
 
 ## Constraints
 
-- One person with AI agents, and only a Mac. No Git remote, so no continuous integration.
+- One person with AI agents, and only a Mac. No Git remote, so the continuous integration workflow has never run.
 - The web cannot block, so anything slow returns a state or a ticket.
-- WebGPU is the only graphics interface. C++20, no exceptions, no RTTI.
+- The design has WebGPU as the only graphics interface; today raylib draws with OpenGL ([decision 97](design/game/rime-run.md#decision-raylib-does-whatever-it-can)). C++20, no exceptions, no RTTI.
 - Phones have fixed memory, so watch how collections grow; there are [no fixed maximums](design/modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings).
 
 ## System context
@@ -191,7 +191,7 @@ The loop also pauses on a hidden tab, and defines resize and pixel ratio. The co
 
 ### What goes to the renderer
 
-A `RenderFrame`: cameras, sprites, lights and meshes for one frame ([renderer](design/modules/renderer.md#the-data-types)). Not built; today the frame draws boxes.
+A `RenderFrame`: cameras, sprites, lights and meshes for one frame ([renderer](design/modules/renderer.md#the-data-types)). Not built; today the frame draws a sky, meshes, boxes and flat text and rectangles.
 
 ### Asset load
 
@@ -299,12 +299,13 @@ Composition comes before inheritance. Inherit only to implement an interface. In
 | Command | editor, undo, agent changes | gameplay updates | proposed |
 | Observer (event queue) | input, window, collisions | a call with one known receiver | proposed |
 | Layers | game, debug overlay, editor | wiring modules together | proposed |
-| Singleton | the log only | renderer, assets, scene | no log yet |
+| Singleton | the log only | renderer, assets, scene | `Log` built |
 
 ## Words used here
 
 | Word | Means |
 |---|---|
+| adapter | code in `source/adapters/` that implements engine interfaces with one library |
 | agent | an AI program that works on the engine or a game |
 | arena | a block of memory handed out piece by piece and emptied all at once |
 | asset | a picture, sound, font, model or scene a game loads |

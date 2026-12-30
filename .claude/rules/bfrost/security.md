@@ -6,6 +6,8 @@ paths:
   - "source/engine/systems/{assets,scene}/**"
   - "source/tools/**"
   - "source/runtime/**"
+  - "source/engine/core/base/src/config/**"
+  - "tools/**"
   - "**/scenes/**/*.json"
   - "**/game.json"
 ---
@@ -27,10 +29,12 @@ source/engine/application/    remote/ services/ project/ control/
 source/tools/  source/runtime/
 ```
 
+Most of these are not built. Outside data read today: the INI settings (`base`), input events (`platform`) and the files `tools/` reads ([SECURITY.md](../../../SECURITY.md#outside-data-read-today)).
+
 ## Rules
 
 - **SEC-01 · MUST** check magic, version and total size before reading the rest. Anyone can edit a web game's files, and the reader then walks off the end. *Check: broken-input and fuzz tests.*
-- **SEC-02 · MUST** compute `offset + count * size` in 64 bits and compare with the real length. 32-bit arithmetic wraps to a small number that passes the check. *Check: undefined-behaviour sanitiser does not catch unsigned wrap; fuzz tests and review.*
+- **SEC-02 · MUST** compute `offset + count * size` in 64 bits and compare with the real length. 32-bit arithmetic wraps to a small number that passes the check. *Check: fuzz tests (not built) and review.*
 
   ```cpp
   // Bad
@@ -57,9 +61,9 @@ source/tools/  source/runtime/
   }
   ```
 
-- **SEC-06 · MUST NOT** assert, crash or read past the end on bad input. Return a `Result`. An asserted file check is removed in release builds. *Check: fuzz tests under sanitisers.*
-- **SEC-07 · MUST NOT** cast bytes to a type outside the one checked function in `formats` or `gpu`. That function checks size and alignment first. Misaligned or short data is undefined behaviour. *Check: review; address and undefined-behaviour sanitisers.*
-- **SEC-08 · MUST NOT** use `strcpy`, `sprintf`, `alloca` or unchecked index arithmetic. Use `std::string_view`, `std::format_to_n` and `std::span`. They write past the buffer when the input is long. *Check: review; address sanitiser.*
+- **SEC-06 · MUST NOT** assert, crash or read past the end on bad input. Return a `Result`. An asserted file check is removed in `dist` builds. *Check: fuzz tests (not built).*
+- **SEC-07 · MUST NOT** cast bytes to a type outside the one checked function in `formats` or `gpu`. That function checks size and alignment first. Misaligned or short data is undefined behaviour. *Check: review.*
+- **SEC-08 · MUST NOT** use `strcpy`, `sprintf`, `alloca` or unchecked index arithmetic. Use `std::string_view`, `std::format_to_n` and `std::span`. They write past the buffer when the input is long. *Check: review.*
 - **SEC-09 · MUST** zero padding before bytes leave the program. Old memory, possibly a token, goes into the save or packet. *Check: layout `static_assert`; `-Wpadded` on format files.*
 - **SEC-10 · MUST NOT** put a key, token or password in code, data, logs or packages. A player can read everything a game ships. *Check: review (no automated check yet).*
 - **SEC-11 · MUST** decide scores, purchases and accounts on a server you control. The client's owner can change any value.

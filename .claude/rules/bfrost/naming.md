@@ -2,11 +2,13 @@
 description: Names of files, folders and identifiers; use when creating or renaming anything in C++, HLSL, Python or CMake.
 paths:
   - "source/engine/**/*.{h,cpp}"
+  - "source/adapters/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
   - "source/tools/**/*.{h,cpp}"
   - "tests/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
+  - "games/**/*.{h,cpp}"
   - "src/**/*.{h,cpp}"
   - "**/*.py"
   - "**/*.hlsl"
@@ -26,7 +28,7 @@ Design: [coding conventions](../../../docs/coding-conventions.md), [Check rules]
 
 - **NAM-01 · MUST** name a C++ or shader file `camelCase`, after its main type: `PackReader` lives in `packReader.h`. A wrong case builds on macOS and fails on a case-sensitive disk. *Check: review (no automated check yet).*
 - **NAM-02 · MUST** name a folder and a `.cmake` file `camelCase`. Python files and folders are `snake_case`; other files are `kebab-case`. Include paths and module names follow the folder, and Python cannot import a hyphen. *Check: review (no automated check yet).*
-- **NAM-03 · MUST** write types, concepts, enum values, template parameters, functions and members in `PascalCase`. One form means a reader never checks which style a module chose. *Check: `readability-identifier-naming` (not wired in).*
+- **NAM-03 · MUST** write types, concepts, enum values, template parameters, functions and members in `PascalCase`. One form means a reader never checks which style a module chose. *Check: `readability-identifier-naming`.*
 
   ```cpp
   class pack_reader {   // Bad
@@ -53,7 +55,7 @@ Design: [coding conventions](../../../docs/coding-conventions.md), [Check rules]
   float Clamp01(float value);                 // Bad: global
 
   namespace bfrost::audio {                   // Good
-  [[nodiscard]] f32 ClampGain(f32 gain);
+  f32 ClampGain(f32 gain);
   }  // namespace bfrost::audio
   ```
 
@@ -68,12 +70,13 @@ Design: [coding conventions](../../../docs/coding-conventions.md), [Check rules]
   ```
 
 - **NAM-07 · MUST** prefix a macro `BFROST_` and write it in upper case. Macros ignore scope, so an unprefixed one can rewrite a library's code.
-- **NAM-08 · MUST** write CMake functions and targets `snake_case`, and variables `BFROST_` upper case. `bfrost_add_module` checks names it can predict. *Check: configure (not built).*
+- **NAM-08 · MUST** write CMake functions and targets `snake_case`, and global variables `BFROST_` upper case; a variable local to a function is lower case (CMK-19). `bfrost_add_module` checks names it can predict. *Check: configure (not built).*
 - **NAM-09 · MUST** name a boolean as a question. `if (Ready)` does not say whether it asks or commands.
 - **NAM-10 · SHOULD** name a type with a noun and a function with a verb. `Create` and `Destroy` for handles, `Load` and `Unload` for data, `Find` when it may return nothing. A `Get` that can return nothing gets used without a check.
 - **NAM-11 · SHOULD** put the unit in a name when the type does not. A unit mistake compiles and shows only at run time.
 - **NAM-12 · SHOULD NOT** abbreviate or use vague suffixes. Allowed short forms: `id`, `gpu`, `ui`, `min`, `max`, and `i`, `j` in short loops. No `Manager`, `Helper` or `Data` where a more exact word exists. `AssetManager` is a designed name and stays. A name is read many more times than it is typed.
 - **NAM-13 · SHOULD** name every variable, parameter and function for what it holds or does, in full words. A reader understands the line without searching for where the name was set.
+- **NAM-16 · MUST** use one word for one thing across code and docs, and name a member after its type. A second word for the same thing reads as a second thing ([decision 120](../../../docs/coding-conventions.md#decision-one-word-for-one-thing)). *Check: review.*
 
 ## Exceptions
 

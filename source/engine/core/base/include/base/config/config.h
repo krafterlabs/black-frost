@@ -2,37 +2,40 @@
 
 #include <base/types.h>
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
-namespace bfrost {
+class INIReader;
 
-    class Config {
+namespace bfrost
+{
+
+    class Config
+    {
     public:
-        [[nodiscard]] bool Load(std::string_view path);
+        Config();
+        ~Config();
 
-        [[nodiscard]] bool Save(std::string_view path) const;
+        Config(Config&&) = delete;
 
-        [[nodiscard]] bool Set(std::string_view section, std::string_view key, std::string_view value);
+        bool Load(std::string_view path);
+        bool LoadText(std::string_view text);
 
-        [[nodiscard]] std::optional<std::string_view> Find(std::string_view section, std::string_view key) const;
+        std::optional<std::string> Find(std::string_view section, std::string_view key) const;
 
-        [[nodiscard]] u32 ReadU32(std::string_view section, std::string_view key, u32 fallback) const;
-        [[nodiscard]] f32 ReadF32(std::string_view section, std::string_view key, f32 fallback) const;
-        [[nodiscard]] bool ReadBool(std::string_view section, std::string_view key, bool fallback) const;
-
-    private:
-        struct Entry {
-        public:
-            std::string Section;
-            std::string Key;
-            std::string Value;
-        };
+        u32 ReadU32(std::string_view section, std::string_view key, u32 fallback) const;
+        f32 ReadF32(std::string_view section, std::string_view key, f32 fallback) const;
+        bool ReadBool(std::string_view section, std::string_view key, bool fallback) const;
 
     private:
-        std::vector<Entry> Entries;
+        bool Keep(std::unique_ptr<INIReader> file);
+        const INIReader* FileWith(std::string_view section, std::string_view key) const;
+
+    private:
+        std::vector<std::unique_ptr<INIReader>> Files;
     };
 
 }  // namespace bfrost

@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
+sys.dont_write_bytecode = True
+
+import builder
+import checker
+import machine
+import project
+import shell
+
+
+def parse(arguments):
+    shared = argparse.ArgumentParser(add_help=False)
+    shared.add_argument("--config", choices=project.CONFIGS)
+    shared.add_argument("--platform", choices=project.PLATFORMS)
+    parser = argparse.ArgumentParser(
+        prog="bfrost", description="Set up, build and check the Blackfrost engine."
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="command")
+
+    def add(name, text):
+        return commands.add_parser(name, help=text, description=text, parents=[shared])
+
+    add("setup", "fetch the libraries and install the tools").add_argument(
+        "--for", dest="jobs", nargs="+", choices=tuple(project.TOOLS), default=["build"]
+    )
+    add("all", "set up everything, format, then run every check")
+    add(
+        "build",
+        "build and test: CONFIG=debug|release|dist (default debug), PLATFORM=web (default mac)",
+    )
+    add("check", "every check").add_argument("--quick", action="store_true", help="what a commit needs")
+    add("install", "package the engine and build bfrostTool into build/sdk/")
+    add("format", "format the C++ code")
+    add("clean", "move bin/, bin-int/ and build/ to the Trash")
+    options = parser.parse_args(arguments)
+
+    options.config = options.config or "debug"
+    options.platform = options.platform or "mac"
+    return options
+
+
+def main(arguments=None):
+    options = parse(arguments)
+    actions = {
+        "setup": lambda: machine.setup(options.jobs),
+        "all": checker.everything,
+        "build": lambda: builder.build(options.config, options.platform),
+        "check": lambda: checker.check(options.quick),
+        "format": checker.format_code,
+        "clean": builder.clean,
+        "install": builder.install,
+    }
+    try:
+        actions[options.command]()
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except FileNotFoundError as error:
+        missing = str(error.filename)
+        shell.fail(f"not found: {missing}" if os.sep in missing else f"{missing} is not installed: make setup")
+    except KeyboardInterrupt:
+        sys.exit(130)
+
+
+if __name__ == "__main__":
+    main()

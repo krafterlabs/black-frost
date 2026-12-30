@@ -1,7 +1,7 @@
 ---
 title: "world: scene, physics, animation and audio"
 description: "Entities and scene files, movement and collision, sprite clips, sound, and the camera and tiles built on them."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # world: scene, physics, animation and audio
@@ -48,11 +48,11 @@ template <class T>
 class ComponentStore {
 public:
     ComponentStore(std::pmr::memory_resource& memory, u32 capacity);   // all three sized once
-    [[nodiscard]] T* Add(EntityId entity, T value);   // nullptr when full
+    T* Add(EntityId entity, T value);                 // nullptr when full
     void Remove(EntityId entity);               // moves the last item into the gap
-    [[nodiscard]] T* Find(EntityId entity);     // nullptr if absent
-    [[nodiscard]] std::span<T> Values() { return DenseValues; }
-    [[nodiscard]] std::span<const EntityId> Entities() const { return DenseEntities; }
+    T* Find(EntityId entity);                   // nullptr if absent
+    std::span<T> Values() { return DenseValues; }
+    std::span<const EntityId> Entities() const { return DenseEntities; }
 
 private:
     std::pmr::vector<u32> Slots;           // limit: MAX_ENTITIES; entity index to position + 1
@@ -99,18 +99,17 @@ public:
 
     void CreateStores(const reflect::TypeRegistry&);        // one per registered component; before the first scene loads
 
-    [[nodiscard]] EntityId Create();                        // invalid id when full
+    EntityId Create();                                      // invalid id when full
     void DestroyLater(EntityId);
-    [[nodiscard]] bool IsAlive(EntityId) const;
-    [[nodiscard]] u32 Size() const;
+    bool IsAlive(EntityId) const;
+    u32 Size() const;
 
     template <class T> T* Add(EntityId, T value);           // nullptr: full or stale
-    template <class T> void AddLater(EntityId, T value);
     template <class T> void Remove(EntityId);
-    template <class T> [[nodiscard]] T* Find(EntityId);
-    template <class T> [[nodiscard]] const T* Find(EntityId) const;
+    template <class T> T* Find(EntityId);
+    template <class T> const T* Find(EntityId) const;
     template <class First, class... Rest>
-    [[nodiscard]] auto Each();                              // yields (EntityId, First&, Rest&...)
+    auto Each();                                            // yields (EntityId, First&, Rest&...)
 
     void ApplyDeferred();                                   // the engine, after each step
     void KeepPreviousTransforms();
@@ -120,7 +119,7 @@ public:
 }  // namespace bfrost::scene
 ```
 
-A component is trivially copyable, so `AddLater` can queue its bytes; text such as a name is a `FixedVector` of characters. There are at most `MAX_COMPONENT_TYPES`. The `Game` registers its components in `Module::RegisterTypes`, with
+A component is trivially copyable, so saving can read its bytes; text such as a name is a `FixedVector` of characters. There are at most `MAX_COMPONENT_TYPES`. The `Game` registers its components in `Module::RegisterTypes`, with
 
 ```cpp
 template <class T>
@@ -133,7 +132,7 @@ It adds a type-erased record to the registry: name, size, capacity, and function
 
 Components, systems and ids follow [ENT-01 to ENT-05](../../../.claude/rules/bfrost/entities-and-formats.md#entities). Three details are only here:
 
-- `world.AddLater(entity, value)` and `world.DestroyLater(entity)` queue their work. Both queues run after the step, in the order called.
+- `world.DestroyLater(entity)` queues its work, which runs after the step, in the order called.
 - Each entity saved in a scene also has a `PersistentId` component, 128 random bits.
 - Parent and child use a `Parent` component; one pass updates world transforms, parents first.
 
@@ -264,7 +263,7 @@ Declared so far: `Mixer`, `Update()` once a frame, and `play` returning a voice 
 
 ### Audio
 
-Code: `source/engine/systems/audio/`, miniaudio private. Step 8.
+Code: `source/engine/systems/audio/`. Built today: `audio/audio.h`, implemented by `source/adapters/raylib/` (raylib uses miniaudio). `Audio::Add` takes mono samples and returns a sound, 0 when there is no device; `Play` sounds it once, `Loop` keeps it going at a volume and pitch, and `Update` feeds the device once a frame. Call all of them from the main thread. It has no unit test, because it needs a sound device. The rest below is designed, not built.
 
 - Buses: master, music, effects, interface; each with volume and mute, saved in settings.
 - Short sounds are decoded at load (WAV); music streams (Ogg). At most `MAX_VOICES`; the oldest quietest effect is dropped.
@@ -313,6 +312,15 @@ The world is a grid of cells: load ahead, unload behind, save only what changed.
 
 This was chosen while you were away; you accepted it on 2026-12-27.
 
+## Decision: adding during a loop is allowed
+
+- **What:** `Add` works inside `Each`, and there is no queued `AddLater`. Removing and destroying still wait, through `DestroyLater`. This replaces that part of the storage decision above.
+- **Why:** a system can spawn where it decides to, with no second call to learn. Rejected: queueing every add, which hides the new component until the step ends.
+- **How:** each store keeps its items in a `std::deque`, so adding never moves one. An entity that gains the first component of a loop is visited from the next loop.
+- **Impact:** items are not in one block of memory. If a profile shows `Each` costs too much, replace the store behind `World`.
+
+Removing or destroying inside `Each`, and adding to an entity that no longer exists, stop the program in every build, `dist` included (`BFROST_VERIFY`). Three canaries in `tests/scene/` prove it.
+
 ## Decision: components are registered by hand, as type-erased records
 
 - **What:** a game registers each component once. `scene` fills in a record of name, size, capacity and functions, and `reflect` stores it without knowing `World`.
@@ -333,3 +341,10 @@ This was chosen while you were away; you accepted it on 2026-12-27.
 - **Why:** game one needs only 2D, and Box2D is small. The alternative noted was Jolt with locked axes.
 - **How:** `World2d` hides the library, and `bindings` copies plain transforms in and out.
 - **Impact:** replays and tuning depend on the library's behaviour, so changing it after step 8 breaks recorded replays.
+
+## Decision: a default id names nothing
+
+- **What:** entity ids start at 1, so `EntityId{}` is no entity. A default `ActionId` names no action.
+- **Why:** a default-made id used to name the first entity or action, so a forgotten assignment changed the wrong one. Rejected: `std::optional` around every id.
+- **How:** `World::Create` counts from 1 and `Add` asserts on 0; `ActionId::Index` defaults to the largest value.
+- **Impact:** code must not treat an entity index as a position counted from 0.

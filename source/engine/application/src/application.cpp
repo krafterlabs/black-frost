@@ -1,46 +1,77 @@
 #include <application/application.h>
 #include <platform/mainLoop.h>
 
+#include <algorithm>
 #include <utility>
 
-namespace bfrost::application {
-
-    Application::Application(std::unique_ptr<platform::Window> window, std::unique_ptr<renderer::Renderer> renderer,
-                             std::unique_ptr<Game> game, f32 deadZone)
-        : HostWindow(std::move(window)),
-          SceneRenderer(std::move(renderer)),
-          ActiveGame(std::move(game)),
-          Input(deadZone) {
-        ActiveGame->OnStart(Context);
-        LastMicroseconds = HostWindow->Microseconds();
+namespace bfrost::application
+{
+    Application::Application(Services services, std::unique_ptr<application::Game> game, f32 maxFrameSeconds)
+        : Window(std::move(services.Window)),
+          Renderer(std::move(services.Renderer)),
+          Audio(std::move(services.Audio)),
+          Assets(std::move(services.Assets)),
+          Game(std::move(game)),
+          MaxFrameSeconds(maxFrameSeconds)
+    {
+        Renderer->SetShaders(Game->Shaders());
+        Game->OnStart(Context);
+        LastMicroseconds = Window->Microseconds();
     }
 
-    bool Application::Frame() {
-        if (!HostWindow->PumpEvents()) {
+    bool Application::Frame()
+    {
+        if (!Window->PumpEvents())
+        {
             return false;
         }
 
-        const u64 now = HostWindow->Microseconds();
+        const u64 now = Window->Microseconds();
         const u64 elapsed = now - LastMicroseconds;
         LastMicroseconds = now;
 
-        Input.Read(*HostWindow);
-        ActiveGame->OnUpdate(Context, static_cast<f32>(elapsed) / 1'000'000.0F);
+        Input.Read(*Window);
+        Game->OnUpdate(Context, std::min(static_cast<f32>(elapsed) / 1'000'000.0F, MaxFrameSeconds));
+        World.ApplyDeferred();
+        Audio->Update();
 
-        SceneRenderer->BeginFrame(Context.Background, Context.SceneCamera);
-        SceneWorld.Each<Transform, scene::Shape>(
-            [this](scene::EntityId, const Transform& transform, const scene::Shape& shape) {
-                SceneRenderer->DrawBox(transform, shape.Tint);
-            });
-        SceneRenderer->EndFrame();
+        Renderer->BeginFrame(Context.Camera);
+        DrawWorld();
+        Renderer->EndWorld();
+        Game->OnDrawOverlay(Context);
+        Game->OnDrawHud(Overlay);
+        Renderer->EndFrame();
         return true;
     }
 
-    void Application::Run() {
+    void Application::DrawWorld()
+    {
+        World.Each<Transform, scene::Shape>(
+            [this](scene::EntityId, const Transform& transform, const scene::Shape& shape)
+            {
+                if (shape.IsHidden)
+                {
+                    return;
+                }
+
+                if (shape.Model.Index == 0)
+                {
+                    Renderer->DrawBox(transform, shape.Tint);
+                }
+                else
+                {
+                    Renderer->DrawMesh(shape.Model.Index, transform);
+                }
+            });
+    }
+
+    void Application::Run()
+    {
         platform::RunMainLoop(Step, this);
     }
 
-    bool Application::Step(void* application) {
+    bool Application::Step(void* application)
+    {
         return static_cast<Application*>(application)->Frame();
     }
 

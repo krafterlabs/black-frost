@@ -1,0 +1,43 @@
+#include "tooling/package/command.h"
+
+namespace bfrost::tooling
+{
+
+    std::optional<Command> ParseCommand(std::span<const std::string_view> arguments)
+    {
+        if (arguments.size() != 2 && arguments.size() != 4)
+        {
+            return std::nullopt;
+        }
+
+        Command command;
+        const bool isPackage = arguments[0] == "package";
+        if (!isPackage && arguments[0] != "test")
+        {
+            return std::nullopt;
+        }
+
+        command.Wanted = isPackage ? Action::Package : Action::Test;
+        command.Game = arguments[1];
+        command.Kind = isPackage ? "dist" : "debug";
+        if (arguments.size() == 2)
+        {
+            return command;
+        }
+
+        const std::string_view value = arguments[3];
+        if (isPackage)
+        {
+            return arguments[2] == "--platform" && value == "mac" ? std::optional(command) : std::nullopt;
+        }
+
+        if (arguments[2] != "--config" || (value != "debug" && value != "release" && value != "dist"))
+        {
+            return std::nullopt;
+        }
+
+        command.Kind = value;
+        return command;
+    }
+
+}  // namespace bfrost::tooling

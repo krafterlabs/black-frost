@@ -1,0 +1,228 @@
+#include "flight/flight.h"
+
+#include <doctest/doctest.h>
+
+namespace
+{
+    using rimerun::Controls;
+    using rimerun::Flight;
+    using rimerun::Pose;
+    using rimerun::Terrain;
+
+    constexpr float STEP = 1.0F / 60.0F;
+
+    void Fly(Flight& flight, const Controls& controls, float seconds)
+    {
+        const Terrain terrain{1};
+        const int frames = static_cast<int>(seconds / STEP) + 1;
+        for (int frame = 0; frame < frames; ++frame)
+        {
+            flight.Step(controls, terrain, STEP);
+        }
+    }
+
+    const Pose HIGH{{0.0F, 600.0F, 0.0F}, 0.0F, 0.0F};
+
+    TEST_CASE("FlightWithoutInputFliesStraightAndLevel")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {}, 1.0F);
+
+        CHECK(flight.Now().Position.z == doctest::Approx(-rimerun::CRUISE_SPEED).epsilon(0.05));
+        CHECK(flight.Now().Position.x == doctest::Approx(0.0F));
+        CHECK(flight.Now().Position.y == doctest::Approx(600.0F));
+    }
+
+    TEST_CASE("FlightTurnRightTurnsRightAndLowersTheRightWing")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.Turn = 1.0F}, 1.0F);
+
+        CHECK(flight.Now().Heading > 0.3F);
+        CHECK(flight.Now().Position.x > 0.0F);
+        CHECK((flight.Attitude() * bfrost::Vec3{1.0F, 0.0F, 0.0F}).y < -0.3F);
+    }
+
+    TEST_CASE("FlightMouseMovedDownLowersTheNose")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.Aim = {0.0F, 4.0F}}, 0.5F);
+
+        CHECK(flight.Now().Pitch < -0.1F);
+        CHECK(flight.Now().Position.y < 600.0F);
+    }
+
+    TEST_CASE("FlightClimbHeldNeverGoesPastThePitchLimit")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.Climb = 1.0F}, 5.0F);
+
+        CHECK(flight.Now().Pitch <= 1.3F);
+    }
+
+    TEST_CASE("FlightBoostGoesFasterAndUsesTheMeter")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.IsBoosting = true}, 2.0F);
+
+        CHECK(flight.Speed() > rimerun::CRUISE_SPEED + 40.0F);
+        CHECK(flight.Boost() < 0.6F);
+        CHECK(flight.IsBoosting());
+    }
+
+    TEST_CASE("FlightBoostWithAnEmptyMeterStopsBoosting")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.IsBoosting = true}, 6.0F);
+
+        CHECK_FALSE(flight.IsBoosting());
+        CHECK(flight.Speed() < rimerun::CRUISE_SPEED + 20.0F);
+    }
+
+    TEST_CASE("FlightFlownLowFillsTheBoostMeterFast")
+    {
+        Flight flight{{{Terrain::ChannelCentre(1200.0F), 40.0F, 1200.0F}, 0.0F, 0.0F}};
+        Fly(flight, {.IsBoosting = true}, 1.0F);
+        const float spent = flight.Boost();
+
+        Fly(flight, {}, 1.0F);
+
+        CHECK_FALSE(flight.IsCrashed());
+        CHECK(flight.Boost() - spent > 0.2F);
+    }
+
+    TEST_CASE("FlightBrakeGoesSlower")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.IsBraking = true}, 2.0F);
+
+        CHECK(flight.Speed() < rimerun::CRUISE_SPEED - 25.0F);
+    }
+
+    TEST_CASE("FlightFlownIntoTheWaterCrashesAndStops")
+    {
+        Flight flight{{{0.0F, 5.0F, 0.0F}, 0.0F, -0.8F}};
+        Fly(flight, {}, 0.2F);
+        REQUIRE(flight.IsCrashed());
+        const bfrost::Vec3 wreck = flight.Now().Position;
+
+        Fly(flight, {.Turn = 1.0F}, 0.5F);
+
+        CHECK(flight.Now().Position == wreck);
+    }
+
+    TEST_CASE("FlightAfterACrashComesBackInTheAir")
+    {
+        Flight flight{HIGH};
+        Fly(flight, {.Climb = -1.0F}, 9.0F);
+        REQUIRE(flight.IsCrashed());
+
+        Fly(flight, {}, rimerun::RESPAWN_SECONDS);
+
+        CHECK_FALSE(flight.IsCrashed());
+        CHECK(flight.Now().Position.y > rimerun::LOW_HEIGHT);
+    }
+
+    void FlyUntilBack(Flight& flight)
+    {
+        const Terrain terrain{1};
+        while (!flight.IsCrashed())
+        {
+            flight.Step({}, terrain, STEP);
+        }
+
+        while (flight.IsCrashed())
+        {
+            flight.Step({}, terrain, STEP);
+        }
+    }
+
+    TEST_CASE("FlightCrashingAgainRightAfterComingBackStartsHigher")
+    {
+        Flight flight{{{0.0F, 5.0F, 0.0F}, 0.0F, -0.8F}};
+        FlyUntilBack(flight);
+        const float first = flight.Now().Position.y;
+
+        FlyUntilBack(flight);
+
+        CHECK(flight.Now().Position.y > first);
+    }
+
+    TEST_CASE("FlightBoostHeldOnAnEmptyMeterDoesNotFlicker")
+    {
+        Flight flight{HIGH};
+        Fly(flight, {.IsBoosting = true}, 6.0F);
+        const Terrain terrain{1};
+        bool hasRestarted = false;
+
+        for (int frame = 0; frame < 120; ++frame)
+        {
+            flight.Step({.IsBoosting = true}, terrain, STEP);
+            hasRestarted = hasRestarted || flight.IsBoosting();
+        }
+
+        CHECK_FALSE(hasRestarted);
+    }
+
+    TEST_CASE("FlightPastTheMapEdgeTurnsBack")
+    {
+        Flight flight{{{0.0F, 900.0F, -rimerun::MAP_HALF}, 0.0F, 0.0F}};
+
+        Fly(flight, {}, 6.0F);
+
+        CHECK(rimerun::Forward(flight.Attitude()).z > 0.0F);
+    }
+
+    TEST_CASE("FlightPastTheEastEdgeTurnsBack")
+    {
+        Flight flight{{{rimerun::MAP_HALF, 900.0F, 0.0F}, 1.5707963F, 0.0F}};
+
+        Fly(flight, {}, 6.0F);
+
+        CHECK(rimerun::Forward(flight.Attitude()).x < 0.0F);
+    }
+
+    TEST_CASE("TerrainOutsideTheMapIsTheSeaBed")
+    {
+        const Terrain terrain{1};
+        constexpr float out = rimerun::MAP_HALF + 500.0F;
+
+        const bfrost::Vec4 heights{terrain.Height(out, 0.0F), terrain.Height(-out, 0.0F), terrain.Height(0.0F, out),
+                                   terrain.Height(0.0F, -out)};
+
+        CHECK(heights == bfrost::Vec4{-25.0F});
+    }
+
+    TEST_CASE("TerrainSameSeedGivesTheSameLandAndAnotherDoesNot")
+    {
+        const Terrain first{7};
+        const Terrain again{7};
+        const Terrain other{8};
+
+        const float height = first.Height(900.0F, -400.0F);
+
+        CHECK(again.Height(900.0F, -400.0F) == height);
+        CHECK(other.Height(900.0F, -400.0F) != height);
+    }
+
+    TEST_CASE("TerrainChannelIsWaterAllTheWayAlong")
+    {
+        const Terrain terrain{1};
+        bool isWater = true;
+
+        for (int step = -32; step <= 32; ++step)
+        {
+            const float z = static_cast<float>(step) * 100.0F;
+            isWater = isWater && terrain.Height(Terrain::ChannelCentre(z), z) < rimerun::SEA_LEVEL;
+        }
+
+        CHECK(isWater);
+    }
+}  // namespace

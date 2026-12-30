@@ -1,16 +1,18 @@
 ---
 title: "Start here: what Blackfrost is and what to read"
 description: "The goal, the state, the reading order, where each note is and what is not possible yet."
-updatedAt: 2026-12-29
+updatedAt: 2026-12-30
 ---
 
 # Start here: what Blackfrost is and what to read
 
 ![Blackfrost logo](assets/blackfrost-logo.svg)
 
+The first game is [Rime Run](game/rime-run.md).
+
 ## The short answer
 
-Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: today a small jet sample runs on a log, settings, vector math, a window, input, entities and box drawing ([what exists](build/layout.md#what-exists-today)).
+Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: a small jet game is written on a log, settings, vector math, a window, input, entities, meshes, a sky and flat drawing, but it is not built today ([what exists](build/layout.md#what-exists-today)).
 
 The first job is a small engine for a [2.5D jet fighter game](#decision-a-jet-fighter-game-first-with-3d-meshes) on the web and the Mac. The [build plan](plan/build-plan.md) gets there in steps, and each step must pass its checks before the next begins. A [web trial](research/web-trial.md) was built earlier, and the engine does not reuse it.
 
@@ -34,7 +36,7 @@ If shipping matters more than owning an engine, use [Godot](https://godotengine.
 | 3 | [Rules](../../.claude/rules/bfrost/bfrost.md) and [coding conventions](../coding-conventions.md) | how to write every file |
 | 4 | [Layout](build/layout.md) | where a file goes |
 | 5 | [Memory and limits](modules/memory-and-limits.md) | ownership, handles, maximums |
-| 6 | [Build and ship](build/build-and-ship.md), then [build system](build/build-system.md) | a fresh Mac to a building project |
+| 6 | [Build and ship](build/build-and-ship.md), then [build system](build/build-system.md) and [tooling](build/tooling.md) | a fresh Mac to a building project |
 | 7 | the note of the module your step names: [every module](build/layout.md#every-module-and-how-far-its-design-is) | the details |
 
 [Decisions](decisions.md) holds every major choice, its state and what is still open. [To do](../TODO.md) holds the open work.
@@ -59,7 +61,8 @@ docs/
       editor.md              control, editor, agents
       memory-and-limits.md   ownership and every maximum
     plan/                    build-plan  goals-and-graphics
-    build/                   layout  build-system  build-and-ship  safety-and-testing  performance
+    build/                   layout  build-system  tooling  build-and-ship  safety-and-testing  performance
+    game/                    rime-run
     research/                stack  research  web-trial
     assets/                  logo, icons, splash, editor screens
 ```
@@ -68,9 +71,9 @@ You have reviewed the decisions, the goal and most of the architecture page. The
 
 ## What you cannot do yet
 
-- No Git remote, so no continuous integration. Run all checks by hand.
+- No Git remote, so no continuous integration. The Git hooks and `make check` run the checks on your Mac.
 - No Windows or Linux machine, so those builds stay unproven.
-- The web build has not been opened in a browser yet; iteration 1 does that.
+- No automated check opens the web build in a browser.
 
 Take one step at a time, with checks that can fail. Ask when a rule and a design note disagree.
 

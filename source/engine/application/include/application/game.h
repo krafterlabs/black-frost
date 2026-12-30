@@ -1,31 +1,48 @@
 #pragma once
 
+#include <application/hud.h>
 #include <application/inputActions.h>
+#include <application/modelLibrary.h>
 #include <renderer/renderer.h>
 #include <scene/world.h>
 
-namespace bfrost::application {
+#include <assets/assetPack.h>
+#include <audio/audio.h>
 
-    struct GameContext {
+namespace bfrost::application
+{
+
+    struct GameContext
+    {
     public:
-        scene::World& SceneWorld;
+        scene::World& World;
         InputActions& Input;
-        Color Background;
-        renderer::Camera SceneCamera;
+        renderer::Renderer& Renderer;
+        audio::Audio& Audio;
+        const assets::AssetPack& Assets;
+        renderer::Camera Camera;
+        ModelLibrary& Models;
     };
 
-    class Game {
+    class Game
+    {
     public:
         Game() = default;
         virtual ~Game() = default;
 
-        Game(const Game&) = delete;
-        Game& operator=(const Game&) = delete;
         Game(Game&&) = delete;
-        Game& operator=(Game&&) = delete;
+
+        virtual renderer::GameShaders Shaders() const
+        {
+            return {};
+        }
 
         virtual void OnStart(GameContext& context) = 0;
         virtual void OnUpdate(GameContext& context, f32 seconds) = 0;
+
+        virtual void OnDrawOverlay(GameContext&) {}
+
+        virtual void OnDrawHud(Hud&) {}
     };
 
 }  // namespace bfrost::application

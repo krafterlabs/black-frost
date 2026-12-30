@@ -3,54 +3,72 @@
 #include <platform/input.h>
 #include <platform/window.h>
 
+#include <initializer_list>
+#include <limits>
 #include <vector>
 
-namespace bfrost::application {
+namespace bfrost::application
+{
 
-    struct KeyPair {
+    struct ButtonPair
+    {
     public:
-        platform::Key Negative = platform::Key::Left;
-        platform::Key Positive = platform::Key::Right;
+        platform::Button Negative = platform::Button::None;
+        platform::Button Positive = platform::Button::None;
     };
 
-    struct ButtonPair {
+    struct ActionId
+    {
     public:
-        platform::PadButton Negative = platform::PadButton::DpadLeft;
-        platform::PadButton Positive = platform::PadButton::DpadRight;
+        usize Index = std::numeric_limits<usize>::max();
     };
 
-    struct AxisBinding {
+    class InputActions
+    {
     public:
-        std::vector<KeyPair> Keys;
-        std::vector<ButtonPair> Buttons;
-        std::vector<platform::PadAxis> Sticks;
-    };
+        ActionId AddAxis(std::vector<ButtonPair> pairs);
+        ActionId AddButton(std::initializer_list<platform::Button> buttons);
+        void Read(platform::Window& window);
+        f32 Axis(ActionId action) const;
+        bool IsDown(ActionId action) const;
+        bool WasPressed(ActionId action) const;
 
-    struct ActionId {
-    public:
-        usize Index = 0;
-    };
+        Vec2 MouseDelta() const
+        {
+            return Mouse;
+        }
 
-    class InputActions {
-    public:
-        static constexpr f32 DEFAULT_DEAD_ZONE = 0.2F;
+        bool HasLostFocus() const
+        {
+            return IsFocusLost;
+        }
 
-        explicit InputActions(f32 deadZone = DEFAULT_DEAD_ZONE) : DeadZone(deadZone) {}
+        bool IsCursorCaptured() const
+        {
+            return IsCaptured;
+        }
 
-        [[nodiscard]] ActionId AddAxis(AxisBinding binding);
-        void Read(const platform::Window& window);
-        [[nodiscard]] f32 Axis(ActionId action) const;
+        void SetCursorCaptured(bool isCaptured)
+        {
+            IsCursorWanted = isCaptured;
+        }
 
     private:
-        struct Action {
+        struct Action
+        {
         public:
-            AxisBinding Binding;
+            std::vector<ButtonPair> Pairs;
             f32 Value = 0.0F;
+            f32 Previous = 0.0F;
         };
 
     private:
         std::vector<Action> Actions;
-        f32 DeadZone;
+        Vec2 Mouse{0.0F, 0.0F};
+        bool IsCursorWanted = false;
+        bool IsCaptured = false;
+        bool WasFocused = false;
+        bool IsFocusLost = false;
     };
 
 }  // namespace bfrost::application

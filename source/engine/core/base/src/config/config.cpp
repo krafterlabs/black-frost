@@ -1,130 +1,87 @@
 #include <base/config/config.h>
-#include <base/diagnostics/logMacros.h>
 
-#include <ini.h>
+#include <cpp/INIReader.h>
 
-#include <algorithm>
-#include <charconv>
 #include <cmath>
-#include <cstdlib>
-#include <filesystem>
-#include <fstream>
-#include <memory>
-#include <system_error>
+#include <limits>
+#include <ranges>
+#include <utility>
 
-namespace bfrost {
-    namespace {
+namespace bfrost
+{
+    Config::Config() = default;
+    Config::~Config() = default;
 
-        bool IsPlain(std::string_view text, std::string_view forbidden) {
-            const bool isTrimmed = text.empty() || (text.front() != ' ' && text.front() != '\t' && text.back() != ' ' &&
-                                                    text.back() != '\t');
-            return isTrimmed && text.find_first_of(forbidden) == std::string_view::npos;
-        }
-
-        int ReadEntry(void* user, const char* section, const char* key, const char* value) {
-            return static_cast<Config*>(user)->Set(section, key, value) ? 1 : 0;
-        }
-
-    }  // namespace
-
-    bool Config::Load(std::string_view path) {
-        return ini_parse(std::string(path).c_str(), ReadEntry, this) == 0;
+    bool Config::Load(std::string_view path)
+    {
+        return Keep(std::make_unique<INIReader>(std::string(path)));
     }
 
-    bool Config::Set(std::string_view section, std::string_view key, std::string_view value) {
-        const bool isValid = !section.empty() && !key.empty() && IsPlain(section, "[]\r\n;") &&
-                             IsPlain(key, "=:[]\r\n;#") && IsPlain(value, "\r\n") &&
-                             value.find(" ;") == std::string_view::npos;
-        if (!isValid) {
-            return false;
-        }
-
-        const auto found = std::ranges::find_if(
-            Entries, [&](const Entry& entry) { return entry.Section == section && entry.Key == key; });
-        if (found != Entries.end()) {
-            found->Value = value;
-            return true;
-        }
-        Entries.push_back({std::string(section), std::string(key), std::string(value)});
-        return true;
+    bool Config::LoadText(std::string_view text)
+    {
+        return Keep(std::make_unique<INIReader>(text.data(), text.size()));
     }
 
-    std::optional<std::string_view> Config::Find(std::string_view section, std::string_view key) const {
-        const auto found = std::ranges::find_if(
-            Entries, [&](const Entry& entry) { return entry.Section == section && entry.Key == key; });
-        if (found == Entries.end()) {
+    std::optional<std::string> Config::Find(std::string_view section, std::string_view key) const
+    {
+        const INIReader* file = FileWith(section, key);
+        if (file == nullptr)
+        {
             return std::nullopt;
         }
-        return found->Value;
+
+        return file->Get(std::string(section), std::string(key), "");
     }
 
-    u32 Config::ReadU32(std::string_view section, std::string_view key, u32 fallback) const {
-        const std::optional<std::string_view> text = Find(section, key);
-        if (!text) {
-            return fallback;
-        }
-        u32 value = 0;
-        const char* end = std::to_address(text->end());
-        const std::from_chars_result result = std::from_chars(std::to_address(text->begin()), end, value);
-        if (result.ec != std::errc{} || result.ptr != end) {
-            BFROST_LOG_WARN(Base, "setting is not a whole number section={} key={} value={}", section, key, *text);
-            return fallback;
-        }
-        return value;
-    }
-
-    f32 Config::ReadF32(std::string_view section, std::string_view key, f32 fallback) const {
-        const std::optional<std::string_view> text = Find(section, key);
-        if (!text) {
-            return fallback;
-        }
-        const std::string terminated(*text);
-        char* end = nullptr;
-        const f32 value = std::strtof(terminated.c_str(), &end);
-        if (terminated.empty() || *end != '\0' || !std::isfinite(value)) {
-            BFROST_LOG_WARN(Base, "setting is not a number section={} key={} value={}", section, key, *text);
-            return fallback;
-        }
-        return value;
-    }
-
-    bool Config::ReadBool(std::string_view section, std::string_view key, bool fallback) const {
-        const std::optional<std::string_view> text = Find(section, key);
-        if (!text) {
-            return fallback;
-        }
-        if (*text != "true" && *text != "false") {
-            BFROST_LOG_WARN(Base, "setting is not true or false section={} key={} value={}", section, key, *text);
-            return fallback;
-        }
-        return *text == "true";
-    }
-
-    bool Config::Save(std::string_view path) const {
-        std::vector<Entry> sorted = Entries;
-        std::ranges::stable_sort(sorted, {}, &Entry::Section);
-
-        const std::filesystem::path file(path);
-        std::filesystem::path temporary = file;
-        temporary += ".tmp";
-        std::error_code error;
-        std::filesystem::create_directories(file.parent_path(), error);
+    u32 Config::ReadU32(std::string_view section, std::string_view key, u32 fallback) const
+    {
+        const INIReader* file = FileWith(section, key);
+        if (file == nullptr)
         {
-            std::ofstream out(temporary, std::ios::trunc);
-            std::string_view section;
-            for (const Entry& entry : sorted) {
-                if (entry.Section != section) {
-                    section = entry.Section;
-                    out << '[' << section << "]\n";
-                }
-                out << entry.Key << " = " << entry.Value << '\n';
-            }
-            if (!out.flush()) {
-                return false;
+            return fallback;
+        }
+
+        const i64 value = file->GetInteger64(std::string(section), std::string(key), -1);
+        return value < 0 || value > std::numeric_limits<u32>::max() ? fallback : static_cast<u32>(value);
+    }
+
+    f32 Config::ReadF32(std::string_view section, std::string_view key, f32 fallback) const
+    {
+        const INIReader* file = FileWith(section, key);
+        if (file == nullptr)
+        {
+            return fallback;
+        }
+
+        const f32 value =
+            static_cast<f32>(file->GetReal(std::string(section), std::string(key), static_cast<double>(fallback)));
+        return std::isfinite(value) ? value : fallback;
+    }
+
+    bool Config::ReadBool(std::string_view section, std::string_view key, bool fallback) const
+    {
+        const INIReader* file = FileWith(section, key);
+        return file == nullptr ? fallback : file->GetBoolean(std::string(section), std::string(key), fallback);
+    }
+
+    bool Config::Keep(std::unique_ptr<INIReader> file)
+    {
+        const bool isRead = file->ParseError() == 0;
+        Files.push_back(std::move(file));
+        return isRead;
+    }
+
+    const INIReader* Config::FileWith(std::string_view section, std::string_view key) const
+    {
+        for (const std::unique_ptr<INIReader>& file : std::views::reverse(Files))
+        {
+            if (file->HasValue(std::string(section), std::string(key)))
+            {
+                return file.get();
             }
         }
-        std::filesystem::rename(temporary, file, error);
-        return !error;
+
+        return nullptr;
     }
 
 }  // namespace bfrost

@@ -2,7 +2,8 @@
 #include <cstddef>
 #include <cstdio>
 
-int main() {
+int main()
+{
     std::array<int, 4> values{};
     const volatile std::size_t index = values.size();
 

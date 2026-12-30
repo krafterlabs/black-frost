@@ -10,13 +10,15 @@
 #include <mutex>
 #include <string_view>
 
-namespace bfrost::detail {
+namespace bfrost::detail
+{
 
-    class LogSinks {
+    class LogSinks
+    {
     public:
         LogSinks();
 
-        [[nodiscard]] bool OpenFile(std::string_view path, FileRotation rotation);
+        bool OpenFile(std::string_view path, FileRotation rotation);
 
         void Write(Channel channel, LogLevel level, std::string_view message);
 

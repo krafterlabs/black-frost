@@ -1,7 +1,7 @@
 ---
 title: "editor: commands, panels and agents"
 description: "The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # editor: commands, panels and agents
@@ -45,7 +45,7 @@ public:
 class Command {
 public:
     virtual ~Command() = default;
-    [[nodiscard]] virtual CommandResult Apply(CommandContext&) = 0;
+    virtual CommandResult Apply(CommandContext&) = 0;
     virtual void Undo(CommandContext&) {}
 };
 ```
@@ -60,7 +60,7 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 ## The editor
 
-The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug`, `development` and `sanitize` kinds.
+The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
 Nothing is built, and it is not in the minimal engine. Work on it starts when editing scenes by hand slows you.
 

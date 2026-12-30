@@ -1,0 +1,39 @@
+#include "view/shaders.h"
+
+#include <math/types/transform.h>
+
+#include <shaders/sky_pixel.h>
+#include <shaders/surface_pixel.h>
+
+#include <array>
+
+namespace rimerun
+{
+    namespace
+    {
+        using bfrost::Color;
+        using bfrost::Vec3;
+        using bfrost::Vec4;
+
+        constexpr Color ZENITH{52, 86, 150};
+        constexpr Color HORIZON{214, 166, 150};
+        constexpr Color SUN{255, 196, 128};
+        const Vec3 SUN_DIRECTION{-0.55F, 0.26F, -0.79F};
+        constexpr bfrost::f32 HAZE_END = 2800.0F;
+
+        Vec4 ToUnit(Color color)
+        {
+            return Vec4{color.R, color.G, color.B, color.A} / 255.0F;
+        }
+    }  // namespace
+
+    bfrost::renderer::GameShaders DawnShaders()
+    {
+        static const std::array<Vec4, 5> values{Vec4{glm::normalize(SUN_DIRECTION), 0.0F}, ToUnit(ZENITH),
+                                                ToUnit(HORIZON), ToUnit(SUN), Vec4{HAZE_END, 0.0F, 0.0F, 0.0F}};
+        return {.SurfaceCode = bfrost::shaders::SURFACE_PIXEL,
+                .BackgroundCode = bfrost::shaders::SKY_PIXEL,
+                .Values = values};
+    }
+
+}  // namespace rimerun
