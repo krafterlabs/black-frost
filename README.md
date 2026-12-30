@@ -51,6 +51,7 @@ The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev contain
 
 | Page | For |
 |---|---|
+| [Engineer's guide](https://claude.ai/artifact/5ydv5T4hfVWAxJJCVBUxeB) | what is built and why, click-by-click flows, every folder, file and class |
 | [Start here](docs/design/start-here.md) | the goal and where each note is |
 | [Architecture](docs/architecture.md) | the whole engine on one page |
 | [Layout](docs/design/build/layout.md#what-exists-today) | every folder |
