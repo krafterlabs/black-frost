@@ -93,7 +93,7 @@ tests/tooling/
 
 ## The test game in this repository
 
-`games/jetFighter/` is treated as a stranger's project: `bfrostTool test games/jetFighter`, then `bfrostTool package games/jetFighter`. The root `CMakeLists.txt`, `cmake/engine.cmake` and `make check` never build it; one tool test reads its jet model.
+`games/jetFighter/` is treated as a stranger's project: `bfrostTool test games/jetFighter`, then `bfrostTool package games/jetFighter`. The root `CMakeLists.txt` and `cmake/engine.cmake` never build it; `./bfrost test` and `check` run its tests on a copy in `bin-int/tooling/`, and one tool test reads its jet model.
 
 ## Decision: a game is a separate project that the engine's tool builds
 

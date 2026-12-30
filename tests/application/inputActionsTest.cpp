@@ -26,7 +26,7 @@ namespace
         CHECK(input.Axis(move) == -1.0F);
     }
 
-    TEST_CASE("InputActionsWindowLosingFocusIsReportedOnce")
+    TEST_CASE("InputActionsWindowWithoutFocusIsReportedOnEveryRead")
     {
         FakeWindowState state;
         FakeWindow window{state};
@@ -35,23 +35,25 @@ namespace
         state.IsFocused = false;
 
         input.Read(window);
-        const bool isLost = input.HasLostFocus();
+        const bool wasFocused = input.IsFocused();
         input.Read(window);
 
-        CHECK(isLost);
-        CHECK_FALSE(input.HasLostFocus());
+        CHECK_FALSE(wasFocused);
+        CHECK_FALSE(input.IsFocused());
     }
 
-    TEST_CASE("InputActionsWindowThatNeverHadFocusLosesNone")
+    TEST_CASE("InputActionsWindowThatGetsFocusBackIsFocused")
     {
         FakeWindowState state;
         FakeWindow window{state};
         bfrost::application::InputActions input;
         state.IsFocused = false;
+        input.Read(window);
+        state.IsFocused = true;
 
         input.Read(window);
 
-        CHECK_FALSE(input.HasLostFocus());
+        CHECK(input.IsFocused());
     }
 
     TEST_CASE("InputActionsDefaultIdIsStill")

@@ -88,7 +88,7 @@ namespace rimerun
             void ReadCommands(GameContext& context)
             {
                 bfrost::application::InputActions& input = context.Input;
-                if (input.WasPressed(Keys.Pause) || (input.HasLostFocus() && !IsPaused))
+                if (input.WasPressed(Keys.Pause) || (!input.IsFocused() && !IsPaused))
                 {
                     IsPaused = !IsPaused;
                     input.SetCursorCaptured(false);

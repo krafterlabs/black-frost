@@ -32,7 +32,7 @@ updatedAt: 2026-12-30
 
 Under `source/engine/core/platform/include/platform/`: `platform.h` (the one class; window, input, files, saved data and clock are parts of it, not separate headers), `types.h` (its plain structs and enums, and `OperatingSystem`), `limits.h` (maximums).
 
-Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped) and `VSync` (on). Main thread only.
+Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped) and `VSync` (on). The raylib adapter does not let the player shrink the window below half that size. Main thread only.
 
 ## Adapters and platform folders
 

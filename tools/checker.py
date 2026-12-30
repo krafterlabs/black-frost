@@ -1,4 +1,5 @@
 import os
+import shutil
 import sys
 
 import builder
@@ -26,14 +27,22 @@ def everything():
     check(False)
 
 
-def check(quick):
-    scripts = project.ROOT / "tools"
-    shell.run(sys.executable, scripts / "rules.py")
+def test():
     shell.run(sys.executable, "-B", "-m", "unittest", "discover", "-q", "-s", "tests/tooling")
     builder.build("debug", "mac")
     sdk = project.ROOT / "bin-int" / "tooling" / "sdk"
     builder.package_engine("debug", sdk)
     builder.build_tool("debug", sdk)
+    game = project.ROOT / "bin-int" / "tooling" / "jetFighter"
+    shutil.rmtree(game, ignore_errors=True)
+    shutil.copytree(project.ROOT / "games" / "jetFighter", game, ignore=shutil.ignore_patterns("build", "dist"))
+    shell.run(sdk / "bin" / "bfrostTool", "test", game)
+
+
+def check(quick):
+    scripts = project.ROOT / "tools"
+    shell.run(sys.executable, scripts / "rules.py")
+    test()
     shell.run(sys.executable, scripts / "diagrams.py")
     if quick and not os.environ.get("CI"):
         require_staged_diagrams()

@@ -1,5 +1,7 @@
 <img src="docs/design/assets/blackfrost-logo.svg" alt="Blackfrost" width="420">
 
+[![checks](https://github.com/krafterlabs/black-frost/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/krafterlabs/black-frost/actions/workflows/checks.yml)
+
 Our own C++20 game engine for Mac and web, built to make small 2.5D games, starting with a low-flying jet game. Private, early, and not released.
 
 ![The Blackfrost splash](docs/images/splash.png)
@@ -38,6 +40,7 @@ The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev contain
 | Command | What it does |
 |---|---|
 | `make build` | build and test the engine: `CONFIG=debug` (default), `release` or `dist`; `PLATFORM=web` |
+| `make test` | what CI runs: compile and run the debug tests, the jet game's included |
 | `make setup FOR="build web check"` | install everything the Git hooks need, before a first commit |
 | `make all` | set up, format, then run every check |
 | `make check`, `format` | every check; format C++, Python and shell |

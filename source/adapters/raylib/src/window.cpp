@@ -103,6 +103,7 @@ namespace bfrost::platform
             return nullptr;
         }
 
+        SetWindowMinSize(static_cast<int>(desc.Size.Width / 2U), static_cast<int>(desc.Size.Height / 2U));
         SetExitKey(KEY_NULL);
         raylib::PaceFrames(desc.FrameRate);
         return std::make_unique<raylib::RaylibWindow>();

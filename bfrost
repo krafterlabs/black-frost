@@ -33,6 +33,7 @@ def parse(arguments):
         "build",
         "build and test: CONFIG=debug|release|dist (default debug), PLATFORM=web (default mac)",
     )
+    add("test", "compile and run the debug tests, the jet game's included: what CI runs")
     add("check", "every check").add_argument("--quick", action="store_true", help="what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
@@ -50,6 +51,7 @@ def main(arguments=None):
         "setup": lambda: machine.setup(options.jobs),
         "all": checker.everything,
         "build": lambda: builder.build(options.config, options.platform),
+        "test": checker.test,
         "check": lambda: checker.check(options.quick),
         "format": checker.format_code,
         "clean": builder.clean,

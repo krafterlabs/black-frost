@@ -36,9 +36,6 @@
             "settings": {
                 "editor.formatOnSave": true,
                 "clangd.path": "/usr/lib/llvm-20/bin/clangd",
-                "clangd.arguments": [
-                    "--compile-commands-dir=bin-int/Debug-macos-x86_64"
-                ],
                 "[cpp]": {
                     "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
                 },

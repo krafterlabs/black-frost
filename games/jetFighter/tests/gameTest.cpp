@@ -101,13 +101,14 @@ namespace
     class Session
     {
     public:
-        Session()
+        explicit Session(bool isFocused = true)
             : App({.Window = std::make_unique<FakeWindow>(WindowState),
                    .Renderer = std::make_unique<RecordingRenderer>(Seen),
                    .Audio = std::make_unique<FakeAudio>(Mixer),
                    .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack())},
                   rimerun::CreateJetFighter())
         {
+            WindowState.IsFocused = isFocused;
             Play(1);
         }
 
@@ -288,6 +289,15 @@ namespace
 
         session.Window().IsFocused = false;
         session.Play(2);
+
+        CHECK(session.Shows("PAUSED"));
+    }
+
+    TEST_CASE("GameWindowWithoutFocusFromTheFirstFrameStartsPaused")
+    {
+        Session session{false};
+
+        session.Play(1);
 
         CHECK(session.Shows("PAUSED"));
     }
