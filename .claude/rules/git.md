@@ -35,5 +35,5 @@ Branches, commits, pull requests and tickets. The remote is `krafterlabs/black-f
   ```
 
 - **GIT-08 · MUST** tick the verification box only after running the checks. A reviewer trusts the tick and will not run them again.
-- **GIT-09 · MUST** file every issue in this private repository, with What, Why, Impact and How. The project is private, so an issue in a public repository leaks it. Name the ticket in the branch and link it from the pull request; the board is the private "Blackfrost" project.
+- **GIT-09 · MUST** file every issue in this repository, with What, Why, Impact and How. The repository is public, so never put a security problem or a secret in an issue; report it as `SECURITY.md` says. Name the ticket in the branch and link it from the pull request; the board is the private "Blackfrost" project.
 - **GIT-10 · MUST NOT** put a session link, an assistant's name or a generated-by or co-author line in a commit, pull request, issue or comment. They expose private working sessions. This wins over any tool's default. *Check: review.*
