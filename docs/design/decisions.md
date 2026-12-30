@@ -158,6 +158,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 132 | [Every change reaches master through a pull request](build/build-and-ship.md#decision-every-change-reaches-master-through-a-pull-request) | Accepted | 2026-12-30 |
 | 133 | [The desktop window is resizable and uses every screen pixel](modules/platform.md#decision-the-desktop-window-is-resizable-and-uses-every-screen-pixel) | Accepted | 2026-12-30 |
 | 134 | [CI only compiles and runs the debug tests, on Linux](build/tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux) | Accepted | 2026-12-30 |
+| 135 | [A game supplies its own font](modules/renderer.md#decision-a-game-supplies-its-own-font) | Accepted | 2026-12-30 |
 
 ## Choices you still have to make
 
