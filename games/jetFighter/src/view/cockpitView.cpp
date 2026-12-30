@@ -18,7 +18,7 @@ namespace rimerun
         Frame = context.World.Create();
         context.World.Add<Transform>(Frame, {});
         context.World.Add<bfrost::world::Shape>(
-            Frame, {.Tint = {}, .Model = {context.Renderer.AddMesh(model.Corners, model.Tints)}, .IsHidden = true});
+            Frame, {.Tint = {}, .Model = context.Models.Add(model.Corners, model.Tints), .IsHidden = true});
     }
 
     void CockpitView::Show(bfrost::world::World& world, const Flight& jet, const bfrost::renderer::Camera& camera,
