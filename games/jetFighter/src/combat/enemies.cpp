@@ -30,8 +30,8 @@ namespace rimerun
 
         void Turn(Enemy& enemy, Vec3 to, f32 seconds)
         {
-            const f32 heading = std::remainder(std::atan2(to.x, -to.z) - enemy.Heading, 2.0F * std::numbers::pi_v<f32>);
-            const f32 pitch = std::clamp(std::atan2(to.y, std::hypot(to.x, to.z)), -PITCH_LIMIT, PITCH_LIMIT);
+            const f32 heading = WrapAngle(HeadingTo(to) - enemy.Heading);
+            const f32 pitch = std::clamp(PitchTo(to), -PITCH_LIMIT, PITCH_LIMIT);
             enemy.Heading += std::clamp(heading, -TURN_RATE * seconds, TURN_RATE * seconds);
             enemy.Pitch += std::clamp(pitch - enemy.Pitch, -PITCH_RATE * seconds, PITCH_RATE * seconds);
         }

@@ -1,5 +1,7 @@
 #include "view/instruments.h"
 
+#include "flight/flight.h"
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -18,7 +20,7 @@ namespace rimerun
 
         f32 Bearing(Vec3 own, f32 heading, Vec3 target)
         {
-            return std::remainder(std::atan2(target.x - own.x, own.z - target.z) - heading, TURN);
+            return WrapAngle(HeadingTo(target - own) - heading);
         }
     }  // namespace
 

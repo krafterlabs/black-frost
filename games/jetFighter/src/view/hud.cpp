@@ -18,8 +18,8 @@ namespace rimerun
     {
         void Time(Hud& hud, Vec2 at, f32 size, bfrost::Color tint, f32 seconds, std::string_view label)
         {
-            Print(hud, Anchor::TopRight, at, size, tint, "{}{:02}:{:04.1f}", label, static_cast<u32>(seconds) / 60U,
-                  std::fmod(seconds, 60.0F));
+            const ClockTime time = SplitTime(seconds);
+            Print(hud, Anchor::TopRight, at, size, tint, "{}{:02}:{:04.1f}", label, time.Minutes, time.Seconds);
         }
 
         void DrawMission(Hud& hud, const HudState& state)

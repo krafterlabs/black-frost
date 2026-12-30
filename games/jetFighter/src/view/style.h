@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <format>
 #include <string_view>
 #include <utility>
@@ -28,6 +29,18 @@ namespace rimerun
     constexpr bfrost::f32 PIXELS_PER_ROW = 20.0F;
     constexpr bfrost::f32 WIDE = 96.0F;
     constexpr bfrost::f32 TYPE_SCALE = 1.25F;
+
+    struct ClockTime
+    {
+    public:
+        bfrost::u32 Minutes = 0;
+        bfrost::f32 Seconds = 0.0F;
+    };
+
+    inline ClockTime SplitTime(bfrost::f32 seconds)
+    {
+        return {static_cast<bfrost::u32>(seconds) / 60U, std::fmod(seconds, 60.0F)};
+    }
 
     inline bfrost::Color Faded(bfrost::Color tint, bfrost::f32 shown)
     {

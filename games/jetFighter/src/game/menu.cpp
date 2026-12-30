@@ -21,7 +21,7 @@ namespace rimerun
             if (mode == Mode::GateRun)
             {
                 const Vec3 to = race.Gates().front().Centre - start.Position;
-                start.Heading = std::atan2(to.x, -to.z);
+                start.Heading = HeadingTo(to);
             }
             else if (mode == Mode::Sortie)
             {
