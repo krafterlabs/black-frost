@@ -17,6 +17,7 @@ bfrost_require_library(raylib/CMakeLists.txt)
 
 set(SPDLOG_NO_EXCEPTIONS ON CACHE BOOL "" FORCE)
 set(SPDLOG_USE_STD_FORMAT ON CACHE BOOL "" FORCE)
+set(CMAKE_POLICY_DEFAULT_CMP0063 NEW)
 set(CMAKE_POLICY_DEFAULT_CMP0069 NEW)
 
 add_subdirectory(

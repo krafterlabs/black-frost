@@ -122,7 +122,7 @@ Modules, tests, shaders, libraries and build kinds: [CMK-07](../../../.claude/ru
 
 Packaging runs after the build, never inside it. [`bfrostTool`](../modules/game-tooling.md) packages a game for Mac. Signing, smoke tests and web packaging are not built. Android needs a Gradle project that calls CMake, and iOS a generated Xcode project. Both are packager templates.
 
-The game build makes a program; a shared library, which Android needs, is not built. Release and dist builds are set to be stripped. A Mac package holds the licence files. Keeping symbols is not built.
+The game build makes a program; a shared library, which Android needs, is not built. Release and dist builds are set to be stripped, and a dist build also hides and, off the Mac, strips its function names. Its shader source is still readable. A Mac package holds the licence files. Keeping symbols is not built.
 
 ## Platforms
 

@@ -39,6 +39,9 @@ add_compile_definitions(
 
 if(NOT BFROST_DEVELOPMENT)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+    set(CMAKE_C_VISIBILITY_PRESET hidden)
+    set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+    set(CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 endif()
 
 if(APPLE AND BFROST_OPTIMIZED)
@@ -46,6 +49,8 @@ if(APPLE AND BFROST_OPTIMIZED)
     if(NOT BFROST_DEVELOPMENT)
         add_link_options(-Wl,-x)
     endif()
+elseif(NOT EMSCRIPTEN AND NOT BFROST_DEVELOPMENT)
+    add_link_options(-Wl,--strip-all)
 endif()
 
 if(EMSCRIPTEN)
