@@ -19,5 +19,7 @@ namespace rimerun
     Model LandModel(const Terrain& terrain);
     Model WaterModel();
     Model FlameModel();
+    Model NextGateModel();
+    Model OtherGateModel();
 
 }  // namespace rimerun

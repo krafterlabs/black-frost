@@ -13,6 +13,7 @@ namespace rimerun
         void Bind(bfrost::application::InputActions& input);
         Controls Read(const bfrost::application::InputActions& input) const;
 
+        bfrost::application::ActionId Confirm;
         bfrost::application::ActionId Pause;
         bfrost::application::ActionId Restart;
         bfrost::application::ActionId View;

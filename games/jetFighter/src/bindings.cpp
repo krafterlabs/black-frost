@@ -11,6 +11,7 @@ namespace rimerun
         Roll = input.AddAxis({{Button::Q, Button::E}});
         Boost = input.AddButton({Button::LeftShift, Button::RightShift});
         Brake = input.AddButton({Button::Space});
+        Confirm = input.AddButton({Button::Enter, Button::KpEnter});
         View = input.AddButton({Button::C});
         Restart = input.AddButton({Button::R});
         Pause = input.AddButton({Button::P, Button::Escape});

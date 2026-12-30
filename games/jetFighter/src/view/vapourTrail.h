@@ -13,6 +13,7 @@ namespace rimerun
     {
     public:
         void Start(bfrost::world::World& world);
+        void Clear(bfrost::world::World& world);
         void Update(bfrost::world::World& world, const Flight& jet, bfrost::f32 seconds);
 
     private:

@@ -22,8 +22,24 @@ namespace rimerun
         constexpr f32 GROUND_CLEARANCE = 2.0F;
         constexpr f32 SEAT_AHEAD = 4.0F;
         constexpr f32 SEAT_UP = 1.2F;
+        constexpr f32 DRIFT_START = 1100.0F;
+        constexpr f32 DRIFT_LENGTH = 2600.0F;
+        constexpr f32 DRIFT_SPEED = 22.0F;
+        constexpr f32 DRIFT_LOOK = 260.0F;
+        constexpr f32 DRIFT_HEIGHT = 125.0F;
+        constexpr f32 DRIFT_LOOK_HEIGHT = 40.0F;
         const Vec3 SKYWARD{0.0F, 1.0F, 0.0F};
     }  // namespace
+
+    void DriftAlongValley(bfrost::renderer::Camera& camera, f32 seconds)
+    {
+        const f32 z = DRIFT_START - std::fmod(seconds * DRIFT_SPEED, DRIFT_LENGTH);
+        const f32 ahead = z - DRIFT_LOOK;
+        camera.Position = {Terrain::ChannelCentre(z), DRIFT_HEIGHT, z};
+        camera.Target = {Terrain::ChannelCentre(ahead), DRIFT_LOOK_HEIGHT, ahead};
+        camera.Up = SKYWARD;
+        camera.FieldOfView = VIEW_DEGREES;
+    }
 
     void ChaseCamera::Update(bfrost::renderer::Camera& camera, const Flight& jet, const Terrain& land, f32 seconds)
     {

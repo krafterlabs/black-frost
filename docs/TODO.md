@@ -8,7 +8,7 @@ updatedAt: 2026-12-30
 
 Step 0 is done; step 1 pieces are built when a feature needs them.
 
-Next: milestone 2, the gate run, starting at RR-09 in [Rime Run](design/game/rime-run.md).
+Next: milestone 2, the gate run, continuing at RR-11 in [Rime Run](design/game/rime-run.md).
 
 The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
 
@@ -104,7 +104,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | Open | passing out of order does not count |
+| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | Built; seen on Linux with a virtual display, not played on a Mac | passing out of order does not count |
 | RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Open | it survives a restart |
 
 ### P1: Rime Run milestone 3: sortie
@@ -130,7 +130,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Open | heard on both targets after the first key press |
-| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Open | each mode starts from the menu |
+| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Start screen and pause built; mute is not | each mode starts from the menu |
 | RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Open | played through from the cockpit |
 
 ### P1: Your decisions
