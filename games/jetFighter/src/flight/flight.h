@@ -113,5 +113,8 @@ namespace rimerun
     };
 
     bfrost::Vec3 Forward(const bfrost::Quat& attitude);
+    bfrost::f32 HeadingTo(const bfrost::Vec3& direction);
+    bfrost::f32 PitchTo(const bfrost::Vec3& direction);
+    bfrost::f32 WrapAngle(bfrost::f32 angle);
 
 }  // namespace rimerun

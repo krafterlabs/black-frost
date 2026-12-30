@@ -1,5 +1,6 @@
 #include "view/combatView.h"
 
+#include "flight/flight.h"
 #include "view/combatModels.h"
 
 #include <algorithm>
@@ -48,8 +49,8 @@ namespace rimerun
 
         bfrost::Quat Along(Vec3 velocity)
         {
-            const f32 heading = std::atan2(velocity.x, -velocity.z);
-            const f32 pitch = std::atan2(velocity.y, std::hypot(velocity.x, velocity.z));
+            const f32 heading = HeadingTo(velocity);
+            const f32 pitch = PitchTo(velocity);
             return glm::angleAxis(-heading, Vec3{0.0F, 1.0F, 0.0F}) * glm::angleAxis(pitch, Vec3{1.0F, 0.0F, 0.0F});
         }
     }  // namespace
