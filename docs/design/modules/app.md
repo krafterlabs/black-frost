@@ -610,6 +610,8 @@ public:
 | A game calls | It replaces | State |
 |---|---|---|
 | `ModelId jet = context.Models.Find("jet")` once, then `world::Shape{.Model = jet}`; `Shape::IsHidden` | reading the pack, `AddMesh`, hiding by a scale of 0 | built |
+| `context.Models.Add(corners, tints)` for a shape the game builds in code | `Renderer.AddMesh` | built |
+| `Font()` returns the name of a font in the pack | reading the pack, `Renderer.SetFont` | built |
 | `SoundId crash = context.Sounds.Find("crash")`, `Play(crash)`, `Loop(engine, volume, pitch)` | sample generation in `sounds.cpp` | not built: needs sound files, which you have not approved |
 | `context.Land.AddGround({halfSize, cell, height, colour})`, `AddWater({level, halfSize, colour})`, `AddScatter({model, place})` | `models.cpp` | not built: see the open question below |
 | `context.Camera.Chase(entity, {distance, height, lookAhead, lean, turnEase})`, `Seat(entity, {ahead, up})`, `SetFieldOfView(degrees)`, `Snap()`, `Hold()` | `chaseCamera.cpp` | not built: the camera stays above the ground of the row before |
@@ -624,3 +626,10 @@ public:
 - **Stays with the game:** flight, terrain height and colour, where trees stand, the numbers for the camera, what the HUD says, its shaders, the key bindings.
 - **Open:** the flame and the trees are triangles built by the game. Do they become model files, or does the engine offer simple shapes, and what does `place` return (position, size, colour)?
 - **Not covered:** menus, saves and levels from files.
+
+## Decision: a game names its font and gives built shapes to the model library
+
+- **What:** `Game::Font()` returns the name of a font in the game's pack, or nothing for the built-in one. A shape built in code goes to `ModelLibrary::Add`, which returns its `ModelId`.
+- **Why:** you asked on 2026-12-30 that a game only says what to load and the engine loads and draws it. Rejected: the game handing font bytes and meshes to the renderer itself.
+- **How:** `Application` loads the font once, before `OnStart`. `Add` refuses an empty shape and one whose corners and tints differ in number.
+- **Impact:** the jet game no longer uses `Renderer` or `Assets`. Both stay in `GameContext` until the other rows are built.

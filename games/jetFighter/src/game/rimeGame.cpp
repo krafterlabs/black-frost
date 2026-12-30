@@ -15,10 +15,14 @@ namespace rimerun
         return DawnShaders();
     }
 
+    std::string_view RimeGame::Font() const
+    {
+        return "Rajdhani-SemiBold.ttf";
+    }
+
     void RimeGame::OnStart(GameContext& context)
     {
         Keys.Bind(context.Input);
-        context.Renderer.SetFont(context.Assets.Find("Rajdhani-SemiBold.ttf"));
         AddModel(context, LandModel(Land));
         AddModel(context, WaterModel());
         Body = AddShape(context, context.Models.Find("jet"));
@@ -112,7 +116,7 @@ namespace rimerun
 
     EntityId RimeGame::AddModel(GameContext& context, const Model& model)
     {
-        return AddShape(context, {context.Renderer.AddMesh(model.Corners, model.Tints)});
+        return AddShape(context, context.Models.Add(model.Corners, model.Tints));
     }
 
     EntityId RimeGame::AddShape(GameContext& context, bfrost::world::ModelId model)
