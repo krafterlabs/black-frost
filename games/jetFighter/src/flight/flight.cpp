@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace rimerun
 {
@@ -20,12 +21,6 @@ namespace rimerun
         constexpr Ticks SAFE_TIME = std::chrono::seconds(3);
         constexpr f32 BOOST_START = 0.2F;
         constexpr f32 BOOST_KEEP = 0.02F;
-        constexpr f32 PI = 3.14159265F;
-
-        f32 Wrap(f32 angle)
-        {
-            return std::remainder(angle, 2.0F * PI);
-        }
 
         f32 Approach(f32 from, f32 to, f32 rate, f32 seconds)
         {
@@ -36,6 +31,21 @@ namespace rimerun
     Vec3 Forward(const Quat& attitude)
     {
         return attitude * Vec3{0.0F, 0.0F, -1.0F};
+    }
+
+    f32 HeadingTo(const Vec3& direction)
+    {
+        return std::atan2(direction.x, -direction.z);
+    }
+
+    f32 PitchTo(const Vec3& direction)
+    {
+        return std::atan2(direction.y, std::hypot(direction.x, direction.z));
+    }
+
+    f32 WrapAngle(f32 angle)
+    {
+        return std::remainder(angle, 2.0F * std::numbers::pi_v<f32>);
     }
 
     void Flight::Reset(const Pose& pose)
@@ -65,16 +75,16 @@ namespace rimerun
         const bfrost::Vec2 place{Current.Position.x, Current.Position.z};
         if (std::max(std::abs(place.x), std::abs(place.y)) > MAP_HALF)
         {
-            AimHeading = std::atan2(-place.x, place.y);
+            AimHeading = HeadingTo({-place.x, 0.0F, -place.y});
         }
 
-        const f32 lead = std::clamp(Wrap(AimHeading - Current.Heading), -AIM_LEAD, AIM_LEAD);
+        const f32 lead = std::clamp(WrapAngle(AimHeading - Current.Heading), -AIM_LEAD, AIM_LEAD);
         AimHeading = Current.Heading + lead;
         AimPitch = std::clamp(AimPitch, -PITCH_LIMIT, PITCH_LIMIT);
 
         const f32 turn = std::clamp(lead * 3.0F, -TURN_RATE, TURN_RATE);
-        Current.Heading = Wrap(Current.Heading + turn * seconds);
-        AimHeading = Current.Heading + Wrap(AimHeading - Current.Heading);
+        Current.Heading = WrapAngle(Current.Heading + turn * seconds);
+        AimHeading = Current.Heading + WrapAngle(AimHeading - Current.Heading);
         const f32 pitch = std::clamp((AimPitch - Current.Pitch) * 3.0F, -PITCH_RATE, PITCH_RATE);
         Current.Pitch += pitch * seconds;
         Bank = Approach(Bank, std::clamp(turn * 1.1F + controls.Roll * 1.5F, -1.5F, 1.5F), 5.0F, seconds);

@@ -45,7 +45,8 @@ namespace rimerun
 
         void TimeRow(Hud& hud, u32 at, std::string_view label, f32 seconds)
         {
-            Row(hud, at, label, "{:02}:{:05.2f}", static_cast<u32>(seconds) / 60U, std::fmod(seconds, 60.0F));
+            const ClockTime time = SplitTime(seconds);
+            Row(hud, at, label, "{:02}:{:05.2f}", time.Minutes, time.Seconds);
         }
     }  // namespace
 

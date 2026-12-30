@@ -14,7 +14,6 @@ namespace rimerun
     public:
         void Start(bfrost::application::GameContext& context, const Race& race);
         void ShowRace(bfrost::world::World& world, bfrost::usize passed);
-        void ShowAll(bfrost::world::World& world);
         void Hide(bfrost::world::World& world);
 
     private:

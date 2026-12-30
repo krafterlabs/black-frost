@@ -29,14 +29,6 @@ namespace rimerun
         }
     }
 
-    void GateMarkers::ShowAll(bfrost::world::World& world)
-    {
-        for (usize gate = 0; gate < GATE_COUNT; ++gate)
-        {
-            Set(world, gate, Other, false);
-        }
-    }
-
     void GateMarkers::Hide(bfrost::world::World& world)
     {
         for (usize gate = 0; gate < GATE_COUNT; ++gate)
