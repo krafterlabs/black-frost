@@ -47,7 +47,7 @@ Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stron
 
 Built: speed and boost bottom left, height bottom right, run time top centre, a centre dot, a countdown, screen fades, a red flash on damage, pause, crash and result panels, and key help for the first seconds and while paused. In the gate run, the gate count and pips top right, the direction and distance of the next gate under the clock, and "GATE CLEARED". In the sortie, health and stores top left, wave and score top right, the direction of the nearest enemy, a pointer over each enemy, a diamond in the world that closes on a locked enemy, and short messages above the centre.
 
-The text is the engine's one font, and a game cannot measure it, so text is placed by hand and aligned left.
+The text is [Rajdhani](https://fonts.google.com/specimen/Rajdhani) SemiBold, under the SIL Open Font License kept beside it in `assetsSrc/`. A game cannot measure text, so it is placed by hand and aligned left.
 
 ## Look and sound
 

@@ -27,6 +27,7 @@ namespace rimerun
     constexpr bfrost::f32 HUGE_TYPE = 8.0F;
     constexpr bfrost::f32 PIXELS_PER_ROW = 20.0F;
     constexpr bfrost::f32 WIDE = 96.0F;
+    constexpr bfrost::f32 TYPE_SCALE = 1.25F;
 
     inline bfrost::Color Faded(bfrost::Color tint, bfrost::f32 shown)
     {
@@ -67,9 +68,9 @@ namespace rimerun
         std::array<char, 96> line{};
         const auto end = std::format_to_n(line.data(), line.size(), format, std::forward<Values>(values)...).out;
         const std::string_view text(line.data(), end);
-        hud.Text(anchor, offset + bfrost::Vec2{0.075F, 0.075F}, size, text,
+        hud.Text(anchor, offset + bfrost::Vec2{0.075F, 0.075F}, size * TYPE_SCALE, text,
                  Faded(SHADOW, static_cast<bfrost::f32>(tint.A) / 255.0F));
-        hud.Text(anchor, offset, size, text, tint);
+        hud.Text(anchor, offset, size * TYPE_SCALE, text, tint);
     }
 
 }  // namespace rimerun

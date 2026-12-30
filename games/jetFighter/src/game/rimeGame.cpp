@@ -18,6 +18,7 @@ namespace rimerun
     void RimeGame::OnStart(GameContext& context)
     {
         Keys.Bind(context.Input);
+        context.Renderer.SetFont(context.Assets.Find("Rajdhani-SemiBold.ttf"));
         AddModel(context, LandModel(Land));
         AddModel(context, WaterModel());
         Body = AddShape(context, context.Models.Find("jet"));

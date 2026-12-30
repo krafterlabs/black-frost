@@ -213,6 +213,15 @@ namespace
         CHECK(session.HasBothShaders());
     }
 
+    TEST_CASE("GameStartGivesTheRendererItsFont")
+    {
+        const std::size_t packedFontBytes = 4;
+
+        const Session session;
+
+        CHECK(session.FontBytes() == packedFontBytes);
+    }
+
     TEST_CASE("GameTakesTheJetFromTheAssetPack")
     {
         const Session session;

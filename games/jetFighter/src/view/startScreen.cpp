@@ -61,7 +61,7 @@ namespace rimerun
                 const Vec2 place = Px(76.0F - (1.0F - in) * 40.0F, y);
                 if (at == choice)
                 {
-                    hud.Text(Anchor::TopLeft, place, MID, ENTRIES[at].Name, DARK);
+                    hud.Text(Anchor::TopLeft, place, MID * TYPE_SCALE, ENTRIES[at].Name, DARK);
                 }
                 else
                 {

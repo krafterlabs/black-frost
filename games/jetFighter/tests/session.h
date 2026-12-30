@@ -5,6 +5,8 @@
 #include <application/application.h>
 #include <base/buildConfig.h>
 
+#include <assets/assetPack.h>
+#include <assets/packFormat.h>
 #include <doctest/doctest.h>
 #include <testing/fakeAudio.h>
 #include <testing/fakeWindow.h>
@@ -51,6 +53,7 @@ namespace rimerun::testing
         std::set<u32> Drawn;
         std::vector<std::size_t> Shapes;
         std::size_t LookValues = 0;
+        std::size_t FontBytes = 0;
         bool HasBothShaders = false;
         u32 MeshCount = 0;
         bfrost::renderer::Camera View;
@@ -72,6 +75,12 @@ namespace rimerun::testing
         {
             Seen.LookValues = shaders.Values.size();
             Seen.HasBothShaders = shaders.SurfaceCode != nullptr && shaders.BackgroundCode != nullptr;
+        }
+
+        bool SetFont(std::span<const unsigned char> font) override
+        {
+            Seen.FontBytes = font.size();
+            return true;
         }
 
         u32 AddImage(std::span<const unsigned char>) override
@@ -116,6 +125,40 @@ namespace rimerun::testing
         Screen& Seen;
     };
 
+    inline void Append(std::vector<unsigned char>& bytes, bfrost::u64 value, int size)
+    {
+        for (int part = 0; part < size; ++part)
+        {
+            bytes.push_back(static_cast<unsigned char>(value >> (part * 8)));
+        }
+    }
+
+    inline std::vector<unsigned char> JetAndFontPack()
+    {
+        namespace assets = bfrost::assets;
+        const std::vector<unsigned char> jet = bfrost::testing::MeshPack();
+        const std::vector<unsigned char> font{'f', 'o', 'n', 't'};
+        const bfrost::u64 fontName = assets::HashName("Rajdhani-SemiBold.ttf");
+        std::vector<unsigned char> blob = assets::Deflate(font);
+        assets::Scramble(blob, fontName);
+
+        const std::size_t jetBlob = assets::PACK_HEADER_SIZE + assets::PACK_ENTRY_SIZE;
+        const std::size_t first = assets::PACK_HEADER_SIZE + (2 * assets::PACK_ENTRY_SIZE);
+        std::vector<unsigned char> pack(jet.begin(), jet.begin() + 8);
+        Append(pack, 2, 4);
+        pack.insert(pack.end(), jet.begin() + 12, jet.begin() + 20);
+        Append(pack, first, 4);
+        pack.insert(pack.end(), jet.begin() + 24, jet.begin() + static_cast<std::ptrdiff_t>(jetBlob));
+        Append(pack, fontName, 8);
+        Append(pack, first + jet.size() - jetBlob, 4);
+        Append(pack, blob.size(), 4);
+        Append(pack, font.size(), 4);
+        Append(pack, assets::Checksum(font), 4);
+        pack.insert(pack.end(), jet.begin() + static_cast<std::ptrdiff_t>(jetBlob), jet.end());
+        pack.insert(pack.end(), blob.begin(), blob.end());
+        return pack;
+    }
+
     class Session
     {
     public:
@@ -123,7 +166,7 @@ namespace rimerun::testing
             : App({.Window = std::make_unique<FakeWindow>(WindowState),
                    .Renderer = std::make_unique<RecordingRenderer>(Seen),
                    .Audio = std::make_unique<FakeAudio>(Mixer),
-                   .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack())},
+                   .Assets = bfrost::assets::AssetPack::LoadFromMemory(JetAndFontPack())},
                   rimerun::CreateJetFighter())
         {
             WindowState.IsFocused = isFocused;
@@ -194,6 +237,11 @@ namespace rimerun::testing
         {
             const auto last = std::ranges::find(Seen.Texts.rbegin(), Seen.Texts.rend(), label);
             return last == Seen.Texts.rbegin() || last == Seen.Texts.rend() ? std::string{} : *std::prev(last);
+        }
+
+        std::size_t FontBytes() const
+        {
+            return Seen.FontBytes;
         }
 
         bfrost::Vec3 JetPosition() const
