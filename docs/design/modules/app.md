@@ -584,7 +584,7 @@ Supersedes: [the splash is crisp and has a sound](#decision-the-splash-is-crisp-
 
 - **What:** a game includes `engine.h` and calls the engine only as the code and table below show. It names files and describes things; the engine loads, builds and draws them.
 - **Why:** you agreed on 2026-12-30. `jetFighter.cpp` uploaded meshes itself, and view files built triangles, camera maths and HUD layout. Rejected: leaving the renderer, pack and camera open to games.
-- **How:** one row at a time (task RV-15 in [open work](../../TODO.md#from-your-2026-12-30-review)). Later decisions of the same day win over names here: mouse and keyboard only, one word per thing (`GameShaders`, not a second word for the look), and no renderer or library header of an adapter.
+- **How:** one row at a time (task RV-15 in [open work](../../TODO.md)). Later decisions of the same day win over names here: mouse and keyboard only, one word per thing (`GameShaders`, not a second word for the look), and no renderer or library header of an adapter.
 - **Impact:** until the last row is built, `GameContext` still has `Renderer`, `Audio`, `Assets` and `Camera`, and the splash draws through `Renderer`.
 
 ```cpp

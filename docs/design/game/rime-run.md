@@ -59,7 +59,7 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 
 ## Build order
 
-Each milestone runs on the Mac before the next starts. The browser and phones are parked: the owner chose the desktop app first on 2026-12-29. The tasks are in the [task list](../../TODO.md#iterations-the-order-of-work).
+Each milestone runs on the Mac before the next starts. The browser and phones are parked: the owner chose the desktop app first on 2026-12-29. The tasks are in the [task list](../../TODO.md).
 
 | Milestone | You can |
 |---|---|

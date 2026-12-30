@@ -21,7 +21,7 @@ The engine, its tools, and the game and sample sources in this repository. There
 ## Supply chain
 
 - Libraries are shallow Git submodules in `vendor/`, pinned by commit. CMake downloads nothing; `./bfrost` fetches a missing submodule at its pinned commit. A change of pin is reviewed for its release tag and licence.
-- `make setup` installs tools with Homebrew, at whatever version is newest. They are not pinned.
+- `make setup` installs tools with Homebrew, at whatever version is newest. `setup` and `check` warn when one differs from `tools/project.py`; nothing enforces it.
 - Actions in the workflow are pinned by full commit SHA.
 
 ## Packages

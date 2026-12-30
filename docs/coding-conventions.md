@@ -460,7 +460,7 @@ Supersedes: the folder part of [PascalCase C++ files and module folders](#decisi
 
 - **What:** not built. `.clang-format` will not indent a namespace with a closing comment and will keep short functions inside a class on one line; braces stay on their own line and every body keeps them.
 - **Why:** you chose this on 2026-12-30.
-- **How:** task RV-30 in [open work](TODO.md#from-your-2026-12-30-review).
+- **How:** task RV-30 in [open work](TODO.md).
 - **Impact:** every C++ file is reformatted once.
 
 ## Decision: the engine settings file may hold comments

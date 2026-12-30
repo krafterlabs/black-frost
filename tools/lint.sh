@@ -13,6 +13,14 @@ sources() {
         while IFS= read -r file; do [ ! -f "$file" ] || printf '%s\n' "$file"; done
 }
 
+format=$( (command -v xcrun >/dev/null 2>&1 && xcrun --find clang-format) || command -v clang-format || echo clang-format)
+if [ "${1:-}" = format ]; then
+    sources | tr '\n' '\0' | xargs -0 "$format" -i
+    black --quiet -l 120 bfrost tools tests/tooling
+    shfmt -w -i 4 .githooks/* tools/*.sh
+    exit 0
+fi
+
 tidy=$(command -v clang-tidy || echo /opt/homebrew/opt/llvm/bin/clang-tidy)
 [ -x "$tidy" ] || tidy=/usr/local/opt/llvm/bin/clang-tidy
 need "$tidy" llvm
@@ -30,7 +38,6 @@ if [ "${1:-}" = web ]; then
     exit 0
 fi
 
-format=$( (command -v xcrun >/dev/null 2>&1 && xcrun --find clang-format) || command -v clang-format || echo clang-format)
 need "$format" clang-format
 sources | xargs "$format" --dry-run -Werror
 echo "format: clean"

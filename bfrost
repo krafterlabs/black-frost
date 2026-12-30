@@ -12,7 +12,6 @@ import builder
 import checker
 import machine
 import project
-import shell
 
 
 def parse(arguments):
@@ -34,7 +33,9 @@ def parse(arguments):
         "build and test: CONFIG=debug|release|dist (default debug), PLATFORM=web (default mac)",
     )
     add("test", "compile and run the debug tests, the jet game's included: what CI runs")
-    add("check", "every check").add_argument("--quick", action="store_true", help="what a commit needs")
+    check = add("check", "every check")
+    check.add_argument("--quick", action="store_true", help="what a push needs")
+    check.add_argument("--staged", action="store_true", help="the quick check on what is staged: what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
@@ -52,7 +53,7 @@ def main(arguments=None):
         "all": checker.everything,
         "build": lambda: builder.build(options.config, options.platform),
         "test": checker.test,
-        "check": lambda: checker.check(options.quick),
+        "check": lambda: checker.check_staged() if options.staged else checker.check(options.quick),
         "format": checker.format_code,
         "clean": builder.clean,
         "install": builder.install,
@@ -63,7 +64,7 @@ def main(arguments=None):
         sys.exit(error.returncode)
     except FileNotFoundError as error:
         missing = str(error.filename)
-        shell.fail(f"not found: {missing}" if os.sep in missing else f"{missing} is not installed: make setup")
+        project.fail(f"not found: {missing}" if os.sep in missing else f"{missing} is not installed: make setup")
     except KeyboardInterrupt:
         sys.exit(130)
 
