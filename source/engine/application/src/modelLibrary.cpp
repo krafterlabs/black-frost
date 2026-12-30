@@ -9,7 +9,7 @@ namespace bfrost::application
     {
     }
 
-    scene::ModelId ModelLibrary::Find(std::string_view name)
+    world::ModelId ModelLibrary::Find(std::string_view name)
     {
         if (const auto known = Found.find(name); known != Found.end())
         {
@@ -17,7 +17,7 @@ namespace bfrost::application
         }
 
         const assets::MeshData mesh = Pack.Mesh(std::string(name) + ".mesh");
-        scene::ModelId model;
+        world::ModelId model;
         if (mesh.Corners.empty())
         {
             BFROST_LOG_WARN(Engine, "model not found name={}", name);

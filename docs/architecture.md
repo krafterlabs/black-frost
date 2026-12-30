@@ -16,7 +16,7 @@ Blackfrost is a C++ library in three layers, and each game is a target of its ow
 
 What happens in a frame, as designed. Today `application::Application` draws the world itself through a raylib renderer; there is no `Engine`, `bindings`, `RenderFrame` or `gpu`:
 
-1. Your `Game` changes the `scene::World`, which holds everything in the game.
+1. Your `Game` changes the `world::World`, which holds everything in the game.
 2. `bindings` turns the world into a `RenderFrame`, a plain list of what to draw.
 3. `Renderer` draws that list through `gpu::Device`, so a game writes no drawing code.
 
@@ -42,7 +42,7 @@ A game links the engine from source and supplies `CreateGame`.
 | Layer | Holds | Rule |
 |---|---|---|
 | core | what everything uses | depends on nothing above it |
-| systems | one job each | never depend on `scene` (`scene` itself and later `script` aside) |
+| systems | one job each | never depend on `world` (`world` itself and later `script` aside) |
 | application | joins the systems | only `bindings` sees both the scene and the renderer |
 
 The full table is in [who may depend on whom](design/build/layout.md#who-may-depend-on-whom).
@@ -69,7 +69,7 @@ Each part has one reason to exist. "Step" is its place in the [build plan](desig
 | `gpu` | the only WebGPU code | graphics types leak everywhere | 3 |
 | `renderer` | turns a frame description into pictures | games write drawing code | 4, 5 |
 | `assets` | load, share and release data | duplicate loads and leaks | 5 |
-| `scene` | entities, components, scene files | each game invents its world | 6 |
+| `world` | entities, components, scene files | each game invents its world | 6 |
 | `physics` | movement and collision | each game writes collision | 8 |
 | `audio` | sound and music | the game calls a library directly | 8 |
 | `animation` | sprite clips advanced by frame time | each game counts frames | 8 |
@@ -144,7 +144,7 @@ The picture is what is built. The table is the design.
 | Thing | Owner | Others hold |
 |---|---|---|
 | Subsystems | [`application::Engine` members](design/modules/app.md#engine-ownership), by value or `unique_ptr`, destroyed in reverse order | references given to constructors |
-| Entities and components | `scene::World` | `EntityId` (index and generation) |
+| Entities and components | `world::World` | `EntityId` (index and generation) |
 | Asset data in main memory | `assets::AssetManager` | `Handle<T>`, a weak index and generation |
 | Asset lifetime | an `AssetScope` for a level or cell | nothing |
 | Graphics meshes, textures, materials | `renderer::Renderer` | `MeshHandle`, `TextureHandle`, `MaterialHandle` |
@@ -249,7 +249,7 @@ Paths are under `source/engine/` unless stated. Most are designed and not built 
 
 | Change | Edit | Leave alone |
 |---|---|---|
-| Ray tracer | `systems/renderer/src/paths/rayTrace/`, `src/world/` for the top-level tree, one line in `src/api/` | `scene`, `application`, games |
+| Ray tracer | `systems/renderer/src/paths/rayTrace/`, `src/world/` for the top-level tree, one line in `src/api/` | `world`, `application`, games |
 | Path tracer | `systems/renderer/src/paths/pathTrace/`, shared lighting in `renderer/shaders/common/` | the raster path |
 | New effect | a `RenderFeature` at a named point: opaque, transparent, post or overlay | other features |
 | New material | parameters on an engine type, or one fragment function; game shaders in `myGame/shaders/` | the renderer |

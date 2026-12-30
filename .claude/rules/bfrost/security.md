@@ -3,7 +3,7 @@ description: Untrusted input, secrets and the dev server; use when code reads fi
 paths:
   - "source/engine/core/{formats,reflect,platform}/**"
   - "source/engine/application/{remote,services,project,control}/**"
-  - "source/engine/systems/{assets,scene}/**"
+  - "source/engine/systems/{assets,world}/**"
   - "source/tools/**"
   - "source/runtime/**"
   - "source/engine/core/base/src/config/**"
@@ -24,7 +24,7 @@ Design: [Safety, testing and checks](../../../docs/design/build/safety-and-testi
 
 ```text
 source/engine/core/   formats/ reflect/ platform/     readers of outside data
-source/engine/systems/      assets/ scene/
+source/engine/systems/      assets/ world/
 source/engine/application/    remote/ services/ project/ control/
 source/tools/  source/runtime/
 ```

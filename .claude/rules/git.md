@@ -4,7 +4,7 @@ description: Branches, commits, pull requests and tickets.
 
 # Git and Work Tracking
 
-Branches, commits, pull requests and tickets. The repository has no remote yet, so commit on `master` as `AGENTS.md` says. GIT-01 and GIT-06 to GIT-09 apply once there is a remote.
+Branches, commits, pull requests and tickets. The remote is `krafterlabs/black-frost` on GitHub. Nobody pushes to `master`; every change goes through a pull request ([decision 132](../../docs/design/build/build-and-ship.md#decision-every-change-reaches-master-through-a-pull-request)).
 
 - **GIT-01 · MUST** name a branch `<type>/<ticket>-<short-slug>` and branch from the default branch. The name says what the work is and which ticket owns it. Types: feat, fix, docs, refactor, test, chore, ci, build, perf. Leave the ticket out only when none exists; automation may use `claude/` and `dependabot/`. Keep it short-lived. *Check: the `checks` workflow.*
 - **GIT-02 · MUST** write commit and pull request titles as Conventional Commits. History stays scannable and release notes can be read from it. At most 72 characters, imperative; the branch types plus `revert`. *Check: the `checks` workflow (pull request title).*
@@ -36,3 +36,4 @@ Branches, commits, pull requests and tickets. The repository has no remote yet, 
 
 - **GIT-08 · MUST** tick the verification box only after running the checks. A reviewer trusts the tick and will not run them again.
 - **GIT-09 · MUST** file every issue in this private repository, with What, Why, Impact and How. The project is private, so an issue in a public repository leaks it. Name the ticket in the branch and link it from the pull request; the board is the private "Blackfrost" project.
+- **GIT-10 · MUST NOT** put a session link, an assistant's name or a generated-by or co-author line in a commit, pull request, issue or comment. They expose private working sessions. This wins over any tool's default. *Check: review.*

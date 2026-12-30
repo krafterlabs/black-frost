@@ -4,10 +4,10 @@
 #include <application/inputActions.h>
 #include <application/modelLibrary.h>
 #include <renderer/renderer.h>
-#include <scene/world.h>
 
 #include <assets/assetPack.h>
 #include <audio/audio.h>
+#include <world/world.h>
 
 namespace bfrost::application
 {
@@ -15,7 +15,7 @@ namespace bfrost::application
     struct GameContext
     {
     public:
-        scene::World& World;
+        world::World& World;
         InputActions& Input;
         renderer::Renderer& Renderer;
         audio::Audio& Audio;

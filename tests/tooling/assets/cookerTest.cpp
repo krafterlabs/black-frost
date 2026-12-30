@@ -57,7 +57,7 @@ namespace
         folder.Write("square.mtl", RED);
 
         const bool isCooked = folder.Cook();
-        const MeshData mesh = AssetPack::Load(folder.Root / "assets.pack").Mesh("square.mesh");
+        const MeshData mesh = AssetPack::LoadFromFile(folder.Root / "assets.pack").Mesh("square.mesh");
 
         REQUIRE(isCooked);
         REQUIRE(mesh.Corners.size() == 6);
@@ -90,7 +90,7 @@ namespace
         folder.Write(".DS_Store", "noise");
 
         const bool isCooked = folder.Cook();
-        const AssetPack pack = AssetPack::Load(folder.Root / "assets.pack");
+        const AssetPack pack = AssetPack::LoadFromFile(folder.Root / "assets.pack");
         const std::vector<unsigned char> note = pack.Find("note.txt");
 
         REQUIRE(isCooked);
@@ -104,7 +104,7 @@ namespace
         const std::filesystem::path sources = std::filesystem::path(BFROST_SOURCE) / "games/jetFighter/assetsSrc";
 
         const bool isCooked = CookPack(sources, folder.Root / "assets.pack");
-        const MeshData mesh = AssetPack::Load(folder.Root / "assets.pack").Mesh("jet.mesh");
+        const MeshData mesh = AssetPack::LoadFromFile(folder.Root / "assets.pack").Mesh("jet.mesh");
 
         REQUIRE(isCooked);
         CHECK(!mesh.Corners.empty());
@@ -119,7 +119,7 @@ namespace
         const bool isCooked = folder.Cook();
 
         CHECK(isCooked);
-        CHECK(AssetPack::Load(folder.Root / "assets.pack").Count() == 0);
+        CHECK(AssetPack::LoadFromFile(folder.Root / "assets.pack").Count() == 0);
     }
 
     TEST_CASE("CookerBrokenSourcesAreRefused")

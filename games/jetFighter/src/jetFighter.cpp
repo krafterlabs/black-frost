@@ -22,7 +22,7 @@ namespace rimerun
         using bfrost::Transform;
         using bfrost::Vec3;
         using bfrost::application::GameContext;
-        using bfrost::scene::EntityId;
+        using bfrost::world::EntityId;
 
         constexpr bfrost::u32 SEED = 1;
         const Pose START{{Terrain::ChannelCentre(1200.0F), 70.0F, 1200.0F}, 0.0F, 0.0F};
@@ -81,7 +81,7 @@ namespace rimerun
 
             void OnDrawHud(bfrost::application::Hud& hud) override
             {
-                DrawHud(hud, Jet, {.Seconds = Elapsed, .IsPaused = IsPaused});
+                DrawHud(hud, Jet, {.Seconds = ToSeconds(Elapsed), .IsPaused = IsPaused});
             }
 
         private:
@@ -107,7 +107,7 @@ namespace rimerun
                 if (input.WasPressed(Keys.Restart))
                 {
                     Jet.Restart();
-                    Elapsed = 0.0F;
+                    Elapsed = Ticks::zero();
                     IsPaused = false;
                     SnapView(context);
                     BFROST_LOG_INFO(Game, "restarted");
@@ -130,11 +130,11 @@ namespace rimerun
             void Fly(const Controls& controls, f32 seconds)
             {
                 const bool wasCrashed = Jet.IsCrashed();
-                Elapsed += seconds;
+                Elapsed += ToTicks(seconds);
                 Jet.Step(controls, Land, seconds);
                 if (Jet.IsCrashed() && !wasCrashed)
                 {
-                    BFROST_LOG_INFO(Game, "crashed seconds={:.0f}", Elapsed);
+                    BFROST_LOG_INFO(Game, "crashed seconds={:.0f}", ToSeconds(Elapsed));
                 }
             }
 
@@ -142,10 +142,10 @@ namespace rimerun
             {
                 const Transform pose{Jet.Now().Position, Jet.Attitude(), Vec3{1.0F}};
                 const bool isShown = !ChaseCamera.IsCockpit() && !Jet.IsCrashed();
-                const f32 flicker = 0.85F + 0.15F * std::sin(Elapsed * 47.0F);
+                const f32 flicker = 0.85F + 0.15F * std::sin(ToSeconds(Elapsed) * 47.0F);
 
                 *context.World.Find<Transform>(Body) = pose;
-                context.World.Find<bfrost::scene::Shape>(Body)->IsHidden = !isShown;
+                context.World.Find<bfrost::world::Shape>(Body)->IsHidden = !isShown;
 
                 Transform& flame = *context.World.Find<Transform>(Flame);
                 flame = pose;
@@ -158,11 +158,11 @@ namespace rimerun
                 return AddShape(context, {context.Renderer.AddMesh(model.Corners, model.Tints)});
             }
 
-            static EntityId AddShape(GameContext& context, bfrost::scene::ModelId model)
+            static EntityId AddShape(GameContext& context, bfrost::world::ModelId model)
             {
                 const EntityId entity = context.World.Create();
                 context.World.Add<Transform>(entity, {});
-                context.World.Add<bfrost::scene::Shape>(entity, {.Tint = {}, .Model = model});
+                context.World.Add<bfrost::world::Shape>(entity, {.Tint = {}, .Model = model});
                 return entity;
             }
 
@@ -176,7 +176,7 @@ namespace rimerun
             EntityId Flame;
             bfrost::u32 Engine = 0;
             bfrost::u32 Crash = 0;
-            f32 Elapsed = 0.0F;
+            Ticks Elapsed{0};
             bool IsPaused = false;
         };
     }  // namespace

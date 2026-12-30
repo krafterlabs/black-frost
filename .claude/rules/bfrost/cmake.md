@@ -66,7 +66,7 @@ Each file and its job: [build system](../../../docs/design/build/build-system.md
 - **CMK-08 · MUST** set global compile flags and definitions only in `settings.cmake` and the compiler file. It is included before any library. Threads, SIMD, exceptions, RTTI and `-ffp-contract=off` must match in every object, or the link or replays break.
 - **CMK-09 · MUST** set warnings only through `bfrost_warnings`. Warnings are errors only when the engine is the top project (`BFROST_WERROR`). A game on a newer compiler must still build, and third-party code must not fail yours. *Check: CI builds the engine alone (needs a remote).*
 - **CMK-10 · MUST** build with Clang and stop the configure otherwise. One warning list and one behaviour; `clang-cl` on Windows. *Check: configure.*
-- **CMK-11 · MUST** keep three configurations, `debug`, `release` and `dist`, each with its checks ([decision 103](../../../docs/design/build/build-system.md#decision-debug-release-and-dist-as-hazel-lays-them-out), [112](../../../docs/design/build/build-system.md#decision-keep-only-what-the-current-work-uses)). Keep assertions on everywhere but `dist` (`-UNDEBUG`). A test run without assertions passes while checking less. *Check: canaries.*
+- **CMK-11 · MUST** keep three configurations, `debug`, `release` and `dist`, each with its checks ([decision 103](../../../docs/design/build/build-system.md#decision-three-build-kinds-debug-release-and-dist), [112](../../../docs/design/build/build-system.md#decision-keep-only-what-the-current-work-uses)). Keep assertions on everywhere but `dist` (`-UNDEBUG`). A test run without assertions passes while checking less. *Check: canaries.*
 
   | Kind | Asserts | Dev tools |
   |---|---|---|
@@ -96,5 +96,4 @@ Each file and its job: [build system](../../../docs/design/build/build-system.md
 
 | Rule | Who | The code must carry |
 |---|---|---|
-| CMK-01 | `games/*/`, `samples/*/` and the game template, when built as games with their own root file | nothing |
 | CMK-02 | host tools, which are programs, not modules | nothing |

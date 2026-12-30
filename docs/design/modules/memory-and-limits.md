@@ -96,7 +96,7 @@ Otherwise pass a reference. A file or network message holds a `PersistentId` or 
 
 ```cpp
 struct Turret { EntityId Target{}; };              // good: checked at each use
-void Aim(scene::World& world, const Turret& t) {
+void Aim(world::World& world, const Turret& t) {
     if (const Transform* at = world.Find<Transform>(t.Target)) { PointAt(*at); }
 }
 struct BadTurret { public: Transform* Target = nullptr; };  // bad: dies when storage moves
@@ -180,13 +180,13 @@ Constants live in `source/engine/<layer>/<module>/include/<module>/limits.h`, on
 
 | Constant | Module | Value | Class |
 |---|---|---|---|
-| `MAX_ENTITIES` | `scene` | 32,768 | content, request |
+| `MAX_ENTITIES` | `world` | 32,768 | content, request |
 | `MAX_SPRITES` per frame | `renderer` | 32,768 | request |
 | `MAX_VIEWS` per frame | `renderer` | 4 | request |
 | `MAX_BUFFERS`, `MAX_GPU_TEXTURES`, `MAX_PIPELINES` | `gpu` | 4,096, 2,048, 256 | request |
 | `MAX_RECORDED_CALLS` | `gpu`, `null` only | 65,536 | internal |
 | `MAX_INPUT_EVENTS` per frame | `platform` | 256 | request: pointer moves are merged first |
-| `MAX_COMPONENT_TYPES` | `scene` | 64 | internal |
+| `MAX_COMPONENT_TYPES` | `world` | 64 | internal |
 | `MAX_TEXTURES`, `MAX_MATERIALS`, `MAX_MESHES` | `renderer` | 1,024 each | content, request |
 | `MAX_LIGHTS` | `renderer` | 256 | request |
 | `MAX_TEXT_RUNS` | `renderer` | 2,048 | request |
@@ -199,7 +199,7 @@ Constants live in `source/engine/<layer>/<module>/include/<module>/limits.h`, on
 | `MAX_QUEUED_COMMANDS` | `control` | 1,024 | request |
 | `MAX_EVENTS` per queue per frame | `base` | 4,096 | request |
 | `MAX_FIXED_STEPS_PER_FRAME` | `application` | 4 | time is dropped and counted |
-| `MAX_DEFERRED_CHANGES` per step | `scene` | 8,192 | request |
+| `MAX_DEFERRED_CHANGES` per step | `world` | 8,192 | request |
 | `MAX_PASSES` per frame | `renderer` | 32 | internal |
 | `MAX_OVERLAY_LISTS` per view | `renderer` | 64 | cosmetic |
 | `MAX_OVERLAY_VERTICES` per frame | `renderer` | 262,144 | cosmetic |

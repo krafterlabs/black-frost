@@ -12,7 +12,7 @@ Only [the core today](#the-core-today) is built; the rest is design. What each m
 
 ## The core today
 
-The engine core is what every game stands on: a window, a loop, input, drawing and a list of things in the world. A game is written against engine headers only, so what runs underneath can be replaced without changing the game. The shape follows [Hazel](https://github.com/TheCherno/Hazel) (the application owns the loop; the window and renderer are interfaces) and [O3DE](https://github.com/o3de/o3de) (each platform plugs in its own implementation).
+The engine core is what every game stands on: a window, a loop, input, drawing and a list of things in the world. A game is written against engine headers only, so what runs underneath can be replaced without changing the game. The application owns the loop, the window and renderer are interfaces, and each platform plugs in its own implementation.
 
 ### What goes where
 
@@ -57,8 +57,8 @@ runtime::Run           read settings, open the window and renderer
 | Setting | Meaning |
 |---|---|
 | `[window] width`, `height` | 1 to 16384 |
-| `[window] fps` | most frames a second; 0 is uncapped; the web build ignores it |
-| `[window] vsync` | wait for the screen before showing a frame |
+| `[window] fps` | most frames a second; 0, the default, adds no cap; the web build ignores it |
+| `[window] vsync` | wait for the screen before showing a frame; on by default, so frames follow the screen |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
@@ -96,19 +96,19 @@ Every `make check`, and every commit, redraws them all when code has changed, wi
 
 ### What is ours and what a library does
 
-Checked on 2026-12-29 against [Hazel](https://github.com/TheCherno/Hazel)'s `Application`, `Input`, `EntryPoint` and `LayerStack`, and raylib 6.2.
+Checked on 2026-12-29 against raylib 6.2.
 
-| Part | raylib gives | Hazel | Blackfrost |
-|---|---|---|---|
-| Window | opens it | wraps GLFW behind `Window` | wraps raylib behind `platform::Window` |
-| Main loop | nothing; the program writes it | its own `while` in `Application::Run` | `platform::RunMainLoop`, because a browser calls the frame itself |
-| Keys and mouse | current state of each | `Input::IsKeyPressed`, polled, plus events to layers | the same polling on `platform::Window`, with our own key names |
-| Named actions | nothing | nothing | `InputActions`: one axis from keys and mouse buttons |
-| Entities | nothing | the EnTT library | our own small `scene::World` ([decision](world.md#decision-our-own-small-component-storage)) |
-| Start-up | nothing | the game supplies `CreateApplication`; the engine has `main` | the game has `main` and calls `runtime::Run` with its `Game` |
-| Passing systems | global calls | global `Application::Get()` and static classes | `GameContext`, handed to each call |
+| Part | raylib gives | Blackfrost |
+|---|---|---|
+| Window | opens it | wraps raylib behind `platform::Window` |
+| Main loop | nothing; the program writes it | `platform::RunMainLoop`, because a browser calls the frame itself |
+| Keys and mouse | current state of each | the same polling on `platform::Window`, with our own key names |
+| Named actions | nothing | `InputActions`: one axis from keys and mouse buttons |
+| Entities | nothing | our own small `world::World` ([decision](world.md#decision-our-own-small-component-storage)) |
+| Start-up | nothing | the game has `main` and calls `runtime::Run` with its `Game` |
+| Passing systems | global calls | `GameContext`, handed to each call |
 
-Named actions are the only input piece we add beyond Hazel. Passing systems in, not reaching for a global, is what lets the tests run the loop with a fake window.
+Named actions are the only input piece we add. Passing systems in, not reaching for a global, is what lets the tests run the loop with a fake window.
 
 ### Decision: raylib under platform for now
 
@@ -157,7 +157,7 @@ class Game : public Module {
 public:
     virtual void OnStart(GameContext&) = 0;   // the few services a game may use
     virtual void OnUpdate(GameContext&, f32 seconds) = 0;   // once per drawn frame
-    virtual void OnDestroy(GameContext&, scene::EntityId) {}   // before an entity is removed
+    virtual void OnDestroy(GameContext&, world::EntityId) {}   // before an entity is removed
     virtual void OnStop(GameContext&) {}                       // once, when the game ends
     virtual void Save(reflect::Writer& out) const = 0;                                  // step 9
     virtual Result<void> Load(reflect::Reader& in, u32 version) = 0;                    // step 9
@@ -199,7 +199,7 @@ public:
     audio::Mixer Audio;
     physics::World2d Physics;
     base::TrackedResource SceneMemory;
-    scene::World World;              // World(SceneMemory)
+    world::World World;              // World(SceneMemory)
     application::SceneLoader Scenes;
     Rng Random;
     bindings::Bindings Bindings;
@@ -261,7 +261,7 @@ struct InputClaim { public: bool IsKeyboardClaimed = false; bool IsPointerClaime
 
 struct LayerContext {                      // reads are const; writes are commands
 public:
-    const scene::World& World;
+    const world::World& World;
     const renderer::Renderer& Renderer; // FrameStats(), with passes and GPU bytes
     const base::Metrics& EngineMetrics;
     const Clock& GameClock;
@@ -324,7 +324,7 @@ public:
 
 struct GameContext {
 public:
-    scene::World& World;
+    world::World& World;
     const InputActions& Input;
     SceneLoader& Scenes;
     assets::AssetManager& Assets;
@@ -351,7 +351,7 @@ Code: `source/engine/application/src/input/`, from `platform` events. Step 8.
 
 ### Splash screen and version stamp
 
-Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It has no sound for now.
+Every game built with Blackfrost and started by `runtime::Run` opens with the Blackfrost splash in `release` and `dist` builds. `debug` starts straight into the game ([decision](#decision-the-runtime-adds-the-splash-in-release-and-dist)). The splash shows no version number. It plays one short sound ([decision](#decision-the-splash-is-crisp-and-has-a-sound)).
 
 ![Blackfrost splash](../assets/blackfrost-splash.svg)
 
@@ -364,12 +364,15 @@ The file above loops every 6 s with a second of black, for preview. In a game it
 | 1.1 to 1.7 s | the side spikes shoot up, then the taller centre spike | size |
 | 1.6 to 2.6 s | the name, then `ENGINE`, rise a few pixels into place | position, opacity |
 | 2.3 to 3.1 s | a light sweeps across the emblem, as 12 pre-drawn frames | 12 images |
+| 0.0 to 3.2 s | the sound: a low swell, then a chime at 1.05 s, as the hexagon snaps | made in code |
 | 2.7 to 4.4 s | the logo holds and drifts slightly closer | size |
 | 4.4 to 5.0 s | it fades to black and hands over to the game | opacity |
 
 #### Built today
 
 `runtime::Run` wraps the game in a `Splash`, a `Game` that draws the timeline above for the first 5 seconds of frame time and then forwards `OnUpdate`, `OnDrawOverlay` and `OnDrawHud`. `OnStart` runs at once, so the game loads behind the splash, and the window still closes. One frame counts for at most 0.1 s, so a stall or `[time] maxFrameSeconds` cannot shorten it. It is scaled to fit any window and centred.
+
+The sound is computed at start-up and played on the first splash frame, at `[audio] volume`. With no audio device it is skipped. A browser may keep it silent until the player clicks or presses a key.
 
 The 24 PNG files in `docs/design/assets/splash/` are written into a header of the runtime library by `cmake/scripts/embedImages.cmake`, and the renderer decodes them (`AddImage`, `DrawImage`). No asset pack holds them. Their textures stay in memory after the splash ends.
 
@@ -439,7 +442,7 @@ No signatures. Code: `source/engine/application/project/`.
 
 ## bindings: joins the scene to the systems
 
-The only module that sees both `scene` and the systems. It fills the `RenderFrame`, copies what the game wrote into physics and brings the results back, advances sprite clips and hands loaded assets to the renderer. Because of it, no system needs to know that the scene exists.
+The only module that sees both `world` and the systems. It fills the `RenderFrame`, copies what the game wrote into physics and brings the results back, advances sprite clips and hands loaded assets to the renderer. Because of it, no system needs to know that the scene exists.
 
 | Item | Design |
 |---|---|
@@ -523,10 +526,17 @@ Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-
 - **How:** `AddSplash` asks the build kind (`IS_OPTIMIZED`).
 - **Impact:** a program that builds its own `main` around `Application` shows no splash, so game builds must use the runtime's entry point.
 
+## Decision: the splash is crisp and has a sound
+
+- **What:** the emblem layers are 1024 px and the name is 2400 px wide, drawn with mipmaps. The splash plays a sound made in code.
+- **Why:** you found the splash low quality and silent on 2026-12-30. Rejected: drawing shapes in the renderer, which needs new engine calls and retypes the lettering; a sound file, which would be a new asset.
+- **How:** the layers are rendered from `blackfrost-splash.svg`; the name is the earlier image enlarged with hardened edges. `AddImage` builds mipmaps, which the web build may skip for the name.
+- **Impact:** the splash textures use about 50 MB of video memory until the game ends. Above 2560 px wide the images are enlarged.
+
 ## Decision: one update each drawn frame
 
 - **What:** the engine calls `Game::OnUpdate(context, seconds)` once before drawing each frame, with the whole time since the last one. No fixed step and no upper bound. Replaces the fixed time steps below; the one seeded generator stays proposed. `OnStep` and `OnFrame` are gone.
-- **Why:** you chose this on 2026-12-29, as [Hazel](https://github.com/TheCherno/Hazel) does it: one call, nothing to tune. Rejected: 60 fixed steps with at most four a frame.
+- **Why:** you chose this on 2026-12-29: one call, nothing to tune. Rejected: 60 fixed steps with at most four a frame.
 - **How:** `Application::Frame` passes the elapsed seconds.
 - **Impact:** after a stall or a hidden browser tab the next update gets one large time, so a fast thing can jump or pass through another. The same input no longer gives the same result, so replays need recorded frame times. Physics will want its own fixed step when it is built.
 
@@ -586,7 +596,7 @@ Supersedes: [every game shows the Blackfrost splash](#decision-every-game-shows-
 ```cpp
 struct GameContext {
 public:
-    scene::World& World;
+    world::World& World;
     InputActions& Input;
     ModelLibrary& Models;
     SoundPlayer& Sounds;
@@ -605,7 +615,7 @@ public:
 
 | A game calls | It replaces | State |
 |---|---|---|
-| `ModelId jet = context.Models.Find("jet")` once, then `scene::Shape{.Model = jet}`; `Shape::IsHidden` | reading the pack, `AddMesh`, hiding by a scale of 0 | built |
+| `ModelId jet = context.Models.Find("jet")` once, then `world::Shape{.Model = jet}`; `Shape::IsHidden` | reading the pack, `AddMesh`, hiding by a scale of 0 | built |
 | `SoundId crash = context.Sounds.Find("crash")`, `Play(crash)`, `Loop(engine, volume, pitch)` | sample generation in `sounds.cpp` | not built: needs sound files, which you have not approved |
 | `context.Land.AddGround({halfSize, cell, height, colour})`, `AddWater({level, halfSize, colour})`, `AddScatter({model, place})` | `models.cpp` | not built: see the open question below |
 | `context.Camera.Chase(entity, {distance, height, lookAhead, lean, turnEase})`, `Seat(entity, {ahead, up})`, `SetFieldOfView(degrees)`, `Snap()`, `Hold()` | `chaseCamera.cpp` | not built: the camera stays above the ground of the row before |

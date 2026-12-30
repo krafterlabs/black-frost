@@ -55,7 +55,7 @@ Added with the first thing that needs it, not before:
 | a second implementation of `gpu` or `renderer`, such as `null` | a `BFROST_GPU` or `BFROST_RENDERER` value in `settings.cmake`; the module passes its `SOURCES` |
 | worker threads | `-pthread` on every object, in `settings.cmake` |
 | host tools for a web build | built natively first; configure stops if their folder is missing |
-| a game's editor | the game build system, not built, taking link options per target |
+| a game's editor | the game build in `cmake/game/`, taking link options per target; the editor is not built |
 
 A canary must die with its expected message. CTest's own `WILL_FAIL` is not enough, because any crash counts, so `expectCrash.cmake` checks the text. A container bounds trap prints nothing, so that canary prints before and after the fault.
 
@@ -83,7 +83,8 @@ There are three, `bfrost-debug`, `bfrost-release` and `bfrost-dist`, each with a
 | a source or header | put it in the module's folder; nothing else |
 | a test | add `tests/<module>/<name>Test.cpp`; nothing else |
 | a module | one `bfrost_add_module` line in `engine.cmake` |
-| a sample or game | not built: waits for the game build system |
+| a game | nothing here: [`bfrostTool`](../modules/game-tooling.md) builds it |
+| a sample | not built |
 | a crash test | add it to `tests.cmake` |
 | a library | add the submodule in `vendor/` and its target in `libraries.cmake` |
 | a compiler, such as MSVC | write `msvc.cmake` with flags for each build kind and `bfrost_warnings`, then select it in `settings.cmake` |
@@ -171,8 +172,8 @@ Supersedes: [the dependency table is code](#decision-the-dependency-table-is-cod
 
 - **What:** there is no `moduleRules.cmake`. A module may use only modules listed before it in `cmake/modules.cmake`, and never a higher layer.
 - **Why:** the owner found the setup complex and hard to extend. The table repeated each `DEPENDS` list in a second file. Rejected: keeping it, because the same change edits both copies.
-- **How:** `bfrost_add_module` checks the layer and the order. The order is chosen so that `renderer` cannot use `assets` or `scene`, `physics` cannot use `renderer`, and `application` cannot use `debug`.
-- **Impact:** adding a module is one file and one include line. Some pairs the [layout table](layout.md#who-may-depend-on-whom) leaves out, such as `scene` using `renderer`, are now caught only in review.
+- **How:** `bfrost_add_module` checks the layer and the order. The order is chosen so that `renderer` cannot use `assets` or `world`, `physics` cannot use `renderer`, and `application` cannot use `debug`.
+- **Impact:** adding a module is one file and one include line. Some pairs the [layout table](layout.md#who-may-depend-on-whom) leaves out, such as `world` using `renderer`, are now caught only in review.
 
 ## Decision: one CMakeLists.txt, every target under cmake/
 
@@ -216,15 +217,15 @@ Supersedes: the file split in [one CMakeLists.txt, every target under cmake/](#d
 ## Decision: one ship command, by game, platform and release type
 
 - **What:** `ship` replaces `package` and `package-web`. Platforms are `mac` and `web`. A `test` release is the develop build (asserts and the F3 view); a `release` is the players' build.
-- **Why:** you asked on 2026-12-29 to pick a game, platform and release type and get a shippable game. Unreal and Godot work the same way. Rejected: a tool of our own that drives the build, and a second packaging path beside `ship`.
+- **Why:** you asked on 2026-12-29 to pick a game, platform and release type and get a shippable game. Rejected: a tool of our own that drives the build, and a second packaging path beside `ship`.
 - **How:** `make ship` runs that build and its tests, zips with CPack, writes a SHA-256 beside the zip, then `cmake/verifyPackage.cmake` refuses a zip with a missing file or licence, personal settings, a key, or (release) a home folder path.
 - **Impact:** a zip in `build/ship/<game>/<platform>-<type>/` has passed those checks. It is not signed or notarised, keeps no debug symbols, and Windows, Linux, iOS and Android are not offered.
 
-## Decision: Debug, Release and Dist, as Hazel lays them out
+## Decision: three build kinds, Debug, Release and Dist
 
 - **What:** three configurations. `debug` has every check; `release` is optimised and keeps asserts and the F3 view; `dist` is what players get. Output is `bin/<Config>-<system>-<arch>/<project>/`, intermediates `bin-int/`, packages `bin/packages/`. The release types of `ship` are these three, replacing `test` and `release` above.
-- **Why:** you asked on 2026-12-29 for the pattern and presets of [Hazel](https://github.com/TheCherno/Hazel). Rejected: keeping `develop` and `release`, which had no optimised build with checks.
-- **How:** CMake is the build. The Makefile does what Hazel's setup scripts do: fetch libraries, install the tools a job needs (`build`, `web`, `check`), generate, and name the build.
+- **Why:** you asked on 2026-12-29 for these three build kinds and their presets. Rejected: keeping `develop` and `release`, which had no optimised build with checks.
+- **How:** CMake is the build. The Makefile does the setup: fetch libraries, install the tools a job needs (`build`, `web`, `check`), generate, and name the build.
 - **Impact:** the old `build/` folder is no longer written. Replaces the two-kinds decision above.
 
 ## Decision: a Python tool for everything but compiling and packaging
@@ -232,7 +233,7 @@ Supersedes: the file split in [one CMakeLists.txt, every target under cmake/](#d
 Supersedes: [CMake and open-source tools, no script of our own](#decision-cmake-and-open-source-tools-no-script-of-our-own), [a Makefile in front of CMake](#decision-a-makefile-in-front-of-cmake), [make fetches missing libraries](#decision-make-fetches-missing-libraries-cmake-never-downloads) and [a small bfrost command over make](#decision-a-small-bfrost-command-over-make). CMake still never downloads.
 
 - **What:** `./bfrost`, standard library only, does setup, generate, build, run, ship, check, format and clean. The Makefile has one line per command that calls it. CMake compiles, tests and packages C++. Replaces decision 101.
-- **Why:** you asked on 2026-12-29 for CMake to hold only the engine's build, and for simple tooling as Hazel has with Premake and Python scripts. Rejected: the logic in the Makefile, which grew to 150 lines and could not be unit tested; package checks written in CMake; a second generator such as Premake, since CMake presets already do that job.
+- **Why:** you asked on 2026-12-29 for CMake to hold only the engine's build, and for simple tooling. Rejected: the logic in the Makefile, which grew to 150 lines and could not be unit tested; package checks written in CMake; a second generator such as Premake, since CMake presets already do that job.
 - **How:** `bfrost` runs `cmake`, `ctest` and `cpack`, then checks the zip itself. `tests/tooling/` tests it. `make clean` moves outputs to the Trash, so nothing is lost by mistake.
 - **Impact:** Python 3.9 or later is needed to build. Only macOS is tried; Windows and Linux need their own tool installs.
 
@@ -275,7 +276,7 @@ Supersedes: [seven flat CMake files](#decision-seven-flat-cmake-files).
 
 ## Decision: keep only what the current work uses
 
-Supersedes: [a small engine debug view first](../modules/debug.md#decision-a-small-engine-debug-view-first-the-imgui-panels-later), [the game finds its own files](#decision-the-game-finds-its-own-files-and-each-library-declares-its-licence), the `sanitize` run in [Debug, Release and Dist](#decision-debug-release-and-dist-as-hazel-lays-them-out), and saving in [engine settings in INI files](../modules/core.md#decision-engine-settings-in-ini-files).
+Supersedes: [a small engine debug view first](../modules/debug.md#decision-a-small-engine-debug-view-first-the-imgui-panels-later), [the game finds its own files](#decision-the-game-finds-its-own-files-and-each-library-declares-its-licence), the `sanitize` run in [Debug, Release and Dist](#decision-three-build-kinds-debug-release-and-dist), and saving in [engine settings in INI files](../modules/core.md#decision-engine-settings-in-ini-files).
 
 - **What:** removed: the engine's debug view; the `sanitize` build kind; `Config::Save` and the checks in `Config::Set` that only served it; `runtime::BundleResources` and `platform::ProgramFolder`; `BFROST_PROFILING`; and the licence list in `libraries.cmake`. `debug`, `release` and `dist` remain, and each library still keeps its licence file in `vendor/`.
 - **Why:** you asked on 2026-12-30 to remove what is not needed now. Nothing saved settings, and no Mac app or package is built. Rejected: keeping them for later.

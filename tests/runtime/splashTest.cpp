@@ -20,8 +20,9 @@ namespace
     using bfrost::u32;
     using bfrost::renderer::ImagePlacement;
 
-    constexpr u32 LAYER = 512;
-    constexpr u32 NAME = 1200;
+    constexpr u32 LAYER = 1024;
+    constexpr u32 SWEEP = 512;
+    constexpr u32 NAME = 2400;
 
     struct Drawn
     {
@@ -164,6 +165,11 @@ namespace
             return Shared;
         }
 
+        const FakeMixer& Heard() const
+        {
+            return Mixer;
+        }
+
         const Seen& Saw() const
         {
             return Record;
@@ -188,7 +194,7 @@ namespace
         FakeRenderer Renderer{Record};
         FakeMixer Mixer;
         FakeAudio Audio{Mixer};
-        bfrost::scene::World World;
+        bfrost::world::World World;
         bfrost::application::InputActions Input;
         bfrost::assets::AssetPack Assets;
         bfrost::application::ModelLibrary Models{Renderer, Assets};
@@ -274,7 +280,7 @@ namespace
         REQUIRE(layers.size() == 7);
         CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Degrees == 0.0F; }));
         CHECK(std::ranges::all_of(layers, [](const ImagePlacement& layer) { return layer.Opacity == 1.0F; }));
-        CHECK(layers.back().Centre.x == doctest::Approx(960.0F));
+        CHECK(layers.back().Centre.x == doctest::Approx(960.0));
     }
 
     TEST_CASE("SplashShowsTheNameAndThenTheWordEngine")
@@ -296,12 +302,35 @@ namespace
     {
         Show show;
         show.Play(27);
-        const std::size_t during = show.ImagesOfWidth(LAYER).size();
+        const std::size_t during = show.ImagesOfWidth(SWEEP).size();
 
         show.Play(8);
 
-        CHECK(during == 11);
-        CHECK(show.ImagesOfWidth(LAYER).size() == 10);
+        CHECK(during == 1);
+        CHECK(show.ImagesOfWidth(SWEEP).empty());
+    }
+
+    TEST_CASE("SplashPlaysItsSoundOnce")
+    {
+        Show show;
+
+        show.Play(50);
+
+        CHECK(show.Heard().Played == std::vector<u32>{1});
+    }
+
+    TEST_CASE("SplashSoundIsShorterThanTheSplashAndEndsQuietly")
+    {
+        const Show show;
+
+        const std::vector<f32>& samples = show.Heard().Samples.at(0);
+
+        CHECK(samples.size() < 5U * show.Heard().Rates.at(0));
+        CHECK(std::ranges::max(samples) > 0.2F);
+        CHECK(std::ranges::max(samples) <= 1.0F);
+        CHECK(std::ranges::min(samples) >= -1.0F);
+        CHECK(samples.front() == doctest::Approx(0.0));
+        CHECK(samples.back() == doctest::Approx(0.0).epsilon(0.01));
     }
 
     TEST_CASE("SplashLastFrameHasFadedOutAndDrawsNoText")
@@ -325,8 +354,8 @@ namespace
 
         const ImagePlacement large = wide.ImagesOfWidth(LAYER).front();
         const ImagePlacement small = tall.ImagesOfWidth(LAYER).front();
-        CHECK(large.Size.x == doctest::Approx(small.Size.x * 3.0F));
-        CHECK(small.Centre.x == doctest::Approx(320.0F));
+        CHECK(large.Size.x == doctest::Approx(static_cast<double>(small.Size.x * 3.0F)));
+        CHECK(small.Centre.x == doctest::Approx(320.0));
         CHECK(small.Centre.y > 320.0F);
         CHECK(small.Centre.y < 500.0F);
     }

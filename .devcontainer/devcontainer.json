@@ -1,0 +1,56 @@
+{
+    "name": "Blackfrost",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers/features/node:1": {},
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    },
+    "remoteUser": "vscode",
+    "securityOpt": [
+        "no-new-privileges"
+    ],
+    "mounts": [
+        "source=blackfrost-ccache,target=/home/vscode/.cache/ccache,type=volume"
+    ],
+    "hostRequirements": {
+        "cpus": 2
+    },
+    "updateContentCommand": "./bfrost setup --for build",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "llvm-vs-code-extensions.vscode-clangd",
+                "ms-python.python",
+                "ms-python.black-formatter",
+                "ms-vscode.cmake-tools",
+                "ms-vscode.makefile-tools",
+                "GitHub.vscode-pull-request-github",
+                "GitHub.copilot",
+                "GitHub.copilot-chat",
+                "anthropic.claude-code",
+                "hediet.vscode-drawio"
+            ],
+            "settings": {
+                "editor.formatOnSave": true,
+                "clangd.path": "/usr/lib/llvm-20/bin/clangd",
+                "clangd.arguments": [
+                    "--compile-commands-dir=bin-int/Debug-macos-x86_64"
+                ],
+                "[cpp]": {
+                    "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
+                },
+                "[python]": {
+                    "editor.defaultFormatter": "ms-python.black-formatter"
+                },
+                "black-formatter.args": [
+                    "-l",
+                    "120"
+                ]
+            }
+        }
+    },
+    "postCreateCommand": "if [ -n \"$CODESPACE_NAME\" ]; then case \"$(git branch --show-current)\" in master|\"\") git switch -c \"chore/codespace-$CODESPACE_NAME\" ;; esac; fi"
+}

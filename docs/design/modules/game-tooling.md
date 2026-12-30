@@ -12,17 +12,7 @@ updatedAt: 2026-12-30
 
 A game is its own project, outside the engine's build. The engine ships one tool, `bfrostTool`, that turns a game folder into a Mac app (a web folder is designed, not built). The game maker writes no build file. The tool lives in `source/tooling/`; the root `tools/` only builds and checks this repository.
 
-## How others do it
-
-| Engine | A game project is | Game code | Shipping | What players get |
-|---|---|---|---|---|
-| Unreal | a `.uproject` with its own folders ([game code](https://dev.epicgames.com/documentation/unreal-engine/managing-game-code-in-unreal-engine)) | C++, compiled against the engine | editor menu or `BuildCookRun`: build, cook, stage, package, deploy, run ([build operations](https://dev.epicgames.com/documentation/en-us/unreal-engine/build-operations-cooking-packaging-deploying-and-running-projects-in-unreal-engine)) | the platform's package |
-| Unity | `Assets/` and `ProjectSettings/` ([folders](https://docs.unity.com/en-us/engine/6000.3/manual/get-started/project-configuration/default-directories)) | C# scripts | editor, or `-batchmode` with `-build` or `-executeMethod` ([arguments](https://docs.unity.com/en-us/engine/current/manual/unity-editor/command-line-arguments/editor)) | for example a `.app`, or a WebGL folder |
-| Hazel | a project opened in the editor, Hazelnut | C# scripts | File, Build All makes the data; a separate Hazel-Runtime program plays it ([runtime and shipping](https://docs.hazelengine.com/WorkingWithinHazel/RuntimeShipping)) | the runtime plus the built data |
-
-Not confirmed: the Hazel row comes from search excerpts, as the page did not load. Its distributed file list, platforms and command line are unknown to us. Unreal's per-game `*.Build.cs` files are from memory.
-
-**What we copy:** one pipeline behind both a command and an editor button; cooked data, not source files, in the package; a game folder that holds no engine files.
+**What the design keeps:** one pipeline behind both a command and an editor button; cooked data, not source files, in the package; a game folder that holds no engine files.
 
 ## A game project
 
@@ -115,7 +105,7 @@ tests/tooling/
 ## Decision: the game build uses no CMake
 
 - **What:** `bfrostTool` builds a game without CMake. The engine itself is still built by CMake.
-- **Why:** you chose this on 2026-12-30: the engine's tool builds games. Rejected: generated CMake files hidden in `build/`; a compile scheduler of our own. Unreal builds games with its own [UnrealBuildTool](https://dev.epicgames.com/documentation/unreal-engine/compiling-game-projects-in-unreal-engine-using-cplusplus) and Unity with its own [build pipeline](https://docs.unity3d.com/6000.1/Documentation/Manual/incremental-build-pipeline.html), and both drive a native compiler.
+- **Why:** you chose this on 2026-12-30: the engine's tool builds games. Rejected: generated CMake files hidden in `build/`; a compile scheduler of our own. A build tool can drive a native compiler itself.
 - **How:** the tool writes `build/build.ninja` and runs Ninja, which calls clang and the shader tools. Ninja is our proposal, not yet confirmed by you.
 - **Impact:** the engine build must produce a folder of headers, libraries and tools. Flags the engine and a game share have to reach the tool from that folder.
 
@@ -124,7 +114,7 @@ tests/tooling/
 Replaces decision 126.
 
 - **What:** the engine is installed as a package (headers, libraries, shader tools). The package holds one game `CMakeLists.txt`, the same for every game; `bfrostTool` runs it with the game folder as an argument and `build/` for the output. The game maker writes and reads none of them, and the engine knows nothing about any game or about the tool.
-- **Why:** you chose this on 2026-12-30: use CMake as other engines do, without tying it to the core engine. [O3DE](https://docs.o3de.org/docs/user-guide/build/distributable-engine/) builds a project against an installed engine with CMake. Rejected: no CMake (decision 126), which means writing the compile rules ourselves; adding the engine's source folder to the game's build, which ties the two builds together.
+- **Why:** you chose this on 2026-12-30: use CMake, without tying it to the core engine. Rejected: no CMake (decision 126), which means writing the compile rules ourselves; adding the engine's source folder to the game's build, which ties the two builds together.
 - **How:** an install step in the engine's CMake writes the package; that one file calls `find_package`, finds sources, shaders and tests by their folder, and reads the name from `game.json`. No CMake file is written per game.
 - **Impact:** an engine change reaches a game only after the engine is installed again.
 

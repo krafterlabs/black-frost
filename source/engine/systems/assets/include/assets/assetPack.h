@@ -23,8 +23,8 @@ namespace bfrost::assets
     class AssetPack
     {
     public:
-        static AssetPack Load(const std::filesystem::path& path);
-        static AssetPack Read(std::vector<unsigned char> bytes);
+        static AssetPack LoadFromFile(const std::filesystem::path& path);
+        static AssetPack LoadFromMemory(std::vector<unsigned char> bytes);
 
         u32 Count() const;
         std::vector<unsigned char> Find(std::string_view name) const;

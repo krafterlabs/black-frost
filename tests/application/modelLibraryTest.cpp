@@ -14,7 +14,7 @@ namespace
     public:
         FakeScreen Screen;
         FakeRenderer Renderer{Screen};
-        bfrost::assets::AssetPack Pack = bfrost::assets::AssetPack::Read(bfrost::testing::MeshPack());
+        bfrost::assets::AssetPack Pack = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack());
         ModelLibrary Models{Renderer, Pack};
     };
 
@@ -22,8 +22,8 @@ namespace
     {
         Library library;
 
-        const bfrost::scene::ModelId first = library.Models.Find("jet");
-        const bfrost::scene::ModelId second = library.Models.Find("jet");
+        const bfrost::world::ModelId first = library.Models.Find("jet");
+        const bfrost::world::ModelId second = library.Models.Find("jet");
 
         CHECK(first.Index != 0);
         CHECK(second.Index == first.Index);
@@ -34,7 +34,7 @@ namespace
     {
         Library library;
 
-        const bfrost::scene::ModelId found = library.Models.Find("missing");
+        const bfrost::world::ModelId found = library.Models.Find("missing");
 
         CHECK(found.Index == 0);
         CHECK(library.Screen.Uploads == 0);

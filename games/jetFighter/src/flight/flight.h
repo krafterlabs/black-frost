@@ -4,6 +4,8 @@
 
 #include <math/types/types.h>
 
+#include <chrono>
+
 namespace rimerun
 {
 
@@ -12,6 +14,18 @@ namespace rimerun
     constexpr bfrost::f32 BRAKE_SPEED = 55.0F;
     constexpr bfrost::f32 LOW_HEIGHT = 60.0F;
     constexpr bfrost::f32 RESPAWN_SECONDS = 2.0F;
+
+    using Ticks = std::chrono::nanoseconds;
+
+    inline Ticks ToTicks(bfrost::f32 seconds)
+    {
+        return std::chrono::round<Ticks>(std::chrono::duration<bfrost::f32>(seconds));
+    }
+
+    constexpr bfrost::f32 ToSeconds(Ticks time)
+    {
+        return std::chrono::duration<bfrost::f32>(time).count();
+    }
 
     struct Controls
     {
@@ -76,7 +90,7 @@ namespace rimerun
 
         bool IsCrashed() const
         {
-            return CrashSeconds > 0.0F;
+            return CrashTime > Ticks::zero();
         }
 
     private:
@@ -93,8 +107,8 @@ namespace rimerun
         bfrost::f32 Bank = 0.0F;
         bfrost::f32 Velocity = CRUISE_SPEED;
         bfrost::f32 Meter = 1.0F;
-        bfrost::f32 CrashSeconds = 0.0F;
-        bfrost::f32 SinceSafe = 0.0F;
+        Ticks CrashTime{0};
+        Ticks SinceSafe{0};
         bool IsAfterburning = false;
     };
 

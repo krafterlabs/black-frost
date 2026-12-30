@@ -46,8 +46,8 @@ namespace bfrost::application
 
     void Application::DrawWorld()
     {
-        World.Each<Transform, scene::Shape>(
-            [this](scene::EntityId, const Transform& transform, const scene::Shape& shape)
+        World.Each<Transform, world::Shape>(
+            [this](world::EntityId, const Transform& transform, const world::Shape& shape)
             {
                 if (shape.IsHidden)
                 {

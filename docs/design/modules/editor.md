@@ -108,7 +108,7 @@ A toolbar over four resizable rounded tiles: hierarchy left, viewport with `Scen
 | Panel | Job | Data source | Changes through | Code |
 |---|---|---|---|---|
 | Toolbar | play controls, save, gizmo mode | editor state, `application::Clock` | `play.*`, `scene.save` | `source/editor/src/shell/` |
-| Hierarchy | entities as a tree; select, rename, reparent, delete | `scene::World` | `entity.create`, `entity.destroy`, `entity.parent` | `source/editor/src/panels/hierarchy/` |
+| Hierarchy | entities as a tree; select, rename, reparent, delete | `world::World` | `entity.create`, `entity.destroy`, `entity.parent` | `source/editor/src/panels/hierarchy/` |
 | Viewport | see and pick; move with gizmos | renderer offscreen target; pick pass of the editor render path | `entity.set` | `source/editor/src/viewport/`, `gizmos/` |
 | Inspector | edit components of the selection | `reflect` type descriptions | `entity.set`, `component.add`, `component.remove` | shared, `application/debug` |
 | Assets | browse sources, import, drag into the scene | `assetsSrc/`, `.meta` files, builder reports | `asset.import`, `entity.create` | `source/editor/src/panels/assets/`, `import/` |
@@ -210,7 +210,7 @@ Each phase is useful alone, and none starts before hand-editing scenes slows you
 
 **Final** design, approved on 2026-12-27; nothing is built.
 
-One window in the shape Unity, [Hazel](https://hazelengine.com/) and [O3DE](https://docs.o3de.org/docs/welcome-guide/tours/editor-tour/) (the successor to Amazon Lumberyard) share: hierarchy left, viewport centre, inspector right, assets and console below. Each panel is a compact rounded tile, the dark theme is **Graphite**, and colour is only for the game, Play, Stop and the axes. Open [editor-screens.html](../assets/editor/editor-screens.html) to drag the gaps and press Play. It has only today's features. An AI UI/UX reviewer saw the earlier square version, not this one.
+One window: hierarchy left, viewport centre, inspector right, assets and console below. Each panel is a compact rounded tile, the dark theme is **Graphite**, and colour is only for the game, Play, Stop and the axes. Open [editor-screens.html](../assets/editor/editor-screens.html) to drag the gaps and press Play. It has only today's features. An AI UI/UX reviewer saw the earlier square version, not this one.
 
 ### Only what the first game needs
 

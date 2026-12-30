@@ -16,7 +16,7 @@ updatedAt: 2026-12-30
 
 | Thing | From | Becomes | Declared in |
 |---|---|---|---|
-| engine modules `base`, `math`, `platform`, `renderer`, `scene`, `audio`, `assets`, `application` | `source/engine/<layer>/` | one static library each | `cmake/engine.cmake` |
+| engine modules `base`, `math`, `platform`, `renderer`, `world`, `audio`, `assets`, `application` | `source/engine/<layer>/` | one static library each | `cmake/engine.cmake` |
 | shaders | `source/shaders/*.hlsl` | GLSL inside C++ headers, compiled into the raylib adapter | `cmake/engine.cmake` |
 | raylib adapter | `source/adapters/raylib/` | a static library, the only one that links raylib | `cmake/engine.cmake` |
 | runtime | `source/runtime/` | a static library that reads settings and runs a game | `cmake/engine.cmake` |
@@ -93,7 +93,7 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 | clang-uml, Graphviz | draw the diagrams; skipped with a message when missing | check | 0.7.0, 16.1.2 |
 | `trash` | `clean` moves outputs instead of deleting | comes with macOS | |
 | ccache | faster rebuilds; used when installed | not installed by setup | |
-| GitHub Actions | the same checks on a server | [workflow](../../../.github/workflows/checks.yml) | never run: no remote |
+| GitHub Actions | the same checks on a server | [workflow](../../../.github/workflows/checks.yml) | runs on GitHub |
 
 | Library (submodule in `vendor/`) | Why | Version in its source |
 |---|---|---|
@@ -116,6 +116,29 @@ A commit runs a format check of the staged C++ files and then `check --quick`. A
 
 Open items are in [TODO](../../TODO.md).
 
+## Your settings and logs
+
+To change a setting in [engine.ini](../../../config/engine.ini) for yourself, put it in `config/user.ini`, which Git ignores:
+
+```ini
+[log]
+game = trace
+```
+
+A debug build shows `trace` and up, release and dist show `info` and up; errors and critical messages always show. A packaged game reads the `config/` inside its app. The log path is relative to the folder the program runs in, and a web build logs to the browser console. Test output is in `bin-int/<Config>-<system>-<arch>/test.log`.
+
+## Troubleshooting
+
+| Problem | Do |
+|---|---|
+| `vendor/... is missing` | `make setup` (needs the network) |
+| warning: a library is not at its pinned commit | `git submodule update --init --depth 1` |
+| `... is not installed` | `make setup FOR="build web check"` |
+| editor shows errors that the build does not | `make setup` (`FOR=web` for web files); needed after `make clean` |
+| commit refused: `not formatted` | run the command it prints, then commit again |
+| commit refused: `the diagrams changed` | stage `docs/diagrams/` and commit again |
+| commit refused otherwise | run `./bfrost check --quick` and fix the first failure |
+
 ## Git hooks
 
 `make setup` turns on `.githooks/`. Before a commit they refuse unformatted staged C++, then run `./bfrost check --quick`: repository rules, tooling tests, debug build and tests, `bfrostTool` and its tests, diagrams and lint. Before a push they refuse a push to `master` and run `./bfrost check`.
@@ -135,3 +158,17 @@ Supersedes: [decision 104](build-system.md#decision-a-python-tool-for-everything
 - **Why:** you asked on 2026-12-30 for one way in. Rejected: a separate `generate` step, which `setup` and every build already do.
 - **How:** the Makefile calls `./bfrost`.
 - **Impact:** editor files are written by `setup` and `build`.
+
+## Decision: the dev container reads, formats and builds native only
+
+- **What:** `.devcontainer/` is an Ubuntu image with Clang 20 (`clang-format`, `clang-tidy`, `clangd`), CMake, Ninja, Black, `shfmt`, `shellcheck`, `actionlint`, ccache, the GitHub CLI and Claude Code. It runs as `vscode` with no privilege escalation, keeps the compiler cache in a volume, and in a codespace on `master` creates a `chore/codespace-<name>` branch.
+- **Why:** you asked on 2026-12-30 for a review machine where C++ and Python read and format well and a build works, at low cost. Rejected: the web toolchain (Emscripten), which adds size and build time; CI builds the web.
+- **How:** `updateContentCommand` runs `./bfrost setup --for build`, then `make build` works. No prebuild.
+- **Impact:** the web build and `make check` do not run there. Tried on 2026-12-30 in a local amd64 container: setup, build, tests, `clangd` and a cached rebuild. Not tried: a real codespace, the dev container features and arm64.
+
+## Decision: the macOS job runs only when more than documentation changed
+
+- **What:** the build job waits for the repository checks and is skipped when only `.md` files changed. Superseded pull request runs are cancelled.
+- **Why:** you asked on 2026-12-30 for cheaper GitHub Actions, and macOS minutes are the costly ones in a private repository. Rejected: `paths-ignore` on the whole workflow, which would also skip the repository rules that read the documentation; caching tools, which adds storage.
+- **How:** the repository job compares with the base commit and passes `code` to the build job. A base it cannot read counts as changed.
+- **Impact:** a documentation change is checked by `tools/rules.py` only. No artifact or cache is stored.

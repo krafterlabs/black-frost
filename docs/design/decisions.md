@@ -126,7 +126,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 100 | [Adding during a loop is allowed](modules/world.md#decision-adding-during-a-loop-is-allowed) | Accepted | 2026-12-29 |
 | 101 | [A small bfrost command over make](build/build-system.md#decision-a-small-bfrost-command-over-make) | Replaced by 104 | 2026-12-29 |
 | 104 | [A Python tool for everything but compiling and packaging](build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging) | Accepted; 106 moves its logic to `tools/` | 2026-12-29 |
-| 103 | [Debug, Release and Dist, as Hazel lays them out](build/build-system.md#decision-debug-release-and-dist-as-hazel-lays-them-out) | Accepted; 112 drops the sanitize run | 2026-12-29 |
+| 103 | [Three build kinds, Debug, Release and Dist](build/build-system.md#decision-three-build-kinds-debug-release-and-dist) | Accepted; 112 drops the sanitize run | 2026-12-29 |
 | 102 | [One ship command, by game, platform and release type](build/build-system.md#decision-one-ship-command-by-game-platform-and-release-type) | Replaced by 110 | 2026-12-29 |
 | 105 | [Editor settings live in the repository](build/build-system.md#decision-editor-settings-live-in-the-repository) | Accepted | 2026-12-29 |
 | 106 | [The tooling lives in `tools/`, split by job](build/tooling.md#decision-the-tooling-lives-in-tools-split-by-job) | Accepted | 2026-12-29 |
@@ -145,7 +145,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 119 | [Mouse and keyboard only, for now](modules/app.md#decision-mouse-and-keyboard-only-for-now) | Accepted | 2026-12-30 |
 | 120 | [One word for one thing](../coding-conventions.md#decision-one-word-for-one-thing) | Accepted | 2026-12-30 |
 | 121 | [Make reaches every command](build/tooling.md#decision-make-reaches-every-command) | Accepted | 2026-12-30 |
-| 122 | [Format C++ as Hazel does](../coding-conventions.md#decision-format-c-as-hazel-does) | Accepted | 2026-12-30 |
+| 122 | [Format C++ compactly](../coding-conventions.md#decision-format-c-compactly) | Accepted | 2026-12-30 |
 | 123 | [The pack is opened by LoadFromFile or LoadFromMemory](modules/assets.md#decision-the-pack-is-opened-by-loadfromfile-or-loadfrommemory) | Accepted | 2026-12-30 |
 | 124 | [A game is a separate project that the engine's tool builds](modules/game-tooling.md#decision-a-game-is-a-separate-project-that-the-engines-tool-builds) | Accepted; built for Mac | 2026-12-30 |
 | 125 | [The engine settings file may hold comments](../coding-conventions.md#decision-the-engine-settings-file-may-hold-comments) | Accepted | 2026-12-30 |
@@ -153,6 +153,10 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 127 | [The tool builds a game with CMake against the installed engine](modules/game-tooling.md#decision-the-tool-builds-a-game-with-cmake-against-the-installed-engine) | Accepted | 2026-12-30 |
 | 128 | [The tool is its own build, against the installed engine](modules/game-tooling.md#decision-the-tool-is-its-own-build-against-the-installed-engine) | Accepted | 2026-12-30 |
 | 129 | [The game build has its own CMake, apart from the engine's](modules/game-tooling.md#decision-the-game-build-has-its-own-cmake-apart-from-the-engines) | Accepted | 2026-12-30 |
+| 130 | [The dev container reads, formats and builds native only](build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only) | Accepted | 2026-12-30 |
+| 131 | [The macOS job runs only when more than documentation changed](build/tooling.md#decision-the-macos-job-runs-only-when-more-than-documentation-changed) | Accepted | 2026-12-30 |
+| 132 | [Every change reaches master through a pull request](build/build-and-ship.md#decision-every-change-reaches-master-through-a-pull-request) | Accepted | 2026-12-30 |
+| 133 | [The desktop window is resizable and uses every screen pixel](modules/platform.md#decision-the-desktop-window-is-resizable-and-uses-every-screen-pixel) | Accepted | 2026-12-30 |
 
 ## Choices you still have to make
 
@@ -160,7 +164,7 @@ The design works with the default until you choose.
 
 | Choice | Default until then | Needed by |
 |---|---|---|
-| Single player or multiplayer | single player | before `scene` |
+| Single player or multiplayer | single player | before `world` |
 | Analytics and crash reports | none sent | before the first public release |
 | Languages the game ships in | English | before the first game UI |
 
@@ -198,8 +202,8 @@ Each settles a contradiction between notes and is **not yet confirmed by the own
 | `Engine` held `Platform` by value | `Engine` holds the `unique_ptr` that `Create` returns ([application](modules/app.md#engine-ownership)) |
 | Six `platform` headers, one class | `platform.h`, `types.h` and `limits.h` ([platform](modules/platform.md#public-headers)) |
 | Job dependencies with no signatures | no dependencies or barriers in `Scheduler` ([jobs](modules/core.md#ordering)) |
-| Animation on fixed steps, run after `Update` | `bindings` advances clips in each fixed step, and `animation` never uses `scene` ([loop](modules/app.md#the-loop)) |
-| A game could not register components | type-erased records in `reflect`, filled by `scene` ([world](modules/world.md#the-world)) |
+| Animation on fixed steps, run after `Update` | `bindings` advances clips in each fixed step, and `animation` never uses `world` ([loop](modules/app.md#the-loop)) |
+| A game could not register components | type-erased records in `reflect`, filled by `world` ([world](modules/world.md#the-world)) |
 | The splash used effects the renderer lacks | prepared images; no blur; the sweep is 12 frames ([splash](modules/app.md#built-today)) |
 | Splash must always show, tests need to reach the game | shown in `release` and `dist` only ([115](modules/app.md#decision-the-runtime-adds-the-splash-in-release-and-dist)) |
 | World units in metres, camera height in pixels | metres, with `PixelsPerMetre` default 100 ([renderer](modules/renderer.md#the-data-types)) |

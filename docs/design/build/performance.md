@@ -1,7 +1,7 @@
 ---
 title: "Performance: budgets, measuring and growth"
 description: "The limits, how they are measured, how a regression is caught, and what grows later behind the same boundary."
-updatedAt: 2026-12-28
+updatedAt: 2026-12-30
 ---
 
 # Performance: budgets, measuring and growth
@@ -124,7 +124,7 @@ Measure first, and keep a change only if the number moved. The rules are [PERF-0
 
 | Change | Why it is deep | What to do now |
 |---|---|---|
-| Multiplayer after release | authority, prediction and replication shape game code | answer the single or multiplayer question before `scene` |
+| Multiplayer after release | authority, prediction and replication shape game code | answer the single or multiplayer question before `world` |
 | Parallel update of components | every system must declare what it reads | keep systems as functions over data |
 | Hardware ray tracing or consoles | a second `gpu` back end and shader target | keep WebGPU types inside `gpu` |
 | A different language or a general engine | everything | do not |

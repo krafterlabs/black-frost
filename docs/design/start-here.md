@@ -25,7 +25,7 @@ New here? Read the [architecture](../architecture.md) first. Words you do not kn
 - **Code:** readable, class-based C++, built from open-source parts, and easy for AI agents to drive.
 - **Result:** games you can package and earn money from.
 
-If shipping matters more than owning an engine, use [Godot](https://godotengine.org/).
+Owning the engine is a goal here, even where it slows shipping.
 
 ## Read in this order
 

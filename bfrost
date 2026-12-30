@@ -19,9 +19,7 @@ def parse(arguments):
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument("--config", choices=project.CONFIGS)
     shared.add_argument("--platform", choices=project.PLATFORMS)
-    parser = argparse.ArgumentParser(
-        prog="bfrost", description="Set up, build and check the Blackfrost engine."
-    )
+    parser = argparse.ArgumentParser(prog="bfrost", description="Set up, build and check the Blackfrost engine.")
     commands = parser.add_subparsers(dest="command", required=True, metavar="command")
 
     def add(name, text):

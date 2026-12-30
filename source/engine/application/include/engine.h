@@ -9,9 +9,9 @@
 #include <application/inputActions.h>
 #include <application/modelLibrary.h>
 
-// Scene and drawing
+// World and drawing
 #include <renderer/renderer.h>
-#include <scene/world.h>
+#include <world/world.h>
 
 // Audio and packed assets
 #include <assets/assetPack.h>

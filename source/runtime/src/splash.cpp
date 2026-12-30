@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 namespace bfrost::runtime
@@ -17,6 +18,10 @@ namespace bfrost::runtime
     {
         constexpr u64 DURATION_MICROSECONDS = 5'000'000;
         constexpr f32 MAX_STEP_SECONDS = 0.1F;
+
+        constexpr u32 SOUND_RATE = 44'100;
+        constexpr f32 SOUND_SECONDS = 3.2F;
+        constexpr f32 CHIME_SECONDS = 1.05F;
 
         constexpr Color BACKGROUND{3, 6, 11, 255};
         const Vec2 STAGE{640.0F, 360.0F};
@@ -50,6 +55,40 @@ namespace bfrost::runtime
         {
             const f32 left = 1.0F - progress;
             return 1.0F - left * left * left;
+        }
+
+        f32 Tone(f32 time, f32 hertz)
+        {
+            return std::sin(2.0F * std::numbers::pi_v<f32> * hertz * time);
+        }
+
+        f32 Chime(f32 since)
+        {
+            if (since < 0.0F)
+            {
+                return 0.0F;
+            }
+
+            const f32 ring = 0.22F * Tone(since, 523.25F) + 0.14F * Tone(since, 783.99F) +
+                             0.09F * Tone(since, 1046.5F) + 0.05F * Tone(since, 2093.0F) * std::exp(-4.0F * since);
+            const f32 thud = 0.3F * Tone(since, 82.41F) * std::exp(-6.0F * since);
+            return ring * Progress(since, 0.0F, 0.008F) * std::exp(-2.2F * since) + thud;
+        }
+
+        std::vector<f32> SoundSamples()
+        {
+            std::vector<f32> samples(static_cast<usize>(SOUND_SECONDS * static_cast<f32>(SOUND_RATE)));
+            for (usize at = 0; at < samples.size(); ++at)
+            {
+                const f32 time = static_cast<f32>(at) / static_cast<f32>(SOUND_RATE);
+                const f32 swell = Progress(time, 0.0F, CHIME_SECONDS);
+                const f32 rise =
+                    0.22F * swell * swell * (1.0F - Progress(time, CHIME_SECONDS, 1.5F)) * Tone(time, 110.0F);
+                const f32 fade = 1.0F - Progress(time, 2.4F, SOUND_SECONDS);
+                samples[at] = (rise + Chime(time - CHIME_SECONDS)) * fade;
+            }
+
+            return samples;
         }
 
         struct Painter
@@ -209,6 +248,7 @@ namespace bfrost::runtime
             Images.push_back(context.Renderer.AddImage(png));
         }
 
+        Sound = context.Audio.Add(SoundSamples(), SOUND_RATE);
         Game->OnStart(context);
     }
 
@@ -216,6 +256,11 @@ namespace bfrost::runtime
     {
         if (Microseconds < DURATION_MICROSECONDS)
         {
+            if (!std::exchange(HasSounded, true))
+            {
+                context.Audio.Play(Sound);
+            }
+
             Microseconds += static_cast<u64>(std::lround(std::min(seconds, MAX_STEP_SECONDS) * 1'000'000.0F));
             return;
         }

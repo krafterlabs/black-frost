@@ -130,6 +130,22 @@ namespace
         CHECK(std::filesystem::exists("configTest/rotate/game.1.log"));
     }
 
+    TEST_CASE("ApplyLogSettingsBlockedRotationKeepsLogging")
+    {
+        std::filesystem::remove_all("configTest/blocked");
+        std::filesystem::create_directories("configTest/blocked/game.1.log/held");
+        bfrost::Config settings;
+        settings.LoadText("[log]\nfile = configTest/blocked/game.log\nfileMegabytes = 1\nfileCount = 1\ngame = warn\n");
+        const std::string message(600'000, 'x');
+        bfrost::ApplyLogSettings(settings);
+        BFROST_LOG_WARN(Game, "{}", message);
+
+        BFROST_LOG_WARN(Game, "{}", message);
+
+        const bool isRestarted = std::filesystem::file_size("configTest/blocked/game.log") < 1'048'576;
+        CHECK(isRestarted);
+    }
+
     TEST_CASE("ApplyLogSettingsEveryChannelNameSetsItsChannel")
     {
         bfrost::Config settings;

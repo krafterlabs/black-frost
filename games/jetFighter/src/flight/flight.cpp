@@ -17,7 +17,7 @@ namespace rimerun
         constexpr f32 AIM_LEAD = 0.7F;
         constexpr f32 PITCH_LIMIT = 1.3F;
         constexpr f32 CLEARANCE = 2.0F;
-        constexpr f32 SAFE_SECONDS = 3.0F;
+        constexpr Ticks SAFE_TIME = std::chrono::seconds(3);
         constexpr f32 BOOST_START = 0.2F;
         constexpr f32 BOOST_KEEP = 0.02F;
         constexpr f32 PI = 3.14159265F;
@@ -47,8 +47,8 @@ namespace rimerun
         Bank = 0.0F;
         Velocity = CRUISE_SPEED;
         Meter = 1.0F;
-        CrashSeconds = 0.0F;
-        SinceSafe = 0.0F;
+        CrashTime = Ticks::zero();
+        SinceSafe = Ticks::zero();
         IsAfterburning = false;
     }
 
@@ -92,10 +92,10 @@ namespace rimerun
 
     void Flight::Step(const Controls& controls, const Terrain& terrain, f32 seconds)
     {
-        if (CrashSeconds > 0.0F)
+        if (IsCrashed())
         {
-            CrashSeconds += seconds;
-            if (CrashSeconds >= RESPAWN_SECONDS)
+            CrashTime += ToTicks(seconds);
+            if (CrashTime >= ToTicks(RESPAWN_SECONDS))
             {
                 Pose back = Safe;
                 back.Position.y += LOW_HEIGHT;
@@ -114,15 +114,15 @@ namespace rimerun
         const f32 ground = terrain.Surface(at.x, at.z);
         if (at.y < ground + CLEARANCE)
         {
-            CrashSeconds = seconds > 0.0F ? seconds : 0.001F;
+            CrashTime = std::max(ToTicks(seconds), Ticks{1});
             return;
         }
 
-        SinceSafe += seconds;
-        if (SinceSafe >= SAFE_SECONDS && at.y > ground + LOW_HEIGHT && Current.Pitch > -0.1F)
+        SinceSafe += ToTicks(seconds);
+        if (SinceSafe >= SAFE_TIME && at.y > ground + LOW_HEIGHT && Current.Pitch > -0.1F)
         {
             Safe = {at, Current.Heading, 0.0F};
-            SinceSafe = 0.0F;
+            SinceSafe = Ticks::zero();
         }
     }
 

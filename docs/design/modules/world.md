@@ -41,7 +41,7 @@ MoveSystem    reads Velocity,  writes Transform
 SpriteBinding reads Transform, Sprite
 ```
 
-One storage per component type, called a sparse set. It takes `scene`'s [tracked resource](memory-and-limits.md#when-stdvector-is-allowed) and a capacity, `MAX_ENTITIES` unless the component is registered with a lower one:
+One storage per component type, called a sparse set. It takes `world`'s [tracked resource](memory-and-limits.md#when-stdvector-is-allowed) and a capacity, `MAX_ENTITIES` unless the component is registered with a lower one:
 
 ```cpp
 template <class T>
@@ -91,7 +91,7 @@ void MoveSystem(World& world, f32 dt) {
 > **Not yet reviewed by the owner.** Signatures added to fill a gap; not compiled.
 
 ```cpp
-namespace bfrost::scene {
+namespace bfrost::world {
 
 class World {
 public:
@@ -116,14 +116,14 @@ public:
     void UpdateTransforms();
 };
 
-}  // namespace bfrost::scene
+}  // namespace bfrost::world
 ```
 
 A component is trivially copyable, so saving can read its bytes; text such as a name is a `FixedVector` of characters. There are at most `MAX_COMPONENT_TYPES`. The `Game` registers its components in `Module::RegisterTypes`, with
 
 ```cpp
 template <class T>
-void RegisterComponent(reflect::TypeRegistry&, std::string_view name, u32 capacity = MAX_ENTITIES);   // bfrost::scene
+void RegisterComponent(reflect::TypeRegistry&, std::string_view name, u32 capacity = MAX_ENTITIES);   // bfrost::world
 ```
 
 It adds a type-erased record to the registry: name, size, capacity, and functions, filled in by the template, that create the store in a `World` and add, find and remove one component by the entity's bits. `reflect` never names `World` or `EntityId`; the functions take `void*` and integers. The overlay lists an entity's components by walking the records. How a name in a scene file reaches `Add<T>` without RTTI is designed at step 6.
@@ -173,7 +173,7 @@ Components, systems and ids follow [ENT-01 to ENT-05](../../../.claude/rules/bfr
 
 ## physics: movement and collision
 
-`physics` moves bodies and finds collisions in 2D, always in time steps of the same length. The Box2D library stays hidden behind `World2d`. Movement goes in through components, and results come back as positions and events. The module never depends on `scene`.
+`physics` moves bodies and finds collisions in 2D, always in time steps of the same length. The Box2D library stays hidden behind `World2d`. Movement goes in through components, and results come back as positions and events. The module never depends on `world`.
 
 | Item | Design |
 |---|---|
@@ -305,7 +305,7 @@ The world is a grid of cells: load ahead, unload behind, save only what changed.
 
 ## Decision: our own small component storage
 
-- **What:** sparse sets inside `scene::World`, about 300 lines.
+- **What:** sparse sets inside `world::World`, about 300 lines.
 - **Why:** the public API is templates, so a library's headers would reach every game. That breaks the rule on third-party headers, and slows builds. Rejected: EnTT, excellent but exposed or wrapped at cost; flecs, a larger framework with its own scheduler; a class tree.
 - **How:** `World` offers `Create`, `DestroyLater`, `Add`, `AddLater`, `Remove`, `Find` and `Each`.
 - **Impact:** you maintain it. If a profile shows `Each` costs too much, replace the storage behind `World`; games do not change.
@@ -323,8 +323,8 @@ Removing or destroying inside `Each`, and adding to an entity that no longer exi
 
 ## Decision: components are registered by hand, as type-erased records
 
-- **What:** a game registers each component once. `scene` fills in a record of name, size, capacity and functions, and `reflect` stores it without knowing `World`.
-- **Why:** games must add components without RTTI and without `reflect` depending on `scene`. Rejected: a code generator, which adds a build stage.
+- **What:** a game registers each component once. `world` fills in a record of name, size, capacity and functions, and `reflect` stores it without knowing `World`.
+- **Why:** games must add components without RTTI and without `reflect` depending on `world`. Rejected: a code generator, which adds a build stage.
 - **How:** `RegisterComponent<T>` in `Module::RegisterTypes`, called before the first scene loads.
 - **Impact:** every component is trivially copyable and has at most one record. How a name in a scene file reaches `Add<T>` is not designed.
 

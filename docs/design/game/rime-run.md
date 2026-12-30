@@ -49,7 +49,7 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 
 | Need | Today | From |
 |---|---|---|
-| destroy and remove, ids that go stale, loops over any set of components | built | our `scene` |
+| destroy and remove, ids that go stale, loops over any set of components | built | our `world` |
 | meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; no particles or lines | raylib behind `renderer` |
 | mouse, more keys, Escape for the game | built | raylib behind `platform` |
 | sound | engine hum that follows speed and boost, and a crash, both made in code | raylib behind `audio` |

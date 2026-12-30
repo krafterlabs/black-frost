@@ -22,7 +22,7 @@ source/engine/core/math/          types  transform
 source/engine/core/platform/      window  input  mainLoop
   desktop/  web/                  mainLoop
 source/engine/systems/renderer/   renderer (headers only)
-source/engine/systems/scene/      world
+source/engine/systems/world/      world
 source/engine/systems/audio/      audio (headers only)
 source/engine/systems/assets/     assetPack
 source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
@@ -30,6 +30,7 @@ source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  
   desktop/  web/                  pacing
 source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
+source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
   assetsSrc/                      jet.obj  jet.mtl
   shaders/                        surface  sky  common/
@@ -39,8 +40,10 @@ games/jetFighter/                 built by bfrostTool, not by this repository's 
   tests/
 samples/minimal/src/              main (not built)
 tests/                            application/ assets/ base/ math/ raylib/ runtime/ scene/ tooling/
+  tooling/                        Python tests of tools/, and assets/ package/ for bfrostTool
 cmake/                            settings  clang  libraries  modules  engine  shaders  tests
-                                  version  embedShader  expectCrash
+                                  version  embedShader  expectCrash  install
+  game/                           CMakeLists.txt  tool: every CMake file for a game
 tools/                            project  machine  shell  builder  checker  rules  diagrams
                                   format.sh  lint.sh
 config/                           engine.ini
@@ -54,7 +57,7 @@ Only a file that a tool looks for at the root may sit there.
 
 | At the root | Because |
 |---|---|
-| `CMakeLists.txt`, `CMakePresets.json` | CMake reads them from the source root; this is the only `CMakeLists.txt`, and every other CMake file is in `cmake/` |
+| `CMakeLists.txt`, `CMakePresets.json` | CMake reads them from the source root; this is the engine's only `CMakeLists.txt`; the game build's is `cmake/game/CMakeLists.txt` |
 | `bfrost`, `Makefile` | what you run |
 | `.clang-format`, `.clang-tidy`, `.editorconfig` | tools search upwards from each source file, so the root covers all |
 | `.gitignore` | one file for the whole repository |
@@ -74,7 +77,7 @@ The table is the full rule. Every module may also use `base`.
 | `jobs`, `reflect`, `formats`, `platform` | `math` |
 | `gpu` | `platform`, `math` |
 | `assets` | `formats`, `jobs`, `platform`, `math` |
-| `scene` | `reflect`, `assets`, `math` |
+| `world` | `reflect`, `assets`, `math` |
 | `physics` | `jobs`, `math` |
 | `audio` | `jobs`, `math`, `assets`, `platform` |
 | `animation` | `jobs`, `math`, `assets` |
@@ -83,17 +86,17 @@ The table is the full rule. Every module may also use `base`.
 | `procedural` | `math`, `formats`, `jobs` |
 | `renderer` | `gpu`, `formats`, `jobs`, `math` ([not `assets`](../modules/renderer.md#decision-the-renderer-knows-data-not-assets)) |
 | `ui` | the renderer's public 2D interface, `assets`, `reflect` |
-| `script` | `reflect`, `scene` |
-| `control` | `reflect`, `scene`, `assets` |
+| `script` | `reflect`, `world` |
+| `control` | `reflect`, `world`, `assets` |
 | `project` | `reflect`, `formats` |
-| `bindings` | `scene`, `reflect`, `assets`, `renderer`, `physics`, `audio`, `animation`, `formats`, `math` |
+| `bindings` | `world`, `reflect`, `assets`, `renderer`, `physics`, `audio`, `animation`, `formats`, `math` |
 | `remote` | `control`, `platform` |
 | `services` | `platform`, `reflect`, `formats` |
 | `application` | everything above except `remote` |
-| `debug` | `math`, `platform`, `reflect`, `scene`, `renderer`, `control`, `application` |
+| `debug` | `math`, `platform`, `reflect`, `world`, `renderer`, `control`, `application` |
 | `bfrostEditor`, `bfrostRuntime`, `games` | public headers only; nothing depends on them |
 
-Systems never depend on `scene`, except `script`, as the table allows. Only `bindings` sees both `scene` and `renderer`.
+Systems never depend on `world`, except `script`, as the table allows. Only `bindings` sees both `world` and `renderer`.
 
 `cmake/engine.cmake` lists modules in this order as they are built and a module can use only the ones before it:
 
@@ -103,7 +106,7 @@ physics gpu renderer assets audio animation scene
 bindings control project services application debug
 ```
 
-So the configure stops `renderer` from using `assets` or `scene`, `physics` from using `renderer`, and `application` from using `debug`. It does not stop every pair the table leaves out, such as `scene` using `renderer`; review does.
+So the configure stops `renderer` from using `assets` or `world`, `physics` from using `renderer`, and `application` from using `debug`. It does not stop every pair the table leaves out, such as `world` using `renderer`; review does.
 
 ## How folders and targets link
 
@@ -124,11 +127,12 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
   README.md              what this is and how to start
   AGENTS.md              guide for agents; CLAUDE.md points to it
   CONTRIBUTING.md        SECURITY.md
-  CMakeLists.txt         the only one: project and includes of cmake/
+  CMakeLists.txt         the engine's only one: project and includes of cmake/
   CMakePresets.json      platform and build-kind pairs
   .clang-format          .clang-tidy  .editorconfig  .gitignore
   .claude/               rules/ and skills/
   .github/               workflow, code owners, issue template
+  .devcontainer/         the Linux dev container for Codespaces
   bfrost  Makefile       the commands
   tools/                 setup, build and check scripts
   .githooks/             the pre-commit and pre-push hooks
@@ -141,7 +145,7 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
     adapters/            code over one library: raylib/
     editor/              editor program: src/  resources/
     runtime/             game program: src/  web/
-    tools/               host programs: shaderCompiler/  assetBuilder/  packager/
+    tooling/             bfrostTool: assets/  package/  cli/
   tests/                 every test, one folder per module
   vendor/                libraries as shallow git submodules
   samples/minimal/       smallest game, built as an outsider would
@@ -153,9 +157,9 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
 | Folder | May depend on |
 |---|---|
 | `source/adapters/<library>/` | that library and public headers of `engine`; only CMake chooses it; no code outside it names it |
-| `source/engine/` | pinned libraries; never `source/adapters`, `source/editor`, `source/runtime`, `source/tools`, `tests` or a game |
+| `source/engine/` | pinned libraries; never `source/adapters`, `source/editor`, `source/runtime`, `source/tooling`, `tests` or a game |
 | `source/editor/`, `source/runtime/`, `samples/`, `games/` | public headers of `engine` |
-| `source/tools/` | `core` modules and tool-only libraries; never `systems` or `application` |
+| `source/tooling/` | public headers of the installed engine package |
 | `tests/` | anything public |
 | `cmake/` | CMake only |
 
@@ -267,7 +271,7 @@ The deepest file is `source/engine/systems/renderer/src/paths/raster/passes/shad
 |---|---|
 | `gpu` | Dawn or the browser |
 | `assets` | Basis transcoder, meshoptimizer |
-| `scene` | none ([own storage](../modules/world.md#decision-our-own-small-component-storage)) |
+| `world` | none ([own storage](../modules/world.md#decision-our-own-small-component-storage)) |
 | `physics` | Box2D (a default you have not confirmed), Jolt once 3D physics arrives |
 | `audio` | miniaudio, stb_vorbis |
 
@@ -436,7 +440,7 @@ The rest, with undo and schemas, come later into the places named above, and hav
 ## Decision: code in source/, three layers
 
 - **What:** all code we write is in `source/`, as `engine/`, `editor/`, `runtime/` and `tools/`. The engine's layers are `core/`, `systems/` and `application/`. Tests stay in `tests/` and third-party code in `vendor/`.
-- **Why:** one place for code. Unreal does the same under `Engine/Source/`. Rejected: one top-level folder per product, because the code is not going to be moved out; and the layer name `foundation`, which read too much like the other two.
+- **Why:** one place for code. Rejected: one top-level folder per product, because the code is not going to be moved out; and the layer name `foundation`, which read too much like the other two.
 - **How:** the lowest module, once called `core`, is now `base`, so that the layer can be `core`.
 - **Shaders:** a shader sits in the module that draws with it, under `source/engine/systems/renderer/src/` ([systems](#systems)). A game keeps its own in `shaders/`. `source/tools/shaderCompiler/` compiles both and holds none.
 

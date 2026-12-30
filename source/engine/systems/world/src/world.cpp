@@ -1,6 +1,6 @@
-#include <scene/world.h>
+#include <world/world.h>
 
-namespace bfrost::scene
+namespace bfrost::world
 {
 
     EntityId World::Create()
@@ -68,4 +68,4 @@ namespace bfrost::scene
         return next++;
     }
 
-}  // namespace bfrost::scene
+}  // namespace bfrost::world

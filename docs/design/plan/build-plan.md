@@ -79,7 +79,7 @@ This is the priority order. Each iteration adds only what the [jet game](../star
 | Iteration | You see | The game code gains | Engine gains | From steps |
 |---|---|---|---|---|
 | 1 | a window with a plain colour | `OnStart`, `OnUpdate` | `platform`, a `gpu` that clears, the loop in `application` | 2, 3, 7 |
-| 2 | a shape you can steer | entities and input actions | `scene`, shaders, one mesh and a camera in `renderer` | 3, 4, 6, 8 |
+| 2 | a shape you can steer | entities and input actions | `world`, shaders, one mesh and a camera in `renderer` | 3, 4, 6, 8 |
 | 3 | the jet model | a model named by the game | glTF through a small `assetBuilder`, `assets` | 5 |
 | 4 | mountains under a sun | terrain settings | `procedural` terrain, one sun light, PBR materials | 4 |
 | 5 | hits, explosions and sound | `OnDestroy`, `OnStop` | a hit test, `audio` | 8 |
@@ -138,14 +138,14 @@ Web checks that need a browser are pages run by hand, and sprites blend in gamma
 | 3 | `formats` data views (mesh, texture, shader; no files yet) and `ImageData`, which owns readback pixels; [`gpu`](../modules/gpu.md) with `webgpu` and `null`; [Dawn and the shader tools](../research/stack.md#pinned-versions) | the cleared target is read back and a pixel equals the clear colour, on Mac and web; `null` records the same calls (a `BFROST_GPU=null` build runs it); a tiny project outside the repository configures, builds and runs on both targets |
 | 4 | `renderer`: 3D meshes made in code, a camera and one sun light; targets and readback | a lit mesh in a test scene passes the image check |
 | 5 | `formats` pack files, asset builder for textures, fonts and glTF models, `assets`, `renderer` sprites and text | broken pack files return errors; a changed source rebuilds only itself; a line of text passes the image check |
-| 6 | `reflect`, `scene`, scene files | save and load a scene gives the same bytes; a version 0 file, planted as a test fixture, upgrades |
+| 6 | `reflect`, `world`, scene files | save and load a scene gives the same bytes; a version 0 file, planted as a test fixture, upgrades |
 | 7 | `application`, `bindings`, `project`, `control` (queue only), `bfrostRuntime`, [`debug` overlay](../modules/debug.md#turning-it-on); `samples/minimal`; [splash and version stamp](../modules/app.md#splash-screen-and-version-stamp). Leave out what needs `physics`, `audio`, `animation` or `services`: steps 8 and 9 add those dependencies, members and calls | a project outside the repository builds and runs on both targets; the [release proof](../modules/debug.md#proof-that-release-cannot-enable-it) holds; a test reads the version from the sample's log line; a test with a window asserts that the splash state ends before the game's first update |
 | 8 | input actions, 2D physics, audio; [tiles](../modules/world.md#camera-tiles-and-sprite-animation) (Tiled JSON importer in the asset builder, tile map in `formats`, chunks drawn by `bindings`, solid tiles to `physics`); sprite animation (`systems/animation`) | the sample sprite moves, stops on a solid tile and makes a sound; a tile map edit rebuilds only itself; a clip shows the same frame at the same step; the replay's state hash (of the scene file bytes after the last step) equals the value committed with the test |
 | 9 | `services`: saves and settings | a save survives a reload in the browser and a restart on Mac |
 | 10 | packager, budgets, trace export, [app icons](../modules/app.md#app-icons) | web zip passes the [budgets](../build/performance.md#budgets) on the phone, opened over [HTTPS](../build/build-system.md#running-on-the-web); Mac app passes the size and allocation budgets on this Mac; the packaging step finds the splash's marker symbol in each; measured memory fits the [split](../build/performance.md#memory), or the split is changed |
 | 11 | Windows and Linux, **only when a machine or CI exists**: branches in `settings.cmake`, `clang-cl` warning spelling, Dawn builds, surface code, packager targets | steps 0 to 10 checks pass on both; the sample runs and draws on each |
 
-Only base, math and jobs have signatures. The first task of each later step is to write that step's module signatures and get them agreed; do `reflect`, `scene` and `assets` together, before step 5. Step 5 also designs the asynchronous file read and the [background job queue](../modules/core.md#jobs-work-on-other-threads-or-inline), which asset loading needs.
+Only base, math and jobs have signatures. The first task of each later step is to write that step's module signatures and get them agreed; do `reflect`, `world` and `assets` together, before step 5. Step 5 also designs the asynchronous file read and the [background job queue](../modules/core.md#jobs-work-on-other-threads-or-inline), which asset loading needs.
 
 Android and iOS come after step 11 and are not planned here. Each step also passes both workflow presets, updates the module's design note, and adds its line to `cmake/engine.cmake` in [the listed order](../build/layout.md#who-may-depend-on-whom).
 

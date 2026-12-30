@@ -14,8 +14,8 @@ namespace bfrost::platform
     public:
         std::string Title = "Blackfrost";
         Extent2 Size{1280, 720};
-        u32 FrameRate = 60;
-        bool VSync = false;
+        u32 FrameRate = 0;
+        bool VSync = true;
     };
 
     class Window
