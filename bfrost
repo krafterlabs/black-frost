@@ -12,6 +12,7 @@ import builder
 import checker
 import machine
 import project
+import runner
 
 
 def parse(arguments):
@@ -38,6 +39,7 @@ def parse(arguments):
     check.add_argument("--staged", action="store_true", help="the quick check on what is staged: what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
+    add("run", "install the engine, then package and open a game: GAME=<name> (Mac)").add_argument("game")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
 
@@ -57,6 +59,7 @@ def main(arguments=None):
         "format": checker.format_code,
         "clean": builder.clean,
         "install": builder.install,
+        "run": lambda: runner.run(options.game),
     }
     try:
         actions[options.command]()
