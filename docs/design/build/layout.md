@@ -44,7 +44,7 @@ tests/                            application/ assets/ base/ math/ raylib/ runti
 cmake/                            settings  clang  libraries  modules  engine  shaders  tests
                                   version  embedShader  expectCrash  install
   game/                           CMakeLists.txt  tool: every CMake file for a game
-tools/                            project  machine  builder  checker  rules  diagrams
+tools/                            project  machine  builder  checker  rules  architecture  drawing
                                   lint.sh
 config/                           engine.ini
 ```

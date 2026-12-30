@@ -16,7 +16,7 @@ CMake holds every rule about the code. A broken rule or a wrong name stops the c
 
 ## Commands
 
-The commands are in the [README](../../../README.md#commands); the Git hooks in [tooling](tooling.md#git-hooks). Running or shipping a game is not built ([decision 110](#decision-cmake-builds-the-engine-and-the-runtime-only)). `check --quick` fails if a redrawn diagram is not staged.
+The commands are in the [README](../../../README.md#commands); the Git hooks in [tooling](tooling.md#git-hooks). Running or shipping a game is not built ([decision 110](#decision-cmake-builds-the-engine-and-the-runtime-only)). `check --quick` fails if the generated architecture pages are stale.
 
 `./bfrost` fetches a missing library before it builds. Its logic is in `tools/` and its tests in `tests/tooling/` ([tooling](tooling.md)).
 

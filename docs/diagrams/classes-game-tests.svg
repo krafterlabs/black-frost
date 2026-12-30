@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1103" height="731" viewBox="0 0 1103 731" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
+<rect width="1103" height="731" fill="#ffffff"/>
+<text x="20" y="28" font-size="17" font-weight="bold">Classes: Game test doubles</text>
+<polyline points="857.6,142 871.6,142 871.6,114 977.6,114" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="857.6,142 871.6,142 871.6,170 977.6,170" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,142 511.6,142 511.6,142 617.6,142" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="116,242 130,242 130,142 236,142" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="497.6,334 511.6,334 511.6,306 617.6,306" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="497.6,334 511.6,334 511.6,362 617.6,362" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="116,242 130,242 130,334 236,334" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="219" width="96" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="68" y="238" text-anchor="middle" font-weight="bold">game tests</text>
+<text x="68" y="254" text-anchor="middle">module</text>
+<rect x="236" y="55" width="247.2" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="359.6" y="74" text-anchor="middle" font-weight="bold">RecordingRenderer</text>
+<text x="359.6" y="90" text-anchor="middle">Game tests run without a window</text>
+<text x="359.6" y="106" text-anchor="middle">——————————</text>
+<text x="359.6" y="122" text-anchor="middle">AddMesh()</text>
+<text x="359.6" y="138" text-anchor="middle">SetShaders()</text>
+<text x="359.6" y="154" text-anchor="middle">SetFont()</text>
+<text x="359.6" y="170" text-anchor="middle">AddImage()</text>
+<text x="359.6" y="186" text-anchor="middle">DrawImage()</text>
+<text x="359.6" y="202" text-anchor="middle">BeginFrame()</text>
+<text x="359.6" y="218" text-anchor="middle">and 7 more</text>
+<rect x="617.6" y="55" width="240" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="737.6" y="74" text-anchor="middle" font-weight="bold">Screen</text>
+<text x="737.6" y="90" text-anchor="middle">A test must see what was drawn</text>
+<text x="737.6" y="106" text-anchor="middle">——————————</text>
+<text x="737.6" y="122" text-anchor="middle">Texts</text>
+<text x="737.6" y="138" text-anchor="middle">Meshes</text>
+<text x="737.6" y="154" text-anchor="middle">Drawn</text>
+<text x="737.6" y="170" text-anchor="middle">Shapes</text>
+<text x="737.6" y="186" text-anchor="middle">LookValues</text>
+<text x="737.6" y="202" text-anchor="middle">FontBytes</text>
+<text x="737.6" y="218" text-anchor="middle">and 3 more</text>
+<rect x="977.6" y="91" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="1022" y="110" text-anchor="middle" font-weight="bold">Transform</text>
+<text x="1022" y="126" text-anchor="middle">(math)</text>
+<rect x="977.6" y="147" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="1025.6" y="166" text-anchor="middle" font-weight="bold">Camera</text>
+<text x="1025.6" y="182" text-anchor="middle">(renderer)</text>
+<rect x="236" y="239" width="261.6" height="190" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="366.8" y="258" text-anchor="middle" font-weight="bold">Session</text>
+<text x="366.8" y="274" text-anchor="middle">A test plays the game as a player</text>
+<text x="366.8" y="290" text-anchor="middle">would</text>
+<text x="366.8" y="306" text-anchor="middle">——————————</text>
+<text x="366.8" y="322" text-anchor="middle">CreateJetFighter()</text>
+<text x="366.8" y="338" text-anchor="middle">FlyTheCourse()</text>
+<text x="366.8" y="354" text-anchor="middle">Play()</text>
+<text x="366.8" y="370" text-anchor="middle">PlayUntilShown()</text>
+<text x="366.8" y="386" text-anchor="middle">Tap()</text>
+<text x="366.8" y="402" text-anchor="middle">Hold()</text>
+<text x="366.8" y="418" text-anchor="middle">and 14 more</text>
+<rect x="617.6" y="283" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="676.4" y="302" text-anchor="middle" font-weight="bold">Application</text>
+<text x="676.4" y="318" text-anchor="middle">(application)</text>
+<rect x="617.6" y="339" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="676.4" y="358" text-anchor="middle" font-weight="bold">Screen</text>
+<text x="676.4" y="374" text-anchor="middle">(see its box)</text>
+<rect x="20" y="471" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="485" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="497" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="523" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="537" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="549" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="563" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="575" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="589" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="601" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="615" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="627" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="641" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="653" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="667" text-anchor="middle" font-weight="bold"></text>
+<text x="877.6" y="109" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="877.6" y="165" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="517.6" y="137" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="517.6" y="301" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="517.6" y="357" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="459" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="485" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="511" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="537" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="563" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="589" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="615" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="641" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="667" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="689" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="711" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+</svg>

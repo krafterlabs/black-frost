@@ -169,13 +169,6 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(steps, ["setup ['build', 'web', 'check']", "format", "check quick=False"])
 
-    def test_full_check_does_not_fail_on_redrawn_diagrams(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n")
-
-        self.quietly(checker.check, False)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
-
     def test_quick_check_stops_before_the_other_builds(self):
         build = self.patch(builder, "build")
 
@@ -201,7 +194,7 @@ class Commands(unittest.TestCase):
             ],
         )
         ran = [" ".join(str(part) for part in call.args) for call in self.run_command.call_args_list]
-        for step in ("rules.py", "unittest", "diagrams.py", "lint.sh web"):
+        for step in ("rules.py", "unittest", "lint.sh web"):
             self.assertTrue(any(step in command for command in ran), step)
 
     def test_check_builds_the_tool_against_a_debug_package(self):
@@ -266,34 +259,6 @@ class Commands(unittest.TestCase):
             self.quietly(bfrost.main, ["build"])
 
         self.assertEqual(str(error.exception), "bfrost: not found: /gone/compile_commands.json")
-
-    def test_ci_does_not_fail_on_redrawn_diagrams(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n")
-        self.patch(os, "environ", {"CI": "true"})
-
-        self.quietly(checker.check, True)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
-
-    def diagrams(self, status):
-        self.patch(builder, "build")
-        self.run_command.return_value.stdout = status
-        self.patch(os, "environ", {name: value for name, value in os.environ.items() if name != "CI"})
-
-    def test_a_redrawn_diagram_that_is_not_staged_fails_the_check(self):
-        self.diagrams(" M docs/diagrams/modules.svg\n?? docs/diagrams/new.svg\n")
-
-        with self.assertRaises(SystemExit) as error:
-            self.quietly(checker.check, True)
-
-        self.assertIn("docs/diagrams/modules.svg docs/diagrams/new.svg", str(error.exception))
-
-    def test_staged_diagrams_pass_the_check(self):
-        self.diagrams("M  docs/diagrams/modules.svg\n")
-
-        self.quietly(checker.check, True)
-
-        self.assertEqual(self.programs()[-1], "lint.sh")
 
     def test_the_staged_check_runs_the_copy_without_the_hook_variables(self):
         copy = self.root / "build" / "staged"

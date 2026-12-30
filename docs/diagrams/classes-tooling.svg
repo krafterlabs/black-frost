@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="923" height="801" viewBox="0 0 923 801" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
+<rect width="923" height="801" fill="#ffffff"/>
+<text x="20" y="28" font-size="17" font-weight="bold">Classes: Tooling: bfrostTool</text>
+<polyline points="144.8,134 166,134 166,134 272,134" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="533.6,300 554.8,300 554.8,300 660.8,300" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="152,368 166,368 166,300 272,300" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="152,368 166,368 166,436 272,436" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="111" width="124.8" height="46" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="82.4" y="130" text-anchor="middle" font-weight="bold">tooling assets</text>
+<text x="82.4" y="146" text-anchor="middle">module</text>
+<rect x="272" y="55" width="268.8" height="158" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="406.4" y="74" text-anchor="middle" font-weight="bold">Mesh</text>
+<text x="406.4" y="90" text-anchor="middle">The cooker builds a model while it</text>
+<text x="406.4" y="106" text-anchor="middle">reads a file</text>
+<text x="406.4" y="122" text-anchor="middle">——————————</text>
+<text x="406.4" y="138" text-anchor="middle">Points</text>
+<text x="406.4" y="154" text-anchor="middle">Corners</text>
+<text x="406.4" y="170" text-anchor="middle">Tints</text>
+<text x="406.4" y="186" text-anchor="middle">Materials</text>
+<text x="406.4" y="202" text-anchor="middle">Current</text>
+<rect x="20" y="345" width="132" height="46" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="86" y="364" text-anchor="middle" font-weight="bold">tooling package</text>
+<text x="86" y="380" text-anchor="middle">module</text>
+<rect x="272" y="237" width="261.6" height="126" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="402.8" y="256" text-anchor="middle" font-weight="bold">Command</text>
+<text x="402.8" y="272" text-anchor="middle">Parsed words are passed around as</text>
+<text x="402.8" y="288" text-anchor="middle">one value</text>
+<text x="402.8" y="304" text-anchor="middle">——————————</text>
+<text x="402.8" y="320" text-anchor="middle">Wanted</text>
+<text x="402.8" y="336" text-anchor="middle">Game</text>
+<text x="402.8" y="352" text-anchor="middle">Kind</text>
+<rect x="660.8" y="253" width="232.8" height="94" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="777.2" y="272" text-anchor="middle" font-weight="bold">Action</text>
+<text x="777.2" y="288" text-anchor="middle">The tool does one of two jobs</text>
+<text x="777.2" y="304" text-anchor="middle">——————————</text>
+<text x="777.2" y="320" text-anchor="middle">Test</text>
+<text x="777.2" y="336" text-anchor="middle">Package</text>
+<rect x="272" y="373" width="261.6" height="126" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="402.8" y="392" text-anchor="middle" font-weight="bold">Stamp</text>
+<text x="402.8" y="408" text-anchor="middle">A package must say which build it</text>
+<text x="402.8" y="424" text-anchor="middle">holds</text>
+<text x="402.8" y="440" text-anchor="middle">——————————</text>
+<text x="402.8" y="456" text-anchor="middle">Name</text>
+<text x="402.8" y="472" text-anchor="middle">Version</text>
+<text x="402.8" y="488" text-anchor="middle">Commit</text>
+<rect x="20" y="541" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="555" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="567" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="581" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="593" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="607" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="619" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="633" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="645" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="659" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="671" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="685" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="697" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="711" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="723" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="737" text-anchor="middle" font-weight="bold"></text>
+<text x="560.8" y="295" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="529" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="555" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="581" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="607" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="633" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="659" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="685" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="711" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="737" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="759" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="781" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+</svg>
