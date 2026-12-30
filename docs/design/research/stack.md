@@ -176,8 +176,15 @@ The install commands are in [set up a Mac](../build/build-and-ship.md#install-th
 | planned | [ozz-animation](https://github.com/guillaumeblanc/ozz-animation), MIT | skeletal animation | runtime only, data oriented | needs a conversion step | write it |
 | planned | [Recast and Detour](https://github.com/recastnavigation/recastnavigation), Zlib | path finding | the usual open choice | last release 2023 | grid search for 2.5D |
 | used | [doctest](https://github.com/doctest/doctest), MIT | tests | compiles fast | fewer features | [Catch2](https://github.com/catchorg/Catch2) |
+| used | [stb](https://github.com/nothings/stb) image and font headers, MIT or public domain | load pictures and fonts | already inside raylib | no checks against hostile files | libpng, FreeType |
+| used | [spdlog](https://github.com/gabime/spdlog), MIT | logging | fast, well known | allocates memory | own log |
+| planned | [FileWatch](https://github.com/ThomasMonkman/filewatch), MIT | reload assets and shaders when they change | one header | not needed until hot reload | poll file times |
+| planned | [yaml-cpp](https://github.com/jbeder/yaml-cpp), MIT | read and write scene files | readable diffs | a slow, large parser | our own format, inih |
+| planned | [msdf-atlas-gen](https://github.com/Chlumsky/msdf-atlas-gen), MIT | sharp text at any size | better than a raster font when scaled | two more libraries | raylib's font loading |
 | planned | [Tracy](https://github.com/wolfpld/tracy) | profiler | frame-level timing | native only in practice | browser profiler |
 | planned | [GameNetworkingSockets](https://github.com/ValveSoftware/GameNetworkingSockets), BSD-3 | multiplayer transport | reliable and unreliable messages | native only | WebTransport or WebSocket |
+
+On 2026-12-30 the owner chose to add no library for now: GLM and spdlog are in, stb image comes inside raylib if it is needed, and Dear ImGui waits.
 
 ### Rules for adding one
 
