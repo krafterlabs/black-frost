@@ -24,6 +24,7 @@ docs/
   architecture.md        this page: what is built, then the design
   architecture/          how the parts connect, the class list, notes.json, pictures.json
   diagrams/              generated .svg and .drawio, never edited by hand
+  guide/                 the engineer's guide: its page and explanations, built by ./bfrost guide
   design/                design notes and decisions
 ```
 

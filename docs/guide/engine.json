@@ -1,0 +1,1109 @@
+{
+ "folders": {
+  ".": {
+   "why": "The repository root: build entry points, tool settings and the project's front pages.",
+   "impact": "Without it there is no one place to start building, reading or checking the project."
+  },
+  ".claude": {
+   "why": "Written rules and one skill that AI agents and people follow when changing the code.",
+   "impact": "Without it each change would guess at naming, layout and process."
+  },
+  ".claude/rules": {
+   "why": "Project-wide rules: engineering, documentation, Git and brand.",
+   "impact": "Without them the way work is done would not be written down."
+  },
+  ".claude/rules/bfrost": {
+   "why": "Rules for engine and game code, one file per topic, most loaded only for matching file paths.",
+   "impact": "Without them code style and design limits would drift between changes."
+  },
+  ".claude/skills": {
+   "why": "Step-by-step instructions an AI agent loads for a particular job.",
+   "impact": "Without it the agent has no set method for that job."
+  },
+  ".claude/skills/architecture-docs": {
+   "why": "The method for writing architecture pages and diagrams.",
+   "impact": "Without it diagrams and design pages would be made in different ways."
+  },
+  ".devcontainer": {
+   "why": "Describes a ready-made Linux container for working on the engine, for example in a codespace.",
+   "impact": "Without it each person installs the compiler and tools by hand."
+  },
+  ".githooks": {
+   "why": "Scripts Git runs before a commit and before a push.",
+   "impact": "Without them a mistake is found later, in CI or by a person."
+  },
+  ".github": {
+   "why": "Settings GitHub reads: checks, code owner and issue template.",
+   "impact": "Without it pull requests get no automatic checks or standard shape."
+  },
+  ".github/ISSUE_TEMPLATE": {
+   "why": "The form a new issue starts from.",
+   "impact": "Without it issues would miss the what, why, impact or how."
+  },
+  ".github/workflows": {
+   "why": "The automated jobs GitHub runs.",
+   "impact": "Without it nothing builds or tests a pull request on a clean machine."
+  },
+  ".vscode": {
+   "why": "Shared editor settings for VS Code.",
+   "impact": "Without it each person sets up formatting and code hints alone."
+  },
+  "cmake": {
+   "why": "All build instructions for the engine, kept out of the code folders.",
+   "impact": "Without it nothing compiles."
+  },
+  "cmake/compiler": {
+   "why": "Settings for one compiler per file; today only Clang.",
+   "impact": "Without it there are no compiler flags or warning list, and the configure fails."
+  },
+  "cmake/game": {
+   "why": "The build files for a game and for the game tool, both made against an installed engine.",
+   "impact": "Without it no game and no bfrostTool can be built."
+  },
+  "cmake/scripts": {
+   "why": "Small CMake programs run during a build to generate headers or judge a test.",
+   "impact": "Without them the splash, shaders, version stamp and crash tests cannot be built."
+  },
+  "config": {
+   "why": "The engine's settings file.",
+   "impact": "Without it the program runs on built-in defaults and logs a warning."
+  },
+  "docs": {
+   "why": "Project documentation: architecture, open work, conventions and images.",
+   "impact": "Without it the design and the state of work live only in people's heads."
+  },
+  "docs/architecture": {
+   "why": "How the built code fits together, plus the hand-written data the diagram generator reads.",
+   "impact": "Without it the class list and diagrams cannot be generated."
+  },
+  "docs/images": {
+   "why": "Screenshots shown in the README.",
+   "impact": "Without them the README shows broken pictures."
+  },
+  "samples": {
+   "why": "Small example programs.",
+   "impact": "They are not built today, so removing them changes no build output."
+  },
+  "samples/minimal": {
+   "why": "The smallest example: load settings and write log lines.",
+   "impact": "Without it there is no short example of starting the base module."
+  },
+  "samples/minimal/src": {
+   "why": "Source of the minimal example.",
+   "impact": "Without it the example has no code."
+  },
+  "source": {
+   "why": "All C++ and shader code of the engine, runtime, adapter and tool.",
+   "impact": "Without it there is no engine."
+  },
+  "source/engine": {
+   "why": "The engine itself, split into three layers where a module may not depend on a higher one.",
+   "impact": "Without it a game has nothing to run on."
+  },
+  "source/engine/core": {
+   "why": "The lowest layer: basics, maths and the operating-system interface.",
+   "impact": "Every other module builds on it, so nothing compiles without it."
+  },
+  "source/engine/core/base": {
+   "why": "Number types, asserts, logging and settings used everywhere.",
+   "impact": "Without it every module would invent its own logging, types and settings reading."
+  },
+  "source/engine/core/base/include": {
+   "why": "Public headers of base.",
+   "impact": "Other modules cannot use base without them."
+  },
+  "source/engine/core/base/include/base": {
+   "why": "Gives includes the form <base/...>.",
+   "impact": "Includes across the code would not resolve."
+  },
+  "source/engine/core/base/include/base/config": {
+   "why": "Headers for reading settings files.",
+   "impact": "Code could not read engine.ini."
+  },
+  "source/engine/core/base/include/base/diagnostics": {
+   "why": "Headers for logging.",
+   "impact": "Code could not write log messages."
+  },
+  "source/engine/core/base/src": {
+   "why": "The private implementation of base.",
+   "impact": "The headers would declare functions that do not exist."
+  },
+  "source/engine/core/base/src/config": {
+   "why": "Code that loads and applies settings.",
+   "impact": "Settings files would be ignored."
+  },
+  "source/engine/core/base/src/log": {
+   "why": "The private parts of logging that wrap the spdlog library.",
+   "impact": "Messages would go nowhere."
+  },
+  "source/engine/core/math": {
+   "why": "One shared set of vector, matrix, colour and transform types.",
+   "impact": "Modules would use different types and convert between them."
+  },
+  "source/engine/core/math/include": {
+   "why": "Public headers of math.",
+   "impact": "Other modules could not use the types."
+  },
+  "source/engine/core/math/include/math": {
+   "why": "Gives includes the form <math/...>.",
+   "impact": "Math includes would not resolve."
+  },
+  "source/engine/core/math/include/math/types": {
+   "why": "The type definitions themselves.",
+   "impact": "No positions, colours or sizes."
+  },
+  "source/engine/core/math/src": {
+   "why": "The compiled part of math.",
+   "impact": "Transforms could not be turned into matrices."
+  },
+  "source/engine/core/platform": {
+   "why": "What differs between operating systems, described as interfaces.",
+   "impact": "Engine and game code would call one library or system directly."
+  },
+  "source/engine/core/platform/include": {
+   "why": "Public headers of platform.",
+   "impact": "Nothing could open a window or read keys."
+  },
+  "source/engine/core/platform/include/platform": {
+   "why": "Gives includes the form <platform/...>.",
+   "impact": "Platform includes would not resolve."
+  },
+  "source/engine/core/platform/src": {
+   "why": "Code that differs by target.",
+   "impact": "The program would have no main loop."
+  },
+  "source/engine/core/platform/src/desktop": {
+   "why": "Main loop for the desktop build.",
+   "impact": "The Mac or Linux program could not run frames."
+  },
+  "source/engine/core/platform/src/web": {
+   "why": "Main loop for the browser build.",
+   "impact": "The web build could not run without freezing the page."
+  },
+  "source/engine/systems": {
+   "why": "The middle layer: drawing, game objects, sound and packed data.",
+   "impact": "Games would have nothing to draw, store, play or load."
+  },
+  "source/engine/systems/assets": {
+   "why": "Reads the packed data file a game ships with.",
+   "impact": "A packaged game could not load its models or font."
+  },
+  "source/engine/systems/assets/include": {
+   "why": "Public headers of assets.",
+   "impact": "Loader and tool could not share the file format."
+  },
+  "source/engine/systems/assets/include/assets": {
+   "why": "Gives includes the form <assets/...>.",
+   "impact": "Asset includes would not resolve."
+  },
+  "source/engine/systems/assets/src": {
+   "why": "The pack loader.",
+   "impact": "Packs could not be read."
+  },
+  "source/engine/systems/audio": {
+   "why": "The sound interface.",
+   "impact": "Games would have to call the sound library themselves."
+  },
+  "source/engine/systems/audio/include": {
+   "why": "Public header of audio.",
+   "impact": "No sound interface."
+  },
+  "source/engine/systems/audio/include/audio": {
+   "why": "Gives includes the form <audio/...>.",
+   "impact": "Audio includes would not resolve."
+  },
+  "source/engine/systems/renderer": {
+   "why": "The drawing interface.",
+   "impact": "Games would have to call the graphics library themselves."
+  },
+  "source/engine/systems/renderer/include": {
+   "why": "Public header of renderer.",
+   "impact": "No drawing interface."
+  },
+  "source/engine/systems/renderer/include/renderer": {
+   "why": "Gives includes the form <renderer/...>.",
+   "impact": "Renderer includes would not resolve."
+  },
+  "source/engine/systems/world": {
+   "why": "Holds the things in a game and their data.",
+   "impact": "Each game would manage its own object lists."
+  },
+  "source/engine/systems/world/include": {
+   "why": "Public header of world.",
+   "impact": "No entity storage."
+  },
+  "source/engine/systems/world/include/world": {
+   "why": "Gives includes the form <world/...>.",
+   "impact": "World includes would not resolve."
+  },
+  "source/engine/systems/world/src": {
+   "why": "The non-template part of the world.",
+   "impact": "Entities could not be created or destroyed."
+  },
+  "source/engine/application": {
+   "why": "The top layer: joins the systems and runs each frame.",
+   "impact": "The parts would exist but nothing would run them or call a game."
+  },
+  "source/engine/application/include": {
+   "why": "Public headers of the application layer and the all-in-one engine header.",
+   "impact": "A game could not plug into the engine."
+  },
+  "source/engine/application/include/application": {
+   "why": "Gives includes the form <application/...>.",
+   "impact": "Application includes would not resolve."
+  },
+  "source/engine/application/src": {
+   "why": "Frame loop, input actions, HUD and model loading code.",
+   "impact": "No frame would run."
+  },
+  "source/runtime": {
+   "why": "The program around a game: settings, window, splash and start-up.",
+   "impact": "Every game would repeat this start-up code."
+  },
+  "source/runtime/include": {
+   "why": "The runtime's public header.",
+   "impact": "A game's main could not call Run."
+  },
+  "source/runtime/include/runtime": {
+   "why": "Gives includes the form <runtime/...>.",
+   "impact": "The include would not resolve."
+  },
+  "source/runtime/src": {
+   "why": "Start-up, window settings and splash code.",
+   "impact": "Games could not start."
+  },
+  "source/adapters": {
+   "why": "Code that connects the engine's interfaces to outside libraries.",
+   "impact": "Library calls would spread through the engine."
+  },
+  "source/adapters/raylib": {
+   "why": "The only code that uses the raylib library.",
+   "impact": "No window, drawing or sound."
+  },
+  "source/adapters/raylib/src": {
+   "why": "The raylib implementations.",
+   "impact": "The engine would fail to link."
+  },
+  "source/adapters/raylib/src/desktop": {
+   "why": "Desktop-only window pacing.",
+   "impact": "The desktop build would not link."
+  },
+  "source/adapters/raylib/src/web": {
+   "why": "Browser-only window pacing.",
+   "impact": "The web build would not link."
+  },
+  "source/shaders": {
+   "why": "The engine's graphics-card programs, written in HLSL.",
+   "impact": "Meshes could not be drawn."
+  },
+  "source/shaders/common": {
+   "why": "Pieces shared by engine and game shaders.",
+   "impact": "Each shader would copy the same code and could disagree."
+  },
+  "source/tooling": {
+   "why": "The source of bfrostTool, which tests and packages a game.",
+   "impact": "A game could not be packaged as an app."
+  },
+  "source/tooling/assets": {
+   "why": "Turns source art into the pack file.",
+   "impact": "Games would have no assets.pack."
+  },
+  "source/tooling/cli": {
+   "why": "The command-line entry point of the tool.",
+   "impact": "There would be no bfrostTool program."
+  },
+  "source/tooling/package": {
+   "why": "Builds, tests, checks and packages a game.",
+   "impact": "Packaging would be a manual job."
+  },
+  "tools": {
+   "why": "The Python and shell logic behind make and ./bfrost: setup, build, check and diagrams.",
+   "impact": "Every step would be typed by hand."
+  }
+ },
+ "modules": {
+  "base": {
+   "folder": "source/engine/core/base",
+   "what": "Number type names, asserts, a log with levels and channels, and ini settings reading.",
+   "why": "Everything needs these, so they exist once.",
+   "impact": "Without it no other module compiles.",
+   "depends": []
+  },
+  "math": {
+   "folder": "source/engine/core/math",
+   "what": "Vector, matrix and rotation types (from the GLM library), Color, Extent2 and Transform.",
+   "why": "One set of types for all modules.",
+   "impact": "Without it positions and colours could not be passed between modules.",
+   "depends": [
+    "base"
+   ]
+  },
+  "platform": {
+   "folder": "source/engine/core/platform",
+   "what": "The Window interface, our own key and button names, and the main loop for desktop and web.",
+   "why": "Keeps operating-system and library differences out of engine and game code.",
+   "impact": "Without it the engine could not open a window, read input or run frames.",
+   "depends": [
+    "base",
+    "math"
+   ]
+  },
+  "renderer": {
+   "folder": "source/engine/systems/renderer",
+   "what": "The Renderer interface: upload meshes and images, draw the world, then text and rectangles. It has no drawing code of its own.",
+   "why": "Games and the frame loop can draw without knowing the graphics library, and tests can use a fake.",
+   "impact": "Without it nothing appears on screen.",
+   "depends": [
+    "base",
+    "math"
+   ]
+  },
+  "world": {
+   "folder": "source/engine/systems/world",
+   "what": "Entities (things) and their components (data), with loops over them.",
+   "why": "One place where a game's objects live.",
+   "impact": "Without it each game would track its own objects and stale references.",
+   "depends": [
+    "base",
+    "math"
+   ]
+  },
+  "audio": {
+   "folder": "source/engine/systems/audio",
+   "what": "The Audio interface: add a sound, play it once or loop it.",
+   "why": "Games play sound without knowing the sound library.",
+   "impact": "Without it the game is silent or tied to one library.",
+   "depends": [
+    "base"
+   ]
+  },
+  "assets": {
+   "folder": "source/engine/systems/assets",
+   "what": "Loads assets.pack and returns entries and meshes by name; also defines the pack format the tool writes.",
+   "why": "A packaged game reads one checked file instead of loose files.",
+   "impact": "Without it packaged models and fonts cannot be loaded.",
+   "depends": [
+    "base",
+    "math",
+    "adapters/raylib"
+   ]
+  },
+  "application": {
+   "folder": "source/engine/application",
+   "what": "The Game interface, GameContext, the frame loop, input actions, HUD and model library.",
+   "why": "Joins the systems and calls the game each frame.",
+   "impact": "Without it there is no running game loop.",
+   "depends": [
+    "base",
+    "math",
+    "platform",
+    "renderer",
+    "world",
+    "audio",
+    "assets"
+   ]
+  },
+  "runtime": {
+   "folder": "source/runtime",
+   "what": "Run(title, game): reads settings, opens the window, creates renderer, audio and assets, adds the splash and starts the loop.",
+   "why": "A game's main stays a single call.",
+   "impact": "Without it every game writes its own start-up.",
+   "depends": [
+    "application",
+    "base",
+    "adapters/raylib"
+   ]
+  },
+  "adapters/raylib": {
+   "folder": "source/adapters/raylib",
+   "what": "Implements the Window, Renderer and Audio interfaces and data compression using raylib.",
+   "why": "Only one folder knows the library, so it can be replaced in one place.",
+   "impact": "Without it the interfaces have no real implementation and programs do not link.",
+   "depends": [
+    "platform",
+    "renderer",
+    "audio",
+    "assets"
+   ]
+  },
+  "tooling assets": {
+   "folder": "source/tooling/assets",
+   "what": "The cooker: turns .obj models into meshes and packs every source file into assets.pack.",
+   "why": "Source art is converted once, before the game ships.",
+   "impact": "Without it a package has no game data.",
+   "depends": [
+    "base",
+    "assets"
+   ]
+  },
+  "tooling package": {
+   "folder": "source/tooling/package",
+   "what": "Builds and tests a game against the installed engine, then assembles, checks and zips a Mac app.",
+   "why": "A game maker writes no build or packaging scripts.",
+   "impact": "Without it testing and shipping a game is manual.",
+   "depends": [
+    "tooling assets",
+    "base",
+    "platform",
+    "assets",
+    "runtime"
+   ]
+  },
+  "tooling cli": {
+   "folder": "source/tooling/cli",
+   "what": "The bfrostTool main program: reads the command and calls test or package.",
+   "why": "Gives the tool one entry point.",
+   "impact": "Without it the tooling code cannot be run.",
+   "depends": [
+    "tooling package",
+    "base",
+    "platform"
+   ]
+  },
+  "shaders": {
+   "folder": "source/shaders",
+   "what": "The engine's mesh shader and shared shader headers, compiled at build time from HLSL to GLSL.",
+   "why": "One source serves desktop and web.",
+   "impact": "Without them the renderer does not build.",
+   "depends": []
+  }
+ },
+ "files": {
+  ".clang-format": {
+   "does": "The C++ layout rules used by the clang-format tool.",
+   "why": "All code looks the same without anyone arguing about it."
+  },
+  ".clang-tidy": {
+   "does": "The list of automatic code checks and naming rules.",
+   "why": "Finds likely bugs and enforces naming before review."
+  },
+  ".clangd": {
+   "does": "Tells editors where the compile settings are.",
+   "why": "Code completion and error marks work, with separate settings for web files."
+  },
+  ".editorconfig": {
+   "does": "Basic editor settings: UTF-8, line endings, indent width.",
+   "why": "Different editors save files the same way."
+  },
+  ".gitattributes": {
+   "does": "Forces LF line endings in Git.",
+   "why": "Avoids line-ending differences between machines."
+  },
+  ".gitignore": {
+   "does": "Lists files Git must not track, such as build output and personal settings.",
+   "why": "Keeps generated and private files out of the repository."
+  },
+  ".gitmodules": {
+   "does": "Lists the outside libraries in vendor/: spdlog, inih, doctest, glm and raylib.",
+   "why": "Library versions are pinned and fetched by Git."
+  },
+  "AGENTS.md": {
+   "does": "The main guide: how to work, commands, where things go and code rules.",
+   "why": "One starting page for agents and people."
+  },
+  "CLAUDE.md": {
+   "does": "A one-line file that imports AGENTS.md.",
+   "why": "The AI tool finds the guide without a second copy to maintain."
+  },
+  "CMakeLists.txt": {
+   "does": "The build's entry point: names the project and includes the files in cmake/.",
+   "why": "CMake starts here."
+  },
+  "CMakePresets.json": {
+   "does": "Named build setups for debug, release and dist.",
+   "why": "The same options are used every time."
+  },
+  "CONTRIBUTING.md": {
+   "does": "How to set up, run checks and submit changes.",
+   "why": "Tells a new contributor the process."
+  },
+  "Makefile": {
+   "does": "Short make targets that each call ./bfrost.",
+   "why": "One familiar way to run every command."
+  },
+  "README.md": {
+   "does": "The front page: what Blackfrost is, what works and how to run it.",
+   "why": "First thing a reader sees."
+  },
+  "SECURITY.md": {
+   "does": "How to report a problem privately and how libraries are pinned.",
+   "why": "Gives reports a private path."
+  },
+  "bfrost": {
+   "does": "The Python command line: reads the command and calls the matching code in tools/.",
+   "why": "Keeps argument handling apart from the work itself."
+  },
+  ".claude/rules/bfrost/bfrost.md": {
+   "does": "The rules every engine or game task follows.",
+   "why": "The shared baseline; other topic files add to it."
+  },
+  ".claude/rules/bfrost/cmake.md": {
+   "does": "Rules for build files.",
+   "why": "Keeps the build organised, one job per file."
+  },
+  ".claude/rules/bfrost/cpp.md": {
+   "does": "Rules for C++: classes, ownership, errors, numbers and containers.",
+   "why": "Code is written one way and is easier to read."
+  },
+  ".claude/rules/bfrost/editor-and-debug.md": {
+   "does": "Rules for the debug overlay and editor, which are mostly not built.",
+   "why": "Sets the boundaries before that code is written."
+  },
+  ".claude/rules/bfrost/entities-and-formats.md": {
+   "does": "Rules for game objects, scenes, assets and saves.",
+   "why": "Stored data stays readable as formats change."
+  },
+  ".claude/rules/bfrost/files-and-modules.md": {
+   "does": "Where files go, what headers hold and size limits.",
+   "why": "Stops modules and files growing without shape."
+  },
+  ".claude/rules/bfrost/naming.md": {
+   "does": "How to name files, folders and identifiers.",
+   "why": "A name is predictable from what it is."
+  },
+  ".claude/rules/bfrost/python.md": {
+   "does": "Rules for the Python tools.",
+   "why": "The tools run on a clean machine with only the standard library."
+  },
+  ".claude/rules/bfrost/rendering.md": {
+   "does": "Rules for drawing code and shaders.",
+   "why": "Keeps graphics code behind clear boundaries."
+  },
+  ".claude/rules/bfrost/runtime.md": {
+   "does": "Frame time budgets, threads and logging rules.",
+   "why": "Protects frame rate and log quality."
+  },
+  ".claude/rules/bfrost/security.md": {
+   "does": "Rules for code that reads outside data.",
+   "why": "Files and input are checked before use."
+  },
+  ".claude/rules/bfrost/testing.md": {
+   "does": "What tests a change needs.",
+   "why": "Changes come with proof that they work."
+  },
+  ".claude/rules/brand.md": {
+   "does": "Name, logo, colours and splash rules.",
+   "why": "Everything a person sees looks like one product."
+  },
+  ".claude/rules/documentation.md": {
+   "does": "How to write docs, decision records and diagrams.",
+   "why": "Docs stay findable and dated."
+  },
+  ".claude/rules/engineering.md": {
+   "does": "General rules for changing code and keeping the repository safe.",
+   "why": "Sets the standard for every change."
+  },
+  ".claude/rules/git.md": {
+   "does": "Branch, commit, pull request and ticket rules.",
+   "why": "History stays reviewable."
+  },
+  ".claude/skills/architecture-docs/SKILL.md": {
+   "does": "Instructions for writing architecture documents and draw.io diagrams.",
+   "why": "An agent produces design pages the same way each time."
+  },
+  ".devcontainer/Dockerfile": {
+   "does": "Builds the Linux image with the compiler, build tools and checkers at set versions.",
+   "why": "Gives everyone the same toolbox."
+  },
+  ".devcontainer/devcontainer.json": {
+   "does": "Settings for the dev container: features, extensions and first-run setup.",
+   "why": "A codespace is ready to use when it opens."
+  },
+  ".githooks/pre-commit": {
+   "does": "Checks formatting of staged C++ and runs the quick check on what is staged.",
+   "why": "Stops a broken commit early."
+  },
+  ".githooks/pre-push": {
+   "does": "Blocks pushes to master and runs the quick check.",
+   "why": "Changes go through pull requests and arrive checked."
+  },
+  ".github/CODEOWNERS": {
+   "does": "Names who owns the whole repository.",
+   "why": "GitHub asks that person to review."
+  },
+  ".github/ISSUE_TEMPLATE/task.md": {
+   "does": "The What, Why, Impact, How form for issues.",
+   "why": "Every task says why it exists."
+  },
+  ".github/workflows/checks.yml": {
+   "does": "The CI jobs: repository rules, pull request format, then build and tests on Linux.",
+   "why": "A clean machine confirms each change."
+  },
+  ".vscode/extensions.json": {
+   "does": "Recommended VS Code extensions.",
+   "why": "Suggests the right C++, CMake and Makefile helpers."
+  },
+  ".vscode/settings.json": {
+   "does": "Shared VS Code settings such as format on save.",
+   "why": "Code is formatted as you work."
+  },
+  "cmake/settings.cmake": {
+   "does": "Sets C++20, what debug, release and dist mean, platform flags and the output folder.",
+   "why": "Every target is compiled the same way."
+  },
+  "cmake/compiler/clang.cmake": {
+   "does": "Clang flags and the strict warning list; turns off exceptions and runtime type information.",
+   "why": "Catches mistakes while compiling."
+  },
+  "cmake/libraries.cmake": {
+   "does": "Turns each library in vendor/ into a build target and stops if one is missing.",
+   "why": "The build uses exactly the pinned libraries and downloads nothing."
+  },
+  "cmake/modules.cmake": {
+   "does": "Defines bfrost_add_module, which builds one engine folder and refuses upward dependencies.",
+   "why": "The layering is enforced by the build, and new source files are found automatically."
+  },
+  "cmake/engine.cmake": {
+   "does": "Lists every module with its dependencies, plus the raylib adapter and runtime.",
+   "why": "One place shows what the engine is made of."
+  },
+  "cmake/shaders.cmake": {
+   "does": "Compiles each HLSL shader to SPIR-V, converts it to GLSL and puts it in a header.",
+   "why": "A broken shader fails the build instead of the running game."
+  },
+  "cmake/tests.cmake": {
+   "does": "Registers the C++ tests, the tests that must crash and the layering tests.",
+   "why": "New test files are picked up automatically and safety checks are proved on."
+  },
+  "cmake/install.cmake": {
+   "does": "Describes what a copy of the installed engine contains (libraries, headers, licences, test fakes).",
+   "why": "Games and bfrostTool build against the engine without its source tree."
+  },
+  "cmake/game/CMakeLists.txt": {
+   "does": "Builds any game folder: reads game.json, compiles its sources, shaders and tests.",
+   "why": "A game needs no build file of its own."
+  },
+  "cmake/game/tool.cmake": {
+   "does": "Builds bfrostTool and its tests as a separate project against the installed engine.",
+   "why": "The tool can only use what the installed engine offers, as a game does."
+  },
+  "cmake/scripts/embedImages.cmake": {
+   "does": "Writes the splash picture and sound into a C++ header.",
+   "why": "The splash travels inside the program."
+  },
+  "cmake/scripts/embedShader.cmake": {
+   "does": "Writes a converted shader into a C++ header.",
+   "why": "Shaders travel inside the program and cannot go missing."
+  },
+  "cmake/scripts/expectCrash.cmake": {
+   "does": "Passes a test only if the program crashes with the expected message.",
+   "why": "Proves that asserts really stop the program."
+  },
+  "cmake/scripts/version.cmake": {
+   "does": "Writes version.h with the version, commit, build kind and platform.",
+   "why": "A log or report says exactly which build it came from."
+  },
+  "config/engine.ini": {
+   "does": "Default settings for logging, window, frame time and volume.",
+   "why": "Behaviour changes without rebuilding; personal changes go in config/user.ini."
+  },
+  "docs/TODO.md": {
+   "does": "The list of open and finished work by priority.",
+   "why": "Work is not lost in chats or comments."
+  },
+  "docs/architecture.md": {
+   "does": "The whole engine on one page: what is built, then the design.",
+   "why": "The best first read for how parts fit."
+  },
+  "docs/architecture/classes.md": {
+   "does": "A generated table of every type: why, what and who uses it.",
+   "why": "Looks up any class without opening the code."
+  },
+  "docs/architecture/how-it-connects.md": {
+   "does": "Who calls whom, start-up and one frame.",
+   "why": "Explains the run-time flow."
+  },
+  "docs/architecture/notes.json": {
+   "does": "Hand-written one-line descriptions of modules, types and headers.",
+   "why": "The generator combines them with the code to make the class list."
+  },
+  "docs/architecture/pictures.json": {
+   "does": "Hand-written box positions and text for some diagrams.",
+   "why": "The generator draws those diagrams from it."
+  },
+  "docs/coding-conventions.md": {
+   "does": "How code is written and the reasons behind the rules.",
+   "why": "Explains why a rule exists, not only what it says."
+  },
+  "docs/handover.md": {
+   "does": "A briefing for whoever takes over the project: state, decisions and next steps.",
+   "why": "Work can continue without the earlier conversations."
+  },
+  "docs/images/jet-fighter.png": {
+   "does": "Screenshot of the jet game, Rime Run.",
+   "why": "Shows in the README what the engine makes."
+  },
+  "docs/images/splash.png": {
+   "does": "Picture of the Blackfrost splash screen.",
+   "why": "Shown in the README."
+  },
+  "samples/minimal/src/main.cpp": {
+   "does": "Loads settings and writes one log line at several levels.",
+   "why": "Shows the smallest use of the engine; it is not built today."
+  },
+  "tools/project.py": {
+   "does": "Shared facts and helpers: paths, build kinds, tool versions and running commands.",
+   "why": "The other scripts agree on these."
+  },
+  "tools/machine.py": {
+   "does": "Fetches libraries, turns on Git hooks and installs or version-checks tools.",
+   "why": "One command prepares a fresh copy."
+  },
+  "tools/builder.py": {
+   "does": "Configures, compiles, tests and installs the engine and builds bfrostTool; also cleans.",
+   "why": "Hides the long CMake commands."
+  },
+  "tools/checker.py": {
+   "does": "Runs the check sequences, including a check of only what is staged.",
+   "why": "make check, the hooks and CI share one definition of passing."
+  },
+  "tools/runner.py": {
+   "does": "Installs the engine, packages a game and opens it on a Mac.",
+   "why": "make run goes from source to a running app."
+  },
+  "tools/lint.sh": {
+   "does": "Formats code, or checks format, scripts, workflows and static analysis.",
+   "why": "Style and common faults are caught by tools."
+  },
+  "tools/rules.py": {
+   "does": "Checks project rules: doc headers and links, code rules, library pins and stale diagrams.",
+   "why": "Rules that compilers cannot check are still enforced."
+  },
+  "tools/architecture.py": {
+   "does": "Reads the code and the notes and writes the class list and diagrams.",
+   "why": "Diagrams stay in step with the code."
+  },
+  "tools/drawing.py": {
+   "does": "Lays out diagrams and writes them as SVG and draw.io files.",
+   "why": "Keeps drawing apart from code reading."
+  },
+  "source/engine/core/base/include/base/types.h": {
+   "does": "Short names for number types such as u32 and f32.",
+   "why": "Sizes are obvious everywhere."
+  },
+  "source/engine/core/base/include/base/buildConfig.h": {
+   "does": "Turns build switches into C++ constants: has dev tools, is optimised.",
+   "why": "Code can ask what kind of build it is without macros."
+  },
+  "source/engine/core/base/include/base/assert.h": {
+   "does": "Declares the function called when an assert fails.",
+   "why": "The macros need it."
+  },
+  "source/engine/core/base/include/base/assertMacros.h": {
+   "does": "BFROST_VERIFY (always checked) and BFROST_ASSERT (development builds only).",
+   "why": "Programming errors stop at the point they happen."
+  },
+  "source/engine/core/base/src/assert.cpp": {
+   "does": "Prints the failed condition, file and line, then stops the program.",
+   "why": "A failure says where it happened."
+  },
+  "source/engine/core/base/include/base/config/config.h": {
+   "does": "The Config class: loads ini files and reads typed values, the last file winning.",
+   "why": "Personal settings can override defaults."
+  },
+  "source/engine/core/base/src/config/config.cpp": {
+   "does": "Implements Config with the inih library, returning the fallback for bad values.",
+   "why": "A bad setting does not break the program."
+  },
+  "source/engine/core/base/include/base/config/engineSettings.h": {
+   "does": "Declares loading of engine.ini and user.ini and applying log settings.",
+   "why": "One call sets up settings at start."
+  },
+  "source/engine/core/base/src/config/engineSettings.cpp": {
+   "does": "Loads both files, sets log levels, opens the log file and warns about unknown keys.",
+   "why": "Typos in personal settings are reported."
+  },
+  "source/engine/core/base/include/base/diagnostics/log.h": {
+   "does": "The Log class, levels and channels (engine, base, game).",
+   "why": "One way to report from anywhere."
+  },
+  "source/engine/core/base/include/base/diagnostics/logMacros.h": {
+   "does": "The BFROST_LOG_* macros.",
+   "why": "A filtered-out message costs almost nothing because its text is never built."
+  },
+  "source/engine/core/base/src/log.cpp": {
+   "does": "Creates the single Log object and passes messages to the outputs.",
+   "why": "Keeps the logging library out of the public header."
+  },
+  "source/engine/core/base/src/log/logSinks.h": {
+   "does": "Declares the outputs: console and optional file.",
+   "why": "Hides spdlog from the rest of the code."
+  },
+  "source/engine/core/base/src/log/logSinks.cpp": {
+   "does": "Sends each message to the console and file in one line format.",
+   "why": "Logs look the same everywhere."
+  },
+  "source/engine/core/base/src/log/levelNameFlag.h": {
+   "does": "Declares a small formatter for level names.",
+   "why": "The log line uses our own level words."
+  },
+  "source/engine/core/base/src/log/levelNameFlag.cpp": {
+   "does": "Writes TRACE, INFO, WARN, ERROR or CRITICAL.",
+   "why": "Implements that formatter."
+  },
+  "source/engine/core/base/src/log/rotatingFile.h": {
+   "does": "Declares a log file that rotates at a size limit.",
+   "why": "Keeps a few old logs without unlimited growth."
+  },
+  "source/engine/core/base/src/log/rotatingFile.cpp": {
+   "does": "Renames old log files and starts a new one at start-up and when full.",
+   "why": "Each run gets a fresh file and disk use stays bounded."
+  },
+  "source/engine/core/math/include/math/types/types.h": {
+   "does": "Vec2, Vec3, Mat4, Quat, Extent2 and Color.",
+   "why": "The common vocabulary of the engine."
+  },
+  "source/engine/core/math/include/math/types/transform.h": {
+   "does": "Position, rotation and scale.",
+   "why": "Anything placed in the world needs it."
+  },
+  "source/engine/core/math/src/transform.cpp": {
+   "does": "Turns a Transform into a matrix.",
+   "why": "The graphics card needs a matrix to place a model."
+  },
+  "source/engine/core/platform/include/platform/input.h": {
+   "does": "Our own names and numbers for keys and mouse buttons.",
+   "why": "Games never use a library's key codes."
+  },
+  "source/engine/core/platform/include/platform/window.h": {
+   "does": "The Window interface and its description (title, size, frame cap, vsync).",
+   "why": "The loop reads input and time without knowing the library; tests use a fake."
+  },
+  "source/engine/core/platform/include/platform/mainLoop.h": {
+   "does": "Declares RunMainLoop, which calls a frame function until it says stop.",
+   "why": "One loop call for both platforms."
+  },
+  "source/engine/core/platform/include/platform/programFolder.h": {
+   "does": "Declares where the running program is.",
+   "why": "A packaged app must find its files."
+  },
+  "source/engine/core/platform/src/desktop/mainLoop.cpp": {
+   "does": "A plain while loop.",
+   "why": "Desktop programs can own their loop."
+  },
+  "source/engine/core/platform/src/web/mainLoop.cpp": {
+   "does": "Hands the frame function to the browser to call.",
+   "why": "A browser page must get control back between frames."
+  },
+  "source/engine/systems/assets/include/assets/assetPack.h": {
+   "does": "The AssetPack loader, the MeshData shape and compress/decompress declarations.",
+   "why": "The engine's view of packed data."
+  },
+  "source/engine/systems/assets/include/assets/packFormat.h": {
+   "does": "The pack file layout: header sizes, name hash, checksum and byte scrambling.",
+   "why": "Loader and cooker share one definition so they cannot disagree."
+  },
+  "source/engine/systems/assets/src/assetPack.cpp": {
+   "does": "Reads a pack, finds an entry by name, unpacks and verifies it, and decodes meshes.",
+   "why": "A damaged file gives a log message and an empty result."
+  },
+  "source/engine/systems/audio/include/audio/audio.h": {
+   "does": "The Audio interface.",
+   "why": "Separates what a game wants to hear from how it is played."
+  },
+  "source/engine/systems/renderer/include/renderer/renderer.h": {
+   "does": "The Camera, GameShaders and Renderer interface.",
+   "why": "The contract between game, loop and graphics library."
+  },
+  "source/engine/systems/world/include/world/world.h": {
+   "does": "World, EntityId, Shape and the packed storage for each component type.",
+   "why": "Old ids are recognised as dead and loops over components are fast."
+  },
+  "source/engine/systems/world/src/world.cpp": {
+   "does": "Creates, destroys and reuses entity slots, including delayed destroy.",
+   "why": "An entity can safely be removed after a loop finishes."
+  },
+  "source/engine/application/include/engine.h": {
+   "does": "One header that includes the engine's public headers.",
+   "why": "A game can include one file."
+  },
+  "source/engine/application/include/application/application.h": {
+   "does": "Declares Services (window, renderer, audio, assets) and Application.",
+   "why": "Back ends are passed in, so tests can supply fakes."
+  },
+  "source/engine/application/include/application/game.h": {
+   "does": "The Game interface and GameContext.",
+   "why": "The engine can run a game it knows nothing about."
+  },
+  "source/engine/application/include/application/hud.h": {
+   "does": "Screen-space text, bars and rectangles placed from nine anchor points.",
+   "why": "On-screen items stay in place at any window size."
+  },
+  "source/engine/application/include/application/inputActions.h": {
+   "does": "Named actions bound to keys and buttons.",
+   "why": "Game code asks for 'fire' or 'turn', not a key."
+  },
+  "source/engine/application/include/application/modelLibrary.h": {
+   "does": "Finds or adds models by name.",
+   "why": "Each model is uploaded once."
+  },
+  "source/engine/application/src/application.cpp": {
+   "does": "Runs a frame: events, input, game update, delayed destroys, sound, then drawing.",
+   "why": "This is the order everything happens in."
+  },
+  "source/engine/application/src/hud.cpp": {
+   "does": "Converts anchor and row units to pixels.",
+   "why": "Games do no pixel maths."
+  },
+  "source/engine/application/src/inputActions.cpp": {
+   "does": "Reads the keys each frame and works out values and fresh presses; handles cursor capture.",
+   "why": "Input behaves the same for every game."
+  },
+  "source/engine/application/src/modelLibrary.cpp": {
+   "does": "Loads a mesh from the pack, uploads it and remembers its id.",
+   "why": "A missing model warns once and draws as a box."
+  },
+  "source/runtime/include/runtime/run.h": {
+   "does": "Declares Run and the start-up settings readers.",
+   "why": "The one call a game's main makes."
+  },
+  "source/runtime/src/run.cpp": {
+   "does": "Enters the app's resource folder, loads settings, creates services and runs the game.",
+   "why": "The start-up sequence in one place."
+  },
+  "source/runtime/src/runSettings.cpp": {
+   "does": "Finds the Mac app resource folder and reads window and frame-time settings within limits.",
+   "why": "Kept apart so tests can check it without a window."
+  },
+  "source/runtime/src/splash.h": {
+   "does": "A Game that wraps the real game.",
+   "why": "The splash needs no code in any game."
+  },
+  "source/runtime/src/splash.cpp": {
+   "does": "In release and dist builds, shows the splash with sound and a fade for 2.5 seconds, then starts updates.",
+   "why": "Optimised builds show the brand; debug starts at once."
+  },
+  "source/adapters/raylib/src/window.cpp": {
+   "does": "Opens the raylib window, reads keys and mouse, and reports the program folder.",
+   "why": "The real Window."
+  },
+  "source/adapters/raylib/src/renderer.cpp": {
+   "does": "Uploads meshes, images, fonts and shaders and draws each frame.",
+   "why": "The real Renderer."
+  },
+  "source/adapters/raylib/src/audio.cpp": {
+   "does": "Builds WAV data from samples and plays and loops sounds.",
+   "why": "The real Audio; games can generate sounds in code."
+  },
+  "source/adapters/raylib/src/inflate.cpp": {
+   "does": "Compresses and decompresses bytes using raylib's functions.",
+   "why": "Supplies what the assets module declares without adding another library."
+  },
+  "source/adapters/raylib/src/geometry.h": {
+   "does": "Declares vertex arrays and camera direction helpers.",
+   "why": "Pure maths kept apart so tests need no window."
+  },
+  "source/adapters/raylib/src/geometry.cpp": {
+   "does": "Turns triangle corners into arrays with normals and computes view directions.",
+   "why": "The graphics card needs this shape; bad input gets safe fallbacks."
+  },
+  "source/adapters/raylib/src/raylibLog.h": {
+   "does": "Declares redirecting raylib's messages.",
+   "why": "Used when the window is created."
+  },
+  "source/adapters/raylib/src/raylibLog.cpp": {
+   "does": "Forwards raylib messages into the engine log.",
+   "why": "All messages appear in one place."
+  },
+  "source/adapters/raylib/src/pacing.h": {
+   "does": "Declares the parts that differ on web: frame cap, close request, window flags.",
+   "why": "Keeps platform branches out of window.cpp."
+  },
+  "source/adapters/raylib/src/desktop/pacing.cpp": {
+   "does": "Desktop version: frame cap, close button, resizable high-resolution window.",
+   "why": "Desktop behaviour."
+  },
+  "source/adapters/raylib/src/web/pacing.cpp": {
+   "does": "Web version: does nothing, since the browser controls pacing and closing.",
+   "why": "Browser behaviour."
+  },
+  "source/shaders/mesh.hlsl": {
+   "does": "The default shader that places a mesh and colours it with its vertex colours.",
+   "why": "Models draw even if a game supplies no shader."
+  },
+  "source/shaders/common/color.hlsli": {
+   "does": "Converts between linear and screen colour.",
+   "why": "Shaders agree on colour maths."
+  },
+  "source/shaders/common/screen.hlsli": {
+   "does": "Works out the view direction for each screen pixel.",
+   "why": "A game can paint a sky behind the world."
+  },
+  "source/shaders/common/surface.hlsli": {
+   "does": "The data passed from vertex to pixel stage and the eye position.",
+   "why": "The engine vertex shader and game pixel shaders must match."
+  },
+  "source/tooling/assets/cooker.h": {
+   "does": "Declares CookPack.",
+   "why": "The one call the packager needs."
+  },
+  "source/tooling/assets/cooker.cpp": {
+   "does": "Converts .obj models and their colours, then writes every source file into assets.pack.",
+   "why": "The game ships one compact file."
+  },
+  "source/tooling/assets/readFile.h": {
+   "does": "Declares reading a whole file.",
+   "why": "Shared by the tool's parts."
+  },
+  "source/tooling/assets/readFile.cpp": {
+   "does": "Reads a file into a string, or nothing if it cannot.",
+   "why": "Avoids repeating the same code."
+  },
+  "source/tooling/cli/main.cpp": {
+   "does": "Parses the command, checks the game folder and runs test or package.",
+   "why": "The tool's entry point."
+  },
+  "source/tooling/package/command.h": {
+   "does": "Declares the parsed command: action, game folder, build kind.",
+   "why": "Argument handling is testable on its own."
+  },
+  "source/tooling/package/command.cpp": {
+   "does": "Accepts only the supported command forms.",
+   "why": "A wrong command prints usage instead of guessing."
+  },
+  "source/tooling/package/package.h": {
+   "does": "Declares Package.",
+   "why": "Called by the tool's main."
+  },
+  "source/tooling/package/package.cpp": {
+   "does": "Compiles a dist build, lays out the Mac app with assets, settings and licences, checks it and zips it.",
+   "why": "Turns a game folder into something to hand to a player."
+  },
+  "source/tooling/package/check.h": {
+   "does": "Declares the package check.",
+   "why": "Separates checking from building the package."
+  },
+  "source/tooling/package/check.cpp": {
+   "does": "Refuses a package with private files, home-folder paths, missing licences, no splash or a wrong version stamp.",
+   "why": "Stops an incomplete or unclean app going out."
+  },
+  "source/tooling/package/project.h": {
+   "does": "Declares Compile and Test for a game.",
+   "why": "Both commands need them."
+  },
+  "source/tooling/package/project.cpp": {
+   "does": "Runs CMake and CTest on a game against the installed engine.",
+   "why": "The game builds the same way every time."
+  },
+  "source/tooling/package/process.h": {
+   "does": "Declares running another program.",
+   "why": "The tool drives CMake, CTest and ditto."
+  },
+  "source/tooling/package/process.cpp": {
+   "does": "Starts a program with a list of arguments and waits for it to succeed.",
+   "why": "One way to run external tools."
+  },
+  "source/tooling/package/settings.h": {
+   "does": "Declares merging settings.",
+   "why": "A package needs one settings file."
+  },
+  "source/tooling/package/settings.cpp": {
+   "does": "Lays a game's settings over the engine's defaults.",
+   "why": "A game overrides only what it needs."
+  },
+  "tools/guide.py": {
+   "does": "Builds the engineer's guide into bin/guide from the page in docs/guide, the docs, the diagrams and the class notes.",
+   "why": "The guide is made from the repository, so nothing is written twice and it can be rebuilt by anyone."
+  }
+ }
+}

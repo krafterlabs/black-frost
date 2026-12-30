@@ -1,0 +1,976 @@
+{
+ "flows": [
+  {
+   "id": "launch",
+   "title": "From double-click to first frame",
+   "question": "I double-click the app. What runs before I see anything?",
+   "steps": [
+    {
+     "file": "source/tooling/package/package.cpp",
+     "line": 100,
+     "call": "Plist",
+     "layer": "tooling",
+     "what": "The app's Info.plist, written at packaging time, names the program that macOS starts.",
+     "why": "The package step writes it, so a game needs no hand-written app files."
+    },
+    {
+     "file": "games/jetFighter/src/mainModule.cpp",
+     "line": 5,
+     "call": "main",
+     "layer": "game",
+     "what": "Creates the jet game and hands it to the runtime with the window title 'Rime Run'.",
+     "why": "The program around a game is shared. A game only supplies its own object."
+    },
+    {
+     "file": "games/jetFighter/src/jetFighter.cpp",
+     "line": 10,
+     "call": "rimerun::CreateJetFighter",
+     "layer": "game",
+     "what": "Makes a RimeGame and returns it as the engine's Game interface.",
+     "why": "The runtime only knows the interface, not the jet game."
+    },
+    {
+     "file": "source/runtime/src/run.cpp",
+     "line": 34,
+     "call": "bfrost::runtime::Run",
+     "layer": "runtime",
+     "what": "Starts everything in order: folder, settings, window, renderer, audio, assets, application.",
+     "why": "One place owns start-up, so every game starts the same way."
+    },
+    {
+     "file": "source/runtime/src/run.cpp",
+     "line": 17,
+     "call": "EnterResourceFolder",
+     "layer": "runtime",
+     "what": "Inside an app bundle, moves the working folder to Contents/Resources.",
+     "why": "The game finds its settings and assets by short relative names."
+    },
+    {
+     "file": "source/engine/core/base/src/config/engineSettings.cpp",
+     "line": 83,
+     "call": "bfrost::LoadEngineSettings",
+     "layer": "core",
+     "what": "Reads config/engine.ini, then user.ini if present, and sets up logging.",
+     "why": "Tunable values are settings, so changing them needs no rebuild (decision 89)."
+    },
+    {
+     "file": "source/runtime/src/runSettings.cpp",
+     "line": 41,
+     "call": "ReadWindow",
+     "layer": "runtime",
+     "what": "Turns settings into window size, frame cap and vsync.",
+     "why": "Values out of range fall back to defaults with a warning."
+    },
+    {
+     "file": "source/adapters/raylib/src/window.cpp",
+     "line": 95,
+     "call": "platform::Window::Create",
+     "layer": "adapter",
+     "what": "Opens the window with raylib: anti-aliasing, vsync, resizable, no exit key.",
+     "why": "Only adapter code may name the library (decisions 113 and 116). Escape is free to mean pause."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 352,
+     "call": "renderer::Renderer::Create",
+     "layer": "adapter",
+     "what": "Builds the renderer and its plain mesh shader.",
+     "why": "The engine declares Create; the raylib adapter defines it. CMake picks the adapter."
+    },
+    {
+     "file": "source/adapters/raylib/src/audio.cpp",
+     "line": 169,
+     "call": "audio::Audio::Create",
+     "layer": "adapter",
+     "what": "Opens the sound device and sets the master volume. With no device it warns and stays silent.",
+     "why": "Same shape as the renderer: interface in the engine, code in the adapter."
+    },
+    {
+     "file": "source/engine/systems/assets/src/assetPack.cpp",
+     "line": 37,
+     "call": "AssetPack::LoadFromFile",
+     "layer": "systems",
+     "what": "Reads assets.pack into memory and checks its header.",
+     "why": "All of a game's assets travel in one file."
+    },
+    {
+     "file": "source/runtime/src/splash.cpp",
+     "line": 33,
+     "call": "AddSplash",
+     "layer": "runtime",
+     "what": "In release and dist builds, wraps the game in a Splash object. Debug builds skip it.",
+     "why": "Every shipped game shows the splash, while tests and debugging go straight to the game (decision 115)."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 9,
+     "call": "Application::Application",
+     "layer": "application",
+     "what": "Takes ownership of the services, gives the game's shaders and font to the renderer, then calls OnStart.",
+     "why": "The application layer is the one place that connects the systems to a game."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 23,
+     "call": "RimeGame::OnStart",
+     "layer": "game",
+     "what": "Binds keys, builds land, water, jet and flame, makes sounds, gates and combat objects, opens the start screen. In a splash build it is called through Splash::OnStart.",
+     "why": "Everything is created once, up front, and later only shown or hidden."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 73,
+     "call": "Application::Run",
+     "layer": "application",
+     "what": "Hands the Frame function to the platform main loop.",
+     "why": "A browser must own its loop, so the loop is a platform detail."
+    },
+    {
+     "file": "source/engine/core/platform/src/desktop/mainLoop.cpp",
+     "line": 6,
+     "call": "platform::RunMainLoop",
+     "layer": "core",
+     "what": "Calls Frame again and again until it returns false. The web build has its own version of this function.",
+     "why": "The same game code runs on desktop and web."
+    },
+    {
+     "file": "source/runtime/src/splash.cpp",
+     "line": 88,
+     "call": "Splash::OnDrawOverlay",
+     "layer": "runtime",
+     "what": "For 2.5 seconds draws the splash picture with fade in and out (release and dist). Then the start screen shows.",
+     "why": "It is one still image with a short sound until a video replaces it."
+    }
+   ]
+  },
+  {
+   "id": "menu",
+   "title": "Choosing Gate Race or Sortie",
+   "question": "I pick a mode on the start screen. How is my choice read?",
+   "steps": [
+    {
+     "file": "games/jetFighter/src/bindings.cpp",
+     "line": 10,
+     "call": "Bindings::Bind",
+     "layer": "game",
+     "what": "The menu uses only keys: W/S or Up/Down to move, Enter or keypad Enter to confirm, M to mute. There are no clickable buttons; a mouse click does nothing here.",
+     "why": "The game asks for actions, not keys. Why the menu has no mouse support is not recorded."
+    },
+    {
+     "file": "source/adapters/raylib/src/window.cpp",
+     "line": 26,
+     "call": "RaylibWindow::PumpEvents",
+     "layer": "adapter",
+     "what": "Collects keys pressed since the last frame.",
+     "why": "A quick tap that starts and ends between two frames is still counted."
+    },
+    {
+     "file": "source/engine/application/src/inputActions.cpp",
+     "line": 26,
+     "call": "InputActions::Read",
+     "layer": "application",
+     "what": "Turns key states into action values and remembers last frame's value.",
+     "why": "Comparing the two tells a new press apart from a held key."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 46,
+     "call": "RimeGame::Update",
+     "layer": "game",
+     "what": "Handles M for mute, then sends the frame to the start screen if that is the current mode.",
+     "why": "One mode value decides which code runs."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 51,
+     "call": "RimeGame::UpdateStartScreen",
+     "layer": "game",
+     "what": "Reads Confirm first, then up and down.",
+     "why": "The menu is plain game code; the engine has no menu system."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 76,
+     "call": "RimeGame::UpdateStartScreen",
+     "layer": "game",
+     "what": "Moves the highlight through four entries: Gate Race, Sortie, Free Flight, Controls. It stops at both ends and clicks when it moves.",
+     "why": "The list is short, so it does not wrap."
+    },
+    {
+     "file": "games/jetFighter/src/view/startScreen.cpp",
+     "line": 102,
+     "call": "DrawStartScreen",
+     "layer": "game",
+     "what": "Draws the title, the entries, the sliding amber highlight and the description. Gate Race also shows the best time of this run of the app.",
+     "why": "The picture is drawn from the Choice number each frame; nothing on screen holds state."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 66,
+     "call": "RimeGame::UpdateStartScreen",
+     "layer": "game",
+     "what": "Enter plays the confirm sound and starts the chosen mode. On Controls it opens the key list instead; Enter, P or Escape goes back.",
+     "why": "Controls is the last entry and is not a flying mode."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 88,
+     "call": "RimeGame::StartFlying",
+     "layer": "game",
+     "what": "Resets the jet, clock and effects. Gate Race shows the gates; Sortie starts a fight. Both start a 3 second countdown.",
+     "why": "One function starts and restarts a mode, so R uses it too."
+    },
+    {
+     "file": "games/jetFighter/src/combat/sortie.cpp",
+     "line": 151,
+     "call": "StartSortie",
+     "layer": "game",
+     "what": "For Sortie only: clears the fight and places the first wave ahead of you.",
+     "why": "Combat rules are plain data and functions, so tests run them without a window."
+    },
+    {
+     "file": "games/jetFighter/src/game/play.cpp",
+     "line": 92,
+     "call": "RimeGame::CountDown",
+     "layer": "game",
+     "what": "Counts 3, 2, 1, GO with a sound for each. The jet does not move yet.",
+     "why": "The player gets time before the clock or the enemies start."
+    }
+   ]
+  },
+  {
+   "id": "fire",
+   "title": "Pressing fire until something is hit",
+   "question": "In a sortie I press fire. What happens until an enemy takes damage and I hear it?",
+   "steps": [
+    {
+     "file": "games/jetFighter/src/bindings.cpp",
+     "line": 15,
+     "call": "Bindings::Bind",
+     "layer": "game",
+     "what": "Fire is the left mouse button or J.",
+     "why": "Named actions keep the game free of key codes."
+    },
+    {
+     "file": "source/adapters/raylib/src/window.cpp",
+     "line": 42,
+     "call": "RaylibWindow::IsDown",
+     "layer": "adapter",
+     "what": "Asks raylib whether the button or key is down.",
+     "why": "The engine has its own button list; only this file translates it."
+    },
+    {
+     "file": "games/jetFighter/src/game/play.cpp",
+     "line": 14,
+     "call": "RimeGame::Advance",
+     "layer": "game",
+     "what": "Moves the jet first, then runs the fight.",
+     "why": "Shots start from where the jet is now."
+    },
+    {
+     "file": "games/jetFighter/src/game/fly.cpp",
+     "line": 22,
+     "call": "RimeGame::Fight",
+     "layer": "game",
+     "what": "Passes held fire, and fresh presses of missile and flare, into the combat step. Skipped while you are crashed.",
+     "why": "Guns repeat while held. Missiles and flares need a new press each time."
+    },
+    {
+     "file": "games/jetFighter/src/combat/sortie.cpp",
+     "line": 157,
+     "call": "StepSortie",
+     "layer": "game",
+     "what": "Clears last frame's sound cues, then moves enemies, weapons, projectiles and waves in that order.",
+     "why": "Combat only raises cues; it never calls audio. That keeps it testable."
+    },
+    {
+     "file": "games/jetFighter/src/combat/weapons.cpp",
+     "line": 141,
+     "call": "StepWeapons",
+     "layer": "game",
+     "what": "Fires if the gun has cooled down (0.08 s) and rounds are left.",
+     "why": "The fire rate must not depend on the frame rate."
+    },
+    {
+     "file": "games/jetFighter/src/combat/weapons.cpp",
+     "line": 30,
+     "call": "Shoot",
+     "layer": "game",
+     "what": "If an enemy is close to your nose, aims a little ahead of it. Adds a shot, uses a round, raises the Gun cue.",
+     "why": "The small aim help leads a moving target."
+    },
+    {
+     "file": "games/jetFighter/src/combat/weapons.cpp",
+     "line": 121,
+     "call": "Fire",
+     "layer": "game",
+     "what": "Puts the shot in a spare slot of 64.",
+     "why": "Fixed slots mean no memory is allocated during a fight."
+    },
+    {
+     "file": "games/jetFighter/src/combat/projectiles.cpp",
+     "line": 30,
+     "call": "StepShot",
+     "layer": "game",
+     "what": "Moves the shot and tests the whole path it covered this frame against each enemy.",
+     "why": "A shot moves 750 m/s and could jump past a jet if only the end point were tested."
+    },
+    {
+     "file": "games/jetFighter/src/combat/sortie.cpp",
+     "line": 99,
+     "call": "DamageEnemy",
+     "layer": "game",
+     "what": "Takes 6 health. At zero it adds score, an explosion, the Blast cue and 'ENEMY DOWN'.",
+     "why": "All ways of hurting an enemy go through here, so score is counted once."
+    },
+    {
+     "file": "games/jetFighter/src/view/combatAudio.cpp",
+     "line": 20,
+     "call": "CombatAudio::Play",
+     "layer": "game",
+     "what": "Plays one sound for each cue raised this frame, and loops the warning while a missile is after you.",
+     "why": "The view layer turns facts into sound. A gun hit that does not destroy has no sound of its own."
+    },
+    {
+     "file": "games/jetFighter/src/view/speaker.h",
+     "line": 14,
+     "call": "Speaker::Play",
+     "layer": "game",
+     "what": "Skips the sound if muted.",
+     "why": "Mute is checked in one place."
+    },
+    {
+     "file": "source/adapters/raylib/src/audio.cpp",
+     "line": 121,
+     "call": "RaylibAudio::Play",
+     "layer": "adapter",
+     "what": "Restarts that sound from the beginning.",
+     "why": "Sounds are numbers to the game; raylib types stay in the adapter."
+    },
+    {
+     "file": "source/adapters/raylib/src/audio.cpp",
+     "line": 145,
+     "call": "RaylibAudio::Update",
+     "layer": "adapter",
+     "what": "Each frame feeds the playing sounds to the sound device.",
+     "why": "The sounds are streams, which need regular feeding."
+    },
+    {
+     "file": "games/jetFighter/src/view/combatView.cpp",
+     "line": 150,
+     "call": "CombatView::ShowProjectiles",
+     "layer": "game",
+     "what": "Moves tracer and explosion objects to match the shots and blasts.",
+     "why": "Objects are made once at start and only shown or hidden."
+    }
+   ]
+  },
+  {
+   "id": "frame",
+   "title": "One whole frame",
+   "question": "What happens sixty or more times a second?",
+   "steps": [
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 27,
+     "call": "Application::Frame",
+     "layer": "application",
+     "what": "Runs the whole frame in a fixed order.",
+     "why": "One update call for each drawn frame, with nothing to tune (decision 88)."
+    },
+    {
+     "file": "source/adapters/raylib/src/window.cpp",
+     "line": 26,
+     "call": "Window::PumpEvents",
+     "layer": "adapter",
+     "what": "Collects key presses and says whether the window was closed.",
+     "why": "A closed window ends the loop."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 34,
+     "call": "Window::Microseconds",
+     "layer": "application",
+     "what": "Measures time since the last frame, capped at 0.1 s by default.",
+     "why": "After a stall the game takes a small step instead of a huge jump. Time is kept in whole numbers."
+    },
+    {
+     "file": "source/engine/application/src/inputActions.cpp",
+     "line": 26,
+     "call": "InputActions::Read",
+     "layer": "application",
+     "what": "Updates focus, mouse capture, mouse movement and every action.",
+     "why": "The game reads one stable picture of input for the whole frame."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 39,
+     "call": "RimeGame::OnUpdate",
+     "layer": "game",
+     "what": "Runs the game rules, then places the cockpit and the ghost jet.",
+     "why": "The engine calls into the game through methods that start with On (decision 81)."
+    },
+    {
+     "file": "games/jetFighter/src/game/play.cpp",
+     "line": 14,
+     "call": "RimeGame::Advance",
+     "layer": "game",
+     "what": "While flying: flight, gates, fight, sound, jet pose, trail, camera, result.",
+     "why": "Each part has its own file."
+    },
+    {
+     "file": "games/jetFighter/src/flight/flight.cpp",
+     "line": 103,
+     "call": "Flight::Step",
+     "layer": "game",
+     "what": "Steers, sets speed, moves the jet and checks for the ground.",
+     "why": "Flight knows terrain and controls, nothing about the screen."
+    },
+    {
+     "file": "games/jetFighter/src/view/chaseCamera.cpp",
+     "line": 49,
+     "call": "ChaseCamera::Update",
+     "layer": "game",
+     "what": "Places the camera behind the jet or in the cockpit.",
+     "why": "The camera follows smoothly and stays above ground."
+    },
+    {
+     "file": "source/engine/systems/world/src/world.cpp",
+     "line": 44,
+     "call": "World::ApplyDeferred",
+     "layer": "systems",
+     "what": "Removes the objects that were marked for removal during the frame.",
+     "why": "Removing later keeps loops over the world safe."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 41,
+     "call": "Audio::Update",
+     "layer": "application",
+     "what": "Keeps sounds playing.",
+     "why": "Done once, after the game has chosen what to play."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 182,
+     "call": "RaylibRenderer::BeginFrame",
+     "layer": "adapter",
+     "what": "Clears, draws the sky shader, sends the eye position and starts 3D.",
+     "why": "The sky is the jet game's own shader; the engine only runs it (decision 109)."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 52,
+     "call": "Application::DrawWorld",
+     "layer": "application",
+     "what": "Walks every object with a position and a shape, and draws the visible ones.",
+     "why": "The game never issues draw calls; it edits objects in the world."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 207,
+     "call": "RaylibRenderer::DrawMesh",
+     "layer": "adapter",
+     "what": "Builds the object's matrix and draws the mesh with the surface shader.",
+     "why": "One call per object today. Changing that is listed in TODO (R-17)."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 220,
+     "call": "RaylibRenderer::EndWorld",
+     "layer": "adapter",
+     "what": "Ends 3D drawing.",
+     "why": "Everything after this is flat, on top of the picture."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 89,
+     "call": "RimeGame::OnDrawHud",
+     "layer": "game",
+     "what": "Draws the start screen or the flight display.",
+     "why": "The HUD only reads game state."
+    },
+    {
+     "file": "source/engine/application/src/hud.cpp",
+     "line": 9,
+     "call": "Hud::Text",
+     "layer": "application",
+     "what": "Places text by screen anchor, sized in screen rows.",
+     "why": "The HUD scales with any window size."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 260,
+     "call": "RaylibRenderer::EndFrame",
+     "layer": "adapter",
+     "what": "Shows the finished picture; raylib also waits and reads new input events here.",
+     "why": "With vsync the screen sets the pace (decision 133 and RV-19)."
+    }
+   ]
+  },
+  {
+   "id": "assets",
+   "title": "Loading the font and the jet model",
+   "question": "Where do the font and the jet come from?",
+   "steps": [
+    {
+     "file": "source/tooling/assets/cooker.cpp",
+     "line": 166,
+     "call": "CookMesh",
+     "layer": "tooling",
+     "what": "At packaging time turns jet.obj and jet.mtl into a list of coloured triangle corners, jet.mesh.",
+     "why": "The game reads a ready format and never parses text (decision 107, 108)."
+    },
+    {
+     "file": "source/tooling/assets/cooker.cpp",
+     "line": 273,
+     "call": "BuildPack",
+     "layer": "tooling",
+     "what": "Compresses and scrambles every file and writes one assets.pack. The font goes in as it is.",
+     "why": "One small file to ship (decision 108)."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 18,
+     "call": "RimeGame::Font",
+     "layer": "game",
+     "what": "Names the font Rajdhani-SemiBold.ttf.",
+     "why": "A game only names what it wants; the engine loads it (decision 136)."
+    },
+    {
+     "file": "source/engine/application/src/application.cpp",
+     "line": 18,
+     "call": "Application::Application",
+     "layer": "application",
+     "what": "Finds the font in the pack and passes its bytes to the renderer. In release and dist the Splash wrapper passes Font() through to the game.",
+     "why": "The renderer takes bytes, so it needs no files."
+    },
+    {
+     "file": "source/engine/systems/assets/src/assetPack.cpp",
+     "line": 71,
+     "call": "AssetPack::Find",
+     "layer": "systems",
+     "what": "Looks the name up by hash, unscrambles, unpacks and checks the checksum.",
+     "why": "A missing or broken entry gives an empty result and a log line, not a crash."
+    },
+    {
+     "file": "source/adapters/raylib/src/inflate.cpp",
+     "line": 10,
+     "call": "assets::Inflate",
+     "layer": "adapter",
+     "what": "Decompresses with raylib.",
+     "why": "The engine declares it and the adapter defines it (decision 113)."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 165,
+     "call": "RaylibRenderer::SetFont",
+     "layer": "adapter",
+     "what": "Creates the font texture. If that fails the built-in font stays.",
+     "why": "Text always shows."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 28,
+     "call": "RimeGame::OnStart",
+     "layer": "game",
+     "what": "Asks the model library for 'jet'.",
+     "why": "Games ask by name (decision 117)."
+    },
+    {
+     "file": "source/engine/application/src/modelLibrary.cpp",
+     "line": 12,
+     "call": "ModelLibrary::Find",
+     "layer": "application",
+     "what": "Loads jet.mesh once and remembers the id, so enemy jets reuse it.",
+     "why": "No second upload of the same model."
+    },
+    {
+     "file": "source/engine/systems/assets/src/assetPack.cpp",
+     "line": 108,
+     "call": "AssetPack::Mesh",
+     "layer": "systems",
+     "what": "Turns the bytes into corners and colours.",
+     "why": "Bad sizes give an empty mesh."
+    },
+    {
+     "file": "source/adapters/raylib/src/renderer.cpp",
+     "line": 99,
+     "call": "RaylibRenderer::AddMesh",
+     "layer": "adapter",
+     "what": "Uploads the mesh to the graphics chip and returns a number.",
+     "why": "The game holds numbers, not graphics objects."
+    },
+    {
+     "file": "games/jetFighter/src/view/models.cpp",
+     "line": 51,
+     "call": "LandModel",
+     "layer": "game",
+     "what": "Land, water, gates and flame are not files: the game builds them in code and adds them through ModelLibrary::Add.",
+     "why": "The land is computed from the terrain, so the picture and the collision match."
+    }
+   ]
+  },
+  {
+   "id": "pause",
+   "title": "Pause and resume",
+   "question": "I press P or Escape, or switch to another window.",
+   "steps": [
+    {
+     "file": "games/jetFighter/src/bindings.cpp",
+     "line": 21,
+     "call": "Bindings::Bind",
+     "layer": "game",
+     "what": "Pause is P or Escape.",
+     "why": "The window's exit key is turned off, so Escape is free."
+    },
+    {
+     "file": "source/engine/application/src/inputActions.cpp",
+     "line": 28,
+     "call": "InputActions::Read",
+     "layer": "application",
+     "what": "Records whether the window is focused.",
+     "why": "The game can react to losing focus without knowing the window library."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 149,
+     "call": "RimeGame::ReadPauseAndMouse",
+     "layer": "game",
+     "what": "Toggles pause on the key. Losing focus also pauses. Pausing frees the mouse.",
+     "why": "The jet must not fly while you are away. Focus coming back does not resume by itself."
+    },
+    {
+     "file": "games/jetFighter/src/game/rimeGame.cpp",
+     "line": 70,
+     "call": "RimeGame::Update",
+     "layer": "game",
+     "what": "While paused nothing moves. C still switches the view. Engine, wind, music and warning go silent.",
+     "why": "Only the simulation stops; drawing goes on."
+    },
+    {
+     "file": "games/jetFighter/src/view/gameAudio.cpp",
+     "line": 42,
+     "call": "GameAudio::Flying",
+     "layer": "game",
+     "what": "With 'stopped' true, sets the looping sounds to zero volume.",
+     "why": "Loops keep running silently and come back at once."
+    },
+    {
+     "file": "games/jetFighter/src/view/hud.cpp",
+     "line": 131,
+     "call": "DrawHud",
+     "layer": "game",
+     "what": "Draws the pause screen instead of the flight display.",
+     "why": "The HUD just reads the flag."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 127,
+     "call": "RimeGame::ReadCommands",
+     "layer": "game",
+     "what": "While paused, Enter goes back to the start screen and R restarts. P or Escape resumes.",
+     "why": "One key set works on pause and result screens."
+    },
+    {
+     "file": "games/jetFighter/src/game/menu.cpp",
+     "line": 157,
+     "call": "RimeGame::ReadPauseAndMouse",
+     "layer": "game",
+     "what": "After resume, a left click captures the mouse again for mouse steering.",
+     "why": "The cursor is never taken without a click."
+    }
+   ]
+  },
+  {
+   "id": "make-run",
+   "title": "make run GAME=jetFighter",
+   "question": "What does this one command build and open?",
+   "steps": [
+    {
+     "file": "Makefile",
+     "line": 12,
+     "call": "run",
+     "layer": "tooling",
+     "what": "Calls ./bfrost run jetFighter.",
+     "why": "The Makefile only forwards; logic lives in Python (decision 121)."
+    },
+    {
+     "file": "bfrost",
+     "line": 62,
+     "call": "main",
+     "layer": "tooling",
+     "what": "Sends the run command to tools/runner.py.",
+     "why": "bfrost is only the command line; each job has one file in tools/ (decision 106)."
+    },
+    {
+     "file": "tools/runner.py",
+     "line": 8,
+     "call": "runner.run",
+     "layer": "tooling",
+     "what": "Checks the game exists and that this is a Mac.",
+     "why": "The result is a Mac app."
+    },
+    {
+     "file": "tools/builder.py",
+     "line": 112,
+     "call": "builder.install",
+     "layer": "tooling",
+     "what": "Builds and installs the engine in debug, release and dist into build/sdk/.",
+     "why": "A game is built against an installed engine, not the source tree (decision 127)."
+    },
+    {
+     "file": "tools/builder.py",
+     "line": 8,
+     "call": "builder.generate",
+     "layer": "tooling",
+     "what": "Fetches missing libraries and configures CMake with a preset.",
+     "why": "CMake itself never downloads (decision 104)."
+    },
+    {
+     "file": "tools/builder.py",
+     "line": 87,
+     "call": "builder.build_tool",
+     "layer": "tooling",
+     "what": "Builds bfrostTool against the installed release engine, tests it and installs it.",
+     "why": "The tool is its own build (decision 128)."
+    },
+    {
+     "file": "source/tooling/cli/main.cpp",
+     "line": 11,
+     "call": "main",
+     "layer": "tooling",
+     "what": "bfrostTool package reads the arguments and the game folder.",
+     "why": "Game makers get one tool and write no build files (decision 124)."
+    },
+    {
+     "file": "source/tooling/package/package.cpp",
+     "line": 168,
+     "call": "Package",
+     "layer": "tooling",
+     "what": "Compiles the game, stages the app, checks it and publishes it.",
+     "why": "Each step must succeed before the next."
+    },
+    {
+     "file": "source/tooling/package/project.cpp",
+     "line": 11,
+     "call": "Compile",
+     "layer": "tooling",
+     "what": "Runs CMake with the engine's own game build file against the dist engine.",
+     "why": "The game build has its own CMake, apart from the engine's (decision 129)."
+    },
+    {
+     "file": "cmake/game/CMakeLists.txt",
+     "line": 44,
+     "call": "CMakeLists.txt",
+     "layer": "tooling",
+     "what": "Reads game.json and finds sources, shaders and tests by folder.",
+     "why": "Adding a file needs no list to edit."
+    },
+    {
+     "file": "source/tooling/package/package.cpp",
+     "line": 117,
+     "call": "Stage",
+     "layer": "tooling",
+     "what": "Lays out the .app: program, assets.pack, settings, licences, icon, Info.plist.",
+     "why": "Only what the game needs is shipped."
+    },
+    {
+     "file": "source/tooling/package/package.cpp",
+     "line": 108,
+     "call": "CookAssets",
+     "layer": "tooling",
+     "what": "Packs assetsSrc/ into assets.pack.",
+     "why": "Assets are converted before shipping."
+    },
+    {
+     "file": "source/tooling/package/check.cpp",
+     "line": 123,
+     "call": "CheckPackage",
+     "layer": "tooling",
+     "what": "Looks over the finished app before it is published.",
+     "why": "A wrong package is stopped here."
+    },
+    {
+     "file": "source/tooling/package/package.cpp",
+     "line": 143,
+     "call": "Publish",
+     "layer": "tooling",
+     "what": "Moves the app to games/jetFighter/dist/ and makes a zip.",
+     "why": "Ready to send to someone."
+    },
+    {
+     "file": "tools/runner.py",
+     "line": 19,
+     "call": "runner.run",
+     "layer": "tooling",
+     "what": "Opens the new app. The launch flow starts here.",
+     "why": "One command, so you never open an old build by mistake."
+    }
+   ]
+  }
+ ],
+ "history": [
+  {
+   "when": "2026-12-27",
+   "change": "Design, decisions, rules and brand written before code",
+   "why": "Rules before features (decision 23)",
+   "impact": "Code is checked against written choices",
+   "ref": "docs: add the Blackfrost design, decisions, rules and brand assets; decision 23"
+  },
+  {
+   "when": "2026-12-27",
+   "change": "Three layers: core, systems, application, one target per module",
+   "why": "Folders alone do not stop a wrong dependency",
+   "impact": "Dependencies run one way",
+   "ref": "decisions 1, 79"
+  },
+  {
+   "when": "2026-12-28",
+   "change": "A jet fighter game first, with 3D meshes; build only what a feature uses",
+   "why": "Ship a game first, own the parts later (decision 86)",
+   "impact": "The game decides what the engine gets",
+   "ref": "decisions 80, 83, 86"
+  },
+  {
+   "when": "2026-12-28",
+   "change": "raylib used under the engine for now",
+   "why": "Ship a game first, own the parts later (decision 86): start small on ready-made libraries",
+   "impact": "Window, drawing and sound work early",
+   "ref": "decisions 87, 97"
+  },
+  {
+   "when": "2026-12-28",
+   "change": "CI and a pre-push hook enforce repository rules",
+   "why": "GitHub cannot enforce branch rules on this plan, and the promised checks did not exist",
+   "impact": "A rule break shows a red check",
+   "ref": "#20"
+  },
+  {
+   "when": "2026-12-29",
+   "change": "Layer renamed to application, settings moved to ini, fixed limits removed",
+   "why": "'Framework' did not say what the layer held; tuning now needs no rebuild",
+   "impact": "One update per frame; libraries are shallow submodules",
+   "ref": "#23; decisions 88, 89, 90"
+  },
+  {
+   "when": "2026-12-29",
+   "change": "Shaders in HLSL, compiled at build time; a game supplies its own look",
+   "why": "HLSL was the owner's choice over GLSL written in C++ strings. A review found one game's look inside the engine",
+   "impact": "The sky and surface look belong to the jet game",
+   "ref": "decisions 61, 99, 109"
+  },
+  {
+   "when": "2026-12-29",
+   "change": "Packed assets are converted, compressed and scrambled",
+   "why": "A shipped game must not hand over its assets as files to open and reuse",
+   "impact": "One assets.pack ships",
+   "ref": "decisions 107, 108"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Engine, tooling and build restructured around Rime Run",
+   "why": "A game must not be coupled to the engine's build (decision 110)",
+   "impact": "CMake builds engine and runtime only",
+   "ref": "#24; decisions 110, 112"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Library code moved into source/adapters/",
+   "why": "The library was used from four modules",
+   "impact": "Game and runtime never name the library",
+   "ref": "decisions 113, 116"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "bfrostTool builds and packages a game against the installed engine",
+   "why": "A game maker should write no build file (stated in the game CMake header)",
+   "impact": "make run works from one tool",
+   "ref": "decisions 124, 127, 128, 129"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Dev container, failing check fixed, resizable sharp window, splash sound",
+   "why": "The macOS check failed on formatting; other fixes not recorded one by one",
+   "impact": "Log rename no longer aborts; time in integers; scene renamed to world",
+   "ref": "#25"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Single-image splash, Linux-only CI, pause on lost focus",
+   "why": "Nothing is shipped yet, so CI only compiles and tests on Linux",
+   "impact": "Old log level settings under [log] no longer apply",
+   "ref": "#83; decision 134"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Commit hook checks the staged files",
+   "why": "It tested the working tree, so it could pass or fail on changes not being committed",
+   "impact": "Commit results are trustworthy",
+   "ref": "#84"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Start screen and gate run",
+   "why": "The game had only free flying",
+   "impact": "Missing engine features filed as issues",
+   "ref": "#95"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "A game can use its own font",
+   "why": "The built-in pixel font looks poor in menus and HUD",
+   "impact": "Menus use Rajdhani (see the known gap for release builds)",
+   "ref": "#105; decision 135"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Sortie, new HUD, scenery and cockpit view",
+   "why": "The game needed something to fight, a readable screen and a fuller valley",
+   "impact": "Third mode: three waves of enemies",
+   "ref": "#104"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Unused code removed, repeated maths merged",
+   "why": "The same heading, pitch and time sums were in several places",
+   "impact": "Less code",
+   "ref": "#107"
+  },
+  {
+   "when": "2026-12-30",
+   "change": "Engine loads a game's font and built shapes",
+   "why": "A game only names what it wants; the engine loads and draws it",
+   "impact": "Simpler game code",
+   "ref": "#108; decision 136"
+  },
+  {
+   "when": "2026-12-31",
+   "change": "make run added",
+   "why": "Playing the latest code took separate steps, and a missed step silently opened the old app",
+   "impact": "One command",
+   "ref": "#109"
+  },
+  {
+   "when": "2026-12-31",
+   "change": "Architecture mapped and diagrams generated",
+   "why": "The engine was hard to follow and old diagrams hard to read",
+   "impact": "Diagrams are checked against code",
+   "ref": "#110; decision 137"
+  },
+  {
+   "when": "2026-12-31",
+   "change": "Dist builds strip function names; dev container pinned",
+   "why": "A shipped game should not carry names it does not need; a rebuild then pulls the same content",
+   "impact": "Smaller, repeatable builds",
+   "ref": "#111, #112"
+  },
+  {
+   "when": "open",
+   "change": "Next work: best time kept and flown as a ghost; fewer virtual draw calls; web game packaging",
+   "why": "Listed as open in docs/TODO.md",
+   "impact": "Best time is lost when the app closes today",
+   "ref": "docs/TODO.md RR-11, R-17, RV-31"
+  }
+ ]
+}

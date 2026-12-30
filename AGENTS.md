@@ -23,6 +23,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | `make setup` (`FOR="build web check"`) | set up a clone and install what those jobs need |
 | `make build` (`CONFIG=debug\|release\|dist`, `PLATFORM=web`) | build and test one configuration; debug by default |
 | `make run GAME=<name>` | install the engine, then package and open a game (Mac) |
+| `./bfrost guide` | build the engineer's guide into `bin/guide/`; publish that folder to its page after docs change |
 | `make format`, `clean` | format C++, Python and shell, move outputs to the Trash |
 
 The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). Samples are not built.
