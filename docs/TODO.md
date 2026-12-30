@@ -31,20 +31,13 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | Priority | Open rows |
 |---|---|
-| [P0](#p0) | 3 |
-| [P1](#p1) | 97 |
+| [P0](#p0) | 2 |
+| [P1](#p1) | 98 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 74 |
 | [Done](#done) | 50 |
 
 ## P0
-
-### P0: Games and their tooling
-
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
-| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
 
 ### P0: Splash
 
@@ -53,6 +46,13 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Open: a Mac package without the splash is refused (RV-31); it is one image now; not watched on screen, web not built | it is seen on Mac and web, shows with an empty game pack, and packaging fails without it |
 
 ## P1
+
+### P1: Games and their tooling
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
+| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
 
 ### P1: Rendering
 
