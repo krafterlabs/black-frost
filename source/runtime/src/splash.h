@@ -15,6 +15,7 @@ namespace bfrost::runtime
                std::span<const unsigned char> wave);
 
         renderer::GameShaders Shaders() const override;
+        std::string_view Font() const override;
         void OnStart(application::GameContext& context) override;
         void OnUpdate(application::GameContext& context, f32 seconds) override;
         void OnDrawOverlay(application::GameContext& context) override;

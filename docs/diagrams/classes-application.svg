@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="2226" height="2219" viewBox="0 0 2226 2219" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="2226" height="2235" viewBox="0 0 2226 2235" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="2226" height="2219" fill="#ffffff"/>
+<rect width="2226" height="2235" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Application layer and runtime</text>
-<polyline points="123.2,986 137.2,986 137.2,94 243.2,94" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,986 137.2,986 137.2,238 243.2,238" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,994 137.2,994 137.2,94 243.2,94" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,994 137.2,994 137.2,238 243.2,238" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="1980.8,438 1994.8,438 1994.8,438 2100.8,438" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="1635.2,438 1649.2,438 1649.2,438 1755.2,438" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="1253.6,438 1274.8,438 1274.8,438 1380.8,438" fill="none" stroke="#333" marker-end="url(#arrow)"/>
@@ -16,29 +16,29 @@
 <polyline points="893.6,634 907.6,634 907.6,790 1013.6,790" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="893.6,634 907.6,634 907.6,846 1013.6,846" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="893.6,634 907.6,634 907.6,902 1013.6,902" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,634 624.8,634" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="1260.8,1014 1274.8,1014 1274.8,1014 1380.8,1014" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="864.8,1042 907.6,1042 907.6,1014 1013.6,1014" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="864.8,1042 907.6,1042 907.6,1126 1013.6,1126" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1042 624.8,1042" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="857.6,1230 907.6,1230 907.6,1230 1013.6,1230" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1230 624.8,1230" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1334 624.8,1334" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1390 624.8,1390" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1446 624.8,1446" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1502 624.8,1502" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1558 624.8,1558" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1614 624.8,1614" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="490.4,1018 518.8,1018 518.8,1670 624.8,1670" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,986 137.2,986 137.2,1018 243.2,1018" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,1810 518.8,1810 518.8,1726 624.8,1726" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,1810 518.8,1810 518.8,1782 624.8,1782" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,1810 518.8,1810 518.8,1838 624.8,1838" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,1810 518.8,1810 518.8,1894 624.8,1894" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,986 137.2,986 137.2,1810 243.2,1810" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<rect x="20" y="963" width="103.2" height="46" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="71.6" y="982" text-anchor="middle" font-weight="bold">application</text>
-<text x="71.6" y="998" text-anchor="middle">module</text>
+<polyline points="490.4,1026 518.8,1026 518.8,634 624.8,634" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="1260.8,1022 1274.8,1022 1274.8,1022 1380.8,1022" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="864.8,1050 907.6,1050 907.6,1022 1013.6,1022" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="864.8,1050 907.6,1050 907.6,1142 1013.6,1142" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1050 624.8,1050" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="857.6,1246 907.6,1246 907.6,1246 1013.6,1246" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1246 624.8,1246" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1350 624.8,1350" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1406 624.8,1406" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1462 624.8,1462" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1518 624.8,1518" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1574 624.8,1574" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1630 624.8,1630" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,1026 518.8,1026 518.8,1686 624.8,1686" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,994 137.2,994 137.2,1026 243.2,1026" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,1826 518.8,1826 518.8,1742 624.8,1742" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,1826 518.8,1826 518.8,1798 624.8,1798" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,1826 518.8,1826 518.8,1854 624.8,1854" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,1826 518.8,1826 518.8,1910 624.8,1910" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,994 137.2,994 137.2,1826 243.2,1826" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="971" width="103.2" height="46" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="71.6" y="990" text-anchor="middle" font-weight="bold">application</text>
+<text x="71.6" y="1006" text-anchor="middle">module</text>
 <rect x="243.2" y="55" width="261.6" height="78" rx="6" fill="#d8efd3" stroke="#555"/>
 <text x="374" y="74" text-anchor="middle" font-weight="bold">ActionId</text>
 <text x="374" y="90" text-anchor="middle">A game names an action, not a key</text>
@@ -56,14 +56,14 @@
 <text x="370.4" y="290" text-anchor="middle">Centre</text>
 <text x="370.4" y="306" text-anchor="middle">Right</text>
 <text x="370.4" y="322" text-anchor="middle">and 3 more</text>
-<rect x="243.2" y="955" width="247.2" height="126" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="366.8" y="974" text-anchor="middle" font-weight="bold">Application</text>
-<text x="366.8" y="990" text-anchor="middle">Something must own the services</text>
-<text x="366.8" y="1006" text-anchor="middle">and run the frame</text>
-<text x="366.8" y="1022" text-anchor="middle">——————————</text>
-<text x="366.8" y="1038" text-anchor="middle">DEFAULT_MAX_FRAME_SECONDS</text>
-<text x="366.8" y="1054" text-anchor="middle">Frame()</text>
-<text x="366.8" y="1070" text-anchor="middle">Run()</text>
+<rect x="243.2" y="963" width="247.2" height="126" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="366.8" y="982" text-anchor="middle" font-weight="bold">Application</text>
+<text x="366.8" y="998" text-anchor="middle">Something must own the services</text>
+<text x="366.8" y="1014" text-anchor="middle">and run the frame</text>
+<text x="366.8" y="1030" text-anchor="middle">——————————</text>
+<text x="366.8" y="1046" text-anchor="middle">DEFAULT_MAX_FRAME_SECONDS</text>
+<text x="366.8" y="1062" text-anchor="middle">Frame()</text>
+<text x="366.8" y="1078" text-anchor="middle">Run()</text>
 <rect x="624.8" y="547" width="268.8" height="174" rx="6" fill="#d8efd3" stroke="#555"/>
 <text x="759.2" y="566" text-anchor="middle" font-weight="bold">GameContext</text>
 <text x="759.2" y="582" text-anchor="middle">A game gets only what it may touch</text>
@@ -132,103 +132,104 @@
 <rect x="1013.6" y="879" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="1050.8" y="898" text-anchor="middle" font-weight="bold">World</text>
 <text x="1050.8" y="914" text-anchor="middle">(world)</text>
-<rect x="624.8" y="955" width="240" height="174" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="744.8" y="974" text-anchor="middle" font-weight="bold">Game</text>
-<text x="744.8" y="990" text-anchor="middle">The engine must call a game it</text>
-<text x="744.8" y="1006" text-anchor="middle">does not know</text>
-<text x="744.8" y="1022" text-anchor="middle">——————————</text>
-<text x="744.8" y="1038" text-anchor="middle">Shaders()</text>
-<text x="744.8" y="1054" text-anchor="middle">Font()</text>
-<text x="744.8" y="1070" text-anchor="middle">OnStart()</text>
-<text x="744.8" y="1086" text-anchor="middle">OnUpdate()</text>
-<text x="744.8" y="1102" text-anchor="middle">OnDrawOverlay()</text>
-<text x="744.8" y="1118" text-anchor="middle">OnDrawHud()</text>
-<rect x="1013.6" y="935" width="247.2" height="158" rx="6" fill="#fff3b0" stroke="#555"/>
+<rect x="624.8" y="963" width="240" height="174" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="744.8" y="982" text-anchor="middle" font-weight="bold">Game</text>
+<text x="744.8" y="998" text-anchor="middle">The engine must call a game it</text>
+<text x="744.8" y="1014" text-anchor="middle">does not know</text>
+<text x="744.8" y="1030" text-anchor="middle">——————————</text>
+<text x="744.8" y="1046" text-anchor="middle">Shaders()</text>
+<text x="744.8" y="1062" text-anchor="middle">Font()</text>
+<text x="744.8" y="1078" text-anchor="middle">OnStart()</text>
+<text x="744.8" y="1094" text-anchor="middle">OnUpdate()</text>
+<text x="744.8" y="1110" text-anchor="middle">OnDrawOverlay()</text>
+<text x="744.8" y="1126" text-anchor="middle">OnDrawHud()</text>
+<rect x="1013.6" y="935" width="247.2" height="174" rx="6" fill="#fff3b0" stroke="#555"/>
 <text x="1137.2" y="954" text-anchor="middle" font-weight="bold">Splash</text>
 <text x="1137.2" y="970" text-anchor="middle">Every optimised build shows the</text>
 <text x="1137.2" y="986" text-anchor="middle">splash, and games must not</text>
 <text x="1137.2" y="1002" text-anchor="middle">——————————</text>
 <text x="1137.2" y="1018" text-anchor="middle">Shaders()</text>
-<text x="1137.2" y="1034" text-anchor="middle">OnStart()</text>
-<text x="1137.2" y="1050" text-anchor="middle">OnUpdate()</text>
-<text x="1137.2" y="1066" text-anchor="middle">OnDrawOverlay()</text>
-<text x="1137.2" y="1082" text-anchor="middle">OnDrawHud()</text>
-<rect x="1380.8" y="991" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="1439.6" y="1010" text-anchor="middle" font-weight="bold">Game</text>
-<text x="1439.6" y="1026" text-anchor="middle">(see its box)</text>
-<rect x="1013.6" y="1103" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="1065.2" y="1122" text-anchor="middle" font-weight="bold">RimeGame</text>
-<text x="1065.2" y="1138" text-anchor="middle">(game play)</text>
-<rect x="624.8" y="1159" width="232.8" height="142" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="741.2" y="1178" text-anchor="middle" font-weight="bold">Hud</text>
-<text x="741.2" y="1194" text-anchor="middle">Games draw 2D widgets without</text>
-<text x="741.2" y="1210" text-anchor="middle">pixel maths</text>
-<text x="741.2" y="1226" text-anchor="middle">——————————</text>
-<text x="741.2" y="1242" text-anchor="middle">ROWS</text>
-<text x="741.2" y="1258" text-anchor="middle">Text()</text>
-<text x="741.2" y="1274" text-anchor="middle">Bar()</text>
-<text x="741.2" y="1290" text-anchor="middle">Rect()</text>
-<rect x="1013.6" y="1207" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="1061.6" y="1226" text-anchor="middle" font-weight="bold">Renderer</text>
-<text x="1061.6" y="1242" text-anchor="middle">(renderer)</text>
-<rect x="624.8" y="1311" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="1330" text-anchor="middle" font-weight="bold">InputActions</text>
-<text x="683.6" y="1346" text-anchor="middle">(see its box)</text>
-<rect x="624.8" y="1367" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="1386" text-anchor="middle" font-weight="bold">ModelLibrary</text>
-<text x="683.6" y="1402" text-anchor="middle">(see its box)</text>
-<rect x="624.8" y="1423" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="672.8" y="1442" text-anchor="middle" font-weight="bold">Window</text>
-<text x="672.8" y="1458" text-anchor="middle">(platform)</text>
-<rect x="624.8" y="1479" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="669.2" y="1498" text-anchor="middle" font-weight="bold">AssetPack</text>
-<text x="669.2" y="1514" text-anchor="middle">(assets)</text>
-<rect x="624.8" y="1535" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="662" y="1554" text-anchor="middle" font-weight="bold">Audio</text>
-<text x="662" y="1570" text-anchor="middle">(audio)</text>
-<rect x="624.8" y="1591" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="672.8" y="1610" text-anchor="middle" font-weight="bold">Renderer</text>
-<text x="672.8" y="1626" text-anchor="middle">(renderer)</text>
-<rect x="624.8" y="1647" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="662" y="1666" text-anchor="middle" font-weight="bold">World</text>
-<text x="662" y="1682" text-anchor="middle">(world)</text>
-<rect x="243.2" y="1739" width="261.6" height="142" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="374" y="1758" text-anchor="middle" font-weight="bold">Services</text>
-<text x="374" y="1774" text-anchor="middle">The loop must not choose its back</text>
-<text x="374" y="1790" text-anchor="middle">ends, so tests can pass fakes</text>
-<text x="374" y="1806" text-anchor="middle">——————————</text>
-<text x="374" y="1822" text-anchor="middle">Window</text>
-<text x="374" y="1838" text-anchor="middle">Renderer</text>
-<text x="374" y="1854" text-anchor="middle">Audio</text>
-<text x="374" y="1870" text-anchor="middle">Assets</text>
-<rect x="624.8" y="1703" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="672.8" y="1722" text-anchor="middle" font-weight="bold">Window</text>
-<text x="672.8" y="1738" text-anchor="middle">(platform)</text>
-<rect x="624.8" y="1759" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="669.2" y="1778" text-anchor="middle" font-weight="bold">AssetPack</text>
-<text x="669.2" y="1794" text-anchor="middle">(assets)</text>
-<rect x="624.8" y="1815" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="662" y="1834" text-anchor="middle" font-weight="bold">Audio</text>
-<text x="662" y="1850" text-anchor="middle">(audio)</text>
-<rect x="624.8" y="1871" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="672.8" y="1890" text-anchor="middle" font-weight="bold">Renderer</text>
-<text x="672.8" y="1906" text-anchor="middle">(renderer)</text>
-<rect x="20" y="1959" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="1973" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1985" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="1999" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2011" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="2025" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2037" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="2051" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2063" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="2077" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2089" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="2103" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2115" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="2129" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2141" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="2155" text-anchor="middle" font-weight="bold"></text>
+<text x="1137.2" y="1034" text-anchor="middle">Font()</text>
+<text x="1137.2" y="1050" text-anchor="middle">OnStart()</text>
+<text x="1137.2" y="1066" text-anchor="middle">OnUpdate()</text>
+<text x="1137.2" y="1082" text-anchor="middle">OnDrawOverlay()</text>
+<text x="1137.2" y="1098" text-anchor="middle">OnDrawHud()</text>
+<rect x="1380.8" y="999" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="1439.6" y="1018" text-anchor="middle" font-weight="bold">Game</text>
+<text x="1439.6" y="1034" text-anchor="middle">(see its box)</text>
+<rect x="1013.6" y="1119" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="1065.2" y="1138" text-anchor="middle" font-weight="bold">RimeGame</text>
+<text x="1065.2" y="1154" text-anchor="middle">(game play)</text>
+<rect x="624.8" y="1175" width="232.8" height="142" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="741.2" y="1194" text-anchor="middle" font-weight="bold">Hud</text>
+<text x="741.2" y="1210" text-anchor="middle">Games draw 2D widgets without</text>
+<text x="741.2" y="1226" text-anchor="middle">pixel maths</text>
+<text x="741.2" y="1242" text-anchor="middle">——————————</text>
+<text x="741.2" y="1258" text-anchor="middle">ROWS</text>
+<text x="741.2" y="1274" text-anchor="middle">Text()</text>
+<text x="741.2" y="1290" text-anchor="middle">Bar()</text>
+<text x="741.2" y="1306" text-anchor="middle">Rect()</text>
+<rect x="1013.6" y="1223" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="1061.6" y="1242" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="1061.6" y="1258" text-anchor="middle">(renderer)</text>
+<rect x="624.8" y="1327" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="1346" text-anchor="middle" font-weight="bold">InputActions</text>
+<text x="683.6" y="1362" text-anchor="middle">(see its box)</text>
+<rect x="624.8" y="1383" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="1402" text-anchor="middle" font-weight="bold">ModelLibrary</text>
+<text x="683.6" y="1418" text-anchor="middle">(see its box)</text>
+<rect x="624.8" y="1439" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="672.8" y="1458" text-anchor="middle" font-weight="bold">Window</text>
+<text x="672.8" y="1474" text-anchor="middle">(platform)</text>
+<rect x="624.8" y="1495" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="669.2" y="1514" text-anchor="middle" font-weight="bold">AssetPack</text>
+<text x="669.2" y="1530" text-anchor="middle">(assets)</text>
+<rect x="624.8" y="1551" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="662" y="1570" text-anchor="middle" font-weight="bold">Audio</text>
+<text x="662" y="1586" text-anchor="middle">(audio)</text>
+<rect x="624.8" y="1607" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="672.8" y="1626" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="672.8" y="1642" text-anchor="middle">(renderer)</text>
+<rect x="624.8" y="1663" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="662" y="1682" text-anchor="middle" font-weight="bold">World</text>
+<text x="662" y="1698" text-anchor="middle">(world)</text>
+<rect x="243.2" y="1755" width="261.6" height="142" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="374" y="1774" text-anchor="middle" font-weight="bold">Services</text>
+<text x="374" y="1790" text-anchor="middle">The loop must not choose its back</text>
+<text x="374" y="1806" text-anchor="middle">ends, so tests can pass fakes</text>
+<text x="374" y="1822" text-anchor="middle">——————————</text>
+<text x="374" y="1838" text-anchor="middle">Window</text>
+<text x="374" y="1854" text-anchor="middle">Renderer</text>
+<text x="374" y="1870" text-anchor="middle">Audio</text>
+<text x="374" y="1886" text-anchor="middle">Assets</text>
+<rect x="624.8" y="1719" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="672.8" y="1738" text-anchor="middle" font-weight="bold">Window</text>
+<text x="672.8" y="1754" text-anchor="middle">(platform)</text>
+<rect x="624.8" y="1775" width="88.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="669.2" y="1794" text-anchor="middle" font-weight="bold">AssetPack</text>
+<text x="669.2" y="1810" text-anchor="middle">(assets)</text>
+<rect x="624.8" y="1831" width="74.4" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="662" y="1850" text-anchor="middle" font-weight="bold">Audio</text>
+<text x="662" y="1866" text-anchor="middle">(audio)</text>
+<rect x="624.8" y="1887" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="672.8" y="1906" text-anchor="middle" font-weight="bold">Renderer</text>
+<text x="672.8" y="1922" text-anchor="middle">(renderer)</text>
+<rect x="20" y="1975" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="1989" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2001" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="2015" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2027" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="2041" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2053" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="2067" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2079" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="2093" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2105" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="2119" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2131" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="2145" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2157" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="2171" text-anchor="middle" font-weight="bold"></text>
 <text x="2000.8" y="433" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="1655.2" y="433" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="1280.8" y="433" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
@@ -242,32 +243,32 @@
 <text x="913.6" y="841" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="913.6" y="897" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="524.8" y="629" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="1280.8" y="1009" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="913.6" y="1009" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="913.6" y="1121" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="524.8" y="1037" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="913.6" y="1225" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1225" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1329" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1385" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1441" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1497" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1553" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1609" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1665" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1721" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1777" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1833" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="524.8" y="1889" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="1947" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="1973" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="1999" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="2025" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="2051" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="2077" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="2103" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="2129" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="2155" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="2177" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="2199" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="1280.8" y="1017" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="913.6" y="1017" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
+<text x="913.6" y="1137" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
+<text x="524.8" y="1045" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="913.6" y="1241" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1241" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1345" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1401" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1457" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1513" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1569" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1625" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1681" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1737" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1793" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1849" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="524.8" y="1905" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="1963" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="1989" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="2015" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="2041" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="2067" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="2093" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="2119" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="2145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="2171" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="2193" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="2215" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

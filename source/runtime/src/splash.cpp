@@ -55,6 +55,11 @@ namespace bfrost::runtime
         return Game->Shaders();
     }
 
+    std::string_view Splash::Font() const
+    {
+        return Game->Font();
+    }
+
     void Splash::OnStart(application::GameContext& context)
     {
         BFROST_LOG_INFO(Engine, "splash shown marker={}", SPLASH_MARKER);
