@@ -74,7 +74,7 @@ namespace bfrost::editor
                 left = Words(look, left, top, look.Colours.Text, selected.c_str()) + gap;
             }
 
-            Words(look, left, top, look.Colours.Soft, "Read only: editing is not built yet");
+            Words(look, left, top, look.Colours.Soft, "Edits change the running game only; nothing is saved");
             Shortcuts(look, from.x + width - 10.0F * look.Scale, top);
         }
 

@@ -1,24 +1,34 @@
 #include "editorWindow.h"
 
+#include "entityEdit.h"
 #include "imgui/host.h"
 #include "imgui/icons.h"
 #include "imgui/theme.h"
+#include "names.h"
 #include "outline.h"
 #include "panels/contentBrowser.h"
 #include "panels/debugPanel.h"
 #include "panels/hierarchy.h"
 #include "panels/logPanel.h"
 #include "panels/properties.h"
+#include "panels/textViewer.h"
 #include "panels/viewport.h"
+#include "settingsFile.h"
 #include "shell/bars.h"
 #include "shell/dock.h"
+#include "shell/helpWindow.h"
+
+#include <base/diagnostics/log.h>
+#include <base/diagnostics/logMacros.h>
 
 #include <imgui.h>
 
 #include <algorithm>
 #include <filesystem>
+#include <string>
 #include <system_error>
 #include <utility>
+#include <vector>
 
 namespace bfrost::editor
 {
@@ -33,6 +43,7 @@ namespace bfrost::editor
             ImFontAtlas& fonts = *ImGui::GetIO().Fonts;
             if (!std::filesystem::exists(FONT_FILE, unreadable))
             {
+                fonts.AddFontDefaultVector();
                 return;
             }
 
@@ -76,6 +87,16 @@ namespace bfrost::editor
                 return IsTextWanted;
             }
 
+            void Run(Command command) override
+            {
+                Waiting = command;
+            }
+
+            application::EditorRequests TakeRequests() override
+            {
+                return std::exchange(Requests, {});
+            }
+
             bool Draw(world::World& world, const application::DebugReport& report, u32 picture,
                       const application::DebugPointer& pointer, renderer::Renderer& renderer) override
             {
@@ -85,6 +106,9 @@ namespace bfrost::editor
                 Docks.Show(Style);
                 IsOverPicture = false;
                 ShowPanels(world, report, picture);
+                Viewer.Show(Style, Docks.Centre());
+                ShowHelpWindow(Style, Help);
+                Execute(std::exchange(Waiting, Command::None), world, report);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
                 return Layer.End(renderer) && (!IsOverPicture || isDragging);
@@ -102,20 +126,206 @@ namespace bfrost::editor
 
             void ShowBars(world::World& world)
             {
-                const bool isResetFromMenu = ShowMenuBar(Style, Settings.Title, Shown);
-                const bool isResetFromToolbar = Settings.Layout.HasToolbar && ShowToolbar(Style);
-                if (Settings.Layout.HasStatusBar)
+                const world::EntityId picked = Entities.Selected();
+                const bool isAlive = world.IsAlive(picked);
+                const f32 volume = Settings.Volume;
+                const Command chosen = ShowMenuBar(Style, Settings.Title,
+                                                   {.Shown = Shown,
+                                                    .Layout = Settings.Layout,
+                                                    .Volume = Settings.Volume,
+                                                    .HasEntity = isAlive,
+                                                    .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
+                                                    .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
+                                                    .IsMadeHere = isAlive && IsMade(picked)});
+                if (volume != Settings.Volume)
                 {
-                    const world::EntityId picked = Entities.Selected();
-                    ShowStatusBar(Style, world.IsAlive(picked) ? NameOf(world, picked) : std::string());
+                    Requests.Volume = Settings.Volume;
                 }
 
-                if (isResetFromMenu || isResetFromToolbar)
+                if (chosen != Command::None)
                 {
-                    CloseHidden();
-                    Room = {0.0F, 0.0F};
-                    Docks.Rebuild();
+                    Waiting = chosen;
                 }
+
+                if (Settings.Layout.HasToolbar && ShowToolbar(Style))
+                {
+                    Waiting = Command::ResetLayout;
+                }
+
+                if (Settings.Layout.HasStatusBar)
+                {
+                    ShowStatusBar(Style, isAlive ? NameOf(world, picked) : std::string());
+                }
+            }
+
+            void Execute(Command command, world::World& world, const application::DebugReport& report)
+            {
+                switch (command)
+                {
+                case Command::ReloadSettings:
+                    Reload();
+                    break;
+                case Command::SaveLayout:
+                    SaveShownLayout();
+                    break;
+                case Command::ForgetLayout:
+                    ForgetLayout(Settings.Folder);
+                    Reload();
+                    break;
+                case Command::CopyAssetsPath:
+                {
+                    std::error_code unknown;
+                    Requests.Clipboard = std::filesystem::absolute("assetsSrc", unknown).string();
+                    break;
+                }
+
+                case Command::Quit:
+                    Requests.IsQuitting = true;
+                    break;
+                case Command::CopyEntityName:
+                case Command::CopyTransform:
+                case Command::CopyMeshName:
+                    Copy(command, world, report);
+                    break;
+                case Command::ResetLayout:
+                    Reset();
+                    break;
+                case Command::ShowAllPanels:
+                    Shown.fill(true);
+                    break;
+                case Command::ShowStatistics:
+                    Reveal(PanelId::Statistics);
+                    break;
+                case Command::FindEntity:
+                    Reveal(PanelId::Hierarchy);
+                    Entities.Find();
+                    break;
+                case Command::SelectNext:
+                case Command::SelectPrevious:
+                case Command::CreateEntity:
+                case Command::DuplicateEntity:
+                case Command::DeleteEntity:
+                case Command::ToggleVisibility:
+                    Change(command, world, report);
+                    break;
+                case Command::ShowControls:
+                    Help = HelpPage::Controls;
+                    break;
+                case Command::ShowAbout:
+                    Help = HelpPage::About;
+                    break;
+                case Command::None:
+                    break;
+                }
+            }
+
+            void SaveShownLayout()
+            {
+                LayoutSettings layout = Docks.Measured(Settings.Layout);
+                layout.Hidden.clear();
+                for (usize panel = 0; panel < PANEL_COUNT; ++panel)
+                {
+                    if (!Shown[panel])
+                    {
+                        layout.Hidden.push_back(static_cast<PanelId>(panel));
+                    }
+                }
+
+                SaveLayout(Settings.Folder, layout);
+            }
+
+            void Change(Command command, world::World& world, const application::DebugReport& report)
+            {
+                const world::EntityId picked = Entities.Selected();
+                if (command == Command::SelectNext || command == Command::SelectPrevious)
+                {
+                    Entities.SelectStep(world, command == Command::SelectNext ? 1 : -1);
+                }
+                else if (command == Command::CreateEntity)
+                {
+                    Keep(CreateEntity(world, report.CameraTarget));
+                }
+                else if (command == Command::DuplicateEntity)
+                {
+                    Keep(DuplicateEntity(world, picked));
+                }
+                else if (command == Command::DeleteEntity && IsMade(picked))
+                {
+                    world.Destroy(picked);
+                    Entities.Select({});
+                }
+                else if (world::Shape* shape = world.Find<world::Shape>(picked);
+                         shape != nullptr && command == Command::ToggleVisibility)
+                {
+                    shape->IsHidden = !shape->IsHidden;
+                }
+            }
+
+            bool IsMade(world::EntityId entity) const
+            {
+                return std::ranges::find(Made, entity) != Made.end();
+            }
+
+            void Keep(world::EntityId entity)
+            {
+                if (entity != world::EntityId{})
+                {
+                    Made.push_back(entity);
+                    Entities.Select(entity);
+                }
+            }
+
+            void Copy(Command command, world::World& world, const application::DebugReport& report)
+            {
+                const world::EntityId picked = Entities.Selected();
+                if (!world.IsAlive(picked))
+                {
+                    return;
+                }
+
+                if (command == Command::CopyEntityName)
+                {
+                    Requests.Clipboard = NameOf(world, picked);
+                }
+                else if (const Transform* transform = world.Find<Transform>(picked);
+                         transform != nullptr && command == Command::CopyTransform)
+                {
+                    Requests.Clipboard = TransformText(*transform);
+                }
+                else if (const world::Shape* shape = world.Find<world::Shape>(picked);
+                         shape != nullptr && command == Command::CopyMeshName)
+                {
+                    Requests.Clipboard =
+                        MeshName(report.Models != nullptr ? report.Models->NameOf(shape->Model) : std::string_view{},
+                                 shape->Model);
+                }
+            }
+
+            void Reveal(PanelId panel)
+            {
+                Shown[static_cast<usize>(panel)] = true;
+                ImGui::SetWindowFocus(TitleOf(panel));
+            }
+
+            void Reload()
+            {
+                const std::string title = Settings.Title;
+                const f32 volume = Settings.Volume;
+                Settings = LoadEditorSettings(Settings.Folder);
+                Settings.Title = title;
+                Settings.Volume = volume;
+                ImGui::GetStyle() = ImGuiStyle();
+                Style = ApplyTheme(ImGui::GetStyle(), Settings);
+                Log::Instance().KeepLines(Settings.LogLines);
+                Reset();
+                BFROST_LOG_INFO(Engine, "editor settings reloaded");
+            }
+
+            void Reset()
+            {
+                CloseHidden();
+                Room = {0.0F, 0.0F};
+                Docks.Rebuild();
             }
 
             template <typename Content>
@@ -128,10 +338,19 @@ namespace bfrost::editor
             void ShowPanels(world::World& world, const application::DebugReport& report, u32 picture)
             {
                 Panel(PanelId::Hierarchy, [&] { Entities.Show(Style, world, report.FrameSeconds); });
-                Panel(PanelId::Properties, [&] { ShowProperties(Style, world, Entities.Selected()); });
+                Panel(PanelId::Properties, [&] { Inspector.Show(Style, world, Entities.Selected(), report.Models); });
                 Panel(PanelId::Scene, [] { ImGui::TextDisabled("  The Scene view is not built yet."); }, false);
                 Panel(PanelId::Game, [&] { ShowGame(world, report, picture); });
-                Panel(PanelId::Content, [&] { Browser.Show(Style, Settings.Title); });
+                Panel(PanelId::Content,
+                      [&]
+                      {
+                          const std::filesystem::path opened = Browser.Show(Style, Settings.Title);
+                          if (!opened.empty())
+                          {
+                              Viewer.Open(opened);
+                          }
+                      });
+
                 Panel(PanelId::Console, [&] { Messages.Show(Style); });
                 Panel(PanelId::Statistics, [&] { ShowStatistics(report); });
             }
@@ -139,7 +358,7 @@ namespace bfrost::editor
             void ShowGame(const world::World& world, const application::DebugReport& report, u32 picture)
             {
                 const ImVec2 room = ImGui::GetContentRegionAvail();
-                Room = {room.x, room.y};
+                Room = {room.x, room.y - VIEWPORT_BAR * Style.Scale};
                 const FrameFigures figures{.FramesPerSecond = ImGui::GetIO().Framerate,
                                            .Entities = world.Size(),
                                            .Draws = report.Graphics.Meshes + report.Graphics.Boxes};
@@ -167,6 +386,12 @@ namespace bfrost::editor
             Hierarchy Entities;
             ContentBrowser Browser;
             LogPanel Messages;
+            TextViewer Viewer;
+            Properties Inspector;
+            std::vector<world::EntityId> Made;
+            application::EditorRequests Requests;
+            Command Waiting = Command::None;
+            HelpPage Help = HelpPage::None;
             DebugPanel Statistics;
             Vec2 Room{0.0F, 0.0F};
             bool IsOverPicture = false;

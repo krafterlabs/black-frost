@@ -49,6 +49,15 @@ class EditorFiles(unittest.TestCase):
 
         self.assertFalse((self.resources / "config" / "editorUser.ini").exists())
 
+    def test_a_layout_saved_in_the_editor_survives_the_next_edit(self):
+        self.add()
+        saved = self.resources / "config" / "editorLayout.ini"
+        saved.write_text("[panels]\nhidden = console\n")
+
+        self.add()
+
+        self.assertEqual(saved.read_text(), "[panels]\nhidden = console\n")
+
 
 if __name__ == "__main__":
     unittest.main()

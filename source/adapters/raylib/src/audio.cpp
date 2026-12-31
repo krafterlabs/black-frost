@@ -88,6 +88,11 @@ namespace bfrost::raylib
                 }
             }
 
+            void SetVolume(f32 volume) override
+            {
+                SetMasterVolume(std::clamp(volume, 0.0F, 1.0F));
+            }
+
             u32 Add(std::span<const f32> samples, u32 rate) override
             {
                 if (samples.empty() || rate == 0)

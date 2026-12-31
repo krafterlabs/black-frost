@@ -297,6 +297,7 @@ namespace
         bool IsDrawnOverThePicture = false;
         bool IsTyping = false;
         std::u32string Typed;
+        bfrost::application::EditorRequests Requests;
     };
 
     class SpyEditor final : public bfrost::application::EditorWindow
@@ -314,6 +315,11 @@ namespace
             return Record.IsTyping;
         }
 
+        bfrost::application::EditorRequests TakeRequests() override
+        {
+            return Record.Requests;
+        }
+
         bool Draw(bfrost::world::World& world, const bfrost::application::DebugReport&, u32 picture,
                   const bfrost::application::DebugPointer& pointer, bfrost::renderer::Renderer&) override
         {
@@ -328,6 +334,25 @@ namespace
         FakeScreen& Screen;
         EditorSeen& Record;
     };
+
+    TEST_CASE("ApplicationCopiesAndQuitsWhenTheEditorAsks")
+    {
+        Seen seen;
+        EditorSeen editor;
+        editor.Requests = {.IsQuitting = true, .Clipboard = "Jet", .Volume = 0.25F};
+        bfrost::application::Services services{.Window = std::make_unique<FakeWindow>(seen.WindowState),
+                                               .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
+                                               .Audio = std::make_unique<FakeAudio>(seen.Mixer),
+                                               .Assets = {},
+                                               .Editor = std::make_unique<SpyEditor>(seen, editor)};
+        bfrost::application::Application application(std::move(services), std::make_unique<SpyGame>(seen));
+
+        const bool keepRunning = application.Frame();
+
+        CHECK_FALSE(keepRunning);
+        CHECK(seen.WindowState.Clipboard == "Jet");
+        CHECK(seen.Mixer.Volume == 0.25F);
+    }
 
     TEST_CASE("ApplicationGivesTheEditorTheTypedText")
     {

@@ -40,6 +40,8 @@ namespace bfrost::editor
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         // NOLINTNEXTLINE(bugprone-signed-bitwise): Dear ImGui's flags are int
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
+        // NOLINTNEXTLINE(bugprone-signed-bitwise): Dear ImGui's flags are int
+        io.BackendFlags |= ImGuiBackendFlags_RendererHasVtxOffset;
     }
 
     Host::~Host()

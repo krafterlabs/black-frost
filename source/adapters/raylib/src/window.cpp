@@ -79,6 +79,11 @@ namespace bfrost::raylib
                 return Characters;
             }
 
+            void SetClipboard(std::string_view text) override
+            {
+                SetClipboardText(std::string(text).c_str());
+            }
+
             void SetCursorCaptured(bool isCaptured) override
             {
                 if (isCaptured && !IsCursorHidden() && (!WasCaptured || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)))

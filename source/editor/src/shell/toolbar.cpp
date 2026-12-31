@@ -61,7 +61,7 @@ namespace bfrost::editor
                  {.Id = "stop", .Icon = icon::STOP}}};
             const std::array<ButtonSpec, 2> view{
                 {{.Id = "camera", .Icon = icon::CAMERA, .Label = "Editor camera"},
-                 {.Id = "layout", .Icon = icon::SLIDERS, .Label = "Layout", .State = ButtonState::Ready}}};
+                 {.Id = "layout", .Icon = icon::SLIDERS, .Label = "Reset layout", .State = ButtonState::Ready}}};
 
             const f32 gap = 12.0F * look.Scale;
             const f32 top = Centred(look, from.y, look.Sizes.ToolbarHeight, 34.0F);

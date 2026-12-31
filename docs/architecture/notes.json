@@ -167,6 +167,7 @@
    "why": "Looks inside a running game, and alone knows Dear ImGui",
    "provides": [
     "read-only panels",
+    "menus and a text viewer",
     "editor settings",
     "theme and layout"
    ]
@@ -379,6 +380,10 @@
    "DebugReport": [
     "A tool needs figures without reaching into the engine",
     "The frame, graphics and process figures of one frame"
+   ],
+   "EditorRequests": [
+    "Only the engine's window can quit or set the clipboard",
+    "What the editor asks the application to do after a frame"
    ],
    "DebugPointer": [
     "A tool needs the mouse without a platform dependency",
@@ -712,6 +717,38 @@
    ]
   },
   "editor": {
+   "Command": [
+    "Menus must say what they want without doing it",
+    "One value for each menu item that acts"
+   ],
+   "TextFile": [
+    "A project file is untrusted input",
+    "The bounded lines of a text file, or why it cannot be shown"
+   ],
+   "TextViewer": [
+    "Settings and text assets must be readable in the editor",
+    "A read-only panel for one text file"
+   ],
+   "HelpPage": [
+    "Two help windows share one place",
+    "Which help window is open"
+   ],
+   "MenuState": [
+    "The menu bar needs to know what can act",
+    "Panel switches, layout switches and what the selection has"
+   ],
+   "Properties": [
+    "Editing needs state between frames",
+    "The selected entity's name, components and their values"
+   ],
+   "RowState": [
+    "A row's background depends on three switches",
+    "Whether a hierarchy row is picked, hovered or striped"
+   ],
+   "IniEntry": [
+    "A saved layout is written key by key",
+    "One section, key and value to write"
+   ],
    "EditorSettings": [
     "The editor's look and layout must come from a file",
     "Panel sizes, font, scale, theme and log lines"
@@ -905,7 +942,6 @@
   "source/tooling/package/process.h": "Run another program",
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",
   "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
-  "source/editor/src/panels/properties.h": "Draw the components of the selected entity",
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",
@@ -914,7 +950,12 @@
   "source/editor/src/panelPlaces.h": "Read which area each panel is in",
   "source/editor/src/panels/entityKind.h": "Pick an entity's icon",
   "source/editor/src/panels/logLines.h": "Split, filter and count log lines",
-  "source/editor/src/panels/viewport.h": "Draw the game picture and the strips over it",
+  "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
+  "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
+  "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
+  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout",
+  "source/editor/src/textFile.h": "Read a text file within a limit",
+  "source/editor/src/shell/helpWindow.h": "Show the controls and about windows",
   "source/editor/src/shell/bars.h": "Draw the menu bar, toolbar and status bar",
   "source/editor/src/shell/dock.h": "Place and frame the panels",
   "source/editor/src/textSearch.h": "Match a search whatever its case"

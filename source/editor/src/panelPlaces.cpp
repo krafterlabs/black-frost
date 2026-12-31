@@ -92,6 +92,16 @@ namespace bfrost::editor
         }
     }  // namespace
 
+    std::string_view PanelName(PanelId panel)
+    {
+        return PANEL_NAMES[static_cast<usize>(panel)];
+    }
+
+    std::string_view AreaName(Area area)
+    {
+        return AREAS[static_cast<usize>(area)].Setting;
+    }
+
     void ReadPanelPlaces(const Config& settings, LayoutSettings& layout)
     {
         layout.Areas = {};

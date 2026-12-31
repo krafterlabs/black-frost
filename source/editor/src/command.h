@@ -1,0 +1,33 @@
+#pragma once
+
+#include <base/types.h>
+
+namespace bfrost::editor
+{
+
+    enum class Command : u8
+    {
+        None,
+        ReloadSettings,
+        SaveLayout,
+        ForgetLayout,
+        CopyAssetsPath,
+        Quit,
+        CopyEntityName,
+        CopyTransform,
+        CopyMeshName,
+        ResetLayout,
+        ShowAllPanels,
+        ShowStatistics,
+        FindEntity,
+        SelectNext,
+        SelectPrevious,
+        CreateEntity,
+        DuplicateEntity,
+        DeleteEntity,
+        ToggleVisibility,
+        ShowControls,
+        ShowAbout
+    };
+
+}  // namespace bfrost::editor

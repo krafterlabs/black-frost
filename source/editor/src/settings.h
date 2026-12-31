@@ -4,6 +4,7 @@
 #include <base/types.h>
 
 #include <array>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -77,8 +78,10 @@ namespace bfrost::editor
         f32 FontSize = 13.0F;
         u32 LogLines = 500;
         f32 UiScale = 1.0F;
+        f32 Volume = 1.0F;
         Theme Colours = Theme::Dark;
         std::string Title = "Blackfrost";
+        std::filesystem::path Folder = "config";
     };
 
     EditorSettings ReadEditorSettings(const Config& settings);

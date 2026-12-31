@@ -1,44 +1,24 @@
 #include "editorWindow.h"
+#include "settingsFile.h"
 
 #include <base/version.h>
 #include <runtime/run.h>
 
 #include <engine.h>
 
-#include <filesystem>
 #include <memory>
-#include <system_error>
 #include <utility>
 
 namespace bfrost::runtime
 {
-    namespace
-    {
-        editor::EditorSettings LoadEditorSettings()
-        {
-            Config settings;
-            if (!settings.Load("config/editor.ini"))
-            {
-                BFROST_LOG_WARN(Engine, "editor settings are missing or have a bad line");
-            }
-
-            std::error_code unreadable;
-            if (std::filesystem::exists("config/editorUser.ini", unreadable) && !settings.Load("config/editorUser.ini"))
-            {
-                BFROST_LOG_WARN(Engine, "editor user settings have a bad line");
-            }
-
-            return editor::ReadEditorSettings(settings);
-        }
-    }  // namespace
-
     int Run(std::string_view title, std::unique_ptr<application::Game> game)
     {
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);
-        editor::EditorSettings look = LoadEditorSettings();
+        editor::EditorSettings look = editor::LoadEditorSettings("config");
         look.Title = title;
+        look.Volume = settings.ReadF32("audio", "volume", 1.0F);
         Log::Instance().KeepLines(look.LogLines);
         BFROST_LOG_INFO(Engine, "blackfrost editor version={} commit={} build={} platform={}", VERSION, COMMIT,
                         BUILD_KIND, PLATFORM);
@@ -52,7 +32,7 @@ namespace bfrost::runtime
 
         application::Services services{.Window = std::move(window),
                                        .Renderer = renderer::Renderer::Create(),
-                                       .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
+                                       .Audio = audio::Audio::Create(look.Volume),
                                        .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
                                        .Editor = editor::MakeEditor(look)};
 

@@ -1,5 +1,6 @@
 #include "bars.h"
 
+#include <base/diagnostics/log.h>
 #include <base/version.h>
 
 #include <imgui_internal.h>
@@ -55,33 +56,134 @@ namespace bfrost::editor
             }
         }
 
-        void ViewItems(PanelSwitches& shown)
+        void Item(const char* name, Command command, Command& chosen, bool isEnabled = true)
         {
-            constexpr std::array<const char*, PANEL_COUNT> names{"Hierarchy",       "Properties", "Scene",     "Game",
-                                                                 "Content Browser", "Console",    "Statistics"};
-            for (usize panel = 0; panel < PANEL_COUNT; ++panel)
+            if (ImGui::MenuItem(name, nullptr, false, isEnabled))
             {
-                ImGui::MenuItem(names[panel], nullptr, &shown[panel]);
+                chosen = command;
             }
         }
 
-        bool ShowMenus(const Look& look, PanelSwitches& shown)
+        void FileItems(Command& chosen)
         {
-            bool isReset = false;
-            Menu(look, "File", [] { NotBuiltItems({"Open scene", "Save scene"}); });
-            Menu(look, "Edit", [] { NotBuiltItems({"Undo", "Redo"}); });
-            Menu(look, "View", [&] { ViewItems(shown); });
-            Menu(look, "Entity", [] { NotBuiltItems({"Create", "Duplicate", "Delete"}); });
-            Menu(look, "Run", [] { NotBuiltItems({"Play", "Pause", "Step", "Stop"}); });
-            Menu(look, "Window", [&] { isReset = ImGui::MenuItem("Reset layout"); });
-            Menu(look, "Help", [] { NotBuiltItems({"Guide", "About Blackfrost"}); });
-            return isReset;
+            Item("Reload editor settings", Command::ReloadSettings, chosen);
+            Item("Save current layout", Command::SaveLayout, chosen);
+            Tooltip("Writes config/editorLayout.ini, read after editor.ini and editorUser.ini");
+            Item("Forget saved layout", Command::ForgetLayout, chosen);
+            Item("Copy assets folder path", Command::CopyAssetsPath, chosen);
+            ImGui::Separator();
+            NotBuiltItems({"Open scene", "Save scene"});
+            ImGui::Separator();
+            Item("Quit", Command::Quit, chosen);
+        }
+
+        void EditItems(const MenuState& state, Command& chosen)
+        {
+            NotBuiltItems({"Undo", "Redo"});
+            ImGui::Separator();
+            Item("Copy entity name", Command::CopyEntityName, chosen, state.HasEntity);
+            Item("Copy transform", Command::CopyTransform, chosen, state.HasTransform);
+            Item("Copy mesh name", Command::CopyMeshName, chosen, state.HasMesh);
+        }
+
+        void ViewItems(const MenuState& state)
+        {
+            constexpr std::array<const char*, PANEL_COUNT> names{"Hierarchy",       "Properties", "Scene",     "Game",
+                                                                 "Content browser", "Console",    "Statistics"};
+            for (usize panel = 0; panel < PANEL_COUNT; ++panel)
+            {
+                ImGui::MenuItem(names[panel], nullptr, &state.Shown[panel]);
+            }
+
+            ImGui::Separator();
+            ImGui::MenuItem("Toolbar", nullptr, &state.Layout.HasToolbar);
+            ImGui::MenuItem("Status bar", nullptr, &state.Layout.HasStatusBar);
+        }
+
+        void EntityItems(const MenuState& state, Command& chosen)
+        {
+            Item("Find by name", Command::FindEntity, chosen);
+            Item("Select next", Command::SelectNext, chosen);
+            Item("Select previous", Command::SelectPrevious, chosen);
+            Item("Copy name", Command::CopyEntityName, chosen, state.HasEntity);
+            ImGui::Separator();
+            Item("Create box", Command::CreateEntity, chosen);
+            Item("Duplicate", Command::DuplicateEntity, chosen, state.HasEntity);
+            Item("Show or hide", Command::ToggleVisibility, chosen, state.HasMesh);
+            Item("Delete", Command::DeleteEntity, chosen, state.IsMadeHere);
+            Tooltip("Only an entity made in the editor can be deleted: the game keeps its own");
+            ImGui::Separator();
+            NotBuiltItems({"Frame selection"});
+        }
+
+        void LogLevelItems()
+        {
+            constexpr std::array<const char*, 4> names{"Everything", "Information", "Warnings", "Errors"};
+            constexpr std::array<LogLevel, 4> levels{LogLevel::Trace, LogLevel::Info, LogLevel::Warn, LogLevel::Error};
+            Log& log = Log::Instance();
+            for (usize channel = 0; channel < CHANNEL_NAMES.size(); ++channel)
+            {
+                if (!ImGui::BeginMenu(std::string(CHANNEL_NAMES[channel]).c_str()))
+                {
+                    continue;
+                }
+
+                const auto at = static_cast<Channel>(channel);
+                for (usize level = 0; level < levels.size(); ++level)
+                {
+                    const bool isCurrent =
+                        log.IsEnabled(at, levels[level]) && (level == 0 || !log.IsEnabled(at, levels[level - 1]));
+                    if (ImGui::MenuItem(names[level], nullptr, isCurrent))
+                    {
+                        log.SetLevel(at, levels[level]);
+                    }
+                }
+
+                ImGui::EndMenu();
+            }
+        }
+
+        void RunItems(const Look& look, const MenuState& state)
+        {
+            NotBuiltItems({"Play", "Pause", "Step", "Stop"});
+            ImGui::Separator();
+            ImGui::SetNextItemWidth(120.0F * look.Scale);
+            ImGui::SliderFloat("Game volume", &state.Volume, 0.0F, 1.0F, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+            if (ImGui::BeginMenu("Log level"))
+            {
+                LogLevelItems();
+                ImGui::EndMenu();
+            }
+        }
+
+        void ShowMenus(const Look& look, const MenuState& state, Command& chosen)
+        {
+            Menu(look, "File", [&] { FileItems(chosen); });
+            Menu(look, "Edit", [&] { EditItems(state, chosen); });
+            Menu(look, "View", [&] { ViewItems(state); });
+            Menu(look, "Entity", [&] { EntityItems(state, chosen); });
+            Menu(look, "Run", [&] { RunItems(look, state); });
+            Menu(look, "Window",
+                 [&]
+                 {
+                     Item("Show statistics", Command::ShowStatistics, chosen);
+                     Item("Show all panels", Command::ShowAllPanels, chosen);
+                     Item("Reset layout", Command::ResetLayout, chosen);
+                 });
+
+            Menu(look, "Help",
+                 [&]
+                 {
+                     Item("Controls", Command::ShowControls, chosen);
+                     Item("About Blackfrost", Command::ShowAbout, chosen);
+                     NotBuiltItems({"Guide"});
+                 });
         }
     }  // namespace
 
-    bool ShowMenuBar(const Look& look, const std::string& title, PanelSwitches& shown)
+    Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state)
     {
-        bool isReset = false;
+        Command chosen = Command::None;
         const f32 height = look.Sizes.MenuHeight * look.Scale;
         const f32 line = ImGui::GetFontSize();
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {10.0F * look.Scale, 0.0F});
@@ -95,7 +197,7 @@ namespace bfrost::editor
             Logo(look, list, {10.0F * look.Scale, (height - 20.0F * look.Scale) * 0.5F});
             ImGui::SetCursorPosX(44.0F * look.Scale);
             ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {10.0F * look.Scale, 0.0F});
-            isReset = ShowMenus(look, shown);
+            ShowMenus(look, state, chosen);
             ImGui::PopStyleVar();
 
             const f32 width = ImGui::GetWindowWidth();
@@ -109,7 +211,7 @@ namespace bfrost::editor
 
         ImGui::End();
         ImGui::PopStyleVar(3);
-        return isReset;
+        return chosen;
     }
 
 }  // namespace bfrost::editor
