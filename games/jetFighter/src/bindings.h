@@ -27,6 +27,11 @@ namespace rimerun
         bfrost::application::ActionId Roll;
         bfrost::application::ActionId Boost;
         bfrost::application::ActionId Brake;
+        bfrost::application::ActionId Throttle;
+        bfrost::application::ActionId BarrelRoll;
+        bfrost::application::ActionId Loop;
+        bfrost::application::ActionId Reverse;
+        bfrost::application::ActionId NextTarget;
     };
 
 }  // namespace rimerun
