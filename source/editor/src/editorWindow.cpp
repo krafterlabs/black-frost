@@ -15,6 +15,7 @@
 #include "panels/viewport.h"
 #include "settingsFile.h"
 #include "shell/bars.h"
+#include "shell/buildWindow.h"
 #include "shell/dock.h"
 #include "shell/helpWindow.h"
 #include "shell/settingsWindow.h"
@@ -67,6 +68,7 @@ namespace bfrost::editor
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 LoadFonts();
                 CloseHidden();
+                Builder.Load(Settings.Folder);
             }
 
             Extent2 PictureSize(Vec2 screen) const override
@@ -109,6 +111,7 @@ namespace bfrost::editor
                 ShowPanels(world, report, picture);
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
+                ShowBuild();
                 if (const Command chosen = Preferences.Show(Style); chosen != Command::None)
                 {
                     Waiting = chosen;
@@ -142,7 +145,8 @@ namespace bfrost::editor
                                                     .HasEntity = isAlive,
                                                     .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
                                                     .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
-                                                    .IsMadeHere = isAlive && IsMade(picked)});
+                                                    .IsMadeHere = isAlive && IsMade(picked),
+                                                    .HasProject = Builder.HasProject()});
                 if (volume != Settings.Volume)
                 {
                     Requests.Volume = Settings.Volume;
@@ -226,6 +230,13 @@ namespace bfrost::editor
                 case Command::WideLayout:
                     ApplyWideLayout();
                     break;
+                case Command::BuildScreen:
+                case Command::BuildAndTest:
+                case Command::Package:
+                case Command::RunPackaged:
+                case Command::StopBuild:
+                    Build(command);
+                    break;
                 case Command::None:
                     break;
                 }
@@ -244,6 +255,35 @@ namespace bfrost::editor
                 }
 
                 SaveLayout(Settings.Folder, layout);
+            }
+
+            void ShowBuild()
+            {
+                std::string copied;
+                Builder.Show(Style, Settings.LogLines, copied);
+                if (!copied.empty())
+                {
+                    Requests.Clipboard = std::move(copied);
+                }
+            }
+
+            void Build(Command command)
+            {
+                if (command == Command::BuildScreen)
+                {
+                    Builder.Open();
+                }
+                else if (command == Command::StopBuild)
+                {
+                    Builder.Stop();
+                }
+                else
+                {
+                    const Action action = command == Command::BuildAndTest ? Action::Test
+                                          : command == Command::Package    ? Action::Package
+                                                                           : Action::Run;
+                    Builder.Start(action, Settings.LogLines);
+                }
             }
 
             void ApplyWideLayout()
@@ -412,6 +452,7 @@ namespace bfrost::editor
             LogPanel Messages;
             TextViewer Viewer;
             SettingsWindow Preferences;
+            BuildWindow Builder;
             Properties Inspector;
             std::vector<world::EntityId> Made;
             application::EditorRequests Requests;

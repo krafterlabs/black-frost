@@ -29,7 +29,12 @@ namespace bfrost::editor
         ShowControls,
         ShowAbout,
         ShowSettings,
-        WideLayout
+        WideLayout,
+        BuildScreen,
+        BuildAndTest,
+        Package,
+        RunPackaged,
+        StopBuild
     };
 
 }  // namespace bfrost::editor

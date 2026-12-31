@@ -21,6 +21,7 @@
 #include <audio/audio.h>
 
 // Window and input
+#include <platform/childProcess.h>
 #include <platform/input.h>
 #include <platform/process.h>
 #include <platform/programFolder.h>

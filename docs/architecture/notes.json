@@ -239,6 +239,10 @@
    ]
   },
   "platform": {
+   "ChildProcess": [
+    "A tool must run without a shell and without blocking",
+    "One started program and its output"
+   ],
    "Button": [
     "Games must not use a library's key numbers",
     "Every key and mouse button by our own name"
@@ -741,6 +745,26 @@
     "Settings were text files edited by hand",
     "The settings screen"
    ],
+   "Project": [
+    "The editor must know what to build",
+    "The game folder and the tool"
+   ],
+   "Action": [
+    "Each build button runs one command",
+    "Test, package or run"
+   ],
+   "JobState": [
+    "The screen says how a command went",
+    "Idle, running, done or failed"
+   ],
+   "Job": [
+    "A build must not stop the frame",
+    "One running command and its newest lines"
+   ],
+   "BuildWindow": [
+    "Building needed the command line",
+    "The build and package screen"
+   ],
    "Command": [
     "Menus must say what they want without doing it",
     "One value for each menu item that acts"
@@ -977,6 +1001,7 @@
   "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
   "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
+  "source/editor/src/job.h": "Know the project and run one command with a bounded log",
   "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
   "source/editor/src/settingsForm.h": "Load and save the settings screen values",
   "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
