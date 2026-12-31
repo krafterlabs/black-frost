@@ -10,6 +10,7 @@
 #include "view/gameAudio.h"
 #include "view/gateMarkers.h"
 #include "view/ghostView.h"
+#include "view/landTiles.h"
 #include "view/models.h"
 #include "view/show.h"
 #include "view/surfaces.h"
@@ -94,6 +95,7 @@ namespace rimerun
         rimerun::ChaseCamera ChaseCamera;
         VapourTrail Trail;
         ControlSurfaces Surfaces;
+        LandTiles Ground;
         CockpitView Cockpit;
         GhostView Rival;
         bfrost::world::EntityId Body;
