@@ -59,6 +59,7 @@ docs/
       app.md                 app, project, bindings, game UI, text
       services.md  debug.md
       editor.md              control, editor, agents
+      editor-look.md         editor design and layout settings
       memory-and-limits.md   ownership and every maximum
     plan/                    build-plan  goals-and-graphics
     build/                   layout  engine-and-game  build-system  tooling  build-and-ship

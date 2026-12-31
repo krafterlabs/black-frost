@@ -39,11 +39,14 @@ def edit(game):
 
 def add_editor_files(game, resources):
     fonts = project.ROOT / "vendor" / "imgui"
+    icons = project.ROOT / "source" / "editor" / "assets"
     copies = {
         project.ROOT / "config" / "editor.ini": resources / "config" / "editor.ini",
         project.ROOT / "config" / "editorUser.ini": resources / "config" / "editorUser.ini",
         fonts / "misc" / "fonts" / "Roboto-Medium.ttf": resources / "fonts" / "Roboto-Medium.ttf",
         fonts / "docs" / "FONTS.md": resources / "fonts" / "FONTS.md",
+        icons / "fa-solid-900.ttf": resources / "fonts" / "fa-solid-900.ttf",
+        icons / "font-awesome-license.txt": resources / "fonts" / "font-awesome-license.txt",
     }
     for source, target in copies.items():
         target.unlink(missing_ok=True)

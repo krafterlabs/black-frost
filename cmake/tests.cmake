@@ -66,7 +66,9 @@ foreach(BFROST_STEM raylibLog geometry window)
 endforeach()
 target_include_directories(bfrost_splash_test PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src)
 if(TARGET bfrost::editor)
-    target_include_directories(bfrost_editorWindow_test PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
+    foreach(BFROST_STEM editorWindow editorPanels)
+        target_include_directories(bfrost_${BFROST_STEM}_test PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
+    endforeach()
 endif()
 
 bfrost_add_test(bfrost_canary_bounds
