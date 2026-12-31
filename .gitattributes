@@ -1,3 +1,15 @@
 * text=auto eol=lf
+
+*.glb binary
+*.png binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.wav binary
+
 *.obj -diff linguist-generated=true
 *.mtl -diff linguist-generated=true
+
+docs/diagrams/*.drawio -diff linguist-generated=true
+docs/diagrams/*.svg -diff linguist-generated=true
+docs/architecture/classes.md linguist-generated=true
