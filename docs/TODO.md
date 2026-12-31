@@ -10,6 +10,8 @@ Step 0 is done; step 1 pieces are built when a feature needs them.
 
 Next: milestone 2, the gate run, continuing at RR-11 in [Rime Run](design/game/rime-run.md).
 
+Waiting on the owner: confirm [what goes in the engine](design/build/engine-and-game.md), then start its [moves](design/build/engine-and-game.md#order-of-the-moves), and choose a licence.
+
 The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
 
 ## How to use this list

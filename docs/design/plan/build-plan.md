@@ -1,7 +1,7 @@
 ---
 title: "Build plan: the steps and what each must pass"
 description: "The scope of the minimal engine, the order to build it in, how each step is accepted, and where every topic is settled."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Build plan: the steps and what each must pass
@@ -36,6 +36,10 @@ The [first game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-mesh
 | Test on a real phone early | Judge performance from the Mac alone |
 | Keep the simulation free of window, graphics and audio code | Let library types spread through gameplay code |
 | Add a library when a game needs it | Add libraries because they are popular |
+
+## What goes in the engine
+
+The engine holds how; a game holds what and when, its content and its numbers ([engine and game](../build/engine-and-game.md), proposed). The same note has the [order for moving game code into the engine](../build/engine-and-game.md#order-of-the-moves).
 
 ## Step 0: skeleton and checks
 

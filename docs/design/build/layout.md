@@ -1,7 +1,7 @@
 ---
 title: "Layout: every folder and what it may depend on"
 description: "Every folder of the engine and of a game, what it holds, and which module may use which."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Layout: every folder and what it may depend on
@@ -32,11 +32,13 @@ source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
-  assetsSrc/                      jet.obj  jet.mtl  Rajdhani-SemiBold.ttf  Rajdhani-OFL.txt
+  assetsSrc/                      models and the Rajdhani font with its licence
   shaders/                        surface  sky  common/
   src/                            jetFighter  bindings  mainModule
     flight/                       flight  terrain
-    view/                         chaseCamera  hud  models  shaders  sounds  vapourTrail
+    game/                         the game loop: menu, play, fly
+    combat/  race/                sortie rules; gates and ghost
+    view/                         what the player sees and hears
   tests/
 samples/minimal/src/              main (not built)
 tests/                            application/ assets/ base/ math/ raylib/ runtime/ scene/ tooling/
