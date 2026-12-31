@@ -756,10 +756,6 @@
     "The log must be read inside the editor",
     "The newest lines, coloured by level"
    ],
-   "Panels": [
-    "A closed panel must be reopenable",
-    "Which panels are shown"
-   ],
    "Editor": [
     "The selection must be read without the panels",
     "The editor's hook, with the selected entity"
@@ -767,6 +763,94 @@
    "Theme": [
     "One of a fixed set",
     "Dark or light"
+   ],
+   "AreaKey": [
+    "Each dock area has one key and one usual content",
+    "The ini key of an area and its default panels"
+   ],
+   "Box": [
+    "Shapes are drawn between two corners",
+    "A rectangle on screen"
+   ],
+   "ButtonSpec": [
+    "Toolbar buttons differ only in data",
+    "One button's icon, label, key cap and state"
+   ],
+   "ButtonState": [
+    "An unbuilt control must look and act disabled",
+    "Ready, chosen or not built"
+   ],
+   "ContentBrowser::Branch": [
+    "The folder tree is walked once per folder change",
+    "One folder and its depth"
+   ],
+   "Dock": [
+    "Panel placement and framing belong in one place",
+    "Builds the dock layout from the settings and frames each panel"
+   ],
+   "EntityKind": [
+    "An entity shows the same icon everywhere",
+    "Icon and colour of an entity"
+   ],
+   "FileKind": [
+    "A tile shows what a file is",
+    "Icon, colour and tag of a file type"
+   ],
+   "FolderHistory": [
+    "Back and forward need the folders visited",
+    "The visited folders and the current one"
+   ],
+   "FrameFigures": [
+    "The viewport shows frame figures without the report",
+    "Frames a second, entities and draws"
+   ],
+   "Hierarchy::Line": [
+    "Only visible rows are drawn",
+    "One drawn row: a group or an entity"
+   ],
+   "LayoutSettings": [
+    "The whole layout must come from a file",
+    "Panel places, splits, bar and row sizes and switches"
+   ],
+   "LogCounts": [
+    "The level chips show counts",
+    "Lines of each level"
+   ],
+   "LogFilter": [
+    "The console hides levels and searches",
+    "Which levels and text to show"
+   ],
+   "LogLine": [
+    "The console shows a line in columns",
+    "Level, time, source and message"
+   ],
+   "Look": [
+    "Every panel draws with the same colours and sizes",
+    "Palette, scale, text sizes and layout sizes"
+   ],
+   "PanelId": [
+    "Settings name panels",
+    "One of the seven panels"
+   ],
+   "Part": [
+    "A floating viewport strip mixes words and key caps",
+    "One piece of a strip"
+   ],
+   "Severity": [
+    "The console has three levels",
+    "Information, warning or error"
+   ],
+   "Shortcut": [
+    "The status bar lists key hints",
+    "A key cap and its word"
+   ],
+   "Size": [
+    "Each size is range checked the same way",
+    "The key, member and range of one layout size"
+   ],
+   "Area": [
+    "Settings name places",
+    "One of the five dock areas"
    ]
   }
  },
@@ -825,6 +909,14 @@
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",
-  "source/editor/src/editorWindow.h": "Make the editor"
+  "source/editor/src/editorWindow.h": "Make the editor",
+  "source/editor/src/imgui/widgets.h": "Draw the text, shapes, buttons and search fields the panels share",
+  "source/editor/src/panelPlaces.h": "Read which area each panel is in",
+  "source/editor/src/panels/entityKind.h": "Pick an entity's icon",
+  "source/editor/src/panels/logLines.h": "Split, filter and count log lines",
+  "source/editor/src/panels/viewport.h": "Draw the game picture and the strips over it",
+  "source/editor/src/shell/bars.h": "Draw the menu bar, toolbar and status bar",
+  "source/editor/src/shell/dock.h": "Place and frame the panels",
+  "source/editor/src/textSearch.h": "Match a search whatever its case"
  }
 }
