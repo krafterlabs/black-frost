@@ -68,7 +68,7 @@ The engine's own build never builds a game. `./bfrost` (the Makefile) is only fo
 
 ## What the editor gives
 
-Read-only panels around the running game, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/adapters/imgui/` today and move to `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui), not built). Editing, commands (`control`) and saving are not built.
+Read-only panels around the running game, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui), not built). Editing, commands (`control`) and saving are not built.
 
 ## Start-up
 

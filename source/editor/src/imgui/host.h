@@ -1,6 +1,6 @@
 #pragma once
 
-#include <application/debugWindow.h>
+#include <application/debugReport.h>
 
 #include <vector>
 
@@ -8,13 +8,13 @@ struct ImGuiContext;
 struct ImDrawData;
 struct ImDrawList;
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
 
     class Host
     {
     public:
-        explicit Host(const application::DebugStyle& style);
+        Host();
         ~Host();
 
         Host(Host&&) = delete;
@@ -31,4 +31,4 @@ namespace bfrost::imgui
         std::vector<renderer::Corner> Corners;
     };
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

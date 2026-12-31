@@ -10,7 +10,7 @@ updatedAt: 2026-12-31
 
 ## The short answer
 
-The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. One [debug window](#decision-a-dear-imgui-debug-window-in-debug-and-release-builds) is built; these panels are not. A panel reads engine data directly, but changes it only by sending a command.
+The overlay is a set of panels drawn over the running game with the Dear ImGui library. It is off until you switch it on, and the release build does not contain it at all. These panels are not built; frame figures are shown by the editor's Statistics panel ([decision 151](editor.md#decision-the-debug-window-moves-into-the-editor)). A panel reads engine data directly, but changes it only by sending a command.
 
 ## Module contract
 
@@ -174,6 +174,8 @@ There is no option like `REMOTE_IN_RELEASE` for the overlay. To debug on a playe
 
 Supersedes: a small engine debug view first, the ImGui panels later.
 
+> Replaced by [decision 151](editor.md#decision-the-debug-window-moves-into-the-editor): a game run outside the editor shows no window.
+
 - **What:** every game shows one Dear ImGui window with performance, graphics and process figures. The backtick key hides and shows it. It takes the mouse only while the pointer is over it, and never while the game holds the cursor. `dist` builds do not contain it. The panels designed above are not built.
 - **Why:** the owner asked for it on 2026-12-30. Rejected: the earlier view drawn with our own text calls, which is gone from the code; a third-party raylib bridge, a second new library.
 - **How:** the engine declares `application::DebugWindow` and `source/adapters/imgui/` defines it. It draws through `renderer::Renderer` (`SetPixels`, `DrawTriangles`), so only that folder includes Dear ImGui. CMake leaves the adapter out of `dist`. Dear ImGui is `v1.93.1-docking` in `vendor/imgui`.
@@ -181,7 +183,7 @@ Supersedes: a small engine debug view first, the ImGui panels later.
 
 ## Decision: one Dear ImGui layer, with each screen drawn on top
 
-> The editor's part moves into `source/editor/` under [decision 150](editor.md#decision-the-editor-owns-dear-imgui); [decision 151](editor.md#decision-the-debug-window-moves-into-the-editor), proposed, would move the debug window too.
+> Replaced by [decision 150](editor.md#decision-the-editor-owns-dear-imgui) and [decision 151](editor.md#decision-the-debug-window-moves-into-the-editor): the layer is in `source/editor/`, and there is no debug window.
 
 - **What:** `source/adapters/imgui/` has one layer (`Host`) that owns the Dear ImGui context, its input, font textures and drawing, with docking on. One theme file sets every colour and size, from the [editor's colour tokens](editor.md#colour-tokens), dark or light. The debug window is one panel on it (`DebugPanel`); the editor's panels go on the same layer. `[tools] uiScale` and `theme` in `config/engine.ini` change the look.
 - **Why:** the owner asked on 2026-12-30 for a base an editor can use, with the look customised. Rejected for now: windows dragged outside the game window and a gizmo library, which the renderer and a new library would have to pay for before anything needs them.

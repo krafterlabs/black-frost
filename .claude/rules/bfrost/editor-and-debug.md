@@ -18,7 +18,8 @@ Design: [debug](../../../docs/design/modules/debug.md), [editor](../../../docs/d
 
 ```text
 source/engine/application/debug/   include/debug/  src/panels/     never in release builds
-source/editor/src/               run outline settings; imgui/ panels/ viewport/ gizmos/ (not built)
+source/editor/src/               run editorWindow outline settings; imgui/ panels/
+                                 viewport/ gizmos/ (not built)
 source/runtime/src/
 ```
 
@@ -37,11 +38,11 @@ source/runtime/src/
 - **DBG-05 · MUST NOT** make `application` depend on `debug`. Attach the overlay from `main`, as an `application::Layer`; CMake picks the file, not `#ifdef`. `dist` could not then leave it out. *Check: configure (the order in `engine.cmake`).*
 - **DBG-06 · MUST** name a saved entity by `PersistentId` in commands and history. An `EntityId` or pointer dies at reload, and undo then edits another object. *Check: undo-after-reload test.*
 - **DBG-07 · MUST** give every edit an undo, or say it has none. One user action is one entry. Play edits are not recorded. An edit that cannot be undone surprises and loses work. *Check: test.*
-- **DBG-08 · MUST** draw ImGui through `View::Overlays`. No OpenGL or GLFW include there or in the editor. Those types stay in the adapter. *Check: review (step 7, no automated check yet).*
+- **DBG-08 · MUST** draw ImGui through `View::Overlays`. No OpenGL or GLFW include there or in the editor. Those types stay in the adapters. *Check: review (step 7, no automated check yet).*
 - **DBG-09 · MUST NOT** use ImGui for the player's interface. It has no screen-reader support and is absent from release builds. *Check: the release scan.*
-- **DBG-10 · SHOULD** set editor colours and sizes only in the editor's `theme.cpp` (today `source/adapters/imgui/src/`, [decision 150](../../../docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui)). Dark and light stay consistent.
+- **DBG-10 · SHOULD** set editor colours and sizes only in `source/editor/src/imgui/theme.cpp`. Dark and light stay consistent.
 
-- **DBG-11 · MUST** put a new editor panel, theme or layout in `source/editor/`, not in the engine or an adapter ([decision 150](../../../docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui)). The editor owns its look. *Check: review.*
+- **DBG-11 · MUST** include Dear ImGui only in `source/editor/`; the engine and the runtime hand the editor data ([decision 150](../../../docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui)). The editor owns its look, and games ship without it. *Check: `tools/rules.py`.*
 
 ## Exceptions
 

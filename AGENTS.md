@@ -7,7 +7,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 - Never push to `master`. Work on a branch from `master`, named as [GIT-01](.claude/rules/git.md) says, in the main checkout, and open a pull request. Do not create worktrees. If an edit hook blocks the main checkout, ask the owner to run `git config agents.allowMainCheckout true`; never set it yourself.
 - Commit only when asked. Stage only documentation (`.md`) and test (`tests/`) files; the owner stages the rest.
 - Add only what the current [Rime Run](docs/design/game/rime-run.md) milestone needs, or what the owner asks for.
-- Window, input and drawing move to our own GLFW and OpenGL back end ([own renderer](docs/design/modules/own-renderer.md)); until it matches, raylib stays the default. raylib stays for audio, inflate and decoding, behind our own interfaces. Only the editor owns Dear ImGui's look and panels ([editor](docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui), not moved yet). Do not add a review step.
+- Window, input and drawing move to our own GLFW and OpenGL back end ([own renderer](docs/design/modules/own-renderer.md)); until it matches, raylib stays the default. raylib stays for audio, inflate and decoding, behind our own interfaces. Only the editor uses Dear ImGui ([editor](docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui)). Do not add a review step.
 - Ask before adding a library or downloading anything.
 - Prefer an existing open-source tool to a script of our own.
 - Where a rule and a design note disagree, ask.
@@ -22,7 +22,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | `make check` | everything: rules, tool tests, format, lint, Debug, Release, Dist and both web builds with tests |
 | `make setup` (`FOR="build web check"`) | set up a clone and install what those jobs need |
 | `make build` (`CONFIG=debug\|release\|dist`, `PLATFORM=web`) | build and test one configuration; debug by default |
-| `make run GAME=<name>` (`CONFIG=debug\|release`) | install the engine, then package and open a game (Mac); `CONFIG` adds the debug window and keeps the game's logs in the terminal |
+| `make run GAME=<name>` (`CONFIG=debug\|release`) | install the engine, then package and open a game (Mac); `CONFIG` keeps the game's logs in the terminal |
 | `make edit GAME=<name>` | open a game inside the editor, debug build (Mac) |
 | `./bfrost guide` | build the engineer's guide into `bin/guide/`; publish that folder to its page after docs change |
 | `make format`, `clean` | format C++, Python and shell, move outputs to the Trash |
@@ -36,6 +36,7 @@ The Makefile only calls `./bfrost`, which is only the command line. Setup, runni
 | engine code | `source/engine/<layer>/<module>/`; layers `core`, `systems`, `application` |
 | code that connects the engine to a library | `source/adapters/<library>/`; nothing outside it includes or names it, the engine declares what it defines |
 | the program around a game | `source/runtime/` |
+| the editor, the only code that includes Dear ImGui | `source/editor/` |
 | the editor around a game | `source/editor/`; not in dist |
 | a game | `games/<name>/` ([folders and assets](docs/design/build/layout.md#the-first-games-folders)); built by `bfrostTool`, not by the engine's build |
 | a minimal example | `samples/<name>/`; not built today |

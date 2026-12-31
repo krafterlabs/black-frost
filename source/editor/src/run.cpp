@@ -1,3 +1,5 @@
+#include "editorWindow.h"
+
 #include <base/version.h>
 #include <runtime/run.h>
 
@@ -12,7 +14,7 @@ namespace bfrost::runtime
 {
     namespace
     {
-        application::EditorSettings LoadEditorSettings()
+        editor::EditorSettings LoadEditorSettings()
         {
             Config settings;
             if (!settings.Load("config/editor.ini"))
@@ -26,7 +28,7 @@ namespace bfrost::runtime
                 BFROST_LOG_WARN(Engine, "editor user settings have a bad line");
             }
 
-            return application::ReadEditorSettings(settings);
+            return editor::ReadEditorSettings(settings);
         }
     }  // namespace
 
@@ -35,8 +37,8 @@ namespace bfrost::runtime
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);
-        const application::EditorSettings editor = LoadEditorSettings();
-        Log::Instance().KeepLines(editor.LogLines);
+        const editor::EditorSettings look = LoadEditorSettings();
+        Log::Instance().KeepLines(look.LogLines);
         BFROST_LOG_INFO(Engine, "blackfrost editor version={} commit={} build={} platform={}", VERSION, COMMIT,
                         BUILD_KIND, PLATFORM);
         const platform::WindowDesc desc = ReadWindow(settings, title);
@@ -51,7 +53,7 @@ namespace bfrost::runtime
                                        .Renderer = renderer::Renderer::Create(),
                                        .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
                                        .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
-                                       .Editor = application::EditorWindow::Create(ReadDebugStyle(settings), editor)};
+                                       .Editor = editor::MakeEditor(look)};
 
         const auto application = std::make_unique<application::Application>(std::move(services), std::move(game),
                                                                             ReadMaxFrameSeconds(settings));

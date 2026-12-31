@@ -1,9 +1,11 @@
-#include <application/editorWindow.h>
+#include "settings.h"
+
 #include <base/diagnostics/logMacros.h>
 
 #include <algorithm>
+#include <string>
 
-namespace bfrost::application
+namespace bfrost::editor
 {
     namespace
     {
@@ -29,11 +31,19 @@ namespace bfrost::application
             return Within(settings.ReadF32(section, key, usual), lowest, highest, key);
         };
 
+        const std::string theme = settings.Find("look", "theme").value_or("dark");
+        if (theme != "dark" && theme != "light")
+        {
+            BFROST_LOG_WARN(Engine, "editor setting unknown key=theme value={} allowed=dark,light", theme);
+        }
+
         return {.LeftWidth = read("layout", "leftWidth", fallback.LeftWidth, 0.1F, 0.4F),
                 .HierarchyHeight = read("layout", "hierarchyHeight", fallback.HierarchyHeight, 0.1F, 0.9F),
                 .BottomHeight = read("layout", "bottomHeight", fallback.BottomHeight, 0.1F, 0.6F),
                 .FontSize = read("text", "fontSize", fallback.FontSize, 8.0F, 32.0F),
-                .LogLines = Within(settings.ReadU32("log", "lines", fallback.LogLines), 1U, 10'000U, "lines")};
+                .LogLines = Within(settings.ReadU32("log", "lines", fallback.LogLines), 1U, 10'000U, "lines"),
+                .UiScale = read("look", "uiScale", fallback.UiScale, 0.5F, 4.0F),
+                .Colours = theme == "light" ? Theme::Light : Theme::Dark};
     }
 
-}  // namespace bfrost::application
+}  // namespace bfrost::editor

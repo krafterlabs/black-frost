@@ -1,6 +1,5 @@
 #pragma once
 
-#include <application/debugWindow.h>
 #include <application/editorWindow.h>
 #include <application/game.h>
 #include <platform/window.h>
@@ -24,7 +23,6 @@ namespace bfrost::application
         std::unique_ptr<renderer::Renderer> Renderer;
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
-        std::unique_ptr<DebugWindow> Debug = nullptr;
         std::unique_ptr<EditorWindow> Editor = nullptr;
     };
 
@@ -47,8 +45,7 @@ namespace bfrost::application
 
         TracedState Traced(u64 now) const;
         void DrawWorld();
-        void DrawDebug(u64 frameStart, u64 elapsed);
-        void DrawEditor(u32 picture, u64 elapsed);
+        void DrawEditor(u32 picture, u64 frameStart, u64 elapsed);
         DebugPointer ReadPointer() const;
 
     private:
@@ -57,7 +54,6 @@ namespace bfrost::application
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
         std::unique_ptr<application::Game> Game;
-        std::unique_ptr<DebugWindow> Debug;
         std::unique_ptr<EditorWindow> Editor;
         std::unique_ptr<RunTrace> Trace;
         world::World World;
@@ -65,11 +61,9 @@ namespace bfrost::application
         ModelLibrary Models{*Renderer, Assets};
         Hud Overlay{*Renderer};
         GameContext Context{World, Input, *Renderer, *Audio, Assets, {}, Models};
-        ActionId DebugToggle;
         u64 LastMicroseconds = 0;
         u64 StartMicroseconds = 0;
         f32 MaxFrameSeconds;
-        bool IsDebugShown = true;
         bool IsPointerTaken = false;
         bool IsKeyboardTaken = false;
     };

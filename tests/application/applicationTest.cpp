@@ -309,18 +309,13 @@ namespace
             return {640, 360};
         }
 
-        bfrost::world::EntityId Selected() const override
-        {
-            return {};
-        }
-
         bool IsTyping() const override
         {
             return Record.IsTyping;
         }
 
-        bool Draw(bfrost::world::World& world, u32 picture, const bfrost::application::DebugPointer& pointer,
-                  bfrost::Vec2, f32, bfrost::renderer::Renderer&) override
+        bool Draw(bfrost::world::World& world, const bfrost::application::DebugReport&, u32 picture,
+                  const bfrost::application::DebugPointer& pointer, bfrost::renderer::Renderer&) override
         {
             Record.Picture = picture;
             Record.Entities = world.Size();

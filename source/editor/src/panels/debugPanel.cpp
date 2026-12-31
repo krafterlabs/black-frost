@@ -7,12 +7,10 @@
 #include <algorithm>
 #include <string_view>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
-        constexpr f32 MARGIN = 16.0F;
-        constexpr f32 WIDTH = 320.0F;
         constexpr f32 GRAPH_HEIGHT = 48.0F;
         constexpr f32 GRAPH_MAX_MILLISECONDS = 50.0F;
 
@@ -51,28 +49,20 @@ namespace bfrost::imgui
             }
 
             ImGui::NewLine();
-
-            ImGui::TextDisabled("` shows or hides this window");
         }
     }  // namespace
 
-    void DebugPanel::Show(const application::DebugReport& report, f32 scale)
+    void DebugPanel::Record(f32 frameSeconds)
     {
-        History[Next] = report.FrameSeconds * 1000.0F;
+        History[Next] = frameSeconds * 1000.0F;
         Next = (Next + 1) % HISTORY;
+    }
 
-        const f32 margin = MARGIN * scale;
-        const f32 left = std::max(margin, report.Screen.x - WIDTH * scale - margin);
-        ImGui::SetNextWindowPos({left, margin}, ImGuiCond_FirstUseEver);
-        ImGui::SetNextWindowSize({WIDTH * scale, 0.0F}, ImGuiCond_FirstUseEver);
-        if (ImGui::Begin("Debug"))
-        {
-            ShowPerformance(report);
-            ShowGraphics(report);
-            ShowProcess(report);
-        }
-
-        ImGui::End();
+    void DebugPanel::Show(const application::DebugReport& report) const
+    {
+        ShowPerformance(report);
+        ShowGraphics(report);
+        ShowProcess(report);
     }
 
     void DebugPanel::ShowPerformance(const application::DebugReport& report) const
@@ -90,4 +80,4 @@ namespace bfrost::imgui
                          GRAPH_MAX_MILLISECONDS, {-1.0F, GRAPH_HEIGHT * ImGui::GetStyle().FontScaleMain});
     }
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

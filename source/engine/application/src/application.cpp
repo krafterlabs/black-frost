@@ -15,7 +15,6 @@ namespace bfrost::application
           Audio(std::move(services.Audio)),
           Assets(std::move(services.Assets)),
           Game(std::move(game)),
-          Debug(std::move(services.Debug)),
           Editor(std::move(services.Editor)),
           Trace(std::make_unique<RunTrace>()),
           MaxFrameSeconds(maxFrameSeconds)
@@ -25,11 +24,6 @@ namespace bfrost::application
         if (const std::string_view font = Game->Font(); !font.empty())
         {
             Renderer->SetFont(Assets.Find(font));
-        }
-
-        if (Debug)
-        {
-            DebugToggle = Input.AddButton({platform::Button::Grave});
         }
 
         Game->OnStart(Context);
@@ -64,11 +58,6 @@ namespace bfrost::application
 
         Input.Read(*Window, IsPointerTaken, IsKeyboardTaken);
         Trace->Frame(Traced(now), static_cast<u64>(MaxFrameSeconds * 1'000'000.0F));
-        if (Input.WasPressed(DebugToggle))
-        {
-            IsDebugShown = !IsDebugShown;
-        }
-
         Game->OnUpdate(Context, std::min(static_cast<f32>(elapsed) / 1'000'000.0F, MaxFrameSeconds));
         World.ApplyDeferred();
         Audio->Update();
@@ -79,20 +68,19 @@ namespace bfrost::application
         Renderer->EndWorld();
         Game->OnDrawOverlay(Context);
         Game->OnDrawHud(Overlay);
-        DrawDebug(now, elapsed);
-        DrawEditor(picture, elapsed);
+        DrawEditor(picture, now, elapsed);
         Renderer->EndFrame();
         return true;
     }
 
-    void Application::DrawDebug(u64 frameStart, u64 elapsed)
+    void Application::DrawEditor(u32 picture, u64 frameStart, u64 elapsed)
     {
-        if (!Debug || !IsDebugShown)
+        if (!Editor)
         {
-            IsPointerTaken = false;
             return;
         }
 
+        Renderer->EndPicture();
         const DebugReport report{.FrameSeconds = static_cast<f32>(elapsed) / 1'000'000.0F,
                                  .BuildSeconds = static_cast<f32>(Window->Microseconds() - frameStart) / 1'000'000.0F,
                                  .UptimeMicroseconds = frameStart - StartMicroseconds,
@@ -102,19 +90,7 @@ namespace bfrost::application
                                  .Backend = Renderer->Backend(),
                                  .Screen = Renderer->ScreenSize(),
                                  .Camera = Context.Camera.Position};
-        IsPointerTaken = Debug->Draw(report, ReadPointer(), *Renderer);
-    }
-
-    void Application::DrawEditor(u32 picture, u64 elapsed)
-    {
-        if (!Editor)
-        {
-            return;
-        }
-
-        Renderer->EndPicture();
-        IsPointerTaken = Editor->Draw(World, picture, ReadPointer(), Renderer->ScreenSize(),
-                                      static_cast<f32>(elapsed) / 1'000'000.0F, *Renderer);
+        IsPointerTaken = Editor->Draw(World, report, picture, ReadPointer(), *Renderer);
         IsKeyboardTaken = Editor->IsTyping();
     }
 

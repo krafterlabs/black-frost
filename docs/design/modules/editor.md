@@ -72,12 +72,11 @@ A read-only editor is built, and editing is not. `make edit GAME=<name>` (Mac, d
 | Viewport, middle | the game, drawn into a texture at the window's shape | Scene view, gizmos, picking |
 | Content Browser, bottom tab | the files in the game's `assetsSrc/`, folders opened by double click | thumbnails, import, drag into the scene |
 | Log, bottom tab | the newest lines, coloured by level | filters, commands |
+| Statistics, bottom tab | frame time and its graph, what a frame drew, peak memory, uptime and version | GPU time |
 
-Panels dock and resize; a drag lasts until the editor closes. The starting layout and the font size come from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0), copied beside the editor, not shipped in a game.
+Panels dock and resize; a drag lasts until the editor closes. The starting layout and the font size come from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). `uiScale` and `theme` are there too. The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0), copied beside the editor, not shipped in a game.
 
-The game always runs: there is no Play, Stop, save or command. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. Code is in `source/editor/` (the program, the settings, the hierarchy's rows) and `source/adapters/imgui/` (the panels).
-
-All of this moves into `source/editor/` under [decision 150](#decision-the-editor-owns-dear-imgui), which is not built yet.
+The game always runs: there is no Play, Stop, save or command. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
 
@@ -110,7 +109,7 @@ The layout uses docking ([decision](#decision-the-editor-docks-its-panels)). [St
 
 ### Making it ours
 
-One theme file sets every colour and size; panels never set their own. Today it is `source/adapters/imgui/src/theme.cpp`, shared with the debug window ([decision](debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top)); [decision 150](#decision-the-editor-owns-dear-imgui) moves the editor's theme into `source/editor/`.
+One theme file sets every colour and size; panels never set their own. It is `source/editor/src/imgui/theme.cpp` ([decision](#decision-the-editor-owns-dear-imgui)).
 
 Limits of ImGui to accept: no screen-reader support, weak complex-script text, little animation, and no system menu bar or hidden title bar without [platform code](#feels-native). If any becomes a need, revisit the library. The **player's** interface is separate and never ImGui: see [Game UI](app.md#game-ui).
 
@@ -341,7 +340,7 @@ One root window without title bar or padding holds them. Each tile is `SetCursor
 | Rows inside a tile | inset 5 px, `FrameRounding` 7 | content clips to a rectangle, so it must stay clear of the rounded corners |
 | Hierarchy, inspector | `TreeNodeEx`, two-column tables, `DragFloat`; `ImGuiListClipper` for long lists | |
 | Text and icons | Inter plus an icon font; `style.FontScaleDpi` for the display | |
-| Theme | `ImGuiStyle` set once from the tokens, in `source/adapters/imgui/src/theme.cpp` | |
+| Theme | `ImGuiStyle` set once from the tokens, in `source/editor/src/imgui/theme.cpp` | |
 | Toolbar in the macOS title bar, system menu | a small Cocoa file and an SDL drag area | `BeginMainMenuBar` draws ImGui's own menu, not the system one |
 
 Panels cannot be torn off or rearranged. Add docking only if that is missed.
@@ -433,14 +432,14 @@ Each command has a name, typed arguments and an access level, read or mutate.
 
 ## Decision: the editor owns Dear ImGui
 
-Not built. Replaces where [one Dear ImGui layer](debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) lives, the editor's theme and layer there; the `Create` part of [the editor replaces the runtime](#decision-the-editor-replaces-the-runtime-when-a-game-is-linked); and `theme` and `uiScale` for the editor in [editor settings have their own file](#decision-editor-settings-have-their-own-file).
+Built. Replaces where [one Dear ImGui layer](debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) lives, the editor's theme and layer there; the `Create` part of [the editor replaces the runtime](#decision-the-editor-replaces-the-runtime-when-a-game-is-linked); and `theme` and `uiScale` for the editor in [editor settings have their own file](#decision-editor-settings-have-their-own-file).
 
 - **What:** the editor's theme, font, panels, layout and Dear ImGui host are in `source/editor/`. The engine gives it data (the world, frame figures, log lines, input) and the game drawn into a texture (`SetPicture`, `EndPicture`, `DrawTriangles`). No engine header holds an editor setting, theme or panel.
 - **Why:** you said on 2026-12-31 that the editor should have complete control of Dear ImGui, which is used for only that small set of things. Rejected: an adapter that draws the editor, which puts the editor's look outside the editor.
 - **How:** `application::EditorWindow` stays as a plain hook with `PictureSize`, `IsTyping` and `Draw`; `Create` and `Selected` leave it, and `source/editor/` constructs its own class. `EditorSettings` and `OutlineOf` leave the engine. The editor's theme and scale are read from `config/editor.ini`. `tools/rules.py` allows the Dear ImGui include in `source/editor/`.
 - **Impact:** the move below, with no change to what you see. The debug window is [decision 151](#decision-the-debug-window-moves-into-the-editor).
 
-| Today | Moves to |
+| Was | Now |
 |---|---|
 | `source/adapters/imgui/src/editorWindow.cpp` | `source/editor/src/editorWindow.cpp` |
 | `source/adapters/imgui/src/hierarchy.{h,cpp}`, `properties.{h,cpp}` | `source/editor/src/panels/` |
@@ -453,9 +452,9 @@ Not built. Replaces where [one Dear ImGui layer](debug.md#decision-one-dear-imgu
 
 ## Decision: the debug window moves into the editor
 
-**Proposed, needs your yes.** Not built. Would replace [a Dear ImGui debug window](debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds).
+Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds).
 
 - **What:** the performance window becomes an editor panel. A game run outside the editor shows no window. The engine and the runtime then hold no Dear ImGui.
 - **Why:** it is the last reason for Dear ImGui outside the editor. Rejected: keeping it, which keeps `source/adapters/imgui/`, a second theme and `[tools]` in `engine.ini`.
 - **How:** delete `application::DebugWindow`, `DebugStyle` and `DebugTheme`, `source/runtime/src/debugWindow*`, `source/adapters/imgui/` and `[tools]`; `debugPanel` moves to `source/editor/src/panels/`. `DebugReport` stays as engine data.
-- **Impact:** `make run GAME=<name> CONFIG=release` no longer shows frame figures; `make edit` does. If you say no, `source/adapters/imgui/` keeps only the host, theme and debug panel, and the editor uses that host.
+- **Impact:** `make run GAME=<name> CONFIG=release` no longer shows frame figures; `make edit` does.

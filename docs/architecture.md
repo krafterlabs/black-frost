@@ -8,7 +8,7 @@ updatedAt: 2026-12-31
 
 > **Context**: The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks. Up: [start here](design/start-here.md).
 
-**Six parts: a game, the runtime around it, the engine (application, systems and core layers), the raylib and Dear ImGui adapters, a read-only editor, and `bfrostTool`.**
+**Six parts: a game, the runtime around it, the engine (application, systems and core layers), the raylib adapter, a read-only editor that alone uses Dear ImGui, and `bfrostTool`.**
 
 Read in this order:
 

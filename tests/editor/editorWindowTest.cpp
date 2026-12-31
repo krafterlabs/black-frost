@@ -1,10 +1,11 @@
-#include "../application/fakeRenderer.h"
+#include "editorWindow.h"
 
-#include <application/editorWindow.h>
-#include <application/outline.h>
+#include "../application/fakeRenderer.h"
+#include "outline.h"
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
 #include <format>
 #include <memory>
 #include <string>
@@ -13,8 +14,9 @@ namespace
 {
     using bfrost::f32;
     using bfrost::application::DebugPointer;
-    using bfrost::application::EditorSettings;
-    using bfrost::application::EditorWindow;
+    using bfrost::application::DebugReport;
+    using bfrost::editor::EditorSettings;
+    using bfrost::editor::Theme;
     using bfrost::world::EntityId;
     using bfrost::world::Name;
 
@@ -22,16 +24,17 @@ namespace
 
     struct Editor
     {
-        explicit Editor(const EditorSettings& settings = {}) : Window(EditorWindow::Create({}, settings)) {}
+        explicit Editor(const EditorSettings& settings = {}) : Window(bfrost::editor::MakeEditor(settings)) {}
 
         FakeScreen Screen;
         FakeRenderer Renderer{Screen};
         bfrost::world::World World;
-        std::unique_ptr<EditorWindow> Window;
+        std::unique_ptr<bfrost::editor::Editor> Window;
+        DebugReport Report{.FrameSeconds = 0.016F, .Screen = SCREEN};
 
         bool Draw(const DebugPointer& pointer)
         {
-            return Window->Draw(World, 1, pointer, SCREEN, 0.016F, Renderer);
+            return Window->Draw(World, Report, 1, pointer, Renderer);
         }
 
         bool Hover(bfrost::Vec2 at)
@@ -70,6 +73,23 @@ namespace
             {
                 Draw({});
             }
+        }
+
+        std::size_t Triangles(const DebugPointer& pointer = {})
+        {
+            const std::size_t before = Screen.Indices;
+            Draw(pointer);
+            return Screen.Indices - before;
+        }
+
+        bool IsShowingTheFigures()
+        {
+            Report.BuildSeconds = 0.0F;
+            Draw({});
+            const std::size_t without = Triangles();
+            Report.BuildSeconds = 1000.0F;
+            Draw({});
+            return Triangles() > without;
         }
 
         EntityId Named(const std::string& name)
@@ -154,32 +174,107 @@ namespace
         CHECK(isTaken);
     }
 
+    bool IsPainted(const FakeScreen& screen, bfrost::Color color)
+    {
+        return std::ranges::any_of(screen.Tints, [&](bfrost::Color tint)
+                                   { return tint.R == color.R && tint.G == color.G && tint.B == color.B; });
+    }
+
+    TEST_CASE("EditorWindowFirstDrawUploadsItsFontAndDrawsTriangles")
+    {
+        Editor editor;
+
+        editor.Draw({});
+        editor.Draw({});
+
+        CHECK(editor.Screen.PixelUploads >= 1);
+        CHECK(editor.Screen.Indices % 3 == 0);
+        CHECK(editor.Screen.Indices > 0);
+    }
+
+    TEST_CASE("EditorWindowDarkThemePaintsNearBlackPanels")
+    {
+        Editor editor;
+
+        editor.Draw({});
+        editor.Draw({});
+
+        CHECK(IsPainted(editor.Screen, {21, 21, 21}));
+        CHECK_FALSE(IsPainted(editor.Screen, {245, 245, 245}));
+    }
+
+    TEST_CASE("EditorWindowLightThemePaintsLightPanels")
+    {
+        Editor editor{{.Colours = Theme::Light}};
+
+        editor.Draw({});
+        editor.Draw({});
+
+        CHECK(IsPainted(editor.Screen, {245, 245, 245}));
+    }
+
+    TEST_CASE("EditorWindowAtDoubleScaleHasAMenuBarTwiceAsTall")
+    {
+        Editor usual;
+        Editor doubled{{.UiScale = 2.0F}};
+
+        usual.Draw({});
+        usual.Draw({});
+        doubled.Draw({});
+        doubled.Draw({});
+
+        CHECK(doubled.Window->PictureSize(SCREEN).Height < usual.Window->PictureSize(SCREEN).Height);
+    }
+
+    TEST_CASE("EditorWindowStatisticsTabShowsTheFramesFigures")
+    {
+        Editor editor;
+        editor.Draw({});
+        editor.Draw({});
+        const bool isShownAtFirst = editor.IsShowingTheFigures();
+
+        bool isShown = false;
+        for (f32 x = 700.0F; x > 270.0F && !isShown; x -= 2.0F)
+        {
+            editor.Click({x, 541.0F});
+            isShown = editor.IsShowingTheFigures();
+        }
+
+        CHECK_FALSE(isShownAtFirst);
+        CHECK(isShown);
+    }
+
     TEST_CASE("EditorSettingsComeFromTheFile")
     {
         bfrost::Config file;
         file.LoadText("[layout]\nleftWidth = 0.3\nhierarchyHeight = 0.5\nbottomHeight = 0.2\n"
-                      "[text]\nfontSize = 18\n[log]\nlines = 40\n");
+                      "[text]\nfontSize = 18\n[log]\nlines = 40\n[look]\nuiScale = 2\ntheme = light\n");
 
-        const EditorSettings settings = bfrost::application::ReadEditorSettings(file);
+        const EditorSettings settings = bfrost::editor::ReadEditorSettings(file);
 
         CHECK(settings.LeftWidth == 0.3F);
         CHECK(settings.HierarchyHeight == 0.5F);
         CHECK(settings.BottomHeight == 0.2F);
         CHECK(settings.FontSize == 18.0F);
         CHECK(settings.LogLines == 40);
+        CHECK(settings.UiScale == 2.0F);
+        CHECK(settings.Colours == Theme::Light);
     }
 
     TEST_CASE("EditorSettingsOutOfRangeAreBroughtInside")
     {
         bfrost::Config file;
-        file.LoadText("[layout]\nleftWidth = 3\nbottomHeight = -1\n[text]\nfontSize = wide\n[log]\nlines = 0\n");
+        file.LoadText("[layout]\nleftWidth = 3\nbottomHeight = -1\n[text]\nfontSize = wide\n[log]\nlines = "
+                      "0\n[look]\nuiScale = 99\ntheme = neon\n");
 
-        const EditorSettings settings = bfrost::application::ReadEditorSettings(file);
+        const EditorSettings settings = bfrost::editor::ReadEditorSettings(file);
 
         CHECK(settings.LeftWidth == 0.4F);
         CHECK(settings.BottomHeight == 0.1F);
         CHECK(settings.FontSize == 15.0F);
         CHECK(settings.LogLines == 1);
+        CHECK(settings.UiScale == 4.0F);
+        CHECK(settings.Colours == Theme::Dark);
     }
 
     TEST_CASE("OutlineNamesAnUnnamedEntityByItsIndex")
@@ -187,7 +282,7 @@ namespace
         bfrost::world::World world;
         const EntityId entity = world.Create();
 
-        const std::string name = bfrost::application::NameOf(world, entity);
+        const std::string name = bfrost::editor::NameOf(world, entity);
 
         CHECK(name == std::format("Entity {}", entity.Index));
     }
@@ -203,7 +298,7 @@ namespace
 
         editor.Named("Gate 1");
 
-        const auto rows = bfrost::application::OutlineOf(editor.World, "");
+        const auto rows = bfrost::editor::OutlineOf(editor.World, "");
 
         REQUIRE(rows.size() == 3);
         CHECK(rows[0].Group.empty());
@@ -218,8 +313,8 @@ namespace
         editor.Named("Jet");
         editor.Named("Cockpit");
 
-        const auto found = bfrost::application::OutlineOf(editor.World, "COCK");
-        const auto none = bfrost::application::OutlineOf(editor.World, "boat");
+        const auto found = bfrost::editor::OutlineOf(editor.World, "COCK");
+        const auto none = bfrost::editor::OutlineOf(editor.World, "boat");
 
         REQUIRE(found.size() == 1);
         CHECK(found[0].Entries.front().Name == "Cockpit");

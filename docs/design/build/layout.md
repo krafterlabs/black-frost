@@ -28,9 +28,8 @@ source/engine/systems/assets/     assetPack
 source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
 source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
   desktop/  web/                  pacing
-source/adapters/imgui/            debug window; editor panels until decision 150 is built
-source/editor/                    run  outline  settings
-source/runtime/                   run  runSettings  splash  debugWindow
+source/editor/                    run  editorWindow  outline  settings  imgui/  panels/
+source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
@@ -43,7 +42,7 @@ games/jetFighter/                 built by bfrostTool, not by this repository's 
     view/                         what the player sees and hears
   tests/
 samples/minimal/src/              main (not built)
-tests/                            application/ assets/ base/ editor/ imgui/ math/ raylib/ runtime/
+tests/                            application/ assets/ base/ editor/ math/ raylib/ runtime/
                                   world/ tooling/
   tooling/                        Python tests of tools/, and assets/ package/ for bfrostTool
 cmake/                            settings  clang  libraries  modules  engine  shaders  tests
@@ -54,7 +53,7 @@ tools/                            project  machine  builder  checker  rules  arc
 config/                           engine.ini  editor.ini
 ```
 
-Every other folder below is planned. Not built: `source/adapters/openGl/` ([files](../modules/own-renderer.md#files)) and the editor's move ([decision 150](../modules/editor.md#decision-the-editor-owns-dear-imgui)). The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.
+Every other folder below is planned. Not built: `source/adapters/openGl/` ([files](../modules/own-renderer.md#files)). The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.
 
 ## The repository root
 
@@ -147,7 +146,7 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
       core/              base  math  jobs  reflect  formats  platform
       systems/           renderer  assets  world  physics  audio  animation
       application/       (itself a module)  project  bindings  control  services  debug
-    adapters/            code over one library: raylib/  openGl/  imgui/
+    adapters/            code over one library: raylib/  openGl/
     editor/              editor program: src/  resources/
     runtime/             game program: src/  web/
     tooling/             bfrostTool: assets/  package/  cli/
@@ -314,11 +313,11 @@ application/
 
 ```text
 source/editor/src/
-  run.cpp  outline.cpp  settings.cpp       built
-  editorWindow.cpp  imgui/  panels/        moving here (decision 150)
+  run  editorWindow  outline  settings     built
+  imgui/  panels/                          built
   viewport/  gizmos/  import/  commands/   designed
 source/editor/resources/     fonts/  icons/  themes/
-source/runtime/src/          run  runSettings  splash  debugWindow
+source/runtime/src/          run  runSettings  splash
 source/tooling/
   assets/  package/  cli/       built: see game tooling
 tools/
