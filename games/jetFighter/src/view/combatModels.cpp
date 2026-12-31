@@ -70,6 +70,7 @@ namespace rimerun
             Spike(model, {0.55F, 0.55F, 1.0F}, CORE);
             return model;
         }
+
         case Spark::Glow:
             return Spiked({1.0F, 1.0F, 1.0F}, CORE);
         case Spark::Smoke:
@@ -79,6 +80,7 @@ namespace rimerun
             Spike(model, {0.7F, 0.7F, 1.0F}, SOOT);
             return model;
         }
+
         case Spark::Spray:
             return Spiked({0.5F, 1.0F, 0.5F}, SPRAY);
         default:

@@ -268,6 +268,7 @@ namespace
 
         CHECK(isWater);
     }
+
     TEST_CASE("FlightThrottleUpCruisesFasterAndStaysThere")
     {
         Flight flight{HIGH};

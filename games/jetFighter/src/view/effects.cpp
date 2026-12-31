@@ -131,8 +131,7 @@ namespace rimerun
             }
 
             one.Age += seconds;
-            const bool isFalling =
-                one.Kind == Spark::Debris || one.Kind == Spark::Spray || one.Kind == Spark::Wreck;
+            const bool isFalling = one.Kind == Spark::Debris || one.Kind == Spark::Spray || one.Kind == Spark::Wreck;
             if (isFalling)
             {
                 one.Velocity.y -= GRAVITY * seconds;
@@ -173,8 +172,8 @@ namespace rimerun
 
     usize Particles::CountOf(Spark kind) const
     {
-        return static_cast<usize>(std::ranges::count_if(Pool, [kind](const Particle& one)
-                                                        { return one.IsAlive() && one.Kind == kind; }));
+        return static_cast<usize>(
+            std::ranges::count_if(Pool, [kind](const Particle& one) { return one.IsAlive() && one.Kind == kind; }));
     }
 
     void Effects::Start(bfrost::application::GameContext& context)

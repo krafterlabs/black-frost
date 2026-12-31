@@ -95,7 +95,8 @@ namespace rimerun
     Quat Flight::Attitude() const
     {
         return glm::angleAxis(-Current.Heading, Vec3{0.0F, 1.0F, 0.0F}) *
-               glm::angleAxis(Current.Pitch, Vec3{1.0F, 0.0F, 0.0F}) * glm::angleAxis(-(Bank + Spin), Vec3{0.0F, 0.0F, 1.0F});
+               glm::angleAxis(Current.Pitch, Vec3{1.0F, 0.0F, 0.0F}) *
+               glm::angleAxis(-(Bank + Spin), Vec3{0.0F, 0.0F, 1.0F});
     }
 
     void Flight::Steer(const Controls& controls, f32 seconds)

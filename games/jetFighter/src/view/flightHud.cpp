@@ -113,6 +113,7 @@ namespace rimerun
         {
             Print(hud, Anchor::Centre, Px(-354.0F, 68.0F), SMALL, AMBER, "{}", doing);
         }
+
         DrawScale(hud, 246.0F, 1.0F);
         Frame(hud, Anchor::Centre, Px(254.0F, -17.0F), Px(100.0F, 36.0F), low);
         Print(hud, Anchor::Centre, Px(256.0F, -44.0F), SMALL, DIM, "ALT M");

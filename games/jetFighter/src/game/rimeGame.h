@@ -94,7 +94,8 @@ namespace rimerun
         bfrost::world::EntityId Body;
         bfrost::world::EntityId Flame;
         const bfrost::renderer::Camera* View = nullptr;
-        int Frames = 0;        Ticks Elapsed{0};
+        int Frames = 0;
+        Ticks Elapsed{0};
         bfrost::f32 Drifted = 0.0F;
         bfrost::u32 Choice = 0;
         Mode Playing = Mode::StartScreen;

@@ -26,14 +26,17 @@ The game opens on a start screen (after the splash in Release and Dist) with "Ne
 
 Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: keeping the best time and its ghost after the game closes.
 
-Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stronger one. Enemies turn onto you, fire guns and missiles, break away and come back. Guns aim themselves a little at a jet close to the nose; a missile needs a lock held for 1.2 seconds; a flare draws missiles away. Ammunition, missiles and flares refill with each wave, health does not. A crash costs about a third of the health. The result screen shows the score and the wave. Not built: keeping the best score.
+Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stronger one. Enemies turn onto you, fire guns and missiles, break away and come back. Guns aim themselves a little at a jet close to the nose; a missile needs a lock held for 1.2 seconds. The lock takes the jet nearest the nose, T moves it, and it breaks when the jet leaves the nose or land comes between. A flare draws every enemy missile away, and a barrel roll shakes off a near one. Land stops shots and missiles. Ammunition, missiles and flares refill with each wave, health does not. A crash costs about a third of the health. The result screen shows the score and the wave. Not built: keeping the best score.
 
 ## Controls
 
 | Action | Keyboard and mouse | Built |
 |---|---|---|
 | Steer | mouse after a click, W A S D or arrows | yes |
-| Boost, brake | Shift, Space | yes |
+| Boost, airbrake (tighter turn) | Shift, Space | yes |
+| Throttle down, up | Z, X | yes |
+| Barrel roll, loop, reversal (half loop and roll out) | V, G, B | yes |
+| Next lock target | T | yes |
 | Roll | Q, E | yes |
 | Guns, missile, flares | left click or J, right click or K, F | yes |
 | Cockpit view | C | yes |
@@ -51,6 +54,8 @@ Built: speed and boost bottom left, height bottom right, run time top centre, a 
 
 The text is [Rajdhani](https://fonts.google.com/specimen/Rajdhani) SemiBold, under the SIL Open Font License kept beside it in `assetsSrc/`. A game cannot measure text, so it is placed by hand and aligned left.
 
+Also built: throttle and boost under the speed, the manoeuvre or airbrake by name, a box on the lock target with its range, an off-screen target arrow, "PULL UP" and "LOW HULL" warnings with their own tones, lock tones, and a loading screen with a progress bar while the land is built. Hits throw fire, smoke and debris, a downed jet falls burning, crashes splash or burst, the camera shakes, and a hurt jet trails smoke. Houses, landmarks and trees are solid. Throttle and speed cost and give: climbing slows the jet and diving speeds it up.
+
 ## Look and sound
 
 Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, water, sounds and music are made in code; enemy jets, missiles, trees and buildings are [models](models.md). A downloaded asset needs a licence that allows it, and your yes before the download.
@@ -60,12 +65,28 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 | Need | Today | From |
 |---|---|---|
 | destroy and remove, ids that go stale, loops over any set of components | built | our `world` |
-| meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; no particles or lines | raylib behind `renderer` |
+| meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; particles are the game's own small meshes; no lines | raylib behind `renderer` |
 | mouse, more keys, Escape for the game | built | raylib behind `platform` |
 | sound | engine, wind, music, weapons, warnings and menu sounds, all made in code; no master volume call | raylib behind `audio` |
 | pause, restart, menu | pause, restart and a keyboard start screen; no quit call, mouse position or text measuring | the game |
 | hit tests and ground height | ground height and crash test in the game; no hit tests | the game first; the engine when a second game needs them |
 | best time kept | settings files | `base` config |
+
+### Engine gaps, with a design
+
+Not built; the game does not work around them.
+
+| Gap | Design |
+|---|---|
+| bloom and screen filters (vignette, damage tint, speed blur) | the renderer draws the world into a float texture, then runs a list of full-screen passes a game names in `GameShaders` (bright pass, blur down and up, combine, grade) |
+| see-through and additive particles | a blend mode on `Shape` or a particle call that takes positions, sizes and colours in one draw |
+| low-resolution picture | a render scale setting on the world texture above |
+| one draw call per object (R-17) | instanced `DrawMesh` |
+| master volume, volume and place of a one-shot sound | `Audio::SetVolume` and `Play(sound, volume, pan)` |
+| remove a mesh, so a second map can load | `ModelLibrary::Remove` |
+| save the best time and settings | a small key and value store on `GameContext` |
+| screen size and text width for layout | `Hud::Width()` and `Hud::Measure(text, size)` |
+| GPU frame time | a timer query in the debug window |
 
 ## Build order
 

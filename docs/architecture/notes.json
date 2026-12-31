@@ -506,6 +506,18 @@
    ]
   },
   "game flight": {
+   "Manoeuvre": [
+    "Aerobatics need a name each",
+    "None, barrel roll, loop, reversal"
+   ],
+   "Obstacle": [
+    "Houses and trees must be solid",
+    "Foot, radius and height of an upright cylinder"
+   ],
+   "Obstacles": [
+    "Crash tests must not walk every tree",
+    "Keeps obstacles in a grid and tells whether a point hits one"
+   ],
    "Controls": [
     "The flight model needs intent, not keys",
     "Turn, climb, roll, mouse aim, boost, brake"
@@ -556,6 +568,26 @@
    ]
   },
   "game view": {
+   "Alerts": [
+    "Warnings are decided by the game, heard by the audio",
+    "Ground close, hull low, locked and lock progress"
+   ],
+   "Effects": [
+    "Hits and crashes must be seen",
+    "Watches the sortie and shows particles as entities"
+   ],
+   "Particle": [
+    "One piece of fire, smoke or debris",
+    "Position, velocity, age and size"
+   ],
+   "Particles": [
+    "The engine draws no particles",
+    "Emits, moves and retires a pool of particles"
+   ],
+   "Spark": [
+    "Each particle looks and moves by kind",
+    "Fire, glow, smoke, debris, spray, wreck"
+   ],
    "ChaseCamera": [
     "The camera follows the jet",
     "Moves the camera behind the jet or into the cockpit"

@@ -1,4 +1,5 @@
 #include "view/effects.h"
+
 #include "view/instruments.h"
 
 #include <doctest/doctest.h>
@@ -25,8 +26,8 @@ namespace
     {
         Particles cloud;
         cloud.Burst({0.0F, 900.0F, 0.0F}, 1.0F);
-        const bool hasAll = cloud.CountOf(Spark::Fire) > 0 && cloud.CountOf(Spark::Smoke) > 0 &&
-                            cloud.CountOf(Spark::Debris) > 0;
+        const bool hasAll =
+            cloud.CountOf(Spark::Fire) > 0 && cloud.CountOf(Spark::Smoke) > 0 && cloud.CountOf(Spark::Debris) > 0;
 
         Run(cloud, 4.0F);
 

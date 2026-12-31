@@ -96,8 +96,7 @@ namespace rimerun
             }
         }
 
-        void StepMissile(Sortie& sortie, Missile& missile, const Aircraft& player, const Terrain& terrain,
-                         f32 seconds)
+        void StepMissile(Sortie& sortie, Missile& missile, const Aircraft& player, const Terrain& terrain, f32 seconds)
         {
             const Vec3 goal = Goal(sortie, missile, player);
             const f32 speed = glm::length(missile.Velocity);
@@ -132,8 +131,9 @@ namespace rimerun
 
     bool IsUnderAttack(const Sortie& sortie)
     {
-        return std::ranges::any_of(sortie.Missiles, [](const Missile& missile)
-                                   { return missile.Life > 0.0F && missile.IsHostile && !missile.IsDecoyed && !missile.IsLost; });
+        return std::ranges::any_of(
+            sortie.Missiles, [](const Missile& missile)
+            { return missile.Life > 0.0F && missile.IsHostile && !missile.IsDecoyed && !missile.IsLost; });
     }
 
     void StepProjectiles(Sortie& sortie, const Aircraft& player, const Terrain& terrain, f32 seconds)

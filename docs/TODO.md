@@ -120,7 +120,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | Built; seen on Linux with a virtual display, not played on a Mac | passing out of order does not count |
-| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Open | it survives a restart |
+| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Blocked: a game has no call to keep data across restarts; the ghost lasts until the game closes | it survives a restart |
 
 ### P1: Rime Run milestone 3: sortie
 
@@ -128,17 +128,17 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 |---|---|---|---|---|
 | RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | [Rime Run](design/game/rime-run.md) | Built; a test shows a hit and a miss; not played by hand | a test shows a hit and a miss |
 | RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | [Rime Run](design/game/rime-run.md) | Built; a test shows the next wave start; not played by hand | clearing a wave starts the next |
-| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Built; a test shows a flare drawing a missile away; not played by hand | a flare draws a missile away |
+| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Built: nearest the nose, T switches, land breaks the lock, lock tones; tests; not played by hand | a flare draws a missile away |
 | RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Built; seen in scripted play on Linux, not played by hand | seen in play |
-| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Explosions, tracers and trails seen in scripted play on Linux; particles are not built ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | seen in play |
+| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Built with the game's own particle meshes; seen on Linux with a virtual display; see-through particles need the engine ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | seen in play |
 
 ### P1: Rime Run milestone 4: look
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | [Rime Run](design/game/rime-run.md) | Open | you accept the screenshot |
+| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | [Rime Run](design/game/rime-run.md) | Open: colour grade built in the game's shaders; the low-resolution picture needs a render target in the engine | you accept the screenshot |
 | RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | [Rime Run](design/game/rime-run.md) | Open | 60 frames a second on this Mac |
-| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | [Rime Run](design/game/rime-run.md) | Open | each is picked from the menu |
+| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | [Rime Run](design/game/rime-run.md) | Blocked: a game cannot remove meshes, so another map cannot load from the menu | each is picked from the menu |
 
 ### P1: Rime Run milestone 5: finish
 
@@ -356,7 +356,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | RV-33 | Rime Run: choose free, higher-detail models to replace the scripted ones; see the new jet's surfaces move on the Mac | 2026-12-30, [models](design/game/models.md) | Needs you: pick the models; the scripted Rafale is in the game, not yet seen on a Mac | the chosen models are in the game |
-| RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) | 2026-12-30, [models](design/game/models.md) | Open: built and tested on Linux only | the jet crashes into a house, and the game holds 60 FPS on the Mac |
+| RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) | 2026-12-30, [models](design/game/models.md) | Open: houses, harbours and trees are solid, tested on Linux only | the jet crashes into a house, and the game holds 60 FPS on the Mac |
 | RV-26 | A second compiler, when you name one | 2026-12-30 review | Deferred | the named compiler builds the engine and passes the tests |
 
 ### No priority yet: Left from the 2026-12-28 session
@@ -379,11 +379,11 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: arcade with weight, or a simulator | a test shows speed changing with climb and dive |
+| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Built: climb and dive change speed, airbrake tightens the turn, throttle; bank still does not steer | a test shows speed changing with climb and dive |
 | RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test shows an enemy evading a lock |
-| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test with two enemies picks the nearer to the nose |
-| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test crashes the jet into each |
-| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | you accept it in play |
+| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Built for the lock and T; gun aim still takes the first jet close to the nose | a test with two enemies picks the nearer to the nose |
+| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Trees, landmarks, houses built and tested for the grid; gates and enemy jets are not solid | a test crashes the jet into each |
+| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open: camera shake built; crash camera, hit marker and damage direction are not | you accept it in play |
 | RR-30 | Fixed simulation step, so phones and ghosts behave alike | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | the same inputs at 30 and 60 frames a second give the same path |
 | RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | they survive a restart |
 | RR-32 | Sun shadows for land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Blocked: OGL-05 | the jet casts a shadow on the land |

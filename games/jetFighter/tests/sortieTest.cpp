@@ -231,6 +231,7 @@ namespace
         CHECK(wasHeard);
         CHECK_FALSE(rimerun::Has(sortie, Cue::Gun));
     }
+
     TEST_CASE("SortieLockTakesTheEnemyNearestTheNose")
     {
         Sortie sortie = WithEnemyAt({120.0F, 0.0F, -500.0F});
