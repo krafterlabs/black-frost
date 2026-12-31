@@ -11,6 +11,7 @@ namespace rimerun
     using bfrost::Transform;
     using bfrost::application::GameContext;
     using bfrost::world::EntityId;
+    using bfrost::world::Name;
 
     bfrost::renderer::GameShaders RimeGame::Shaders() const
     {
@@ -25,10 +26,12 @@ namespace rimerun
     void RimeGame::OnStart(GameContext& context)
     {
         Keys.Bind(context.Input);
-        AddModel(context, WaterModel());
-        AddModel(context, FallsModel(Land));
+        context.World.Add<Name>(AddModel(context, WaterModel()), {"Water"});
+        context.World.Add<Name>(AddModel(context, FallsModel(Land)), {"Waterfalls"});
         Body = AddShape(context, context.Models.Find("jet"));
+        context.World.Add<Name>(Body, {"Jet"});
         Flame = AddModel(context, FlameModel());
+        context.World.Add<Name>(Flame, {"Afterburner flame"});
         Surfaces.Start(context);
         Trail.Start(context.World);
         Sounds.Start(context.Audio);

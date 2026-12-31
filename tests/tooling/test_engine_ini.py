@@ -2,12 +2,13 @@ import pathlib
 import re
 import unittest
 
-SETTINGS = pathlib.Path(__file__).resolve().parents[2] / "config" / "engine.ini"
+CONFIG = pathlib.Path(__file__).resolve().parents[2] / "config"
+SETTINGS = ["engine.ini", "editor.ini"]
 
 
-def sections():
+def sections(name="engine.ini"):
     found = {}
-    for line in SETTINGS.read_text().splitlines():
+    for line in (CONFIG / name).read_text().splitlines():
         if line.startswith("["):
             comments, keys = found.setdefault(line.strip("[]"), ([], {}))
         elif found and line.startswith(";"):
@@ -26,14 +27,15 @@ class EngineSettings(unittest.TestCase):
         self.assertEqual(held["logLevels"], ["engine", "base", "game"])
 
     def test_each_key_states_its_range_and_default(self):
-        for section, (comments, keys) in sections().items():
-            for key, value in keys.items():
-                with self.subTest(section=section, key=key):
-                    stated = re.compile(rf"; {key}: .+\. Default {re.escape(value or 'empty')}\.( .+)?")
+        for name in SETTINGS:
+            for section, (comments, keys) in sections(name).items():
+                for key, value in keys.items():
+                    with self.subTest(file=name, section=section, key=key):
+                        stated = re.compile(rf"; {key}: .+\. Default {re.escape(value or 'empty')}\.( .+)?")
 
-                    found = [line for line in comments if stated.fullmatch(line)]
+                        found = [line for line in comments if stated.fullmatch(line)]
 
-                    self.assertEqual(len(found), 1)
+                        self.assertEqual(len(found), 1)
 
 
 if __name__ == "__main__":

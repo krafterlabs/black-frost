@@ -1,174 +1,226 @@
+#include "bottomPanels.h"
+#include "hierarchy.h"
 #include "host.h"
+#include "properties.h"
+#include "theme.h"
 
 #include <application/editorWindow.h>
-#include <base/diagnostics/log.h>
 
 #include <imgui.h>
+#include <imgui_internal.h>
 
 #include <algorithm>
 #include <array>
+#include <filesystem>
 #include <format>
-#include <string>
-#include <utility>
-#include <vector>
+#include <system_error>
 
 namespace bfrost::imgui
 {
     namespace
     {
-        constexpr f32 LIST_WIDTH = 212.0F;
-        constexpr f32 INSPECTOR_WIDTH = 272.0F;
-        constexpr f32 LOG_HEIGHT = 184.0F;
+        constexpr const char* HIERARCHY = "Scene Hierarchy";
+        constexpr const char* PROPERTIES = "Properties";
+        constexpr const char* VIEWPORT = "Viewport";
+        constexpr const char* CONTENT = "Content Browser";
+        constexpr const char* LOG = "Log";
+        constexpr const char* FONT_FILE = "fonts/Roboto-Medium.ttf";
 
-        constexpr ImGuiWindowFlags PANEL = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoResize |
-                                           ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
-                                           ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoBringToFrontOnFocus;
-
-        bool BeginPanel(const char* title, ImVec2 at, ImVec2 size, ImGuiWindowFlags flags = PANEL)
+        struct Panels
         {
-            ImGui::SetNextWindowPos(at);
-            ImGui::SetNextWindowSize(size);
-            return ImGui::Begin(title, nullptr, flags);
-        }
-
-        void ShowVector(const char* name, const Vec3& value)
-        {
-            ImGui::Text("%s  %.2f, %.2f, %.2f", name, static_cast<double>(value.x), static_cast<double>(value.y),
-                        static_cast<double>(value.z));
-        }
-
-        void ShowComponents(world::World& world, world::EntityId entity)
-        {
-            if (const Transform* transform = world.Find<Transform>(entity))
-            {
-                ImGui::SeparatorText("Transform");
-                ShowVector("Position", transform->Position);
-                ShowVector("Rotation", glm::degrees(glm::eulerAngles(transform->Rotation)));
-                ShowVector("Scale", transform->Scale);
-            }
-
-            if (const world::Shape* shape = world.Find<world::Shape>(entity))
-            {
-                ImGui::SeparatorText("Shape");
-                ImGui::Text("Model  %u", shape->Model.Index);
-                ImGui::Text("Tint  %d, %d, %d, %d", shape->Tint.R, shape->Tint.G, shape->Tint.B, shape->Tint.A);
-                ImGui::Text("Hidden  %s", shape->IsHidden ? "yes" : "no");
-            }
-        }
+        public:
+            bool IsHierarchyShown = true;
+            bool IsPropertiesShown = true;
+            bool IsViewportShown = true;
+            bool IsContentShown = true;
+            bool IsLogShown = true;
+        };
 
         class ImguiEditor final : public application::EditorWindow
         {
         public:
-            explicit ImguiEditor(const application::DebugStyle& style) : Layer(style) {}
+            ImguiEditor(const application::DebugStyle& style, const application::EditorSettings& settings)
+                : Layer(style),
+                  Settings(settings)
+            {
+                ApplyEditorTheme(ImGui::GetStyle(), style, Settings.FontSize);
+                ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
+                std::error_code unreadable;
+                if (std::filesystem::exists(FONT_FILE, unreadable))
+                {
+                    ImGui::GetIO().Fonts->AddFontFromFileTTF(FONT_FILE);
+                }
+            }
 
             Extent2 PictureSize(Vec2 screen) const override
             {
-                return {static_cast<u32>(std::max(screen.x - LIST_WIDTH - INSPECTOR_WIDTH, 1.0F)),
-                        static_cast<u32>(std::max(screen.y - LOG_HEIGHT, 1.0F))};
+                const Vec2 room = Room.x > 0.0F ? Room
+                                                : Vec2{screen.x * (1.0F - Settings.LeftWidth),
+                                                       screen.y * (1.0F - Settings.BottomHeight)};
+                const f32 aspect = std::max(screen.x, 1.0F) / std::max(screen.y, 1.0F);
+                const f32 width = std::min(room.x, room.y * aspect);
+                return {static_cast<u32>(std::max(width, 1.0F)), static_cast<u32>(std::max(width / aspect, 1.0F))};
             }
 
             world::EntityId Selected() const override
             {
-                return Picked;
+                return Entities.Selected();
+            }
+
+            bool IsTyping() const override
+            {
+                return IsTextWanted;
             }
 
             bool Draw(world::World& world, u32 picture, const application::DebugPointer& pointer, Vec2 screen,
                       f32 seconds, renderer::Renderer& renderer) override
             {
-                Layer.Begin(pointer, screen, seconds);
                 const Extent2 size = PictureSize(screen);
-                const ImVec2 middle{static_cast<f32>(size.Width), static_cast<f32>(size.Height)};
-                ShowPicture(picture, middle);
-                ShowEntities(world, middle.y);
-                ShowInspector(world, {LIST_WIDTH + middle.x, 0.0F}, middle.y);
-                ShowLog({0.0F, middle.y}, {screen.x, LOG_HEIGHT});
-                return Layer.End(renderer);
+                Layer.Begin(pointer, screen, seconds);
+                ShowMenu(world, renderer.Stats());
+                const ImGuiID dock = ImGui::GetID("dock");
+                const bool isNew = !IsBuilt;
+                if (isNew)
+                {
+                    BuildLayout(dock);
+                }
+
+                ImGui::DockSpaceOverViewport(dock, nullptr,
+                                             static_cast<ImGuiDockNodeFlags>(ImGuiDockNodeFlags_NoCloseButton));
+                ShowPicture(picture, size);
+                ShowPanels(world, seconds);
+                if (isNew)
+                {
+                    ImGui::SetWindowFocus(CONTENT);
+                }
+
+                IsTextWanted = ImGui::GetIO().WantTextInput;
+                const bool isDragging = ImGui::IsAnyItemActive();
+                return Layer.End(renderer) && (!IsOverPicture || isDragging);
             }
 
         private:
-            static void ShowPicture(u32 picture, ImVec2 size)
+            void BuildLayout(ImGuiID dock)
             {
+                const ImVec2 size = ImGui::GetMainViewport()->WorkSize;
+                ImGui::DockBuilderRemoveNode(dock);
+                ImGui::DockBuilderAddNode(dock, ImGuiDockNodeFlags_DockSpace);
+                ImGui::DockBuilderSetNodeSize(dock, size);
+                ImGuiID middle = dock;
+                ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, Settings.LeftWidth, nullptr, &middle);
+                const ImGuiID bottom =
+                    ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, Settings.BottomHeight, nullptr, &middle);
+                const ImGuiID under =
+                    ImGui::DockBuilderSplitNode(left, ImGuiDir_Down, 1.0F - Settings.HierarchyHeight, nullptr, &left);
+                ImGui::DockBuilderDockWindow(HIERARCHY, left);
+                ImGui::DockBuilderDockWindow(PROPERTIES, under);
+                ImGui::DockBuilderDockWindow(VIEWPORT, middle);
+                ImGui::DockBuilderDockWindow(CONTENT, bottom);
+                ImGui::DockBuilderDockWindow(LOG, bottom);
+                ImGui::DockBuilderFinish(dock);
+                Room = {0.0F, 0.0F};
+                IsBuilt = true;
+            }
+
+            void ShowMenu(const world::World& world, const renderer::FrameStats& stats)
+            {
+                if (!ImGui::BeginMainMenuBar())
+                {
+                    return;
+                }
+
+                if (ImGui::BeginMenu("View"))
+                {
+                    ImGui::MenuItem(HIERARCHY, nullptr, &Shown.IsHierarchyShown);
+                    ImGui::MenuItem(PROPERTIES, nullptr, &Shown.IsPropertiesShown);
+                    ImGui::MenuItem(VIEWPORT, nullptr, &Shown.IsViewportShown);
+                    ImGui::MenuItem(CONTENT, nullptr, &Shown.IsContentShown);
+                    ImGui::MenuItem(LOG, nullptr, &Shown.IsLogShown);
+                    ImGui::EndMenu();
+                }
+
+                if (ImGui::BeginMenu("Window"))
+                {
+                    if (ImGui::MenuItem("Reset layout"))
+                    {
+                        Shown = {};
+                        IsBuilt = false;
+                    }
+
+                    ImGui::EndMenu();
+                }
+
+                std::array<char, 96> text{};
+                std::format_to_n(text.data(), text.size() - 1, "{:.0f} fps   {} entities   {} draws",
+                                 ImGui::GetIO().Framerate, world.Size(), stats.Meshes + stats.Boxes);
+                ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(text.data()).x - 12.0F);
+                ImGui::TextDisabled("%s", text.data());
+                ImGui::EndMainMenuBar();
+            }
+
+            void ShowPicture(u32 picture, Extent2 size)
+            {
+                IsOverPicture = false;
+                if (!Shown.IsViewportShown)
+                {
+                    return;
+                }
+
                 ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0F, 0.0F});
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0F);
-                BeginPanel("Game", {LIST_WIDTH, 0.0F}, size,
-                           PANEL | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoInputs |
-                               ImGuiWindowFlags_NoBackground);
-                if (picture != 0)
+                if (ImGui::Begin(VIEWPORT, &Shown.IsViewportShown))
                 {
-                    ImGui::Image(static_cast<ImTextureID>(picture), size);
+                    const ImVec2 room = ImGui::GetContentRegionAvail();
+                    Room = {room.x, room.y};
+                    if (picture != 0)
+                    {
+                        const ImVec2 shown{static_cast<f32>(size.Width), static_cast<f32>(size.Height)};
+                        const ImVec2 at = ImGui::GetCursorPos();
+                        ImGui::SetCursorPos({at.x + std::max(room.x - shown.x, 0.0F) * 0.5F,
+                                             at.y + std::max(room.y - shown.y, 0.0F) * 0.5F});
+                        ImGui::Image(static_cast<ImTextureID>(picture), shown);
+                        IsOverPicture = ImGui::IsItemHovered();
+                    }
                 }
 
                 ImGui::End();
-                ImGui::PopStyleVar(2);
+                ImGui::PopStyleVar();
             }
 
-            void ShowEntities(const world::World& world, f32 height)
+            template <typename Content>
+            static void ShowPanel(const char* title, bool& isShown, Content&& content)
             {
-                if (BeginPanel("Entities", {0.0F, 0.0F}, {LIST_WIDTH, height}))
+                if (!isShown)
                 {
-                    world.EachAlive(
-                        [this](world::EntityId entity)
-                        {
-                            std::array<char, 32> label{};
-                            std::format_to_n(label.data(), label.size() - 1, "Entity {}", entity.Index);
-                            if (ImGui::Selectable(label.data(), entity == Picked))
-                            {
-                                Picked = entity;
-                            }
-                        });
+                    return;
                 }
 
-                ImGui::End();
-            }
-
-            void ShowInspector(world::World& world, ImVec2 at, f32 height) const
-            {
-                if (BeginPanel("Inspector", at, {INSPECTOR_WIDTH, height}))
+                if (ImGui::Begin(title, &isShown))
                 {
-                    if (world.IsAlive(Picked))
-                    {
-                        ShowComponents(world, Picked);
-                    }
-                    else
-                    {
-                        ImGui::TextUnformatted("Click an entity to see it here.");
-                    }
+                    content();
                 }
 
                 ImGui::End();
             }
 
-            void ShowLog(ImVec2 at, ImVec2 size)
+            void ShowPanels(world::World& world, f32 seconds)
             {
-                if (BeginPanel("Log", at, size))
-                {
-                    const u64 written = Log::Instance().Written();
-                    const bool hasNewLines = std::exchange(Read, written) != written;
-                    if (hasNewLines)
-                    {
-                        Lines = Log::Instance().Lines();
-                    }
-
-                    const bool isAtEnd = ImGui::GetScrollY() >= ImGui::GetScrollMaxY();
-                    for (const std::string& line : Lines)
-                    {
-                        ImGui::TextUnformatted(line.data(), line.data() + line.size());
-                    }
-
-                    if (hasNewLines && isAtEnd)
-                    {
-                        ImGui::SetScrollHereY(1.0F);
-                    }
-                }
-
-                ImGui::End();
+                ShowPanel(HIERARCHY, Shown.IsHierarchyShown, [&] { Entities.Show(world, seconds); });
+                ShowPanel(PROPERTIES, Shown.IsPropertiesShown, [&] { ShowProperties(world, Entities.Selected()); });
+                ShowPanel(CONTENT, Shown.IsContentShown, [&] { Content.Show(); });
+                ShowPanel(LOG, Shown.IsLogShown, [&] { Messages.Show(); });
             }
 
         private:
             Host Layer;
-            world::EntityId Picked;
-            std::vector<std::string> Lines;
-            u64 Read = 0;
+            application::EditorSettings Settings;
+            Panels Shown;
+            Hierarchy Entities;
+            ContentBrowser Content;
+            LogPanel Messages;
+            Vec2 Room{0.0F, 0.0F};
+            bool IsBuilt = false;
+            bool IsOverPicture = false;
+            bool IsTextWanted = false;
         };
     }  // namespace
 
@@ -177,9 +229,9 @@ namespace bfrost::imgui
 namespace bfrost::application
 {
 
-    std::unique_ptr<EditorWindow> EditorWindow::Create(const DebugStyle& style)
+    std::unique_ptr<EditorWindow> EditorWindow::Create(const DebugStyle& style, const EditorSettings& settings)
     {
-        return std::make_unique<imgui::ImguiEditor>(style);
+        return std::make_unique<imgui::ImguiEditor>(style, settings);
     }
 
 }  // namespace bfrost::application

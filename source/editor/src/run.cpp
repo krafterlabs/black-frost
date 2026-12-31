@@ -3,15 +3,31 @@
 
 #include <engine.h>
 
-#include <algorithm>
+#include <filesystem>
 #include <memory>
+#include <system_error>
 #include <utility>
 
 namespace bfrost::runtime
 {
     namespace
     {
-        constexpr u32 MAX_LOG_LINES = 10'000;
+        application::EditorSettings LoadEditorSettings()
+        {
+            Config settings;
+            if (!settings.Load("config/editor.ini"))
+            {
+                BFROST_LOG_WARN(Engine, "editor settings are missing or have a bad line");
+            }
+
+            std::error_code unreadable;
+            if (std::filesystem::exists("config/editorUser.ini", unreadable) && !settings.Load("config/editorUser.ini"))
+            {
+                BFROST_LOG_WARN(Engine, "editor user settings have a bad line");
+            }
+
+            return application::ReadEditorSettings(settings);
+        }
     }  // namespace
 
     int Run(std::string_view title, std::unique_ptr<application::Game> game)
@@ -19,7 +35,8 @@ namespace bfrost::runtime
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);
-        Log::Instance().KeepLines(std::clamp(settings.ReadU32("tools", "editorLogLines", 500), 1U, MAX_LOG_LINES));
+        const application::EditorSettings editor = LoadEditorSettings();
+        Log::Instance().KeepLines(editor.LogLines);
         BFROST_LOG_INFO(Engine, "blackfrost editor version={} commit={} build={} platform={}", VERSION, COMMIT,
                         BUILD_KIND, PLATFORM);
         const platform::WindowDesc desc = ReadWindow(settings, title);
@@ -34,7 +51,7 @@ namespace bfrost::runtime
                                        .Renderer = renderer::Renderer::Create(),
                                        .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
                                        .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
-                                       .Editor = application::EditorWindow::Create(ReadDebugStyle(settings))};
+                                       .Editor = application::EditorWindow::Create(ReadDebugStyle(settings), editor)};
 
         const auto application = std::make_unique<application::Application>(std::move(services), std::move(game),
                                                                             ReadMaxFrameSeconds(settings));

@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 
 namespace rimerun
 {
@@ -83,6 +84,7 @@ namespace rimerun
         {
             const bfrost::world::EntityId entity = context.World.Create();
             context.World.Add<bfrost::Transform>(entity, {});
+            context.World.Add<bfrost::world::Name>(entity, {std::format("Land tile {}", Tiles.size() + 1)});
             context.World.Add<bfrost::world::Shape>(
                 entity, {.Tint = {}, .Model = context.Models.Add(tile.Shape.Corners, tile.Shape.Tints)});
             Tiles.push_back({.Entity = entity, .Centre = tile.Centre, .Shown = shown});

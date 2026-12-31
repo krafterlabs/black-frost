@@ -23,11 +23,12 @@ namespace bfrost::application
         return AddAxis(std::move(pairs));
     }
 
-    void InputActions::Read(platform::Window& window, bool isPointerTaken)
+    void InputActions::Read(platform::Window& window, bool isPointerTaken, bool isKeyboardTaken)
     {
         const auto isDown = [&](platform::Button button)
         {
-            return (!isPointerTaken || button < platform::Button::MouseLeft) && window.IsDown(button);
+            const bool isTaken = button < platform::Button::MouseLeft ? isKeyboardTaken : isPointerTaken;
+            return !isTaken && window.IsDown(button);
         };
 
         HasFocus = window.IsFocused();

@@ -2,6 +2,8 @@
 
 #include "view/models.h"
 
+#include <format>
+
 namespace rimerun
 {
     using bfrost::usize;
@@ -18,6 +20,7 @@ namespace rimerun
             Gates[gate] = context.World.Create();
             context.World.Add<bfrost::Transform>(Gates[gate], {at.Centre, at.Attitude(), bfrost::Vec3{1.0F}});
             context.World.Add<bfrost::world::Shape>(Gates[gate], {.Tint = {}, .Model = Other});
+            context.World.Add<bfrost::world::Name>(Gates[gate], {std::format("Gate {}", gate + 1)});
         }
     }
 

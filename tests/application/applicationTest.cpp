@@ -295,6 +295,8 @@ namespace
         u32 Picture = 0;
         u32 Entities = 0;
         bool IsDrawnOverThePicture = false;
+        bool IsTyping = false;
+        std::u32string Typed;
     };
 
     class SpyEditor final : public bfrost::application::EditorWindow
@@ -312,12 +314,18 @@ namespace
             return {};
         }
 
-        bool Draw(bfrost::world::World& world, u32 picture, const bfrost::application::DebugPointer&, bfrost::Vec2, f32,
-                  bfrost::renderer::Renderer&) override
+        bool IsTyping() const override
+        {
+            return Record.IsTyping;
+        }
+
+        bool Draw(bfrost::world::World& world, u32 picture, const bfrost::application::DebugPointer& pointer,
+                  bfrost::Vec2, f32, bfrost::renderer::Renderer&) override
         {
             Record.Picture = picture;
             Record.Entities = world.Size();
             Record.IsDrawnOverThePicture = Screen.IsInPicture;
+            Record.Typed = pointer.Typed;
             return false;
         }
 
@@ -325,6 +333,23 @@ namespace
         FakeScreen& Screen;
         EditorSeen& Record;
     };
+
+    TEST_CASE("ApplicationGivesTheEditorTheTypedText")
+    {
+        Seen seen;
+        EditorSeen editor;
+        seen.WindowState.Typed = U"jet";
+        bfrost::application::Services services{.Window = std::make_unique<FakeWindow>(seen.WindowState),
+                                               .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
+                                               .Audio = std::make_unique<FakeAudio>(seen.Mixer),
+                                               .Assets = {},
+                                               .Editor = std::make_unique<SpyEditor>(seen, editor)};
+        bfrost::application::Application application(std::move(services), std::make_unique<SpyGame>(seen));
+
+        application.Frame();
+
+        CHECK(editor.Typed == U"jet");
+    }
 
     TEST_CASE("ApplicationWithAnEditorDrawsTheGameIntoAPictureAndGivesItToTheEditor")
     {

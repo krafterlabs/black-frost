@@ -170,6 +170,9 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 144 | [Anti-aliasing and high pixel density are settings](modules/platform.md#decision-anti-aliasing-and-high-pixel-density-are-settings) | Accepted | 2026-12-31 |
 | 145 | [Our own renderer on GLFW and OpenGL](modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) | Accepted; not built | 2026-12-31 |
 | 146 | [The editor replaces the runtime when a game is linked](modules/editor.md#decision-the-editor-replaces-the-runtime-when-a-game-is-linked) | Accepted | 2026-12-31 |
+| 147 | [The editor docks its panels](modules/editor.md#decision-the-editor-docks-its-panels) | Accepted | 2026-12-31 |
+| 148 | [Editor settings have their own file](modules/editor.md#decision-editor-settings-have-their-own-file) | Accepted | 2026-12-31 |
+| 149 | [A name is a component](modules/world.md#decision-a-name-is-a-component) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 

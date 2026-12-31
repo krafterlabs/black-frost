@@ -16,6 +16,7 @@ namespace rimerun
         const Model model = GhostModel();
         Phantom = context.World.Create();
         context.World.Add<Transform>(Phantom, {});
+        context.World.Add<bfrost::world::Name>(Phantom, {"Ghost jet"});
         context.World.Add<bfrost::world::Shape>(
             Phantom, {.Tint = {}, .Model = context.Models.Add(model.Corners, model.Tints), .IsHidden = true});
     }

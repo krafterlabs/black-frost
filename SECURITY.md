@@ -32,7 +32,7 @@ The engine, its tools, and the game and sample sources in this repository. There
 
 | Data | Handling |
 |---|---|
-| `config/engine.ini`, `config/user.ini` | parsed by inih; numbers and switches are checked, and a bad value gives a warning and the default |
+| `config/engine.ini`, `config/user.ini`, `config/editor.ini`, `config/editorUser.ini` | parsed by inih; numbers and switches are checked, and a bad value gives a warning and the default |
 | keyboard and mouse | through raylib |
 | the `NO_COLOR` environment variable | only whether it is set |
 

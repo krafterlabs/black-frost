@@ -1,6 +1,7 @@
 #include "vapourTrail.h"
 
 #include <cmath>
+#include <format>
 
 namespace rimerun
 {
@@ -19,12 +20,14 @@ namespace rimerun
 
     void VapourTrail::Start(bfrost::world::World& world)
     {
+        bfrost::u32 number = 0;
         for (Wing& wing : Wings)
         {
             for (bfrost::world::EntityId& piece : wing.Pieces)
             {
                 piece = world.Create();
                 world.Add<Transform>(piece, {.Scale = Vec3{0.0F}});
+                world.Add<bfrost::world::Name>(piece, {std::format("Trail piece {}", ++number)});
                 world.Add<bfrost::world::Shape>(piece, {.Tint = VAPOUR});
             }
         }

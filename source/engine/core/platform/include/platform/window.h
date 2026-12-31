@@ -5,6 +5,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace bfrost::platform
 {
@@ -37,6 +38,12 @@ namespace bfrost::platform
         virtual Vec2 MouseDelta() const = 0;
         virtual Vec2 MousePosition() const = 0;
         virtual f32 MouseWheel() const = 0;
+
+        virtual std::u32string_view Typed() const
+        {
+            return {};
+        }
+
         virtual void SetCursorCaptured(bool isCaptured) = 0;
         virtual u64 Microseconds() const = 0;
     };

@@ -18,7 +18,7 @@ How to change code, and how to keep the repository safe.
 
 - **ENG-03 · MUST** change behaviour together with a test that fails without the change. A test that passes before and after proves nothing about the change.
 - **ENG-04 · MUST NOT** add a dependency without need. Each one is code you did not write that you now build, licence and update.
-- **ENG-05 · MUST NOT** write a comment in code or configuration, except the header and function lines of a CMake file (CMK-20), the section comments of `.clang-format` and `.clang-tidy`, the group comments of `engine.h` and `config/engine.ini`. A comment goes stale when the code changes and then misleads. Intent lives in names, types, tests and these rules; open work and shortcuts go in `docs/TODO.md`.
+- **ENG-05 · MUST NOT** write a comment in code or configuration, except the header and function lines of a CMake file (CMK-20), the section comments of `.clang-format` and `.clang-tidy`, the group comments of `engine.h`, `config/engine.ini` and `config/editor.ini`. A comment goes stale when the code changes and then misleads. Intent lives in names, types, tests and these rules; open work and shortcuts go in `docs/TODO.md`.
 - **ENG-06 · MUST NOT** skip, disable or loosen a check to get CI green. The check stops finding the fault for every later change, not only this one.
 - **ENG-07 · MUST NOT** commit a secret. See REPO-01 below.
 

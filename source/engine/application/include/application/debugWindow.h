@@ -29,6 +29,8 @@ namespace bfrost::application
         f32 Wheel = 0.0F;
         bool IsDown = false;
         bool IsAvailable = false;
+        std::u32string_view Typed{};
+        bool IsErasing = false;
     };
 
     enum class DebugTheme : u8
