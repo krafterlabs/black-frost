@@ -38,7 +38,9 @@ namespace bfrost::imgui
         ImGuiIO& io = ImGui::GetIO();
         io.IniFilename = nullptr;
         io.LogFilename = nullptr;
+        // NOLINTNEXTLINE(bugprone-signed-bitwise): Dear ImGui's flags are int
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+        // NOLINTNEXTLINE(bugprone-signed-bitwise): Dear ImGui's flags are int
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
         ApplyTheme(ImGui::GetStyle(), style);
     }

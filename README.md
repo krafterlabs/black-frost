@@ -2,7 +2,7 @@
 
 [![checks](https://github.com/krafterlabs/black-frost/actions/workflows/checks.yml/badge.svg?branch=master)](https://github.com/krafterlabs/black-frost/actions/workflows/checks.yml)
 
-Our own C++20 game engine for Mac and web, built to make small 2.5D games, starting with a low-flying jet game. Private, early, and not released.
+Our own C++20 game engine for Mac and web, built to make small 2.5D games, starting with a low-flying jet game. Early, and not released.
 
 ![The Blackfrost splash](docs/images/splash.png)
 

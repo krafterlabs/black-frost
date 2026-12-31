@@ -1,7 +1,7 @@
 ---
 title: "application: the loop, the project file and the bindings"
 description: "Start-up, the frame loop, input, splash, game states, game UI and text, plus the modules project and bindings."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # application: the loop, the project file and the bindings
@@ -59,6 +59,8 @@ runtime::Run           read settings, open the window and renderer
 | `[window] width`, `height` | 1 to 16384 |
 | `[window] fps` | most frames a second; 0, the default, adds no cap; the web build ignores it |
 | `[window] vsync` | wait for the screen before showing a frame; on by default, so frames follow the screen |
+| `[window] antiAliasing` | 4x MSAA; on by default; needs a restart |
+| `[window] highDpi` | draw at the screen's pixel density; on by default; needs a restart; the web build ignores it |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
 | `[tools] uiScale` | size of the debug window, 0.5 to 4; default 1 |
@@ -81,6 +83,21 @@ Library code lives in `source/adapters/<library>/`, outside the engine ([decisio
 ![One frame, in order](../../diagrams/flow-frame.svg)
 
 How the parts connect, and every class, are in [how the parts connect](../../architecture/how-it-connects.md). The pictures are [generated](#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere). `OnStart` runs once, after the window and renderer exist.
+
+### What the engine logs about a run
+
+A game writes nothing for these. The lines are on the `engine` channel.
+
+| When | Line |
+|---|---|
+| the game has started | `game started`, with the load time, entity count and screen size |
+| the window gains or loses focus | `window focus=` |
+| the screen changes size | `screen resized` |
+| the cursor is taken or freed | `cursor captured=` |
+| a frame takes longer than `ReadMaxFrameSeconds` | `slow frame`, at most one a second |
+| the application is destroyed | `game ended`, with seconds, frames, slow frames and peak memory |
+
+The web never destroys the application, so it has no `game ended` line. What only the game knows, such as a gate passed, is not logged.
 
 ### Not built yet
 
@@ -623,7 +640,7 @@ public:
 | `context.Land.AddGround({halfSize, cell, height, colour})`, `AddWater({level, halfSize, colour})`, `AddScatter({model, place})` | `models.cpp` | not built: see the open question below |
 | `context.Camera.Chase(entity, {distance, height, lookAhead, lean, turnEase})`, `Seat(entity, {ahead, up})`, `SetFieldOfView(degrees)`, `Snap()`, `Hold()` | `chaseCamera.cpp` | not built: the camera stays above the ground of the row before |
 | `hud.Text(anchor, offset, size, text, colour)`, `Bar(anchor, offset, size, fraction, colour)`, `Rect(anchor, offset, size, colour)` | screen maths in `hud.cpp` | built |
-| `Shaders()` returns the game's compiled shaders and their values | `Renderer.SetLook` | built |
+| `Shaders()` returns the game's compiled shaders and their values | `Renderer.SetShaders` | built |
 
 - **Names:** `Find` on a missing name logs once and returns an id that names nothing; a shape with such an id is drawn as a box.
 - **Functions:** `height`, `colour` and `place` run while loading, never each frame. Ground is baked into meshes, so thousands of trees cost no entities.

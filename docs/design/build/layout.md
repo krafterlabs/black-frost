@@ -36,7 +36,9 @@ games/jetFighter/                 built by bfrostTool, not by this repository's 
   shaders/                        surface  sky  common/
   src/                            jetFighter  bindings  mainModule
     flight/                       flight  terrain
-    view/                         chaseCamera  hud  models  shaders  sounds  vapourTrail
+    game/                         the game loop: menu, play, fly
+    combat/  race/                sortie rules; gates and ghost
+    view/                         what the player sees and hears
   tests/
 samples/minimal/src/              main (not built)
 tests/                            application/ assets/ base/ math/ raylib/ runtime/ scene/ tooling/

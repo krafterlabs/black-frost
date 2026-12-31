@@ -156,7 +156,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 130 | [The dev container reads, formats and builds native only](build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only) | Accepted | 2026-12-30 |
 | 131 | [The macOS job runs only when more than documentation changed](build/tooling.md#decision-the-macos-job-runs-only-when-more-than-documentation-changed) | Superseded by 134 | 2026-12-30 |
 | 132 | [Every change reaches master through a pull request](build/build-and-ship.md#decision-every-change-reaches-master-through-a-pull-request) | Accepted | 2026-12-30 |
-| 133 | [The desktop window is resizable and uses every screen pixel](modules/platform.md#decision-the-desktop-window-is-resizable-and-uses-every-screen-pixel) | Accepted | 2026-12-30 |
+| 133 | [The desktop window is resizable and uses every screen pixel](modules/platform.md#decision-the-desktop-window-is-resizable-and-uses-every-screen-pixel) | Accepted, pixel density changed by 144 | 2026-12-30 |
 | 134 | [CI only compiles and runs the debug tests, on Linux](build/tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux) | Accepted, skip rule changed by 140 | 2026-12-30 |
 | 135 | [A game supplies its own font](modules/renderer.md#decision-a-game-supplies-its-own-font) | Accepted | 2026-12-30 |
 | 136 | [A game names its font and gives built shapes to the model library](modules/app.md#decision-a-game-names-its-font-and-gives-built-shapes-to-the-model-library) | Accepted | 2026-12-30 |
@@ -166,6 +166,8 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 140 | [The build job runs only when something it reads changed](build/tooling.md#decision-the-build-job-runs-only-when-something-it-reads-changed) | Accepted | 2026-12-31 |
 | 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Superseded by 142 | 2026-12-30 |
 | 142 | [Models are Sculta scripts, converted to the `.glb` the asset tool cooks](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-glb-the-asset-tool-cooks) | Accepted | 2026-12-31 |
+| 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Accepted | 2026-12-31 |
+| 144 | [Anti-aliasing and high pixel density are settings](modules/platform.md#decision-anti-aliasing-and-high-pixel-density-are-settings) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 

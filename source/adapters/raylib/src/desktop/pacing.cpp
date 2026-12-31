@@ -15,9 +15,10 @@ namespace bfrost::raylib
         return WindowShouldClose();
     }
 
-    unsigned int SizingFlags()
+    unsigned int SizingFlags(bool isHighDpi)
     {
-        return FLAG_WINDOW_RESIZABLE | FLAG_WINDOW_HIGHDPI;
+        const unsigned int density = isHighDpi ? FLAG_WINDOW_HIGHDPI : 0U;
+        return FLAG_WINDOW_RESIZABLE | density;
     }
 
 }  // namespace bfrost::raylib
