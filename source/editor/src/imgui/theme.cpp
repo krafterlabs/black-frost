@@ -2,7 +2,7 @@
 
 #include <imgui.h>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
@@ -21,16 +21,6 @@ namespace bfrost::imgui
             u32 Dim;
         };
 
-        constexpr Palette GRAPHITE{.Gap = 0x161618,
-                                   .Panel = 0x242427,
-                                   .Field = 0x1A1A1D,
-                                   .Edge = 0x3B3B40,
-                                   .Line = 0x333337,
-                                   .Raise = 0x343438,
-                                   .Pick = 0x424248,
-                                   .On = 0xECECEE,
-                                   .Text = 0xECECEE,
-                                   .Dim = 0x9F9FA6};
         constexpr Palette PAPER{.Gap = 0xC8C8C8,
                                 .Panel = 0xF5F5F5,
                                 .Field = 0xFFFFFF,
@@ -51,7 +41,6 @@ namespace bfrost::imgui
                                 .On = 0xE9A954,
                                 .Text = 0xC9C9C9,
                                 .Dim = 0x7C7C7C};
-        constexpr f32 FONT_SIZE = 13.0F;
 
         ImVec4 Solid(u32 hex)
         {
@@ -124,18 +113,9 @@ namespace bfrost::imgui
         }
     }  // namespace
 
-    void ApplyTheme(ImGuiStyle& style, const application::DebugStyle& look)
+    void ApplyTheme(ImGuiStyle& style, const EditorSettings& settings)
     {
-        Shape(style);
-        Paint(style, look.Theme == application::DebugTheme::Light ? PAPER : GRAPHITE);
-        style.ScaleAllSizes(look.Scale);
-        style.FontSizeBase = FONT_SIZE;
-        style.FontScaleMain = look.Scale;
-    }
-
-    void ApplyEditorTheme(ImGuiStyle& style, const application::DebugStyle& look, f32 fontSize)
-    {
-        const Palette& palette = look.Theme == application::DebugTheme::Light ? PAPER : NIGHT;
+        const Palette& palette = settings.Colours == Theme::Light ? PAPER : NIGHT;
         Shape(style);
         Paint(style, palette);
         style.Colors[ImGuiCol_Header] = Solid(ACCENT);
@@ -162,9 +142,9 @@ namespace bfrost::imgui
         style.DockingSeparatorSize = 3.0F;
         style.WindowMenuButtonPosition = ImGuiDir_None;
         style.ScrollbarSize = 10.0F;
-        style.ScaleAllSizes(look.Scale);
-        style.FontSizeBase = fontSize;
-        style.FontScaleMain = look.Scale;
+        style.ScaleAllSizes(settings.UiScale);
+        style.FontSizeBase = settings.FontSize;
+        style.FontScaleMain = settings.UiScale;
     }
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

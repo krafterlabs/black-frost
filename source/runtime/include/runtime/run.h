@@ -1,6 +1,5 @@
 #pragma once
 
-#include <application/debugWindow.h>
 #include <application/game.h>
 #include <base/config/config.h>
 #include <platform/window.h>
@@ -18,7 +17,6 @@ namespace bfrost::runtime
     void EnterResourceFolder();
     platform::WindowDesc ReadWindow(const Config& settings, std::string_view title);
     f32 ReadMaxFrameSeconds(const Config& settings);
-    application::DebugStyle ReadDebugStyle(const Config& settings);
     int Run(std::string_view title, std::unique_ptr<application::Game> game);
 
 }  // namespace bfrost::runtime

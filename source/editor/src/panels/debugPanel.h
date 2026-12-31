@@ -1,16 +1,17 @@
 #pragma once
 
-#include <application/debugWindow.h>
+#include <application/debugReport.h>
 
 #include <array>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
 
     class DebugPanel
     {
     public:
-        void Show(const application::DebugReport& report, f32 scale);
+        void Record(f32 frameSeconds);
+        void Show(const application::DebugReport& report) const;
 
     private:
         static constexpr usize HISTORY = 240;
@@ -22,4 +23,4 @@ namespace bfrost::imgui
         usize Next = 0;
     };
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

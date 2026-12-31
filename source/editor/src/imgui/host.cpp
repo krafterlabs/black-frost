@@ -1,14 +1,12 @@
 #include "host.h"
 
-#include "theme.h"
-
 #include <imgui.h>
 
 #include <algorithm>
 #include <cfloat>
 #include <span>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
@@ -32,7 +30,7 @@ namespace bfrost::imgui
         }
     }  // namespace
 
-    Host::Host(const application::DebugStyle& style) : Context(ImGui::CreateContext())
+    Host::Host() : Context(ImGui::CreateContext())
     {
         ImGui::SetCurrentContext(Context);
         ImGuiIO& io = ImGui::GetIO();
@@ -42,7 +40,6 @@ namespace bfrost::imgui
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         // NOLINTNEXTLINE(bugprone-signed-bitwise): Dear ImGui's flags are int
         io.BackendFlags |= ImGuiBackendFlags_RendererHasTextures;
-        ApplyTheme(ImGui::GetStyle(), style);
     }
 
     Host::~Host()
@@ -114,4 +111,4 @@ namespace bfrost::imgui
         }
     }
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

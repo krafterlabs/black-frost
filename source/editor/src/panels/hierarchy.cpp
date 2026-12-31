@@ -1,10 +1,10 @@
 #include "hierarchy.h"
 
-#include "theme.h"
+#include "imgui/theme.h"
 
 #include <imgui.h>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
@@ -38,7 +38,7 @@ namespace bfrost::imgui
             return;
         }
 
-        Rows = application::OutlineOf(world, search);
+        Rows = OutlineOf(world, search);
         Searched = search;
         Entities = world.Size();
         Age = 0.0F;
@@ -47,7 +47,7 @@ namespace bfrost::imgui
 
     void Hierarchy::ShowRows()
     {
-        for (const application::OutlineRow& row : Rows)
+        for (const OutlineRow& row : Rows)
         {
             if (row.Group.empty())
             {
@@ -83,7 +83,7 @@ namespace bfrost::imgui
         }
     }
 
-    void Hierarchy::ShowEntry(const application::OutlineEntry& entry)
+    void Hierarchy::ShowEntry(const OutlineEntry& entry)
     {
         const bool isPicked = entry.Entity == Picked;
         ImGui::PushID(static_cast<int>(entry.Entity.Index));
@@ -106,4 +106,4 @@ namespace bfrost::imgui
         ImGui::PopID();
     }
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

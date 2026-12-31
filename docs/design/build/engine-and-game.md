@@ -35,7 +35,7 @@ Accepted.
 
 | Capability | Today | Belongs in | Why |
 |---|---|---|---|
-| Log, settings, maths, window, input, loop, entities, renderer, audio device, asset packs, debug window | engine | engine | every game needs them |
+| Log, settings, maths, window, input, loop, entities, renderer, audio device, asset packs, frame figures | engine | engine | every game needs them |
 | Cutting the land into tiles, hiding unseen tiles, far detail | game (`view/landTiles`, in [pull request 127](https://github.com/krafterlabs/black-frost/pull/127)) | engine | the idea is general; this code carries the game's sizes and assumes flat ground, so it is rewritten, not moved |
 | Loading a model, stamping copies into one mesh | game (`view/kit`) | engine | mesh handling |
 | Simple shapes, and whether trees and flame become model files | game (`view/shapes`) | open in decision 117 | not decided |

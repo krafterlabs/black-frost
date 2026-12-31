@@ -163,11 +163,12 @@
    ]
   },
   "editor": {
-   "area": "Engine: application",
-   "why": "Looks inside a running game",
+   "area": "Editor",
+   "why": "Looks inside a running game, and alone knows Dear ImGui",
    "provides": [
     "read-only panels",
-    "editor settings"
+    "editor settings",
+    "theme and layout"
    ]
   },
   "control": {
@@ -184,13 +185,6 @@
     "gpu, jobs, formats, reflect",
     "physics, animation, project",
     "bindings, services, debug"
-   ]
-  },
-  "imgui adapter": {
-   "area": "Adapter",
-   "why": "The only code that knows Dear ImGui",
-   "provides": [
-    "debug window"
    ]
   }
  },
@@ -383,40 +377,16 @@
     "Loads a mesh from the pack by name and remembers its id"
    ],
    "DebugReport": [
-    "The window needs figures without reaching into the engine",
+    "A tool needs figures without reaching into the engine",
     "The frame, graphics and process figures of one frame"
    ],
    "DebugPointer": [
-    "The window needs the mouse without a platform dependency",
+    "A tool needs the mouse without a platform dependency",
     "Where the pointer is, its button and wheel"
-   ],
-   "DebugWindow": [
-    "The engine must not know the UI library",
-    "Draws one report and says whether it took the mouse"
    ],
    "EditorWindow": [
     "The engine must not know the UI library",
     "Draws the editor around the game's picture and says whether it took the mouse"
-   ],
-   "EditorSettings": [
-    "The editor's layout must come from a file",
-    "Panel sizes, font size and log lines"
-   ],
-   "OutlineEntry": [
-    "The hierarchy must not build names every frame",
-    "One entity and the name it is shown by"
-   ],
-   "OutlineRow": [
-    "Hundreds of numbered entities would drown the list",
-    "One row, or a named group of them"
-   ],
-   "DebugStyle": [
-    "The look must come from settings",
-    "Scale and theme of the tool windows"
-   ],
-   "DebugTheme": [
-    "One of a fixed set",
-    "Dark or light"
    ]
   },
   "runtime": {
@@ -741,22 +711,30 @@
     "Runs the Application with fakes, holds keys and reads the screen"
    ]
   },
-  "imgui adapter": {
-   "ImguiWindow": [
-    "application::DebugWindow needs a real window",
-    "Puts the debug panel on the layer"
+  "editor": {
+   "EditorSettings": [
+    "The editor's look and layout must come from a file",
+    "Panel sizes, font, scale, theme and log lines"
+   ],
+   "OutlineEntry": [
+    "The hierarchy must not build names every frame",
+    "One entity and the name it is shown by"
+   ],
+   "OutlineRow": [
+    "Hundreds of numbered entities would drown the list",
+    "One row, or a named group of them"
    ],
    "Host": [
     "Every tool screen needs the same context, input and drawing",
     "Owns Dear ImGui and paints it through the renderer"
    ],
    "ImguiEditor": [
-    "application::EditorWindow needs a real window",
-    "The entity list, inspector, log and game picture"
+    "The hook needs a class that draws",
+    "The panels, the layout and the game picture"
    ],
    "DebugPanel": [
-    "One screen on the layer",
-    "Shows the frame, graphics and process figures"
+    "Frame figures must be seen inside the editor",
+    "The Statistics panel: frame, graphics and process figures"
    ],
    "Palette": [
     "The two themes must set the same colours",
@@ -781,6 +759,14 @@
    "Panels": [
     "A closed panel must be reopenable",
     "Which panels are shown"
+   ],
+   "Editor": [
+    "The selection must be read without the panels",
+    "The editor's hook, with the selected entity"
+   ],
+   "Theme": [
+    "One of a fixed set",
+    "Dark or light"
    ]
   }
  },
@@ -814,13 +800,9 @@
   "games/jetFighter/src/view/uiSounds.h": "Menu, race and music samples",
   "games/jetFighter/src/view/village.h": "Choose where the houses, docks and boats stand",
   "games/jetFighter/tests/session.h": "Build the fake asset pack the tests load",
-  "source/adapters/imgui/src/properties.h": "Draw the components of the selected entity",
-  "source/adapters/imgui/src/theme.h": "Set every colour and size of the tool screens",
   "source/adapters/raylib/src/geometry.h": "Turn corners into raylib arrays and a camera into directions",
   "source/adapters/raylib/src/pacing.h": "The frame cap, close request and window flags that differ on the web",
   "source/adapters/raylib/src/raylibLog.h": "Send raylib's messages to the engine log",
-  "source/engine/application/include/application/editorWindow.h": "Read the editor's settings",
-  "source/engine/application/include/application/outline.h": "Name entities and group them for the hierarchy",
   "source/engine/core/base/include/base/assert.h": "Stop with file and line when a check fails",
   "source/engine/core/base/include/base/config/engineSettings.h": "Read engine.ini and user.ini and apply the log levels",
   "source/engine/core/math/include/math/types/transform.h": "A transform as a matrix",
@@ -830,7 +812,6 @@
   "source/engine/systems/assets/include/assets/assetPack.h": "Decompress and compress bytes; the adapter defines them",
   "source/engine/systems/assets/include/assets/packFormat.h": "Name hash, checksum and scramble shared by cooker and loader",
   "source/runtime/include/runtime/run.h": "Run a game; read the window and frame limit settings",
-  "source/runtime/src/debugWindow.h": "Give the runtime a debug window, or none in dist",
   "source/runtime/src/splash.h": "Wrap a game in the splash in optimised builds",
   "source/tooling/assets/cooker.h": "Turn a folder of source art into a pack",
   "source/tooling/assets/readFile.h": "Read a whole file",
@@ -839,6 +820,11 @@
   "source/tooling/package/package.h": "Build, stage, check and zip the Mac app",
   "source/tooling/package/process.h": "Run another program",
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",
-  "source/tooling/package/settings.h": "Merge the game's settings over the engine's"
+  "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
+  "source/editor/src/panels/properties.h": "Draw the components of the selected entity",
+  "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
+  "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
+  "source/editor/src/settings.h": "Read the editor's settings",
+  "source/editor/src/editorWindow.h": "Make the editor"
  }
 }

@@ -63,8 +63,6 @@ runtime::Run           read settings, open the window and renderer
 | `[window] highDpi` | draw at the screen's pixel density; on by default; needs a restart; the web build ignores it |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
-| `[tools] uiScale` | size of the debug window and, until [decision 150](editor.md#decision-the-editor-owns-dear-imgui), the editor, 0.5 to 4; default 1 |
-| `[tools] theme` | `dark` (default) or `light` |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
 | `[logLevels] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
 

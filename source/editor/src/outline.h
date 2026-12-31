@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-namespace bfrost::application
+namespace bfrost::editor
 {
 
     struct OutlineEntry
@@ -28,4 +28,4 @@ namespace bfrost::application
     std::string NameOf(world::World& world, world::EntityId entity);
     std::vector<OutlineRow> OutlineOf(world::World& world, std::string_view search);
 
-}  // namespace bfrost::application
+}  // namespace bfrost::editor
