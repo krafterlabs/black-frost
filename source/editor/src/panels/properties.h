@@ -2,9 +2,9 @@
 
 #include <world/world.h>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
 
     void ShowProperties(world::World& world, world::EntityId entity);
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

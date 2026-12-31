@@ -47,7 +47,7 @@ foreach(BFROST_SOURCE IN LISTS BFROST_TESTS)
     cmake_path(GET BFROST_FOLDER FILENAME BFROST_MODULE)
     cmake_path(GET BFROST_SOURCE STEM BFROST_STEM)
     string(REGEX REPLACE "Test$" "" BFROST_STEM ${BFROST_STEM})
-    if(BFROST_MODULE MATCHES "^(imgui|editor)$" AND BFROST_KIND STREQUAL "dist")
+    if(BFROST_MODULE STREQUAL "editor" AND BFROST_KIND STREQUAL "dist")
         continue()
     endif()
     bfrost_add_test(bfrost_${BFROST_STEM}_test
@@ -65,6 +65,9 @@ foreach(BFROST_STEM raylibLog geometry window)
     target_include_directories(bfrost_${BFROST_STEM}_test PRIVATE ${PROJECT_SOURCE_DIR}/source/adapters/raylib/src)
 endforeach()
 target_include_directories(bfrost_splash_test PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src)
+if(TARGET bfrost::editor)
+    target_include_directories(bfrost_editorWindow_test PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
+endif()
 
 bfrost_add_test(bfrost_canary_bounds
     SOURCES tests/base/canaryBounds.cpp

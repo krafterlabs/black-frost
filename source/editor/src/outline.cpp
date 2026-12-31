@@ -1,11 +1,11 @@
-#include <application/outline.h>
+#include "outline.h"
 
 #include <algorithm>
 #include <cctype>
 #include <format>
 #include <map>
 
-namespace bfrost::application
+namespace bfrost::editor
 {
     namespace
     {
@@ -74,4 +74,4 @@ namespace bfrost::application
         return rows;
     }
 
-}  // namespace bfrost::application
+}  // namespace bfrost::editor

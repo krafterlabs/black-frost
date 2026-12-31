@@ -18,8 +18,8 @@ TYPE = re.compile(
 GROUPS = {
     "core": ("Core layer", ["base", "math", "platform"]),
     "systems": ("Systems layer", ["renderer", "world", "audio", "assets"]),
-    "application": ("Application layer and runtime", ["application", "runtime"]),
-    "adapter": ("Adapters", ["raylib adapter", "imgui adapter"]),
+    "application": ("Application layer, runtime and editor", ["application", "runtime", "editor"]),
+    "adapter": ("Adapters", ["raylib adapter"]),
     "tooling": ("Tooling: bfrostTool", ["tooling assets", "tooling package"]),
     "game-rules": ("Game rules", ["game", "game flight", "game combat", "game race", "game play"]),
     "game-view": ("Game view and sound", ["game view"]),
@@ -124,8 +124,8 @@ def module_of(path):
         return parts[2] if parts[2] == "application" else parts[3]
     if parts[1] == "adapters":
         return f"{parts[2]} adapter"
-    if parts[1] == "runtime":
-        return "runtime"
+    if parts[1] in {"runtime", "editor"}:
+        return parts[1]
     if parts[1] == "tooling":
         return "tooling package" if parts[2] == "cli" else f"tooling {parts[2]}"
     if parts[2] == "tests":

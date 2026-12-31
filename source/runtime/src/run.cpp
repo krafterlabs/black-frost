@@ -1,4 +1,3 @@
-#include "debugWindow.h"
 #include "splash.h"
 
 #include <base/version.h>
@@ -29,8 +28,7 @@ namespace bfrost::runtime
         application::Services services{.Window = std::move(window),
                                        .Renderer = renderer::Renderer::Create(),
                                        .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
-                                       .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
-                                       .Debug = MakeDebugWindow(ReadDebugStyle(settings))};
+                                       .Assets = assets::AssetPack::LoadFromFile("assets.pack")};
 
         const auto application = std::make_unique<application::Application>(
             std::move(services), AddSplash(std::move(game)), ReadMaxFrameSeconds(settings));

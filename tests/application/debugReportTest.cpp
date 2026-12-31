@@ -26,13 +26,23 @@ namespace
         bool IsClickSeen = false;
     };
 
-    class SpyWindow final : public bfrost::application::DebugWindow
+    class SpyEditor final : public bfrost::application::EditorWindow
     {
     public:
-        explicit SpyWindow(Seen& seen) : Record(seen) {}
+        explicit SpyEditor(Seen& seen) : Record(seen) {}
 
-        bool Draw(const bfrost::application::DebugReport& report, const bfrost::application::DebugPointer& pointer,
-                  bfrost::renderer::Renderer&) override
+        bfrost::Extent2 PictureSize(bfrost::Vec2) const override
+        {
+            return {640, 360};
+        }
+
+        bool IsTyping() const override
+        {
+            return false;
+        }
+
+        bool Draw(bfrost::world::World&, const bfrost::application::DebugReport& report, u32,
+                  const bfrost::application::DebugPointer& pointer, bfrost::renderer::Renderer&) override
         {
             ++Record.Draws;
             Record.Report = report;
@@ -71,7 +81,7 @@ namespace
                  .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
                  .Audio = std::make_unique<FakeAudio>(seen.Mixer),
                  .Assets = bfrost::assets::AssetPack::LoadFromMemory(bfrost::testing::MeshPack()),
-                 .Debug = std::make_unique<SpyWindow>(seen)},
+                 .Editor = std::make_unique<SpyEditor>(seen)},
                 std::make_unique<ClickGame>(seen)};
     }
 
@@ -87,32 +97,6 @@ namespace
         CHECK(seen.Report.FrameSeconds == doctest::Approx(0.02));
         CHECK(seen.Report.Entities == 1);
         CHECK(seen.Report.Backend == "fake");
-    }
-
-    TEST_CASE("DebugReportAfterTheBacktickKeyIsNotDrawn")
-    {
-        Seen seen;
-        bfrost::application::Application application = MakeApplication(seen);
-        seen.WindowState.Down = {bfrost::platform::Button::Grave};
-
-        REQUIRE(application.Frame());
-
-        CHECK(seen.Draws == 0);
-    }
-
-    TEST_CASE("DebugReportAfterTheBacktickKeyTwiceIsDrawnAgain")
-    {
-        Seen seen;
-        bfrost::application::Application application = MakeApplication(seen);
-        seen.WindowState.Down = {bfrost::platform::Button::Grave};
-        REQUIRE(application.Frame());
-        seen.WindowState.Down = {};
-        REQUIRE(application.Frame());
-        seen.WindowState.Down = {bfrost::platform::Button::Grave};
-
-        REQUIRE(application.Frame());
-
-        CHECK(seen.Draws == 1);
     }
 
     TEST_CASE("DebugReportThatTakesThePointerKeepsTheClickFromTheGame")

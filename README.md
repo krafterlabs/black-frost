@@ -44,7 +44,7 @@ The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev contain
 | `make setup FOR="build web check"` | install everything the Git hooks need, before a first commit |
 | `make all` | set up, format, then run every check |
 | `make check`, `format` | every check; format C++, Python and shell |
-| `make run GAME=jetFighter` | install the engine, package the game and open it (Mac); add `CONFIG=release` for the debug window and the logs in the terminal |
+| `make run GAME=jetFighter` | install the engine, package the game and open it (Mac); add `CONFIG=release` for the logs in the terminal |
 | `make edit GAME=jetFighter` | open the game inside the editor (Mac, debug build) |
 | `make install`, `clean` | write the engine and `bfrostTool` to `build/sdk/`; move outputs to the Trash |
 

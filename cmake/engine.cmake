@@ -46,28 +46,10 @@ bfrost_add_shader(bfrost_raylib mesh_vertex mesh.hlsl vert VertexMain)
 bfrost_add_shader(bfrost_raylib mesh_pixel mesh.hlsl frag PixelMain)
 
 if(NOT BFROST_KIND STREQUAL "dist")
-    add_library(bfrost_imgui STATIC
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugPanel.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/debugWindow.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/host.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/theme.cpp)
-    add_library(bfrost::imgui ALIAS bfrost_imgui)
-    bfrost_warnings(bfrost_imgui)
-    target_link_libraries(bfrost_imgui
-        PUBLIC bfrost::application
-        PRIVATE bfrost::base bfrost_dearImgui)
-endif()
-
-if(TARGET bfrost::imgui)
-    add_library(bfrost_editor STATIC
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/bottomPanels.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/editorWindow.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/hierarchy.cpp
-        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/properties.cpp
-        ${PROJECT_SOURCE_DIR}/source/editor/src/outline.cpp
-        ${PROJECT_SOURCE_DIR}/source/editor/src/run.cpp
-        ${PROJECT_SOURCE_DIR}/source/editor/src/settings.cpp)
+    file(GLOB_RECURSE BFROST_EDITOR_SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/source/editor/src/*.cpp)
+    add_library(bfrost_editor STATIC ${BFROST_EDITOR_SOURCES})
     add_library(bfrost::editor ALIAS bfrost_editor)
+    target_include_directories(bfrost_editor PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
     bfrost_warnings(bfrost_editor)
 endif()
 
@@ -87,12 +69,6 @@ bfrost_warnings(bfrost_runtime)
 target_link_libraries(bfrost_runtime
     PUBLIC bfrost::application bfrost::base
     PRIVATE bfrost::raylib)
-if(TARGET bfrost::imgui)
-    target_sources(bfrost_runtime PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src/debugWindow.cpp)
-    target_link_libraries(bfrost_runtime PRIVATE bfrost::imgui)
-else()
-    target_sources(bfrost_runtime PRIVATE ${PROJECT_SOURCE_DIR}/source/runtime/src/debugWindowNone.cpp)
-endif()
 add_custom_command(OUTPUT ${BFROST_GENERATED}/splash/splashArt.h
     COMMAND ${CMAKE_COMMAND}
         -DBFROST_ART=${BFROST_SPLASH}
@@ -106,5 +82,5 @@ target_include_directories(bfrost_runtime PRIVATE ${BFROST_GENERATED})
 if(TARGET bfrost::editor)
     target_link_libraries(bfrost_editor
         PUBLIC bfrost::runtime
-        PRIVATE bfrost::imgui bfrost_dearImgui)
+        PRIVATE bfrost_dearImgui)
 endif()

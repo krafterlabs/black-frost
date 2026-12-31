@@ -1,6 +1,6 @@
 #include "properties.h"
 
-#include <application/outline.h>
+#include "outline.h"
 
 #include <imgui.h>
 
@@ -8,7 +8,7 @@
 #include <format>
 #include <string>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
@@ -105,7 +105,7 @@ namespace bfrost::imgui
             return;
         }
 
-        const std::string name = application::NameOf(world, entity);
+        const std::string name = NameOf(world, entity);
         ImGui::TextUnformatted(name.c_str());
         ImGui::SameLine();
         ImGui::TextDisabled("#%u", entity.Index);
@@ -129,4 +129,4 @@ namespace bfrost::imgui
         }
     }
 
-}  // namespace bfrost::imgui
+}  // namespace bfrost::editor

@@ -88,6 +88,20 @@ class AdapterReach(unittest.TestCase):
 
         self.assertEqual(len(found), 1)
 
+    def test_imgui_header_in_an_adapter_is_refused(self):
+        path = pathlib.Path("source/adapters/imgui/src/planted.cpp")
+
+        found = list(rules.adapter_reach(path, "#include <imgui.h>\n"))
+
+        self.assertEqual(len(found), 1)
+
+    def test_imgui_header_in_the_editor_is_allowed(self):
+        path = pathlib.Path("source/editor/src/planted.cpp")
+
+        found = list(rules.adapter_reach(path, "#include <imgui.h>\n"))
+
+        self.assertEqual(found, [])
+
     def test_library_header_in_a_game_is_refused(self):
         path = pathlib.Path("games/jetFighter/src/planted.cpp")
 

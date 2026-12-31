@@ -1,10 +1,12 @@
-#include "bottomPanels.h"
-#include "hierarchy.h"
-#include "host.h"
-#include "properties.h"
-#include "theme.h"
+#include "editorWindow.h"
 
-#include <application/editorWindow.h>
+#include "imgui/host.h"
+#include "imgui/theme.h"
+#include "panels/contentBrowser.h"
+#include "panels/debugPanel.h"
+#include "panels/hierarchy.h"
+#include "panels/logPanel.h"
+#include "panels/properties.h"
 
 #include <imgui.h>
 #include <imgui_internal.h>
@@ -15,7 +17,7 @@
 #include <format>
 #include <system_error>
 
-namespace bfrost::imgui
+namespace bfrost::editor
 {
     namespace
     {
@@ -24,6 +26,7 @@ namespace bfrost::imgui
         constexpr const char* VIEWPORT = "Viewport";
         constexpr const char* CONTENT = "Content Browser";
         constexpr const char* LOG = "Log";
+        constexpr const char* STATISTICS = "Statistics";
         constexpr const char* FONT_FILE = "fonts/Roboto-Medium.ttf";
 
         struct Panels
@@ -34,16 +37,15 @@ namespace bfrost::imgui
             bool IsViewportShown = true;
             bool IsContentShown = true;
             bool IsLogShown = true;
+            bool IsStatisticsShown = true;
         };
 
-        class ImguiEditor final : public application::EditorWindow
+        class ImguiEditor final : public Editor
         {
         public:
-            ImguiEditor(const application::DebugStyle& style, const application::EditorSettings& settings)
-                : Layer(style),
-                  Settings(settings)
+            explicit ImguiEditor(const EditorSettings& settings) : Settings(settings)
             {
-                ApplyEditorTheme(ImGui::GetStyle(), style, Settings.FontSize);
+                ApplyTheme(ImGui::GetStyle(), Settings);
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 std::error_code unreadable;
                 if (std::filesystem::exists(FONT_FILE, unreadable))
@@ -72,12 +74,13 @@ namespace bfrost::imgui
                 return IsTextWanted;
             }
 
-            bool Draw(world::World& world, u32 picture, const application::DebugPointer& pointer, Vec2 screen,
-                      f32 seconds, renderer::Renderer& renderer) override
+            bool Draw(world::World& world, const application::DebugReport& report, u32 picture,
+                      const application::DebugPointer& pointer, renderer::Renderer& renderer) override
             {
-                const Extent2 size = PictureSize(screen);
-                Layer.Begin(pointer, screen, seconds);
-                ShowMenu(world, renderer.Stats());
+                const Extent2 size = PictureSize(report.Screen);
+                Statistics.Record(report.FrameSeconds);
+                Layer.Begin(pointer, report.Screen, report.FrameSeconds);
+                ShowMenu(world, report.Graphics);
                 const ImGuiID dock = ImGui::GetID("dock");
                 const bool isNew = !IsBuilt;
                 if (isNew)
@@ -88,7 +91,7 @@ namespace bfrost::imgui
                 ImGui::DockSpaceOverViewport(dock, nullptr,
                                              static_cast<ImGuiDockNodeFlags>(ImGuiDockNodeFlags_NoCloseButton));
                 ShowPicture(picture, size);
-                ShowPanels(world, seconds);
+                ShowPanels(world, report);
                 if (isNew)
                 {
                     ImGui::SetWindowFocus(CONTENT);
@@ -117,6 +120,7 @@ namespace bfrost::imgui
                 ImGui::DockBuilderDockWindow(VIEWPORT, middle);
                 ImGui::DockBuilderDockWindow(CONTENT, bottom);
                 ImGui::DockBuilderDockWindow(LOG, bottom);
+                ImGui::DockBuilderDockWindow(STATISTICS, bottom);
                 ImGui::DockBuilderFinish(dock);
                 Room = {0.0F, 0.0F};
                 IsBuilt = true;
@@ -136,6 +140,7 @@ namespace bfrost::imgui
                     ImGui::MenuItem(VIEWPORT, nullptr, &Shown.IsViewportShown);
                     ImGui::MenuItem(CONTENT, nullptr, &Shown.IsContentShown);
                     ImGui::MenuItem(LOG, nullptr, &Shown.IsLogShown);
+                    ImGui::MenuItem(STATISTICS, nullptr, &Shown.IsStatisticsShown);
                     ImGui::EndMenu();
                 }
 
@@ -202,21 +207,23 @@ namespace bfrost::imgui
                 ImGui::End();
             }
 
-            void ShowPanels(world::World& world, f32 seconds)
+            void ShowPanels(world::World& world, const application::DebugReport& report)
             {
-                ShowPanel(HIERARCHY, Shown.IsHierarchyShown, [&] { Entities.Show(world, seconds); });
+                ShowPanel(HIERARCHY, Shown.IsHierarchyShown, [&] { Entities.Show(world, report.FrameSeconds); });
                 ShowPanel(PROPERTIES, Shown.IsPropertiesShown, [&] { ShowProperties(world, Entities.Selected()); });
                 ShowPanel(CONTENT, Shown.IsContentShown, [&] { Content.Show(); });
                 ShowPanel(LOG, Shown.IsLogShown, [&] { Messages.Show(); });
+                ShowPanel(STATISTICS, Shown.IsStatisticsShown, [&] { Statistics.Show(report); });
             }
 
         private:
             Host Layer;
-            application::EditorSettings Settings;
+            EditorSettings Settings;
             Panels Shown;
             Hierarchy Entities;
             ContentBrowser Content;
             LogPanel Messages;
+            DebugPanel Statistics;
             Vec2 Room{0.0F, 0.0F};
             bool IsBuilt = false;
             bool IsOverPicture = false;
@@ -224,14 +231,9 @@ namespace bfrost::imgui
         };
     }  // namespace
 
-}  // namespace bfrost::imgui
-
-namespace bfrost::application
-{
-
-    std::unique_ptr<EditorWindow> EditorWindow::Create(const DebugStyle& style, const EditorSettings& settings)
+    std::unique_ptr<Editor> MakeEditor(const EditorSettings& settings)
     {
-        return std::make_unique<imgui::ImguiEditor>(style, settings);
+        return std::make_unique<ImguiEditor>(settings);
     }
 
-}  // namespace bfrost::application
+}  // namespace bfrost::editor

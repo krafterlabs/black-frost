@@ -34,10 +34,10 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | Priority | Open rows |
 |---|---|
 | [P0](#p0) | 2 |
-| [P1](#p1) | 104 |
+| [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 73 |
-| [Done](#done) | 53 |
+| [Done](#done) | 55 |
 
 ## P0
 
@@ -68,13 +68,6 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | OGL-04 | Step 6: meshes, boxes, camera, depth | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-08 | the jet and land draw in plain colours |
 | OGL-05 | Game shaders and background | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-04 | the full look draws |
 | OGL-06 | Web and Retina parity, then make `openGl` the default | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-05 | you play both back ends and say yes; raylib's window and renderer are deleted |
-
-### P1: Editor
-
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| ED-01 | Move Dear ImGui's host, theme, panels and layout into `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | Open | the engine and adapters hold no editor code; `make edit` looks the same |
-| ED-02 | Move the debug window into the editor | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | Needs you: yes or no | engine and runtime hold no Dear ImGui, or the decision is marked rejected |
 
 ### P1: Rendering
 
@@ -480,6 +473,8 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| ED-01: Dear ImGui's host, theme, panels and layout are in `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | `tools/rules.py` allows the include there only; `bfrost_editorWindow_test` passes |
+| ED-02: the debug window is the editor's Statistics panel | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | the engine and runtime link no Dear ImGui |
 | S0-03, S0-04: `bfrost.py` (design notes rewritten to match, 2026-12-28) | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | dropped 2026-12-28 at your request: CMake presets, CTest and `emcmake` do the work; all kinds pass on Mac and web. A Python tool returned on 2026-12-29 ([decision 104](design/build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging)) |
 | S0-05: assert, bounds and address canaries | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | in `tests/base/`, run by `test` |
 | S0-06: two layer fixtures | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | `bfrost_layer_upward` and `bfrost_layer_outOfOrder` pass |

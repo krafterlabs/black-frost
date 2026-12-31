@@ -101,7 +101,7 @@ Each step ends with `make check` passing on both back ends.
 |---|---|---|---|
 | 1 | the switch, GLFW window, input, context, clear | an empty window in the sky colour that resizes and closes | tap, mouse delta and capture logic; clear colour read back |
 | 2 | `Device`, buffers, vertex array, shader | one coloured rectangle | layout offsets and stride; a broken shader is refused; pixels read back |
-| 3 | textures, 2D batch, images, `DrawTriangles` | the splash and the debug window | batch breaks and clipping on the fake device; pixels read back |
+| 3 | textures, 2D batch, images, `DrawTriangles` | the splash and the editor | batch breaks and clipping on the fake device; pixels read back |
 | 4 | fonts and text | the menu and HUD | glyph placement; pixels read back |
 | 5 | framebuffer | `make edit` shows the flat drawing inside the viewport | resize; pixels read back from the picture |
 | 6 | meshes, boxes, camera, depth | the jet and land in plain colours | matrices; near hides far |
@@ -117,7 +117,7 @@ A full engine also needs these. None is part of the renderer steps, and each is 
 | Part | Today | Note |
 |---|---|---|
 | events (resize, focus, close) | the window is polled | [app](app.md#not-built-yet) |
-| layers | one `Game`, plus the debug window or the editor hook | [the loop](app.md#the-loop) |
+| layers | one `Game`, plus the editor hook | [the loop](app.md#the-loop) |
 | entities and components | `world::World` with `Add`, `Find`, `Each`, `Name` | [scene](world.md#scene-entities-components-and-scene-files) |
 | scene files and saving | not built | [scene files](world.md#scene-files) |
 | project file, asset browser with import | `game.json` holds name and version; the browser only lists files | [project](app.md#project-reads-gamejson), [editor](editor.md) |

@@ -63,6 +63,15 @@ class Parsing(unittest.TestCase):
         self.assertEqual(found, ["Open"])
 
 
+class Modules(unittest.TestCase):
+    def test_the_editor_is_a_module_of_its_own(self):
+        path = pathlib.PurePath("source/editor/src/panels/logPanel.h")
+
+        module = architecture.module_of(path)
+
+        self.assertEqual(module, "editor")
+
+
 class Users(unittest.TestCase):
     def test_only_files_that_include_the_type_use_it(self):
         texts = {
