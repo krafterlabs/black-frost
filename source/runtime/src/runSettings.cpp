@@ -55,6 +55,8 @@ namespace bfrost::runtime
         }
 
         desc.VSync = settings.ReadBool("window", "vsync", desc.VSync);
+        desc.AntiAliasing = settings.ReadBool("window", "antiAliasing", desc.AntiAliasing);
+        desc.HighDpi = settings.ReadBool("window", "highDpi", desc.HighDpi);
         return desc;
     }
 

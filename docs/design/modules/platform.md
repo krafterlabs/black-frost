@@ -1,7 +1,7 @@
 ---
 title: "platform: window, input, files and clock"
 description: "The one class between the engine and the operating system or browser."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # platform: window, input, files and clock
@@ -32,7 +32,7 @@ updatedAt: 2026-12-30
 
 Under `source/engine/core/platform/include/platform/`: `platform.h` (the one class; window, input, files, saved data and clock are parts of it, not separate headers), `types.h` (its plain structs and enums, and `OperatingSystem`), `limits.h` (maximums).
 
-Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped) and `VSync` (on). The raylib adapter does not let the player shrink the window below half that size. Main thread only.
+Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped), `VSync` (on), `AntiAliasing` (4x MSAA, on) and `HighDpi` (on). The raylib adapter does not let the player shrink the window below half that size. Main thread only.
 
 ## Adapters and platform folders
 
@@ -179,7 +179,16 @@ The saving half is four calls on `Platform`: `Load`, `Write`, `Remove` and `Comm
 
 ## Decision: the desktop window is resizable and uses every screen pixel
 
+Replaced in part by [the next decision](#decision-anti-aliasing-and-high-pixel-density-are-settings): pixel density is now a setting.
+
 - **What:** on the desktop the window can always be resized and is drawn at the screen's pixel density. The web canvas keeps the size the page gives it.
 - **Why:** you asked for resizable windows, and the main machine has a Retina screen. Rejected: an `engine.ini` key, since nothing needs a fixed window; resizing on the web, which would replace the page's 16 by 9 layout.
 - **How:** `SizingFlags` in [the adapter](../../../source/adapters/raylib/src/desktop/pacing.cpp) returns the desktop or web flags. The 3D picture and the HUD read the current size each frame, and there is no fixed-size render target. A packaged Mac app declares `NSHighResolutionCapable`.
 - **Impact:** HUD sizes follow the screen height; a narrow window shows less to the sides. Not yet watched on a screen.
+
+## Decision: anti-aliasing and high pixel density are settings
+
+- **What:** `[window] antiAliasing` (4x MSAA) and `highDpi` in `config/engine.ini`, both on by default and read once, before the window opens. The web build ignores `highDpi`.
+- **Why:** full screen on a Retina Mac halves the frame rate of Rime Run, and the graphics chip is the likely limit; this is not proved. Rejected: keeping both always on. Changing them while the game runs, since both are set when the window is made.
+- **How:** `Window::Create` in [the adapter](../../../source/adapters/raylib/src/window.cpp) adds the MSAA flag, and `SizingFlags` the pixel density flag.
+- **Impact:** edges look more jagged without anti-aliasing and the picture softer without high density. A change needs a restart. Frame times with each off are not measured.
