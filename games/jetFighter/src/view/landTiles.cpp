@@ -75,22 +75,19 @@ namespace rimerun
         return distance < NEAR_LAND ? Sight::Near : Sight::Far;
     }
 
-    void LandTiles::Start(bfrost::application::GameContext& context, const Model& detailed, const Model& simple)
+    void LandTiles::Add(bfrost::application::GameContext& context, Model land, Sight shown)
     {
-        const auto add = [this, &context](const Model& land, Sight shown)
+        std::vector<LandTile> tiles = SplitIntoTiles(land);
+        land = Model{};
+        for (LandTile& tile : tiles)
         {
-            for (const LandTile& tile : SplitIntoTiles(land))
-            {
-                const bfrost::world::EntityId entity = context.World.Create();
-                context.World.Add<bfrost::Transform>(entity, {});
-                context.World.Add<bfrost::world::Shape>(
-                    entity, {.Tint = {}, .Model = context.Models.Add(tile.Shape.Corners, tile.Shape.Tints)});
-                Tiles.push_back({.Entity = entity, .Centre = tile.Centre, .Shown = shown});
-            }
-        };
-
-        add(detailed, Sight::Near);
-        add(simple, Sight::Far);
+            const bfrost::world::EntityId entity = context.World.Create();
+            context.World.Add<bfrost::Transform>(entity, {});
+            context.World.Add<bfrost::world::Shape>(
+                entity, {.Tint = {}, .Model = context.Models.Add(tile.Shape.Corners, tile.Shape.Tints)});
+            Tiles.push_back({.Entity = entity, .Centre = tile.Centre, .Shown = shown});
+            tile.Shape = Model{};
+        }
     }
 
     void LandTiles::Show(bfrost::world::World& world, const bfrost::renderer::Camera& camera) const

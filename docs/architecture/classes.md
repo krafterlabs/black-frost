@@ -354,7 +354,7 @@ What is seen and heard
 | [`Plant`](../../games/jetFighter/src/view/plants.h)<br>enum class | Scenery has kinds of plant | None, spruce, pine, birch, shrub, rock | scenery |
 | [`Prop`](../../games/jetFighter/src/view/kit.h)<br>enum class | Name the things that can be stamped | Trees, rocks, houses, harbour and landmarks | landmarks, scenery, village |
 | [`Show`](../../games/jetFighter/src/view/show.h)<br>struct | Screen animation is state apart from the rules | Ages, countdown, flashes and score counting | fly, hud, menu, play, resultScreen and 3 more |
-| [`Sight`](../../games/jetFighter/src/view/landTiles.h)<br>enum class | A tile is drawn in detail, simply or not at all | What the camera needs of a tile | own files |
+| [`Sight`](../../games/jetFighter/src/view/landTiles.h)<br>enum class | A tile is drawn in detail, simply or not at all | What the camera needs of a tile | rimeGame |
 | [`Site`](../../games/jetFighter/src/view/scenery.h)<br>struct | Choosing a plant needs facts about the ground | Height, slope, cover and a random pick | own files |
 | [`Speaker`](../../games/jetFighter/src/view/speaker.h)<br>struct | Muting must work in one place | Plays through Audio unless muted | combatAudio, gameAudio, rimeGame |
 | [`Surface`](../../games/jetFighter/src/view/surfaces.h)<br>struct | Each control surface has its own hinge and job | Model, hinge, axis and how far it follows pitch, roll and yaw | own files |

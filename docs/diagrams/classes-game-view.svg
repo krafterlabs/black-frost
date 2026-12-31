@@ -239,7 +239,7 @@
 <text x="356" y="2510" text-anchor="middle">Only the land the camera sees is</text>
 <text x="356" y="2526" text-anchor="middle">drawn</text>
 <text x="356" y="2542" text-anchor="middle">——————————</text>
-<text x="356" y="2558" text-anchor="middle">Start()</text>
+<text x="356" y="2558" text-anchor="middle">Add()</text>
 <text x="356" y="2574" text-anchor="middle">Show()</text>
 <rect x="617.6" y="2467" width="261.6" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="748.4" y="2486" text-anchor="middle" font-weight="bold">LandTiles::Placed</text>

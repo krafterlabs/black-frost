@@ -37,7 +37,8 @@ namespace rimerun
         Cockpit.Start(context);
         Rival.Start(context);
         const Kit kit = LoadKit(context.Assets);
-        Ground.Start(context, LandModel(Land, kit), LandModel(Land, kit, false));
+        Ground.Add(context, LandModel(Land, kit), Sight::Near);
+        Ground.Add(context, LandModel(Land, kit, false), Sight::Far);
         OpenStartScreen(context);
         Ground.Show(context.World, context.Camera);
     }

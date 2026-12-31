@@ -32,7 +32,7 @@ namespace rimerun
     class LandTiles
     {
     public:
-        void Start(bfrost::application::GameContext& context, const Model& detailed, const Model& simple);
+        void Add(bfrost::application::GameContext& context, Model land, Sight shown);
         void Show(bfrost::world::World& world, const bfrost::renderer::Camera& camera) const;
 
     private:
