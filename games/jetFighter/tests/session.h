@@ -1,6 +1,7 @@
 #pragma once
 
 #include "jetFighter.h"
+#include "view/scenery.h"
 
 #include <application/application.h>
 #include <base/buildConfig.h>
@@ -26,10 +27,11 @@ namespace rimerun::testing
     using bfrost::u32;
     using bfrost::platform::Button;
 
-    constexpr u32 BODY = 4;
-    constexpr u32 FLAME = 5;
-    constexpr u32 NEXT_GATE = 6;
-    constexpr u32 OTHER_GATE = 7;
+    constexpr u32 LAND_IDS = 100'000;
+    constexpr u32 BODY = 3;
+    constexpr u32 FLAME = 4;
+    constexpr u32 NEXT_GATE = 5;
+    constexpr u32 OTHER_GATE = 6;
     constexpr u32 CRASH_SOUND = 2;
     constexpr u32 GUN_SOUND = 3;
     constexpr u32 MOVE_SOUND = 9;
@@ -56,6 +58,7 @@ namespace rimerun::testing
         std::size_t FontBytes = 0;
         bool HasBothShaders = false;
         u32 MeshCount = 0;
+        u32 LandCount = 0;
         bfrost::renderer::Camera View;
     };
 
@@ -67,6 +70,12 @@ namespace rimerun::testing
         u32 AddMesh(std::span<const bfrost::Vec3> corners, std::span<const bfrost::Color> tints) override
         {
             REQUIRE(corners.size() == tints.size());
+            if (std::ranges::any_of(tints, [](const bfrost::Color& tint)
+                                    { return tint.A == TERRAIN_MARK || tint.A == FOLIAGE_MARK; }))
+            {
+                return ++Seen.LandCount + LAND_IDS;
+            }
+
             Seen.Shapes.push_back(corners.size());
             return ++Seen.MeshCount;
         }
