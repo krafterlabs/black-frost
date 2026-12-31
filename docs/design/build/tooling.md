@@ -1,7 +1,7 @@
 ---
 title: "Tooling: what is built, how, and with which tools"
 description: "What the repository builds, the path from make to CMake, what each tooling file does, every tool used and why, and what is not covered."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Tooling: what is built, how, and with which tools
@@ -181,3 +181,12 @@ Supersedes: [decision 131](#decision-the-macos-job-runs-only-when-more-than-docu
 - **Why:** you asked on 2026-12-30 for the cheapest check that the code compiles and its tests pass, since nothing is shipped. Rejected: the full check on macOS; the web compiler in CI or the dev container; a compiler cache, which adds storage.
 - **How:** the job installs only Clang, CMake, Ninja, the shader tools and the X11 and OpenGL headers; `setup --for build` fetches the libraries.
 - **Impact:** Mac, web, release and dist builds are no longer checked automatically, and CI runs no static analysis, format or script lint and draws no diagrams (changed by [137](../modules/app.md#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere): `rules.py` now checks them). `make check` on a Mac covers them, when someone runs it. So CI no longer builds the web, which [decision 130](#decision-the-dev-container-reads-formats-and-builds-native-only) assumed.
+
+## Decision: the build job runs only when something it reads changed
+
+Supersedes: [decision 134](#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux), for when the job is skipped.
+
+- **What:** the build job is skipped when every changed file is a `.md` file, is under `docs/` or `.claude/`, or is `.gitattributes` or `.gitignore`. What the job runs is unchanged.
+- **Why:** you asked on 2026-12-31 not to build when no code changed; a two-line `.gitattributes` change ran a full build. Rejected: a list of code folders, where a new folder would be skipped unnoticed.
+- **How:** the repository job's `git diff` leaves those paths out.
+- **Impact:** such a change is checked by `tools/rules.py` only, which already reads the documentation and diagrams.
