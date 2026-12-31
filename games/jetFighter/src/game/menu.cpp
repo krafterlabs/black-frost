@@ -1,5 +1,7 @@
 #include "game/rimeGame.h"
 
+#include <base/diagnostics/log.h>
+
 #include <algorithm>
 
 namespace rimerun
@@ -34,6 +36,7 @@ namespace rimerun
 
     void RimeGame::OpenStartScreen(GameContext& context)
     {
+        BFROST_LOG_INFO(Game, "start screen opened");
         Playing = Mode::StartScreen;
         IsPaused = false;
         Drifted = 0.0F;
@@ -87,6 +90,7 @@ namespace rimerun
 
     void RimeGame::StartFlying(GameContext& context, Mode mode)
     {
+        BFROST_LOG_INFO(Game, "flight started mode={}", static_cast<int>(mode));
         Playing = mode;
         Jet = Flight{StartOf(mode, Run)};
         Run.Restart();
