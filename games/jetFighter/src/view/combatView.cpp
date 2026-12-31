@@ -19,7 +19,7 @@ namespace rimerun
 
     namespace
     {
-        constexpr f32 ACE_SCALE = 1.8F;
+        constexpr f32 MISSILE_SPIN = 9.0F;
         constexpr f32 MARKER_RANGE = 180.0F;
         constexpr f32 LOCK_HIDE_RANGE = 80.0F;
 
@@ -58,10 +58,13 @@ namespace rimerun
     void CombatView::Start(bfrost::application::GameContext& context)
     {
         World& world = context.World;
-        const ModelId jet = context.Models.Find("jet");
+        Fighter = context.Models.Find("enemy");
+        Ace = context.Models.Find("ace");
         Tracer = AddMesh(context, TracerModel());
         HostileTracer = AddMesh(context, HostileTracerModel());
-        const ModelId missile = AddMesh(context, MissileModel());
+        bfrost::assets::MeshData casing = context.Assets.Mesh("missile-mica.mesh");
+        const ModelId missile =
+            AddMesh(context, MissileModel({.Corners = std::move(casing.Corners), .Tints = std::move(casing.Tints)}));
         const ModelId flare = AddMesh(context, FlareModel());
         const ModelId blast = AddMesh(context, BlastModel());
         const ModelId marker = AddMesh(context, MarkerModel());
@@ -69,7 +72,7 @@ namespace rimerun
         Locked = AddMesh(context, LockModel(true));
         for (usize at = 0; at < ENEMY_COUNT; ++at)
         {
-            Enemies[at] = Add(world, jet);
+            Enemies[at] = Add(world, Fighter);
             Markers[at] = Add(world, marker);
         }
 
@@ -123,10 +126,10 @@ namespace rimerun
                 continue;
             }
 
-            const f32 size = enemy.IsAce ? ACE_SCALE : 1.0F;
             const f32 range = glm::length(enemy.Position - player.Position);
-            Place(world, Enemies[at], {enemy.Position, enemy.Attitude(), Vec3{size}});
-            Place(world, Markers[at], {enemy.Position, player.Attitude, Vec3{std::max(range / MARKER_RANGE, size)}});
+            world.Find<Shape>(Enemies[at])->Model = enemy.IsAce ? Ace : Fighter;
+            Place(world, Enemies[at], {enemy.Position, enemy.Attitude(), Vec3{1.0F}});
+            Place(world, Markers[at], {enemy.Position, player.Attitude, Vec3{std::max(range / MARKER_RANGE, 1.0F)}});
         }
     }
 
@@ -165,8 +168,10 @@ namespace rimerun
         for (usize at = 0; at < MISSILE_COUNT; ++at)
         {
             const Missile& missile = sortie.Missiles[at];
-            missile.Life > 0.0F ? Place(world, Missiles[at], {missile.Position, Along(missile.Velocity), Vec3{1.0F}})
-                                : rimerun::Hide(world, Missiles[at]);
+            const bfrost::Quat spin = glm::angleAxis(missile.Life * MISSILE_SPIN, Vec3{0.0F, 0.0F, 1.0F});
+            missile.Life > 0.0F
+                ? Place(world, Missiles[at], {missile.Position, Along(missile.Velocity) * spin, Vec3{1.0F}})
+                : rimerun::Hide(world, Missiles[at]);
         }
 
         for (usize at = 0; at < FLARE_COUNT; ++at)

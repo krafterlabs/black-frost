@@ -368,7 +368,8 @@ games/jetFighter/
   shaders/               the game's look: surface and sky
   shell.html             the web page; not used yet
   tests/                 game rule and view tests
-  assetsSrc/             the jet model and the font with its licence
+  models/                model scripts, their converter and the master .glb files
+  assetsSrc/             the packed models and the font with its licence
   scenes/                (not built)
 ```
 

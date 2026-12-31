@@ -19,9 +19,11 @@ def run(game, config):
     project.run(tool, "package", folder)
     name = json.loads((folder / "game.json").read_text())["name"]
     app = folder / "dist" / f"{name}.app"
-    if config != "dist":
-        app = with_program(tool, folder, app, name, config)
-    project.run("open", "-n", app)
+    if config == "dist":
+        project.run("open", "-n", app)
+        return
+    app = with_program(tool, folder, app, name, config)
+    project.run(app / "Contents" / "MacOS" / name)
 
 
 def with_program(tool, folder, packaged, name, config):

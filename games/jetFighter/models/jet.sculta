@@ -1,0 +1,101 @@
+_grey = (0.47,0.52,0.57)
+_panel = (0.40,0.45,0.50)
+_dark = (0.07,0.08,0.10)
+_edge = (0.27,0.30,0.35)
+
+def ring(w, h, z) = [(w*cos(2*pi*i/32)*(1.12-0.12*cos(2*pi*i/32)*cos(2*pi*i/32)), -(z + h*sin(2*pi*i/32)*(1.08-0.08*sin(2*pi*i/32)*sin(2*pi*i/32)))) for i in range(32)]
+def along(stations) = loft(stations) | rot(-90,0,0)
+def both(m) = m | add(mirror(m, x))
+def half(x, t) = t*5*(0.2969*sqrt(x)-0.1260*x-0.3516*x*x+0.2843*x*x*x-0.1015*x*x*x*x)
+def xs(a, b) = [a + (b-a)*(1-cos(pi*i/24))/2 for i in range(25)]
+def foil(le, te, t, a, b) = [(-half(x,t)*(le-te), le-(le-te)*x) for x in xs(a,b)] + [(half(x,t)*(le-te), le-(le-te)*x) for x in xs(a,b)[::-1]]
+def upright(le, te, t, a, b) = [(half(x,t)*(le-te), le-(le-te)*x) for x in xs(a,b)] + [(-half(x,t)*(le-te), le-(le-te)*x) for x in xs(a,b)[::-1]]
+def store(px, py, pz, r, long) = capsule(r, long, segs=32) | rot(90,0,0) | move(px, py, pz)
+def cross(px, py, pz, s, c) = box(s, c, 0.022, at=(px,py,pz)) | add(box(0.022, c, s, at=(px,py,pz)))
+
+def wle(w) = 1.55 - (w-0.9)*1.10
+def wte(w) = -4.95 + (w-0.9)*0.13
+def wingpiece(w0, w1, a, b) = loft([(w, foil(wle(w), wte(w), 0.042, a, b)) for w in [w0 + (w1-w0)*k/10 for k in range(11)]]) | rot(0,90,0)
+
+_hull = along([(-6.0, ring(1.04,0.44,0.0)), (-5.0, ring(1.09,0.52,0.01)), (-4.0, ring(1.12,0.60,0.02)), (-2.75, ring(1.09,0.66,0.035)), (-1.5, ring(1.05,0.70,0.05)), (-0.25, ring(0.96,0.73,0.065)), (1.0, ring(0.86,0.76,0.08)), (1.9, ring(0.75,0.77,0.09)), (2.8, ring(0.66,0.76,0.10)), (3.6, ring(0.62,0.73,0.09)), (4.4, ring(0.60,0.70,0.08)), (5.2, ring(0.55,0.63,0.05)), (6.0, ring(0.48,0.54,0.02)), (6.7, ring(0.40,0.44,-0.01)), (7.3, ring(0.31,0.33,-0.04)), (7.8, ring(0.23,0.24,-0.06)), (8.2, ring(0.15,0.15,-0.08)), (8.5, ring(0.08,0.08,-0.09)), (8.72, ring(0.02,0.02,-0.10))]) | subsurf(2)
+body = _hull | cut(ellipsoid(0.42, 1.45, 0.64, at=(0,4.25,0.80), segs=48)) | smooth(45) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55)
+spine = along([(-5.0, ring(0.16,0.10,0.52)), (-3.0, ring(0.28,0.22,0.60)), (-1.0, ring(0.34,0.28,0.62)), (1.0, ring(0.36,0.31,0.64)), (2.6, ring(0.38,0.34,0.66))]) | subsurf(2) | smooth(45) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55)
+
+_duct = along([(-1.2, ring(0.20,0.30,-0.28)), (-0.2, ring(0.34,0.46,-0.30)), (0.8, ring(0.41,0.51,-0.32)), (1.8, ring(0.45,0.54,-0.34)), (2.7, ring(0.44,0.53,-0.35)), (3.45, ring(0.42,0.50,-0.36))]) | subsurf(2) | move(0.92,0,0)
+_hole = along([(2.3, ring(0.27,0.33,-0.36)), (2.9, ring(0.31,0.38,-0.36)), (3.9, ring(0.34,0.41,-0.36))]) | move(0.92,0,0)
+intakes = both(_duct | cut(_hole)) | smooth(45) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55)
+mouths = both(along([(2.28, ring(0.27,0.33,-0.36)), (2.36, ring(0.27,0.33,-0.36))]) | move(0.92,0,0)) | mat("dark", color=_dark, metallic=0.0, roughness=0.5)
+
+canopy = ellipsoid(0.47, 1.75, 0.62, at=(0,4.25,0.62), segs=72) | cut(ellipsoid(0.452, 1.73, 0.602, at=(0,4.25,0.62), segs=72)) | cut(box(1.2, 4.0, 1.0, at=(0,4.25,0.12))) | smooth(50) | mat("glass-canopy", color=(0.62,0.74,0.80), metallic=0.0, roughness=0.02, transmission=0.92)
+frame = arc_tube(center=(0,3.65,0.62), rx=0.45, rz=0.585, start=0, end=180, r=0.032) | add(arc_tube(center=(0,5.05,0.62), rx=0.41, rz=0.545, start=0, end=180, r=0.022)) | smooth(60) | mat("frame", color=_panel, metallic=0.0, roughness=0.5)
+
+_wingroot = loft([(w, foil(wle(w), wte(w), 0.042, 0.003, 0.80)) for w in [0.9 + 4.3*k/20 for k in range(21)]]) | rot(0,90,0)
+wings = both(_wingroot) | smooth(40) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55)
+_lex = loft([(w, foil(3.6 - (w-0.55)*2.35, -0.2, 0.03, 0.003, 0.99)) for w in [0.55, 0.8, 1.05, 1.3, 1.55]]) | rot(0,90,0)
+lex = both(_lex) | smooth(45) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55)
+
+move_elevon_inner_right = wingpiece(1.20, 2.86, 0.815, 0.99) | smooth(40) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((2.06,-4.05,0))
+move_elevon_inner_left = wingpiece(1.20, 2.86, 0.815, 0.99) | scale(-1,1,1) | smooth(40) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((-2.06,-4.05,0))
+move_elevon_outer_right = wingpiece(2.92, 5.15, 0.815, 0.99) | smooth(40) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((3.95,-3.93,0))
+move_elevon_outer_left = wingpiece(2.92, 5.15, 0.815, 0.99) | scale(-1,1,1) | smooth(40) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((-3.95,-3.93,0))
+_slat = loft([(w, foil(wle(w)+0.20, wle(w)-0.42, 0.075, 0.003, 0.99)) for w in [1.5 + 3.6*k/10 for k in range(11)]]) | rot(0,90,0) | move(0,0,0.035)
+move_slat_right = _slat | smooth(45) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((3.30,-1.13,0.08))
+move_slat_left = _slat | scale(-1,1,1) | smooth(45) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((-3.30,-1.13,0.08))
+_canard = loft([(w, foil(3.35 - (w-1.15)*0.99, 1.38 - (w-1.15)*0.22, 0.05, 0.003, 0.99)) for w in [1.15 + 1.63*k/10 for k in range(11)]]) | rot(0,90,0) | move(0,0,0.235)
+move_canard_right = _canard | smooth(45) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55) | pivot((1.20,2.10,0.235))
+move_canard_left = _canard | scale(-1,1,1) | smooth(45) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55) | pivot((-1.20,2.10,0.235))
+
+def fle(h) = -1.9 - (h-0.55)*1.24
+def fte(h) = -5.78 - (h-0.55)*0.15
+fin = loft([(h, upright(fle(h), fte(h), 0.038, 0.003, 0.80)) for h in [0.45 + 2.6*k/14 for k in range(15)]]) | smooth(40) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55)
+move_rudder = loft([(h, upright(fle(h), fte(h), 0.038, 0.815, 0.99)) for h in [0.80 + 2.22*k/10 for k in range(11)]]) | smooth(40) | mat("paint-panel", color=_panel, metallic=0.0, roughness=0.55) | pivot((0,-5.36,1.95))
+finpod = store(0, -5.6, 3.10, 0.11, 1.0) | smooth(50) | mat("dark", color=(0.18,0.20,0.23), metallic=0.0, roughness=0.5)
+flash = loft([(h, upright(fle(h)-0.55, fle(h)-1.05, 0.085, 0.3, 0.7)) for h in [2.2, 2.45, 2.7]]) | mat("trim", color=(0.10,0.18,0.45), metallic=0.0, roughness=0.5)
+
+_nozzle = revolve([(0.40,0.0), (0.56,0.0), (0.545,0.25), (0.505,0.60), (0.47,0.78), (0.43,0.80), (0.415,0.55), (0.40,0.0)], segs=48) | rot(90,0,0) | move(0.54,-5.82,0)
+nozzles = both(_nozzle) | smooth(35) | mat("titanium-burnt", color=(0.69,0.66,0.63), metallic=1.0, roughness=0.45)
+petals = both(union([box(0.045,0.52,0.03, at=(0,0,0)) | rot(5,0,0) | move(0,-6.33,0.515) | rot(0,360*i/28,0) | move(0.54,0,0) for i in range(28)])) | mat("soot", color=(0.15,0.15,0.15), metallic=1.0, roughness=0.6)
+cores = both(cyl(0.41,0.1, segs=48, axis="y") | move(0.54,-5.86,0) | add(cone(0.01,0.16,0.35, segs=32) | rot(90,0,0) | move(0.54,-6.02,0))) | smooth(40) | mat("dark", color=_dark, metallic=0.0, roughness=0.9)
+
+probe = tube(bezier([(0.45,5.8,0.20), (0.70,6.3,0.40), (0.68,6.9,0.40), (0.66,7.55,0.40)], segs=24), r=0.05) | add(sphere(0.075, segs=20) | move(0.66,7.55,0.40)) | smooth(60) | mat("metal", color=(0.69,0.66,0.63), metallic=1.0, roughness=0.4)
+pitot = cyl(0.022, 0.5, segs=16, axis="y") | move(0,8.9,-0.10) | mat("metal", color=(0.69,0.66,0.63), metallic=1.0, roughness=0.4)
+sensor = sphere(0.13, segs=32) | move(0.02,5.95,0.55) | smooth(60) | mat("glass-dark", color=(0.30,0.40,0.46), metallic=0.0, roughness=0.05)
+
+rails = both(box(0.14,2.3,0.11, at=(5.27,-3.85,0)) | bevel(all,0.03,segs=2)) | mat("edge", color=_edge, metallic=0.0, roughness=0.5)
+_pylon = loft([(-0.55, [(-0.05,-1.3), (0.0,-1.45), (0.05,-1.3), (0.05,0.3), (0.0,0.55), (-0.05,0.3)]), (-0.05, [(-0.06,-1.5), (0.0,-1.7), (0.06,-1.5), (0.06,0.6), (0.0,0.95), (-0.06,0.6)])])
+pylons = both((_pylon | move(2.55,-2.6,0)) | add(_pylon | scale(0.8,0.8,0.8) | move(3.85,-3.0,-0.02))) | add(_pylon | scale(1.2,1.1,1.0) | move(0,-1.4,-0.55)) | mat("edge", color=_edge, metallic=0.0, roughness=0.5)
+missiles = both(store(5.37,-3.75,-0.02,0.08,2.3) | add(store(3.85,-3.45,-0.66,0.09,2.8))) | smooth(50) | mat("missile-white", color=(0.86,0.87,0.89), metallic=0.0, roughness=0.4)
+mfins = both(cross(5.37,-4.80,-0.02,0.40,0.30) | add(cross(5.37,-2.80,-0.02,0.28,0.14)) | add(cross(3.85,-4.65,-0.66,0.62,0.28)) | add(box(0.022, 1.4, 0.34, at=(3.85,-3.4,-0.66)))) | mat("missile-fin", color=_edge, metallic=0.0, roughness=0.5)
+seekers = both(sphere(0.078, segs=32) | move(5.37,-2.56,-0.02) | add(sphere(0.088, segs=32) | move(3.85,-2.02,-0.66))) | smooth(60) | mat("glass-seeker", color=(0.16,0.20,0.28), metallic=0.0, roughness=0.02, transmission=0.6)
+_tank = along([(-3.6, ring(0.02,0.02,-0.42)), (-3.1, ring(0.20,0.20,-0.42)), (-2.3, ring(0.34,0.34,-0.42)), (-1.0, ring(0.37,0.37,-0.42)), (0.4, ring(0.36,0.36,-0.42)), (1.3, ring(0.27,0.27,-0.42)), (1.9, ring(0.13,0.13,-0.42)), (2.2, ring(0.01,0.01,-0.42))]) | subsurf(2)
+tanks = both(_tank | move(2.55,-1.9,-0.50)) | smooth(50) | mat("tank", color=_panel, metallic=0.0, roughness=0.5)
+
+_disc = cyl(0.34, 0.012, segs=64) | move(3.45,-3.00,0.062)
+roundels = both(_disc) | mat("trim", color=(0.10,0.18,0.45), metallic=0.0, roughness=0.5)
+rings = both(cyl(0.22, 0.016, segs=64) | move(3.45,-3.00,0.064)) | mat("white", color=(0.90,0.90,0.90), metallic=0.0, roughness=0.5)
+centres = both(cyl(0.11, 0.020, segs=64) | move(3.45,-3.00,0.066)) | mat("red", color=(0.72,0.10,0.08), metallic=0.0, roughness=0.5)
+light_red = sphere(0.05, segs=20) | move(-5.33,-2.70,0.04) | mat("lamp-red", color=(1.0,0.05,0.03), metallic=0.0, roughness=0.3, emissive=(1.0,0.05,0.03))
+light_green = sphere(0.05, segs=20) | move(5.33,-2.70,0.04) | mat("lamp-green", color=(0.05,1.0,0.25), metallic=0.0, roughness=0.3, emissive=(0.05,1.0,0.25))
+light_tail = sphere(0.045, segs=20) | move(0,-6.22,3.10) | mat("lamp-white", color=(1.0,0.97,0.9), metallic=0.0, roughness=0.3, emissive=(1.0,0.97,0.9))
+antennae = union([extrude2d([(y,z), (y-0.28,z+0.26), (y-0.45,z+0.26), (y-0.42,z)], -0.01, 0.01, plane="yz") for (y,z) in [(1.4,0.93), (-0.9,0.86)]]) | mat("radome", color=_panel, metallic=0.0, roughness=0.6)
+cockpit_tub = box(0.72, 2.3, 0.08, at=(0,4.25,0.22)) | add(box(0.06, 2.3, 0.42, at=(0.36,4.25,0.42))) | add(box(0.06, 2.3, 0.42, at=(-0.36,4.25,0.42))) | mat("cockpit-grey", color=(0.22,0.24,0.26), metallic=0.0, roughness=0.65)
+cockpit_seat = box(0.46, 0.46, 0.14, at=(0,3.75,0.36)) | add(box(0.46, 0.16, 0.78, at=(0,3.46,0.72)) ) | add(box(0.30, 0.20, 0.24, at=(0,3.42,1.02))) | mat("seat-black", color=(0.09,0.09,0.10), metallic=0.0, roughness=0.8)
+cockpit_rails = box(0.05, 0.08, 0.9, at=(0.2,3.36,0.7)) | add(box(0.05, 0.08, 0.9, at=(-0.2,3.36,0.7))) | mat("steel", color=(0.84,0.82,0.80), metallic=1.0, roughness=0.4)
+cockpit_suit = box(0.40, 0.26, 0.46, at=(0,3.70,0.66)) | add(box(0.13, 0.55, 0.13, at=(0.12,4.0,0.45))) | add(box(0.13, 0.55, 0.13, at=(-0.12,4.0,0.45))) | add(box(0.09, 0.45, 0.09, at=(0.24,3.98,0.68))) | add(box(0.09, 0.45, 0.09, at=(-0.24,3.98,0.68))) | mat("flight-suit", color=(0.28,0.31,0.20), metallic=0.0, roughness=0.9)
+cockpit_helmet = sphere(0.16, segs=40) | move(0,3.74,1.04) | mat("helmet-white", color=(0.82,0.83,0.84), metallic=0.0, roughness=0.3)
+cockpit_visor = ellipsoid(0.12, 0.07, 0.055, at=(0,3.89,1.06)) | mat("visor-gold", color=(1.00,0.89,0.59), metallic=1.0, roughness=0.12)
+cockpit_mask = cyl(0.06, 0.12, segs=32, axis="y") | move(0,3.89,0.97) | mat("rubber", color=(0.16,0.16,0.16), metallic=0.0, roughness=0.7)
+cockpit_panel = box(0.66, 0.10, 0.36, at=(0,4.72,0.58)) | add(box(0.70, 0.30, 0.06, at=(0,4.66,0.79))) | mat("cockpit-grey", color=(0.22,0.24,0.26), metallic=0.0, roughness=0.65)
+cockpit_screens = union([box(0.18, 0.015, 0.18, at=(x,4.665,0.60)) for x in [-0.21,0.0,0.21]]) | mat("screen-green", color=(0.10,0.55,0.35), metallic=0.0, roughness=0.2, emissive=(0.05,0.35,0.2))
+cockpit_stick = tube([(0.22,4.05,0.42), (0.22,4.12,0.62)], r=0.022) | add(sphere(0.045, segs=32) | move(0.22,4.13,0.65)) | mat("seat-black", color=(0.09,0.09,0.10), metallic=0.0, roughness=0.8)
+cockpit_throttle = box(0.07, 0.14, 0.14, at=(-0.27,4.05,0.55)) | mat("seat-black", color=(0.09,0.09,0.10), metallic=0.0, roughness=0.8)
+cockpit_hudframe = union([box(0.02, 0.03, 0.26, at=(s*0.14,4.74,0.93)) for s in [-1,1]]) | mat("steel", color=(0.84,0.82,0.80), metallic=1.0, roughness=0.4)
+cockpit_hudglass = box(0.26, 0.012, 0.20, at=(0,4.74,0.96)) | mat("glass-hud", color=(0.70,0.95,0.80), metallic=0.0, roughness=0.02, transmission=0.95)
+
+def tyre(px, py, pz, r, w) = torus(r-w/2, w/2, segs=48, rings=24) | rot(0,90,0) | move(px,py,pz)
+def hub(px, py, pz, r, w) = cyl(r, w, segs=40, axis="x") | move(px,py,pz)
+gear_tyres = tyre(0.16,3.9,-2.02,0.30,0.17) | add(tyre(-0.16,3.9,-2.02,0.30,0.17)) | add(both(tyre(1.62,-1.35,-1.90,0.44,0.27))) | smooth(50) | mat("rubber", color=(0.16,0.16,0.16), metallic=0.0, roughness=0.7)
+gear_hubs = hub(0.16,3.9,-2.02,0.15,0.15) | add(hub(-0.16,3.9,-2.02,0.15,0.15)) | add(both(hub(1.62,-1.35,-1.90,0.22,0.22))) | smooth(40) | mat("steel", color=(0.84,0.82,0.80), metallic=1.0, roughness=0.35)
+gear_struts = tube([(0,3.9,-0.6), (0,3.9,-2.02)], r=0.07) | add(cyl(0.035, 0.5, segs=24, axis="x") | move(0,3.9,-2.02)) | add(tube([(0,4.5,-0.7), (0,3.9,-1.45)], r=0.04)) | add(both(tube([(1.05,-1.35,-0.5), (1.45,-1.35,-1.90), (1.62,-1.35,-1.90)], r=0.085) | add(tube([(1.0,-0.6,-0.55), (1.38,-1.35,-1.45)], r=0.045)))) | smooth(50) | mat("steel", color=(0.84,0.82,0.80), metallic=1.0, roughness=0.35)
+gear_doors = box(0.03, 1.1, 0.55, at=(0.30,4.35,-0.92)) | add(box(0.03, 1.1, 0.55, at=(-0.30,4.35,-0.92))) | add(both(box(0.04, 1.3, 0.6, at=(1.25,-1.3,-0.95)))) | mat("paint-grey", color=_grey, metallic=0.0, roughness=0.55)
+gear_lamp = sphere(0.08, segs=24) | move(0,3.99,-1.35) | mat("lamp-white", color=(1.0,0.97,0.9), metallic=0.0, roughness=0.3, emissive=(1.0,0.97,0.9))

@@ -12,6 +12,7 @@
 #include "view/ghostView.h"
 #include "view/models.h"
 #include "view/show.h"
+#include "view/surfaces.h"
 #include "view/vapourTrail.h"
 
 #include <engine.h>
@@ -75,6 +76,7 @@ namespace rimerun
         Bindings Keys;
         rimerun::ChaseCamera ChaseCamera;
         VapourTrail Trail;
+        ControlSurfaces Surfaces;
         CockpitView Cockpit;
         GhostView Rival;
         bfrost::world::EntityId Body;

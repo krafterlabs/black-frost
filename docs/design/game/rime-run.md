@@ -1,7 +1,7 @@
 ---
 title: "Rime Run: the first game"
 description: "Our jet game: what it plays like, its controls, what the engine still needs, and the order to build it."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Rime Run: the first game
@@ -43,6 +43,8 @@ Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stron
 | Back to the start screen | Enter or Space while paused or on the finish screen | yes |
 | Mute | M | yes |
 
+The land and water are shaded in the game's own `shaders/surface.hlsl`: rock grain, strata and a soft snow line on the terrain, foam at the shore, and waves that reflect the sky and clouds. The engine gives each triangle one flat normal, so a terrain vertex carries its smooth normal in its red and green, a vegetation patch value in its blue and `TERRAIN_MARK` in its alpha; the shader chooses the ground colour per pixel. Plants carry `FOLIAGE_MARK` and are lit softly. The terrain mesh has 16 m cells and the world is about 4.4 million triangles and takes about 1 GB of memory on Linux. The valley is a narrow gorge: a shelf with the river, a walking trail and bushes, then ragged walls with crags and ledges up to snow peaks. Waterfalls are ribbons laid on the drawn mesh and marked for the shader. Not measured on a Mac or in a browser.
+
 ## On screen
 
 Built: speed and boost bottom left, height bottom right, run time top centre, a centre dot, a countdown, screen fades, a red flash on damage, pause, crash and result panels, and key help for the first seconds and while paused. In the gate run, the gate count and pips top right, the direction and distance of the next gate under the clock, and "GATE CLEARED". In the sortie, health and stores top left, wave and score top right, the direction of the nearest enemy, a pointer over each enemy, a diamond in the world that closes on a locked enemy, and short messages above the centre.
@@ -51,7 +53,7 @@ The text is [Rajdhani](https://fonts.google.com/specimen/Rajdhani) SemiBold, und
 
 ## Look and sound
 
-Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, trees, jets, sounds and music are made in code. A downloaded asset needs a licence that allows it, and your yes before the download.
+Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, water, sounds and music are made in code; enemy jets, missiles, trees and buildings are [models](models.md). A downloaded asset needs a licence that allows it, and your yes before the download.
 
 ## What the engine needs
 
@@ -92,6 +94,15 @@ Each milestone runs on the Mac before the next starts. The browser and phones ar
 - **Why:** you chose this on 2026-12-29, to test with a detailed jet now and replace it later. Rejected: a downloaded model, for the doubt about its safety and licence; building the jet in C++, which mixes art into game code.
 - **How:** `bfrostTool package` reads the file. Each material's diffuse colour becomes the vertex colour; textures are ignored. A mesh that does not load is logged and the jet is not drawn.
 - **Impact:** replacing the jet means replacing two files. glTF through `assetBuilder` stays the designed route and is not built.
+
+## Decision: models are Sculta scripts, converted to the `.obj` the engine reads
+
+Supersedes: the jet is our own `.obj` file, loaded by the engine.
+
+- **What:** every model is a script in `games/jetFighter/models/`. `export.py` builds the master `.glb` and writes `.obj` and `.mtl` into `assetsSrc/`; both are committed. The sizes, materials and limits are in [models](models.md).
+- **Why:** you chose this on 2026-12-30, to have detailed models that need no rework when the engine draws more. Rejected: modelling in C++, which mixes art into game code, and reading `.glb` in the engine, which is an engine change.
+- **How:** `export.py` runs Sculta through `npx`, pinned to 0.6.0, only when a model changes. The build needs neither.
+- **Impact:** to change a model, change its script and export again; never edit an `.obj` by hand.
 
 ## The jet today
 

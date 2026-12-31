@@ -226,7 +226,7 @@ namespace
     {
         const Session session;
 
-        const std::size_t corners = session.ShapeSize(2);
+        const std::size_t corners = session.ShapeSize(BODY - 1);
 
         CHECK(corners == 3);
     }

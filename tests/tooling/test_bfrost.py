@@ -159,7 +159,7 @@ class Commands(unittest.TestCase):
 
         self.assertEqual(said, ["building release for web\n"])
 
-    def test_run_with_debug_opens_a_copy_of_the_app_holding_the_debug_program(self):
+    def test_run_with_debug_starts_the_debug_program_so_its_logs_reach_the_terminal(self):
         game = self.root / "games" / "jetFighter"
         (game / "game.json").write_text('{"name": "Jet"}')
         (game / "build" / "debug" / "bin").mkdir(parents=True)
@@ -173,7 +173,17 @@ class Commands(unittest.TestCase):
 
         app = game / "build" / "debugApp" / "Jet.app"
         self.assertEqual((app / "Contents" / "MacOS" / "Jet").read_text(), "debug program")
-        self.assertEqual(self.run_command.call_args, mock.call("open", "-n", app))
+        self.assertEqual(self.run_command.call_args, mock.call(app / "Contents" / "MacOS" / "Jet"))
+
+    def test_run_without_a_config_opens_the_packaged_app(self):
+        game = self.root / "games" / "jetFighter"
+        (game / "game.json").write_text('{"name": "Jet"}')
+        self.patch(sys, "platform", "darwin")
+        self.patch(builder, "install")
+
+        bfrost.main(["run", "jetFighter"])
+
+        self.assertEqual(self.run_command.call_args, mock.call("open", "-n", game / "dist" / "Jet.app"))
 
     def test_all_sets_up_formats_then_runs_the_full_check(self):
         steps = []

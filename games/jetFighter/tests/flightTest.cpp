@@ -213,6 +213,25 @@ namespace
         CHECK(rimerun::Forward(flight.Attitude()).x < 0.0F);
     }
 
+    TEST_CASE("TerrainValleyIsNarrowBetweenHighWalls")
+    {
+        const Terrain terrain{1};
+        bool isNarrowAndWalled = true;
+
+        for (float z = -2400.0F; z <= 2400.0F; z += 100.0F)
+        {
+            const float centre = Terrain::ChannelCentre(z);
+            for (const float side : {-1.0F, 1.0F})
+            {
+                const float shore = terrain.Height(centre + side * 90.0F, z);
+                const float wall = terrain.Height(centre + side * 450.0F, z);
+                isNarrowAndWalled = isNarrowAndWalled && shore > 0.0F && shore < 60.0F && wall > 220.0F;
+            }
+        }
+
+        CHECK(isNarrowAndWalled);
+    }
+
     TEST_CASE("TerrainOutsideTheMapIsTheSeaBed")
     {
         const Terrain terrain{1};

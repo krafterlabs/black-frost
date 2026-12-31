@@ -1,5 +1,7 @@
 #include "game/rimeGame.h"
 
+#include <base/diagnostics/log.h>
+
 #include <algorithm>
 #include <cmath>
 #include <optional>
@@ -24,6 +26,8 @@ namespace rimerun
         const bool hasJustCrashed = !wasCrashed && Jet.IsCrashed();
         if (hasJustCrashed)
         {
+            BFROST_LOG_INFO(Game, "jet crashed x={:.0f} y={:.0f} z={:.0f}", Jet.Now().Position.x, Jet.Now().Position.y,
+                            Jet.Now().Position.z);
             Sounds.Crashed(Sound(context));
             Fx.Flash = Show::FLASH_SECONDS;
         }
@@ -69,6 +73,7 @@ namespace rimerun
     void RimeGame::Finish(GameContext& context)
     {
         const bool isLost = Playing == Mode::Sortie && Combat.Result == Outcome::Lost;
+        BFROST_LOG_INFO(Game, "run finished mode={} lost={}", static_cast<int>(Playing), isLost);
         Fx.OpenResult();
         Sounds.Play(Sound(context), isLost ? Chime::Lose : Chime::Finish);
         if (isLost)
@@ -76,6 +81,7 @@ namespace rimerun
             ShootDown(Combat, Jet.Now().Position);
             context.World.Find<bfrost::world::Shape>(Body)->IsHidden = true;
             context.World.Find<Transform>(Flame)->Scale = Vec3{0.0F};
+            Surfaces.Hide(context.World);
         }
     }
 

@@ -1,0 +1,7 @@
+skirt = cone(18.0, 15.0, 14, segs=10) | move(0,0,-4) | mat("stone-dark", color=(0.45,0.41,0.38), metallic=0.0, roughness=0.85)
+shaft = cone(14.5, 11.5, 40, segs=10) | move(0,0,23) | mat("masonry", color=(0.58,0.53,0.47), metallic=0.0, roughness=0.85)
+ledge = cyl(13.4, 2.0, segs=10, z0=42.5) | mat("stone-dark", color=(0.45,0.41,0.38), metallic=0.0, roughness=0.85)
+crown = pipe(13.0, 10.0, 6.0, segs=10) | move(0,0,47.4) | mat("masonry", color=(0.58,0.53,0.47), metallic=0.0, roughness=0.85)
+merlons = union([box(3.6, 3.6, 3.4, at=(11.4*cos(2*pi*i/10), 11.4*sin(2*pi*i/10), 51.8)) for i in range(0,10) if i != 3 and i != 7]) | mat("masonry", color=(0.58,0.53,0.47), metallic=0.0, roughness=0.85)
+door = box(4.0, 3.0, 7.0, at=(0,13.4,6.5)) | mat("door", color=(0.14,0.10,0.09), metallic=0.0, roughness=0.5)
+slits = union([box(1.2, 2.0, 4.0, at=(0, 13.2 - i*1.0, 18 + i*9)) for i in range(3)]) | mat("door", color=(0.14,0.10,0.09), metallic=0.0, roughness=0.5)

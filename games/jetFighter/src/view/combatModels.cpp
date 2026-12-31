@@ -38,12 +38,16 @@ namespace rimerun
         return Spiked({0.4F, 0.4F, 7.0F}, HOSTILE);
     }
 
-    Model MissileModel()
+    Model MissileModel(Model body)
     {
-        Model model = Spiked({0.6F, 0.6F, 3.5F}, CASING);
-        Hull(model, {{-0.5F, 0.0F, 3.0F}, {0.0F, 0.5F, 3.0F}, {0.5F, 0.0F, 3.0F}, {0.0F, 0.0F, 14.0F}},
+        if (body.Corners.empty())
+        {
+            body = Spiked({0.3F, 0.3F, 1.6F}, CASING);
+        }
+
+        Hull(body, {{-0.25F, 0.0F, 1.6F}, {0.0F, 0.25F, 1.6F}, {0.25F, 0.0F, 1.6F}, {0.0F, 0.0F, 9.0F}},
              {{0, 1, 3}, {1, 2, 3}, {2, 0, 3}, {0, 1, 2}}, FIRE);
-        return model;
+        return body;
     }
 
     Model FlareModel()
