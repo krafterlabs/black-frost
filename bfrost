@@ -44,6 +44,7 @@ def parse(arguments):
         "game"
     )
     add("edit", "open a game in the editor: GAME=<name>, debug build (Mac)").add_argument("game")
+    add("hub", "open the projects screen: new, open in the editor, move to the Trash")
     add("guide", "build the engineer's guide into bin/guide/")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
@@ -67,6 +68,7 @@ def main(arguments=None):
         "install": builder.install,
         "run": lambda: runner.run(options.game, options.config),
         "edit": lambda: runner.edit(options.game),
+        "hub": runner.hub,
     }
     try:
         actions[options.command]()

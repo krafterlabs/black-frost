@@ -37,6 +37,19 @@ def edit(game):
     project.run(app / "Contents" / "MacOS" / f"{name}Editor")
 
 
+def hub():
+    builder.install()
+    resources = project.ROOT / "build" / "hub"
+    add_hub_files(resources)
+    project.run(project.ROOT / "build" / "sdk" / "debug" / "bin" / "bfrostHub", cwd=resources)
+
+
+def add_hub_files(resources):
+    add_editor_files(project.ROOT, resources)
+    shutil.copy2(project.ROOT / "config" / "engine.ini", resources / "config" / "engine.ini")
+    (resources / "config" / "editorProject.ini").write_text(f"[project]\nroot = {project.ROOT}\n", encoding="utf-8")
+
+
 def add_project_file(game, resources):
     tool = project.ROOT / "build" / "sdk" / "bin" / "bfrostTool"
     target = resources / "config" / "editorProject.ini"

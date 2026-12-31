@@ -83,4 +83,10 @@ if(TARGET bfrost::editor)
     target_link_libraries(bfrost_editor
         PUBLIC bfrost::runtime
         PRIVATE bfrost_dearImgui)
+    if(NOT EMSCRIPTEN)
+        add_executable(bfrostHub ${PROJECT_SOURCE_DIR}/source/editor/hub/main.cpp)
+        target_include_directories(bfrostHub PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
+        target_link_libraries(bfrostHub PRIVATE bfrost_editor)
+        bfrost_warnings(bfrostHub)
+    endif()
 endif()

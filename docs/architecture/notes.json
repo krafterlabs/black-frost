@@ -777,6 +777,18 @@
     "Compilers mark errors and warnings in the line",
     "One marker and whether it is an error"
    ],
+   "ProjectEntry": [
+    "The projects screen lists games",
+    "One project folder and its name"
+   ],
+   "Hub": [
+    "A project is chosen before any game is loaded",
+    "The projects screen"
+   ],
+   "NoGame": [
+    "The engine runs a game, and the hub has none",
+    "A game that does nothing"
+   ],
    "Command": [
     "Menus must say what they want without doing it",
     "One value for each menu item that acts"
@@ -1015,6 +1027,10 @@
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
   "source/editor/src/job.h": "Know the project and run one command with a bounded log",
   "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
+  "source/editor/src/hub/projects.h": "List, make and check the removal of projects",
+  "source/editor/src/hub/hubWindow.h": "Make the projects screen",
+  "source/editor/src/hub/runHub.h": "Run the projects screen",
+  "source/editor/src/imgui/fonts.h": "Load the editor's fonts",
   "source/editor/src/problems.h": "Read compiler errors and build the command that opens a file",
   "source/editor/src/settingsForm.h": "Load and save the settings screen values",
   "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
