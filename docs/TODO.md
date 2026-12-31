@@ -36,8 +36,8 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P0](#p0) | 2 |
 | [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
-| [No priority yet](#no-priority-yet) | 73 |
-| [Done](#done) | 55 |
+| [No priority yet](#no-priority-yet) | 83 |
+| [Done](#done) | 56 |
 
 ## P0
 
@@ -375,6 +375,21 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 |---|---|---|---|---|
 | RR-23 | Touch controls | [Rime Run](design/game/rime-run.md) | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
 
+### No priority yet: Rime Run gaps
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: arcade with weight, or a simulator | a test shows speed changing with climb and dive |
+| RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test shows an enemy evading a lock |
+| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test with two enemies picks the nearer to the nose |
+| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test crashes the jet into each |
+| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | you accept it in play |
+| RR-30 | Fixed simulation step, so phones and ghosts behave alike | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | the same inputs at 30 and 60 frames a second give the same path |
+| RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | they survive a restart |
+| RR-32 | Sun shadows for land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Blocked: OGL-05 | the jet casts a shadow on the land |
+| RR-33 | Textured land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: realistic or flat-colour art | you accept the picture |
+| RR-34 | Phone screens: any shape, pause in the background, lost graphics context | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Deferred: LAT-33 | it survives switching apps on a phone |
+
 ### No priority yet: When we leave raylib
 
 | ID | Task | From | State | Done when |
@@ -474,6 +489,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RR-24: a flare draws away every enemy missile in flight, so the warning never asks for a flare that cannot work | [research](design/research/graphics-and-audio.md#rime-run-gaps) | `SortieFlareWorksAtTheFarthestEnemyLaunch` failed (health 70) before the fix; `./bfrost test` on Linux then passed, game tests included |
 | ED-01: Dear ImGui's host, theme, panels and layout are in `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | `tools/rules.py` allows the include there only; `bfrost_editorWindow_test` passes |
 | ED-03: the editor matches the approved design as far as it can without engine changes | [how it looks](design/modules/editor-look.md) | `bfrost_editorPanels_test` and `bfrost_editorWindow_test` pass |
 | ED-02: the debug window is the editor's Statistics panel | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | the engine and runtime link no Dear ImGui |

@@ -1,7 +1,7 @@
 ---
 title: "Research: graphics, audio and libraries"
 description: "What limits our graphics and audio, what other engines use, which free libraries fit, and what Rime Run is missing."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Research: graphics, audio and libraries
@@ -10,13 +10,13 @@ updatedAt: 2026-12-30
 
 ## The short answer
 
-- Stay on raylib for now. Write shaders in HLSL only and replace raylib pieces inside its adapter where it pays.
+- The project now plans its [own renderer on GLFW and OpenGL](../modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) (decided 2026-12-31). Shaders stay HLSL; raylib stays the default until the new back end matches, and stays for audio.
 - raylib can carry a polished, stylised-realistic look. It has no compute shaders on Mac or web and no iOS backend.
 - For audio, the best fit is miniaudio, which raylib already uses inside.
 - Use permissive libraries only: MIT, BSD, zlib, Apache 2.0 or public domain.
 - Rime Run cannot yet be built for the web or Android, and its gameplay has gaps listed below.
 
-Nothing on this page is a decision, and nothing it proposes is built. It comes from reading the code and from web research on 2026-12-30. No frame rate, download size or device behaviour was measured.
+Nothing on this page is a decision. Open work is in [TODO](../../TODO.md). It comes from reading the code and from web research on 2026-12-30. No frame rate, download size or device behaviour was measured.
 
 ## What the owner asked for
 
@@ -25,7 +25,7 @@ Nothing on this page is a decision, and nothing it proposes is built. It comes f
 | Rime Run | the flagship and the engine's stress test: high-fidelity graphics, top gameplay, improved release after release |
 | Platforms | web first, then mobile (Android, later iOS); the Mac build exists |
 | Cost | completely free, no royalties or revenue limits, usable in closed-source software |
-| Effort | no from-scratch renderer now; small pieces over time |
+| Effort | small pieces over time |
 
 ## raylib today
 
@@ -43,7 +43,7 @@ The repository pins raylib 6.2.
 
 ### What it can still give us
 
-Every item is a proposal. Sizes are relative.
+Every item is a proposal, written before the own-renderer decision. Sizes are relative.
 
 | Step | Work | Size |
 |---|---|---|
@@ -151,7 +151,6 @@ Read from the code, not from play.
 
 | Finding | Proposal |
 |---|---|
-| the missile warning can show at up to 900 m, but flares act only within 700 m | match the two |
 | climbing costs no speed, braking does not tighten turns, roll only changes the look | let speed and bank matter |
 | one enemy behaviour; enemies fly slower than the player's cruise and ignore being shot at | roles, evasion, boost |
 | aim help and lock take the first enemy in the list | take the one nearest the nose, allow switching |
@@ -162,14 +161,14 @@ Read from the code, not from play.
 
 ### Graphics
 
-Land, trees and landmarks are one mesh, drawn whole every frame. There are no shadows, textures or particles. Jets and land carry one colour per corner.
+There are no shadows or particles. Only the land the camera can see is drawn.
 
 The design asks for [flat colours and hard-edged light](../game/rime-run.md#look-and-sound), and the owner now asks for realism. The art style is still [open](../decisions.md#defaults-for-open-technical-choices).
 
 ## Order of work
 
 1. Play the Mac build and record what feels wrong and today's frame times, from the [debug window](../modules/debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds); it does not measure GPU time.
-2. Fix the flare range, the simulation step and saving; split the land.
+2. Fix the simulation step and saving.
 3. Improve the picture on the desktop.
 4. Build and publish for the web.
 5. Deepen flying, combat and maps.
