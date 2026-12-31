@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="887" height="2391" viewBox="0 0 887 2391" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="887" height="2423" viewBox="0 0 887 2423" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="887" height="2391" fill="#ffffff"/>
+<rect width="887" height="2423" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Core layer</text>
 <polyline points="87.2,518 115.6,518 115.6,118 221.6,118" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="87.2,518 115.6,518 115.6,286 221.6,286" fill="none" stroke="#333" marker-end="url(#arrow)"/>
@@ -13,12 +13,12 @@
 <polyline points="87.2,1196 115.6,1196 115.6,1076 221.6,1076" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="87.2,1196 115.6,1196 115.6,1220 221.6,1220" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="87.2,1196 115.6,1196 115.6,1340 221.6,1340" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,1750 115.6,1750 115.6,1506 221.6,1506" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,1750 115.6,1750 115.6,1674 221.6,1674" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,1766 115.6,1766 115.6,1506 221.6,1506" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,1766 115.6,1766 115.6,1674 221.6,1674" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="461.6,1842 504.4,1842 504.4,1842 610.4,1842" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,1750 115.6,1750 115.6,1842 221.6,1842" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="447.2,2018 504.4,2018 504.4,2018 610.4,2018" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="101.6,1750 115.6,1750 115.6,2018 221.6,2018" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,1766 115.6,1766 115.6,1842 221.6,1842" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="447.2,2034 504.4,2034 504.4,2034 610.4,2034" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="101.6,1766 115.6,1766 115.6,2034 221.6,2034" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <rect x="20" y="495" width="67.2" height="46" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="53.6" y="514" text-anchor="middle" font-weight="bold">base</text>
 <text x="53.6" y="530" text-anchor="middle">module</text>
@@ -110,9 +110,9 @@
 <text x="348.8" y="1344" text-anchor="middle">——————————</text>
 <text x="348.8" y="1360" text-anchor="middle">Width</text>
 <text x="348.8" y="1376" text-anchor="middle">Height</text>
-<rect x="20" y="1727" width="81.6" height="46" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="60.8" y="1746" text-anchor="middle" font-weight="bold">platform</text>
-<text x="60.8" y="1762" text-anchor="middle">module</text>
+<rect x="20" y="1743" width="81.6" height="46" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="60.8" y="1762" text-anchor="middle" font-weight="bold">platform</text>
+<text x="60.8" y="1778" text-anchor="middle">module</text>
 <rect x="221.6" y="1411" width="268.8" height="190" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="356" y="1430" text-anchor="middle" font-weight="bold">Button</text>
 <text x="356" y="1446" text-anchor="middle">Games must not use a library's key</text>
@@ -148,7 +148,7 @@
 <rect x="610.4" y="1819" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="680" y="1838" text-anchor="middle" font-weight="bold">RaylibWindow</text>
 <text x="680" y="1854" text-anchor="middle">(raylib adapter)</text>
-<rect x="221.6" y="1947" width="225.6" height="142" rx="6" fill="#ffe0c2" stroke="#555"/>
+<rect x="221.6" y="1947" width="225.6" height="174" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="334.4" y="1966" text-anchor="middle" font-weight="bold">WindowDesc</text>
 <text x="334.4" y="1982" text-anchor="middle">The window must be described</text>
 <text x="334.4" y="1998" text-anchor="middle">before it opens</text>
@@ -157,37 +157,39 @@
 <text x="334.4" y="2046" text-anchor="middle">Size</text>
 <text x="334.4" y="2062" text-anchor="middle">FrameRate</text>
 <text x="334.4" y="2078" text-anchor="middle">VSync</text>
-<rect x="610.4" y="1995" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="669.2" y="2014" text-anchor="middle" font-weight="bold">Extent2</text>
-<text x="669.2" y="2030" text-anchor="middle">(see its box)</text>
-<rect x="20" y="2131" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="2145" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2157" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="2171" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2183" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="2197" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2209" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="2223" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2235" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="2249" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2261" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="2275" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2287" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="2301" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="2313" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="2327" text-anchor="middle" font-weight="bold"></text>
+<text x="334.4" y="2094" text-anchor="middle">AntiAliasing</text>
+<text x="334.4" y="2110" text-anchor="middle">HighDpi</text>
+<rect x="610.4" y="2011" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="669.2" y="2030" text-anchor="middle" font-weight="bold">Extent2</text>
+<text x="669.2" y="2046" text-anchor="middle">(see its box)</text>
+<rect x="20" y="2163" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="2177" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2189" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="2203" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2215" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="2229" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2241" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="2255" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2267" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="2281" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2293" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="2307" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2319" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="2333" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="2345" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="2359" text-anchor="middle" font-weight="bold"></text>
 <text x="510.4" y="689" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="510.4" y="1837" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by</text>
-<text x="510.4" y="2013" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="2119" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="2145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="2171" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="2197" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="2223" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="2249" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="2275" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="2301" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="2327" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="2349" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="2371" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="510.4" y="2029" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="2151" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="2177" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="2203" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="2229" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="2255" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="2281" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="2307" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="2333" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="2359" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="2381" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="2403" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

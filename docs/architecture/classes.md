@@ -50,7 +50,7 @@ Operating system differences
 | [`Button`](../../source/engine/core/platform/include/platform/input.h)<br>enum class | Games must not use a library's key numbers | Every key and mouse button by our own name | application, bindings, inputActions, session, window |
 | [`Loop`](../../source/engine/core/platform/src/web/mainLoop.cpp)<br>struct | A browser calls back into the program, so the frame call must be kept | Holds the frame function for the web main loop | own files |
 | [`Window`](../../source/engine/core/platform/include/platform/window.h)<br>interface | The window and input differ by library and platform | The interface for events, keys, mouse and the clock | application, inputActions, run, session |
-| [`WindowDesc`](../../source/engine/core/platform/include/platform/window.h)<br>struct | The window must be described before it opens | Title, size, frame cap and vsync | run, runSettings |
+| [`WindowDesc`](../../source/engine/core/platform/include/platform/window.h)<br>struct | The window must be described before it opens | Title, size, frame cap, vsync, anti-aliasing and pixel density | run, runSettings |
 
 ### Free functions: Core layer
 

@@ -1,6 +1,8 @@
 #include "geometry.h"
 
+#include <array>
 #include <cmath>
+#include <cstring>
 
 namespace bfrost::raylib
 {
@@ -14,18 +16,25 @@ namespace bfrost::raylib
             return vertices;
         }
 
-        vertices.Positions.reserve(count * 3);
-        vertices.Normals.reserve(count * 3);
-        vertices.Colours.reserve(count * 4);
-        for (usize at = 0; at < count; ++at)
+        if (count == 0)
         {
-            const usize first = at - at % 3;
+            return vertices;
+        }
+
+        static_assert(sizeof(Vec3) == 3 * sizeof(f32));
+        static_assert(sizeof(Color) == 4 * sizeof(u8));
+        vertices.Positions.resize(count * 3);
+        vertices.Normals.resize(count * 3);
+        vertices.Colours.resize(count * 4);
+        std::memcpy(vertices.Positions.data(), corners.data(), count * sizeof(Vec3));
+        std::memcpy(vertices.Colours.data(), tints.data(), count * sizeof(Color));
+        for (usize first = 0; first < count; first += 3)
+        {
             const Vec3 normal =
                 NormalizeOr(glm::cross(corners[first + 1] - corners[first], corners[first + 2] - corners[first]),
                             {0.0F, 1.0F, 0.0F});
-            vertices.Positions.insert(vertices.Positions.end(), {corners[at].x, corners[at].y, corners[at].z});
-            vertices.Normals.insert(vertices.Normals.end(), {normal.x, normal.y, normal.z});
-            vertices.Colours.insert(vertices.Colours.end(), {tints[at].R, tints[at].G, tints[at].B, tints[at].A});
+            const std::array<Vec3, 3> shared{normal, normal, normal};
+            std::memcpy(&vertices.Normals[first * 3], shared.data(), sizeof(shared));
         }
 
         return vertices;

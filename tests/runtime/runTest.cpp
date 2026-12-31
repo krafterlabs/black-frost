@@ -79,6 +79,27 @@ namespace
         CHECK(desc.VSync);
     }
 
+    TEST_CASE("RuntimeWindowGraphicsSwitchesAreOnByDefault")
+    {
+        const bfrost::Config settings;
+
+        const bfrost::platform::WindowDesc desc = bfrost::runtime::ReadWindow(settings, "Game");
+
+        CHECK(desc.AntiAliasing);
+        CHECK(desc.HighDpi);
+    }
+
+    TEST_CASE("RuntimeWindowGraphicsSwitchesComeFromTheSettings")
+    {
+        bfrost::Config settings;
+        settings.LoadText("[window]\nantiAliasing = false\nhighDpi = false\n");
+
+        const bfrost::platform::WindowDesc desc = bfrost::runtime::ReadWindow(settings, "Game");
+
+        CHECK_FALSE(desc.AntiAliasing);
+        CHECK_FALSE(desc.HighDpi);
+    }
+
     TEST_CASE("RuntimeWindowSizeAtTheLimitIsAcceptedAndOnePastItIsRefused")
     {
         bfrost::Config settings;

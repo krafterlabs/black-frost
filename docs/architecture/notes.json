@@ -249,7 +249,7 @@
    ],
    "WindowDesc": [
     "The window must be described before it opens",
-    "Title, size, frame cap and vsync"
+    "Title, size, frame cap, vsync, anti-aliasing and pixel density"
    ],
    "Window": [
     "The window and input differ by library and platform",
