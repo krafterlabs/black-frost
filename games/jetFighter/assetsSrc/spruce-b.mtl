@@ -1,8 +1,0 @@
-newmtl needle-dark
-Kd 0.0900 0.2300 0.2300
-newmtl needle
-Kd 0.1300 0.3100 0.3000
-newmtl needle-light
-Kd 0.2000 0.4200 0.3600
-newmtl bark
-Kd 0.3000 0.2100 0.1600

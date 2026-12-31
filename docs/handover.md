@@ -141,7 +141,7 @@ A game folder holds `game.json` (`name`, `engine`), `src/` with `mainModule.cpp`
 |---|---|
 | install | the engine's CMake writes headers, libraries, shader tools and CMake package files to `build/sdk/` (`cmake/install.cmake`) |
 | configure, compile | the one generic `cmake/game/CMakeLists.txt` finds that package and builds the game into the game's `build/` |
-| cook | `assetsSrc/` becomes `assets.pack` (`.obj` and `.mtl` colours become `.mesh`) |
+| cook | `assetsSrc/` becomes `assets.pack` (`.glb`, or `.obj` with its `.mtl` colours, becomes `.mesh`) |
 | stage, check | only listed files; refuses keys, `.env*`, `user.ini`, links, home-folder paths, missing licence or version stamp, a program without the splash marker |
 | package | `dist/<Name>.app` and a zip; unsigned |
 
