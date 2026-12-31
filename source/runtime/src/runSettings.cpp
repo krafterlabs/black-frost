@@ -1,3 +1,4 @@
+#include <platform/programFolder.h>
 #include <runtime/run.h>
 
 #include <engine.h>
@@ -5,6 +6,7 @@
 #include <algorithm>
 #include <limits>
 #include <string>
+#include <system_error>
 
 namespace bfrost::runtime
 {
@@ -36,6 +38,22 @@ namespace bfrost::runtime
         }
 
         return contents / "Resources";
+    }
+
+    void EnterResourceFolder()
+    {
+        const std::filesystem::path resources = ResourceFolder(platform::ProgramFolder());
+        if (resources.empty())
+        {
+            return;
+        }
+
+        std::error_code unreadable;
+        std::filesystem::current_path(resources, unreadable);
+        if (unreadable)
+        {
+            BFROST_LOG_ERROR(Engine, "resource folder not entered reason={}", unreadable.message());
+        }
     }
 
     platform::WindowDesc ReadWindow(const Config& settings, std::string_view title)

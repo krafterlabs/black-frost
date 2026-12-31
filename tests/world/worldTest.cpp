@@ -234,4 +234,16 @@ namespace
 
         CHECK(sum == 1);
     }
+
+    TEST_CASE("WorldEachAliveVisitsOnlyLivingEntities")
+    {
+        bfrost::world::World world;
+        const bfrost::world::EntityId kept = world.Create();
+        world.Destroy(world.Create());
+        std::vector<bfrost::world::EntityId> seen;
+
+        world.EachAlive([&seen](bfrost::world::EntityId entity) { seen.push_back(entity); });
+
+        CHECK(seen == std::vector<bfrost::world::EntityId>{kept});
+    }
 }  // namespace

@@ -58,6 +58,14 @@ if(NOT BFROST_KIND STREQUAL "dist")
         PRIVATE bfrost::base bfrost_dearImgui)
 endif()
 
+if(TARGET bfrost::imgui)
+    add_library(bfrost_editor STATIC
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/editorWindow.cpp
+        ${PROJECT_SOURCE_DIR}/source/editor/src/run.cpp)
+    add_library(bfrost::editor ALIAS bfrost_editor)
+    bfrost_warnings(bfrost_editor)
+endif()
+
 set(BFROST_SPLASH ${PROJECT_SOURCE_DIR}/docs/design/assets/splash)
 add_library(bfrost_runtime STATIC
     ${PROJECT_SOURCE_DIR}/source/runtime/src/run.cpp
@@ -89,3 +97,9 @@ add_custom_command(OUTPUT ${BFROST_GENERATED}/splash/splashArt.h
     VERBATIM)
 target_sources(bfrost_runtime PRIVATE ${BFROST_GENERATED}/splash/splashArt.h)
 target_include_directories(bfrost_runtime PRIVATE ${BFROST_GENERATED})
+
+if(TARGET bfrost::editor)
+    target_link_libraries(bfrost_editor
+        PUBLIC bfrost::runtime
+        PRIVATE bfrost::imgui bfrost_dearImgui)
+endif()

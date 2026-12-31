@@ -16,6 +16,7 @@ namespace bfrost::application
           Assets(std::move(services.Assets)),
           Game(std::move(game)),
           Debug(std::move(services.Debug)),
+          Editor(std::move(services.Editor)),
           Trace(std::make_unique<RunTrace>()),
           MaxFrameSeconds(maxFrameSeconds)
     {
@@ -72,12 +73,14 @@ namespace bfrost::application
         World.ApplyDeferred();
         Audio->Update();
 
+        const u32 picture = Editor ? Renderer->SetPicture(Editor->PictureSize(Renderer->ScreenSize())) : 0;
         Renderer->BeginFrame(Context.Camera);
         DrawWorld();
         Renderer->EndWorld();
         Game->OnDrawOverlay(Context);
         Game->OnDrawHud(Overlay);
         DrawDebug(now, elapsed);
+        DrawEditor(picture, elapsed);
         Renderer->EndFrame();
         return true;
     }
@@ -99,11 +102,27 @@ namespace bfrost::application
                                  .Backend = Renderer->Backend(),
                                  .Screen = Renderer->ScreenSize(),
                                  .Camera = Context.Camera.Position};
-        const DebugPointer pointer{.At = Window->MousePosition(),
-                                   .Wheel = Window->MouseWheel(),
-                                   .IsDown = Window->IsDown(platform::Button::MouseLeft),
-                                   .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured()};
-        IsPointerTaken = Debug->Draw(report, pointer, *Renderer);
+        IsPointerTaken = Debug->Draw(report, ReadPointer(), *Renderer);
+    }
+
+    void Application::DrawEditor(u32 picture, u64 elapsed)
+    {
+        if (!Editor)
+        {
+            return;
+        }
+
+        Renderer->EndPicture();
+        IsPointerTaken = Editor->Draw(World, picture, ReadPointer(), Renderer->ScreenSize(),
+                                      static_cast<f32>(elapsed) / 1'000'000.0F, *Renderer);
+    }
+
+    DebugPointer Application::ReadPointer() const
+    {
+        return {.At = Window->MousePosition(),
+                .Wheel = Window->MouseWheel(),
+                .IsDown = Window->IsDown(platform::Button::MouseLeft),
+                .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured()};
     }
 
     void Application::DrawWorld()

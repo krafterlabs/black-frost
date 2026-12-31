@@ -46,7 +46,7 @@ build/sdk/bin/bfrostTool test myGame
 build/sdk/bin/bfrostTool package myGame
 ```
 
-`make run GAME=<name>` installs, packages and opens a game in one step (Mac); with `CONFIG=debug` or `release` it opens a copy of the app holding that build, which has the debug window. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. The editor's Ship button, designed for later, calls the same library.
+`make run GAME=<name>` installs, packages and opens a game in one step (Mac); with `CONFIG=debug` or `release` it opens a copy of the app holding that build, which has the debug window. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. The editor's Ship button, designed for later, calls the same library.
 
 The game maker needs that folder, Apple's C++ compiler, CMake, Ninja, `glslang` and `spirv-cross`.
 

@@ -344,6 +344,22 @@ class RunGame(unittest.TestCase):
             [mock.call(tool, "package", self.game), mock.call("open", "-n", app)],
         )
 
+    def test_edit_starts_the_editor_inside_a_copy_of_the_packaged_app(self):
+        game = self.root / "games" / "jetFighter"
+        (game / "game.json").write_text('{"name": "Jet"}')
+        (game / "build" / "debug" / "bin").mkdir(parents=True)
+        (game / "build" / "debug" / "bin" / "JetEditor").write_text("editor program")
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS").mkdir(parents=True)
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS" / "Jet").write_text("dist program")
+        self.patch(sys, "platform", "darwin")
+        self.patch(builder, "install")
+
+        bfrost.main(["edit", "jetFighter"])
+
+        app = game / "build" / "editorApp" / "Jet.app"
+        self.assertEqual((app / "Contents" / "MacOS" / "JetEditor").read_text(), "editor program")
+        self.assertEqual(self.run_command.call_args, mock.call(app / "Contents" / "MacOS" / "JetEditor"))
+
     def test_run_refuses_a_name_that_is_not_a_game_folder(self):
         for name in ("missing", "..", "../games/jetFighter", ""):
             with self.subTest(name=name):

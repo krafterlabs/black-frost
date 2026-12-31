@@ -1,4 +1,6 @@
 #include "geometry.h"
+#include "picture.h"
+#include "shaderConstants.h"
 
 #include <base/diagnostics/logMacros.h>
 #include <renderer/renderer.h>
@@ -34,33 +36,7 @@ namespace bfrost::raylib
             return glm::transpose(glm::make_mat4(&matrix.m0));
         }
 
-        struct DrawConstants
-        {
-        public:
-            Mat4 Mvp;
-            Mat4 Model;
-        };
-
-        struct ViewConstants
-        {
-        public:
-            Vec4 Eye;
-        };
-
-        struct ScreenConstants
-        {
-        public:
-            Vec4 Forward;
-            Vec4 Right;
-            Vec4 Up;
-            Vec4 Resolution;
-        };
-
         constexpr int FONT_PIXELS = 96;
-
-        static_assert(sizeof(DrawConstants) == 8 * sizeof(Vec4));
-        static_assert(sizeof(ViewConstants) == sizeof(Vec4));
-        static_assert(sizeof(ScreenConstants) == 4 * sizeof(Vec4));
 
         template <typename Constants>
         void Send(const Shader& shader, int location, const Constants& constants)
@@ -85,9 +61,12 @@ namespace bfrost::raylib
                     UnloadMesh(mesh);
                 }
 
-                for (const Texture2D& image : Images)
+                for (u32 image = 1; image <= Images.size(); ++image)
                 {
-                    UnloadTexture(image);
+                    if (image != PictureImage)
+                    {
+                        UnloadTexture(Images[image - 1]);
+                    }
                 }
 
                 DropFont();
@@ -179,9 +158,36 @@ namespace bfrost::raylib
                 return true;
             }
 
+            u32 SetPicture(Extent2 size) override
+            {
+                if (!Offscreen.Open(size))
+                {
+                    return 0;
+                }
+
+                if (PictureImage == 0)
+                {
+                    Images.emplace_back();
+                    PictureImage = static_cast<u32>(Images.size());
+                }
+
+                Images[PictureImage - 1] = Offscreen.Texture();
+                return PictureImage;
+            }
+
+            void EndPicture() override
+            {
+                Offscreen.Close();
+            }
+
             void BeginFrame(const renderer::Camera& camera) override
             {
                 BeginDrawing();
+                if (Offscreen.IsOpen())
+                {
+                    BeginTextureMode(Offscreen.Frame());
+                }
+
                 Drawn = {};
                 ClearBackground(ToRaylib(camera.Clear));
                 const ViewBasis view = LookBasis(camera.Position, camera.Target, camera.Up);
@@ -229,6 +235,11 @@ namespace bfrost::raylib
 
             Vec2 ScreenSize() const override
             {
+                if (Offscreen.IsOpen())
+                {
+                    return {static_cast<f32>(Offscreen.Texture().width), static_cast<f32>(Offscreen.Texture().height)};
+                }
+
                 return {static_cast<f32>(GetScreenWidth()), static_cast<f32>(GetScreenHeight())};
             }
 
@@ -258,7 +269,9 @@ namespace bfrost::raylib
                 }
 
                 const Texture2D& texture = Images[image - 1];
-                const Rectangle source{0.0F, 0.0F, static_cast<f32>(texture.width), static_cast<f32>(texture.height)};
+                const f32 height = static_cast<f32>(texture.height);
+                const Rectangle source{0.0F, 0.0F, static_cast<f32>(texture.width),
+                                       image == PictureImage ? -height : height};
                 DrawTexturePro(texture, source, {at.x, at.y, size.x, size.y}, {0.0F, 0.0F}, 0.0F, {255, 255, 255, 255});
             }
 
@@ -326,7 +339,7 @@ namespace bfrost::raylib
 
                     const renderer::Corner& corner = corners[index];
                     rlColor4ub(corner.Tint.R, corner.Tint.G, corner.Tint.B, corner.Tint.A);
-                    rlTexCoord2f(corner.Uv.x, corner.Uv.y);
+                    rlTexCoord2f(corner.Uv.x, image == PictureImage ? 1.0F - corner.Uv.y : corner.Uv.y);
                     rlVertex2f(corner.At.x, corner.At.y);
                 }
 
@@ -374,7 +387,9 @@ namespace bfrost::raylib
             void DrawBackground(const ViewBasis& view, f32 fieldOfView)
             {
                 const f32 spread = std::tan(glm::radians(fieldOfView) * 0.5F);
-                const Vec2 pixels{static_cast<f32>(GetRenderWidth()), static_cast<f32>(GetRenderHeight())};
+                const Vec2 pixels = Offscreen.IsOpen()
+                                        ? ScreenSize()
+                                        : Vec2{static_cast<f32>(GetRenderWidth()), static_cast<f32>(GetRenderHeight())};
                 const Vec3 up = -view.Up * spread;
                 Send(Background, ScreenAt,
                      ScreenConstants{.Forward = Vec4{view.Forward, 0.0F},
@@ -382,7 +397,8 @@ namespace bfrost::raylib
                                      .Up = Vec4{up, 0.0F},
                                      .Resolution = Vec4{pixels, 0.0F, 0.0F}});
                 BeginShaderMode(Background);
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), {255, 255, 255, 255});
+                const Vec2 area = ScreenSize();
+                DrawRectangle(0, 0, static_cast<int>(area.x), static_cast<int>(area.y), {255, 255, 255, 255});
                 EndShaderMode();
             }
 
@@ -448,6 +464,8 @@ namespace bfrost::raylib
             Font TextFont{};
             std::vector<Mesh> Meshes;
             std::vector<Texture2D> Images;
+            Picture Offscreen;
+            u32 PictureImage = 0;
             renderer::FrameStats Drawn;
             std::string Line;
         };
