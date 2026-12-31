@@ -7,6 +7,6 @@ namespace bfrost::raylib
 
     void PaceFrames(u32 framesPerSecond);
     bool IsCloseRequested();
-    unsigned int SizingFlags();
+    unsigned int SizingFlags(bool isHighDpi);
 
 }  // namespace bfrost::raylib
