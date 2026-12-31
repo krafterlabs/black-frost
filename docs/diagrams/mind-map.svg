@@ -146,7 +146,7 @@
 <text x="466.4" y="802" text-anchor="middle" font-weight="bold">tooling assets</text>
 <text x="466.4" y="818" text-anchor="middle">Cooks source art</text>
 <rect x="740" y="783" width="153.6" height="46" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="816.8" y="802" text-anchor="middle" font-weight="bold">.obj to .mesh</text>
+<text x="816.8" y="802" text-anchor="middle" font-weight="bold">.glb to .mesh</text>
 <text x="816.8" y="818" text-anchor="middle">writes assets.pack</text>
 <rect x="396.8" y="847" width="261.6" height="46" rx="6" fill="#e3e3e3" stroke="#555"/>
 <text x="527.6" y="866" text-anchor="middle" font-weight="bold">tooling package</text>

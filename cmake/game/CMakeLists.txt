@@ -75,7 +75,8 @@ foreach(BFROST_SOURCE IN LISTS BFROST_TESTS)
     target_link_libraries(bfrost_test_${BFROST_STEM} PRIVATE bfrost_game bfrost::doctest)
     target_compile_definitions(bfrost_test_${BFROST_STEM} PRIVATE
         DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-        DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS)
+        DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS
+        BFROST_GAME_FOLDER="${BFROST_GAME}")
     bfrost_warnings(bfrost_test_${BFROST_STEM})
     add_test(NAME ${BFROST_STEM} COMMAND bfrost_test_${BFROST_STEM})
     set_tests_properties(${BFROST_STEM} PROPERTIES TIMEOUT 60)

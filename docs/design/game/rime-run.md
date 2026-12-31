@@ -104,6 +104,15 @@ Supersedes: the jet is our own `.obj` file, loaded by the engine.
 - **How:** `export.py` runs Sculta through `npx`, pinned to 0.6.0, only when a model changes. The build needs neither.
 - **Impact:** to change a model, change its script and export again; never edit an `.obj` by hand.
 
+## Decision: models are Sculta scripts, converted to the `.glb` the asset tool cooks
+
+Supersedes: models are Sculta scripts, converted to the `.obj` the engine reads.
+
+- **What:** every model is a script in `games/jetFighter/models/`. `export.py` builds the master `.glb` in `models/glb/` and writes a smaller `.glb` for each model the game asks for into `assetsSrc/`: one static mesh with flat colours, without `gear_`, `cockpit_` and `bay_` parts, the jet's `move_` parts in files of their own. Both are committed.
+- **Why:** the asset tool now reads `.glb`, the 3D input the design names, and one model is one file of about half the size. Rejected: keeping `.obj` with `.mtl`; packing the masters, which hold hidden parts, texture coordinates and moving parts the game does not draw.
+- **How:** `export.py` runs Sculta through `npx`, pinned to 0.6.0, only when a model changes, then makes the asset files with the Python standard library. A tooling test checks that the committed files are what the masters convert to, and a game test that every model asked for by name has a file. The asset tool still cooks `.obj`.
+- **Impact:** to change a model, change its script and export again; never edit a file in `assetsSrc/` by hand.
+
 ## The jet today
 
 `bfrostTool package games/jetFighter` puts the jet into `assets.pack` and builds the Mac app ([game tooling](../modules/game-tooling.md)). The web game is not built.

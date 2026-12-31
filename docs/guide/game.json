@@ -9,7 +9,7 @@
    "impact": "Without it there is nothing to play, and engine features are not exercised by a real game."
   },
   "games/jetFighter/assetsSrc": {
-   "why": "The game's source assets: the jet's 3D model (jet.obj and its colours in jet.mtl) and the Rajdhani font with its licence text. The tool packs them into assets.pack.",
+   "why": "The game's source assets: the 3D models (.glb files) and the Rajdhani font with its licence text. The tool packs them into assets.pack.",
    "impact": "Without it the game has no jet model for the player and enemies, and no chosen font."
   },
   "games/jetFighter/shaders": {

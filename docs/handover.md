@@ -1,7 +1,7 @@
 ---
 title: "Handover: brief for the orchestrator taking over Blackfrost"
 description: "What the engine is, why it is built this way, how the owner works, what is done, what is open and how to run the next agents."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Handover: brief for the orchestrator taking over Blackfrost
@@ -141,7 +141,7 @@ A game folder holds `game.json` (`name`, `engine`), `src/` with `mainModule.cpp`
 |---|---|
 | install | the engine's CMake writes headers, libraries, shader tools and CMake package files to `build/sdk/` (`cmake/install.cmake`) |
 | configure, compile | the one generic `cmake/game/CMakeLists.txt` finds that package and builds the game into the game's `build/` |
-| cook | `assetsSrc/` becomes `assets.pack` (`.obj` and `.mtl` colours become `.mesh`) |
+| cook | `assetsSrc/` becomes `assets.pack` (`.glb`, or `.obj` with its `.mtl` colours, becomes `.mesh`) |
 | stage, check | only listed files; refuses keys, `.env*`, `user.ini`, links, home-folder paths, missing licence or version stamp, a program without the splash marker |
 | package | `dist/<Name>.app` and a zip; unsigned |
 

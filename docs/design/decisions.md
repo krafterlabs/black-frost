@@ -164,7 +164,8 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 138 | [A Dear ImGui debug window in debug and release builds](modules/debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds) | Accepted | 2026-12-30 |
 | 139 | [One Dear ImGui layer, with each screen drawn on top](modules/debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) | Accepted | 2026-12-30 |
 | 140 | [The build job runs only when something it reads changed](build/tooling.md#decision-the-build-job-runs-only-when-something-it-reads-changed) | Accepted | 2026-12-31 |
-| 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Accepted | 2026-12-30 |
+| 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Superseded by 142 | 2026-12-30 |
+| 142 | [Models are Sculta scripts, converted to the `.glb` the asset tool cooks](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-glb-the-asset-tool-cooks) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 
