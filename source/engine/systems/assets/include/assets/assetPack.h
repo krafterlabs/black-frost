@@ -3,6 +3,7 @@
 #include <math/types/types.h>
 
 #include <filesystem>
+#include <optional>
 #include <span>
 #include <string_view>
 #include <vector>
@@ -19,6 +20,7 @@ namespace bfrost::assets
 
     bool Inflate(std::span<const unsigned char> packed, std::span<unsigned char> raw);
     std::vector<unsigned char> Deflate(std::span<const unsigned char> raw);
+    std::optional<MeshData> ReadModel(std::span<const unsigned char> glb);
 
     class AssetPack
     {
