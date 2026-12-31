@@ -59,6 +59,8 @@ runtime::Run           read settings, open the window and renderer
 | `[window] width`, `height` | 1 to 16384 |
 | `[window] fps` | most frames a second; 0, the default, adds no cap; the web build ignores it |
 | `[window] vsync` | wait for the screen before showing a frame; on by default, so frames follow the screen |
+| `[window] antiAliasing` | 4x MSAA; on by default; needs a restart |
+| `[window] highDpi` | draw at the screen's pixel density; on by default; needs a restart; the web build ignores it |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
 | `[tools] uiScale` | size of the debug window, 0.5 to 4; default 1 |

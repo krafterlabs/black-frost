@@ -16,6 +16,8 @@ namespace bfrost::platform
         Extent2 Size{1280, 720};
         u32 FrameRate = 0;
         bool VSync = true;
+        bool AntiAliasing = true;
+        bool HighDpi = true;
     };
 
     class Window
