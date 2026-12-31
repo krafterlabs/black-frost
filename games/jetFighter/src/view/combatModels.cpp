@@ -20,7 +20,7 @@ namespace rimerun
         constexpr Color CORE{255, 224, 120, 100};
         constexpr Color LOCKING{255, 190, 60, 100};
 
-        constexpr Color SOOT{62, 60, 64, 255};
+        constexpr Color SOOT{96, 84, 88, 100};
         constexpr Color SCRAP{38, 36, 40, 255};
         constexpr Color SPRAY{214, 232, 244, 100};
 

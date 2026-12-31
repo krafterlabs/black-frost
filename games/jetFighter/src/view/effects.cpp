@@ -24,6 +24,9 @@ namespace rimerun
         constexpr f32 TRAIL_SECONDS = 0.05F;
         constexpr f32 HURT_HEALTH = 50.0F;
         constexpr f32 WRECK_SPEED = 60.0F;
+        constexpr f32 OWN_HIT_SIZE = 0.2F;
+        constexpr f32 TRAIL_GAP = 40.0F;
+        constexpr f32 SEEN_AT_RANGE = 2.2F;
 
         f32 Unit(u32& seed)
         {
@@ -66,12 +69,12 @@ namespace rimerun
 
     void Particles::Burst(Vec3 at, f32 size)
     {
-        Emit({.Position = at, .Life = 0.35F, .Size = 9.0F * size, .Kind = Spark::Glow});
+        Emit({.Position = at, .Life = 0.6F, .Size = 9.0F * size, .Kind = Spark::Glow});
         for (int ball = 0; ball < 7; ++ball)
         {
             Emit({.Position = at + Scatter() * (4.0F * size),
                   .Velocity = Scatter() * (22.0F * size),
-                  .Life = 0.5F + Unit(Seed) * 0.5F,
+                  .Life = 0.9F + Unit(Seed) * 0.6F,
                   .Size = (3.0F + Unit(Seed) * 3.0F) * size,
                   .Kind = Spark::Fire});
         }
@@ -81,7 +84,7 @@ namespace rimerun
             Emit({.Position = at + Scatter() * (6.0F * size),
                   .Velocity = Scatter() * (10.0F * size),
                   .Life = 1.6F + Unit(Seed),
-                  .Size = (3.0F + Unit(Seed) * 2.0F) * size,
+                  .Size = (2.0F + Unit(Seed) * 1.5F) * size,
                   .Kind = Spark::Smoke});
         }
 
@@ -95,14 +98,14 @@ namespace rimerun
         }
     }
 
-    void Particles::Sparks(Vec3 at)
+    void Particles::Sparks(Vec3 at, f32 size)
     {
         for (int spark = 0; spark < 4; ++spark)
         {
-            Emit({.Position = at + Scatter() * 3.0F,
-                  .Velocity = Scatter() * 35.0F,
+            Emit({.Position = at + Scatter() * (3.0F * size),
+                  .Velocity = Scatter() * (35.0F * size),
                   .Life = 0.25F + Unit(Seed) * 0.2F,
-                  .Size = 1.0F,
+                  .Size = size,
                   .Kind = Spark::Glow});
         }
     }
@@ -217,7 +220,7 @@ namespace rimerun
             const Blast& blast = sortie.Blasts[at];
             if (blast.Life > BlastLives[at])
             {
-                Cloud.Burst(blast.Position, blast.Size);
+                Cloud.Burst(blast.Position, blast.Size * SEEN_AT_RANGE);
             }
 
             BlastLives[at] = std::max(blast.Life, 0.0F);
@@ -225,7 +228,7 @@ namespace rimerun
 
         for (const Missile& missile : sortie.Missiles)
         {
-            if (isPuffing && missile.Life > 0.0F)
+            if (isPuffing && missile.Life > 0.0F && glm::length(missile.Position - player.Position) > TRAIL_GAP)
             {
                 Cloud.Emit({.Position = missile.Position, .Life = 0.9F, .Size = 1.4F, .Kind = Spark::Smoke});
             }
@@ -269,7 +272,7 @@ namespace rimerun
         const Vec3 tail = player.Position - Forward(player.Attitude) * 9.0F;
         if (sortie.Health < Health)
         {
-            Cloud.Sparks(player.Position);
+            Cloud.Sparks(player.Position, OWN_HIT_SIZE);
         }
 
         if (isPuffing && sortie.Health < HURT_HEALTH && sortie.Health > 0.0F)

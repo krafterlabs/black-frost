@@ -47,7 +47,7 @@ namespace rimerun
     public:
         void Emit(const Particle& particle);
         void Burst(bfrost::Vec3 at, bfrost::f32 size);
-        void Sparks(bfrost::Vec3 at);
+        void Sparks(bfrost::Vec3 at, bfrost::f32 size = 1.0F);
         void Splash(bfrost::Vec3 at, bfrost::f32 size);
         void Step(const Terrain& terrain, bfrost::f32 seconds);
         void Clear();
