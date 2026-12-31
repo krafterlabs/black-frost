@@ -502,8 +502,12 @@
    "does": "Tests steering, boost, crash, respawn, map edges and terrain.",
    "why": "Guards the flight feel."
   },
+  "games/jetFighter/tests/gameMouseSoundTest.cpp": {
+   "does": "Plays free flight to check the mouse, the look, the font and the sounds.",
+   "why": "Guards mouse control and feedback."
+  },
   "games/jetFighter/tests/gameTest.cpp": {
-   "does": "Plays free flight to check controls, pause, mouse, camera and sounds.",
+   "does": "Plays free flight to check steering, boost, pause, focus, camera and crash.",
    "why": "Guards basic play."
   },
   "games/jetFighter/tests/gateRunTest.cpp": {

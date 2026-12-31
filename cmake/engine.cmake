@@ -35,6 +35,7 @@ file(GLOB BFROST_RAYLIB_SOURCES CONFIGURE_DEPENDS
 add_library(bfrost_raylib STATIC ${BFROST_RAYLIB_SOURCES})
 add_library(bfrost::raylib ALIAS bfrost_raylib)
 target_include_directories(bfrost_raylib PRIVATE ${BFROST_RAYLIB}/src)
+target_include_directories(bfrost_raylib SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/vendor/raylib/src/external)
 bfrost_warnings(bfrost_raylib)
 target_link_libraries(bfrost_raylib
     PUBLIC bfrost::platform bfrost::renderer bfrost::audio
