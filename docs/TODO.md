@@ -34,10 +34,10 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | Priority | Open rows |
 |---|---|
 | [P0](#p0) | 2 |
-| [P1](#p1) | 98 |
+| [P1](#p1) | 104 |
 | [P2](#p2) | 41 |
-| [No priority yet](#no-priority-yet) | 76 |
-| [Done](#done) | 50 |
+| [No priority yet](#no-priority-yet) | 73 |
+| [Done](#done) | 53 |
 
 ## P0
 
@@ -55,6 +55,17 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 |---|---|---|---|---|
 | RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
 | RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
+
+### P1: Own renderer
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| OGL-01 | Back-end switch, GLFW window, input, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum | an empty window in the sky colour; its tests pass |
+| OGL-02 | 2D batch, images, `DrawTriangles` | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-01 | the splash and debug window draw |
+| OGL-03 | Fonts and text | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-02 | the menu and HUD draw |
+| OGL-04 | Meshes, boxes, camera, depth | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-03 | the jet and land draw in plain colours |
+| OGL-05 | Game shaders and background | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-04 | the full look draws |
+| OGL-06 | Web and Retina parity, then make `openGl` the default | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-05 | you play both back ends and say yes; raylib's window and renderer are deleted |
 
 ### P1: Rendering
 
@@ -366,12 +377,9 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RL-01 | Our own `gpu` module over WebGPU | was S3-02 to S3-06 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
 | RL-02 | Shader compiler and our own shaders | was S3-07, S3-08 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
 | RL-03 | Asset builder and cooked meshes, textures and fonts | was S5-04, S5-06 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
-| RL-04 | Text drawing of our own | was S5-10 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
 | RL-05 | Audio of our own | was S8-05 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
-| RL-06 | Window and input over SDL3 | was S2-01, S2-02 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
 
 ### No priority yet: Repository and documents
 
@@ -513,3 +521,6 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | OWN-20: Choose the jet game's camera: behind the jet, with a cockpit view | [Rime Run](design/game/rime-run.md) | the owner chose on 2026-12-29; the note says which |
 | R-16 ([#31](https://github.com/krafterlabs/black-frost/issues/31)): The pre-commit hook builds and tests what is staged | 2026-12-28 session | `tests/tooling/test_staged.py`; [Git hooks](design/build/tooling.md#git-hooks) |
 | RV-20 ([#49](https://github.com/krafterlabs/black-frost/issues/49)): This page by priority, feature and task, each open row with a done-when check | 2026-12-30 review | this page |
+| RL-01: Our own `gpu` module over WebGPU | was S3-02 to S3-06 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
+| RL-04: Text drawing of our own | was S5-10 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
+| RL-06: Window and input over SDL3 | was S2-01, S2-02 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
