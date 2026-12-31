@@ -1,5 +1,7 @@
 #pragma once
 
+#include "imgui/widgets.h"
+
 #include <application/commands.h>
 #include <world/world.h>
 
@@ -11,12 +13,14 @@ namespace bfrost::editor
     class Properties
     {
     public:
-        void Show(world::World& world, world::EntityId entity, application::Commands& commands, bool isRunning);
+        void Show(const Look& look, world::World& world, world::EntityId entity, application::Commands& commands);
 
     private:
-        void ShowName(world::World& world, world::EntityId entity, application::Commands& commands);
-        void ShowTransform(const Transform& transform, world::EntityId entity, application::Commands& commands);
-        void ShowShape(const world::Shape& shape, world::EntityId entity, application::Commands& commands);
+        void Head(const Look& look, world::World& world, world::EntityId entity, application::Commands& commands);
+        void ShowTransform(const Look& look, const Transform& transform, world::EntityId entity,
+                           application::Commands& commands);
+        void ShowShape(const Look& look, const world::Shape& shape, world::EntityId entity,
+                       application::Commands& commands);
         bool IsContinuing(u32 field);
 
     private:

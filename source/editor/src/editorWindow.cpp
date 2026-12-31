@@ -1,22 +1,24 @@
 #include "editorWindow.h"
 
 #include "imgui/host.h"
+#include "imgui/icons.h"
 #include "imgui/theme.h"
+#include "outline.h"
 #include "panels/contentBrowser.h"
 #include "panels/debugPanel.h"
 #include "panels/hierarchy.h"
 #include "panels/logPanel.h"
 #include "panels/properties.h"
+#include "panels/viewport.h"
+#include "shell/bars.h"
+#include "shell/dock.h"
 
 #include <application/commands.h>
 
 #include <imgui.h>
-#include <imgui_internal.h>
 
 #include <algorithm>
-#include <array>
 #include <filesystem>
-#include <format>
 #include <system_error>
 #include <utility>
 
@@ -24,48 +26,48 @@ namespace bfrost::editor
 {
     namespace
     {
-        constexpr const char* HIERARCHY = "Scene Hierarchy";
-        constexpr const char* PROPERTIES = "Properties";
-        constexpr const char* VIEWPORT = "Viewport";
-        constexpr const char* CONTENT = "Content Browser";
-        constexpr const char* LOG = "Log";
-        constexpr const char* STATISTICS = "Statistics";
         constexpr const char* FONT_FILE = "fonts/Roboto-Medium.ttf";
+        constexpr const char* ICON_FILE = "fonts/fa-solid-900.ttf";
         constexpr f32 STEP_SECONDS = 1.0F / 60.0F;
 
-        struct Panels
+        void LoadFonts()
         {
-        public:
-            bool IsHierarchyShown = true;
-            bool IsPropertiesShown = true;
-            bool IsViewportShown = true;
-            bool IsContentShown = true;
-            bool IsLogShown = true;
-            bool IsStatisticsShown = true;
-        };
+            std::error_code unreadable;
+            ImFontAtlas& fonts = *ImGui::GetIO().Fonts;
+            if (!std::filesystem::exists(FONT_FILE, unreadable))
+            {
+                return;
+            }
+
+            fonts.AddFontFromFileTTF(FONT_FILE);
+            if (std::filesystem::exists(ICON_FILE, unreadable))
+            {
+                ImFontConfig merged;
+                merged.MergeMode = true;
+                fonts.AddFontFromFileTTF(ICON_FILE, 0.0F, &merged);
+            }
+        }
 
         class ImguiEditor final : public Editor
         {
         public:
-            explicit ImguiEditor(const EditorSettings& settings) : Settings(settings), History(settings.UndoSteps)
+            explicit ImguiEditor(const EditorSettings& settings)
+                : Settings(settings),
+                  Style(ApplyTheme(ImGui::GetStyle(), Settings)),
+                  History(settings.UndoSteps)
             {
-                ApplyTheme(ImGui::GetStyle(), Settings);
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
-                std::error_code unreadable;
-                if (std::filesystem::exists(FONT_FILE, unreadable))
-                {
-                    ImGui::GetIO().Fonts->AddFontFromFileTTF(FONT_FILE);
-                }
+                LoadFonts();
+                CloseHidden();
             }
 
             Extent2 PictureSize(Vec2 screen) const override
             {
                 const Vec2 room = Room.x > 0.0F ? Room
-                                                : Vec2{screen.x * (1.0F - Settings.LeftWidth),
-                                                       screen.y * (1.0F - Settings.BottomHeight)};
-                const f32 aspect = std::max(screen.x, 1.0F) / std::max(screen.y, 1.0F);
-                const f32 width = std::min(room.x, room.y * aspect);
-                return {static_cast<u32>(std::max(width, 1.0F)), static_cast<u32>(std::max(width / aspect, 1.0F))};
+                                                : Vec2{screen.x * (1.0F - Settings.Layout.LeftWidth),
+                                                       screen.y * (1.0F - Settings.Layout.BottomHeight)};
+                return {static_cast<u32>(std::max(std::min(room.x, screen.x), 1.0F)),
+                        static_cast<u32>(std::max(std::min(room.y, screen.y), 1.0F))};
             }
 
             world::EntityId Selected() const override
@@ -96,27 +98,13 @@ namespace bfrost::editor
             bool Draw(world::World& world, const application::DebugReport& report, u32 picture,
                       const application::DebugPointer& pointer, renderer::Renderer& renderer) override
             {
-                const Extent2 size = PictureSize(report.Screen);
                 Statistics.Record(report.FrameSeconds);
                 Layer.Begin(pointer, report.Screen, report.FrameSeconds);
                 ReadShortcuts(pointer);
-                ShowMenu(world, report.Graphics);
-                const ImGuiID dock = ImGui::GetID("dock");
-                const bool isNew = !IsBuilt;
-                if (isNew)
-                {
-                    BuildLayout(dock);
-                }
-
-                ImGui::DockSpaceOverViewport(dock, nullptr,
-                                             static_cast<ImGuiDockNodeFlags>(ImGuiDockNodeFlags_NoCloseButton));
-                ShowPicture(picture, size);
-                ShowPanels(world, report);
-                if (isNew)
-                {
-                    ImGui::SetWindowFocus(CONTENT);
-                }
-
+                ShowBars(world);
+                Docks.Show(Style);
+                IsOverPicture = false;
+                ShowPanels(world, report, picture);
                 Run(world);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
@@ -124,12 +112,14 @@ namespace bfrost::editor
             }
 
         private:
-            enum class Asked : u8
+            void CloseHidden()
             {
-                Nothing,
-                Undo,
-                Redo
-            };
+                Shown.fill(true);
+                for (const PanelId panel : Settings.Layout.Hidden)
+                {
+                    Shown[static_cast<usize>(panel)] = false;
+                }
+            }
 
             void ReadShortcuts(const application::DebugPointer& pointer)
             {
@@ -137,7 +127,7 @@ namespace bfrost::editor
                 const bool isPause = pointer.IsCommandDown && pointer.IsPauseDown;
                 if (isUndo && !WasUndo && !IsTextWanted)
                 {
-                    Request = pointer.IsShiftDown ? Asked::Redo : Asked::Undo;
+                    Take(pointer.IsShiftDown ? Action::Redo : Action::Undo);
                 }
 
                 if (isPause && !WasPause)
@@ -150,15 +140,42 @@ namespace bfrost::editor
                 IsCommandHeld = pointer.IsCommandDown;
             }
 
+            void Take(Action action)
+            {
+                switch (action)
+                {
+                case Action::Undo:
+                case Action::Redo:
+                    Request = action;
+                    break;
+                case Action::Resume:
+                    IsPaused = false;
+                    break;
+                case Action::Pause:
+                    IsPaused = true;
+                    break;
+                case Action::Step:
+                    IsStepAsked = true;
+                    break;
+                case Action::ResetLayout:
+                    CloseHidden();
+                    Room = {0.0F, 0.0F};
+                    Docks.Rebuild();
+                    break;
+                case Action::None:
+                    break;
+                }
+            }
+
             void Run(world::World& world)
             {
                 History.Apply(world);
-                const Asked request = std::exchange(Request, Asked::Nothing);
-                if (request == Asked::Undo)
+                const Action request = std::exchange(Request, Action::None);
+                if (request == Action::Undo)
                 {
                     History.Undo(world);
                 }
-                else if (request == Asked::Redo)
+                else if (request == Action::Redo)
                 {
                     History.Redo(world);
                 }
@@ -170,193 +187,76 @@ namespace bfrost::editor
                 Entities.Invalidate();
             }
 
-            void ShowEditMenu()
+            void ShowBars(world::World& world)
             {
-                if (!ImGui::BeginMenu("Edit"))
+                const BarState state{.IsPaused = IsPaused, .CanUndo = History.CanUndo(), .CanRedo = History.CanRedo()};
+                const Action fromMenu = ShowMenuBar(Style, Settings.Title, Shown, state);
+                const Action fromToolbar =
+                    Settings.Layout.HasToolbar ? ShowToolbar(Style, state) : Action::None;
+                if (Settings.Layout.HasStatusBar)
                 {
-                    return;
+                    const world::EntityId picked = Entities.Selected();
+                    ShowStatusBar(Style, world.IsAlive(picked) ? NameOf(world, picked) : std::string(), IsPaused);
                 }
 
-                if (ImGui::MenuItem("Undo", "Cmd+Z", false, History.CanUndo()))
-                {
-                    Request = Asked::Undo;
-                }
-
-                if (ImGui::MenuItem("Redo", "Shift+Cmd+Z", false, History.CanRedo()))
-                {
-                    Request = Asked::Redo;
-                }
-
-                ImGui::EndMenu();
-            }
-
-            void ShowPlayMenu()
-            {
-                if (!ImGui::BeginMenu("Play"))
-                {
-                    return;
-                }
-
-                if (ImGui::MenuItem(IsPaused ? "Resume" : "Pause", "Cmd+."))
-                {
-                    IsPaused = !IsPaused;
-                }
-
-                if (ImGui::MenuItem("Step one frame", nullptr, false, IsPaused))
-                {
-                    IsStepAsked = true;
-                }
-
-                ImGui::EndMenu();
-            }
-
-            void ShowTransport()
-            {
-                if (ImGui::Button(IsPaused ? "Resume" : "Pause"))
-                {
-                    IsPaused = !IsPaused;
-                }
-
-                ImGui::BeginDisabled(!IsPaused);
-                if (ImGui::Button("Step"))
-                {
-                    IsStepAsked = true;
-                }
-
-                ImGui::EndDisabled();
-            }
-
-            void BuildLayout(ImGuiID dock)
-            {
-                const ImVec2 size = ImGui::GetMainViewport()->WorkSize;
-                ImGui::DockBuilderRemoveNode(dock);
-                ImGui::DockBuilderAddNode(dock, ImGuiDockNodeFlags_DockSpace);
-                ImGui::DockBuilderSetNodeSize(dock, size);
-                ImGuiID middle = dock;
-                ImGuiID left = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left, Settings.LeftWidth, nullptr, &middle);
-                const ImGuiID bottom =
-                    ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down, Settings.BottomHeight, nullptr, &middle);
-                const ImGuiID under =
-                    ImGui::DockBuilderSplitNode(left, ImGuiDir_Down, 1.0F - Settings.HierarchyHeight, nullptr, &left);
-                ImGui::DockBuilderDockWindow(HIERARCHY, left);
-                ImGui::DockBuilderDockWindow(PROPERTIES, under);
-                ImGui::DockBuilderDockWindow(VIEWPORT, middle);
-                ImGui::DockBuilderDockWindow(CONTENT, bottom);
-                ImGui::DockBuilderDockWindow(LOG, bottom);
-                ImGui::DockBuilderDockWindow(STATISTICS, bottom);
-                ImGui::DockBuilderFinish(dock);
-                Room = {0.0F, 0.0F};
-                IsBuilt = true;
-            }
-
-            void ShowMenu(const world::World& world, const renderer::FrameStats& stats)
-            {
-                if (!ImGui::BeginMainMenuBar())
-                {
-                    return;
-                }
-
-                ShowEditMenu();
-                if (ImGui::BeginMenu("View"))
-                {
-                    ImGui::MenuItem(HIERARCHY, nullptr, &Shown.IsHierarchyShown);
-                    ImGui::MenuItem(PROPERTIES, nullptr, &Shown.IsPropertiesShown);
-                    ImGui::MenuItem(VIEWPORT, nullptr, &Shown.IsViewportShown);
-                    ImGui::MenuItem(CONTENT, nullptr, &Shown.IsContentShown);
-                    ImGui::MenuItem(LOG, nullptr, &Shown.IsLogShown);
-                    ImGui::MenuItem(STATISTICS, nullptr, &Shown.IsStatisticsShown);
-                    ImGui::EndMenu();
-                }
-
-                if (ImGui::BeginMenu("Window"))
-                {
-                    if (ImGui::MenuItem("Reset layout"))
-                    {
-                        Shown = {};
-                        IsBuilt = false;
-                    }
-
-                    ImGui::EndMenu();
-                }
-
-                ShowPlayMenu();
-                ImGui::Separator();
-                ShowTransport();
-                std::array<char, 96> text{};
-                std::format_to_n(text.data(), text.size() - 1, "{:.0f} fps   {} entities   {} draws",
-                                 ImGui::GetIO().Framerate, world.Size(), stats.Meshes + stats.Boxes);
-                ImGui::SameLine(ImGui::GetWindowWidth() - ImGui::CalcTextSize(text.data()).x - 12.0F);
-                ImGui::TextDisabled("%s", text.data());
-                ImGui::EndMainMenuBar();
-            }
-
-            void ShowPicture(u32 picture, Extent2 size)
-            {
-                IsOverPicture = false;
-                if (!Shown.IsViewportShown)
-                {
-                    return;
-                }
-
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0F, 0.0F});
-                if (ImGui::Begin(VIEWPORT, &Shown.IsViewportShown))
-                {
-                    const ImVec2 room = ImGui::GetContentRegionAvail();
-                    Room = {room.x, room.y};
-                    if (picture != 0)
-                    {
-                        const ImVec2 shown{static_cast<f32>(size.Width), static_cast<f32>(size.Height)};
-                        const ImVec2 at = ImGui::GetCursorPos();
-                        ImGui::SetCursorPos({at.x + std::max(room.x - shown.x, 0.0F) * 0.5F,
-                                             at.y + std::max(room.y - shown.y, 0.0F) * 0.5F});
-                        ImGui::Image(static_cast<ImTextureID>(picture), shown);
-                        IsOverPicture = ImGui::IsItemHovered();
-                    }
-                }
-
-                ImGui::End();
-                ImGui::PopStyleVar();
+                Take(fromMenu);
+                Take(fromToolbar);
             }
 
             template <typename Content>
-            static void ShowPanel(const char* title, bool& isShown, Content&& content)
+            void Panel(PanelId panel, Content&& content, bool isBuilt = true)
             {
-                if (!isShown)
-                {
-                    return;
-                }
-
-                if (ImGui::Begin(title, &isShown))
-                {
-                    content();
-                }
-
-                ImGui::End();
+                Dock::Panel(Style, TitleOf(panel), Shown[static_cast<usize>(panel)], std::forward<Content>(content),
+                            isBuilt);
             }
 
-            void ShowPanels(world::World& world, const application::DebugReport& report)
+            void ShowPanels(world::World& world, const application::DebugReport& report, u32 picture)
             {
-                ShowPanel(HIERARCHY, Shown.IsHierarchyShown, [&] { Entities.Show(world, report.FrameSeconds); });
-                ShowPanel(PROPERTIES, Shown.IsPropertiesShown,
-                          [&] { Inspector.Show(world, Entities.Selected(), History, !IsPaused); });
-                ShowPanel(CONTENT, Shown.IsContentShown, [&] { Content.Show(); });
-                ShowPanel(LOG, Shown.IsLogShown, [&] { Messages.Show(); });
-                ShowPanel(STATISTICS, Shown.IsStatisticsShown, [&] { Statistics.Show(report); });
+                Panel(PanelId::Hierarchy, [&] { Entities.Show(Style, world, report.FrameSeconds); });
+                Panel(PanelId::Properties, [&] { Inspector.Show(Style, world, Entities.Selected(), History); });
+                Panel(PanelId::Scene, [] { ImGui::TextDisabled("  The Scene view is not built yet."); }, false);
+                Panel(PanelId::Game, [&] { ShowGame(world, report, picture); });
+                Panel(PanelId::Content, [&] { Browser.Show(Style, Settings.Title); });
+                Panel(PanelId::Console, [&] { Messages.Show(Style); });
+                Panel(PanelId::Statistics, [&] { ShowStatistics(report); });
+            }
+
+            void ShowGame(const world::World& world, const application::DebugReport& report, u32 picture)
+            {
+                const ImVec2 room = ImGui::GetContentRegionAvail();
+                Room = {room.x, room.y};
+                const FrameFigures figures{.FramesPerSecond = ImGui::GetIO().Framerate,
+                                           .Entities = world.Size(),
+                                           .Draws = report.Graphics.Meshes + report.Graphics.Boxes};
+                IsOverPicture = ShowViewport(Style, picture, figures);
+            }
+
+            void ShowStatistics(const application::DebugReport& report) const
+            {
+                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {10.0F * Style.Scale, 6.0F * Style.Scale});
+                if (ImGui::BeginChild("figures", {0.0F, 0.0F}, ImGuiChildFlags_AlwaysUseWindowPadding))
+                {
+                    Statistics.Show(report);
+                }
+
+                ImGui::EndChild();
+                ImGui::PopStyleVar();
             }
 
         private:
             Host Layer;
             EditorSettings Settings;
-            Panels Shown;
+            Look Style;
+            PanelSwitches Shown{};
+            Dock Docks;
             Hierarchy Entities;
             Properties Inspector;
             application::Commands History;
-            Asked Request = Asked::Nothing;
-            ContentBrowser Content;
+            Action Request = Action::None;
+            ContentBrowser Browser;
             LogPanel Messages;
             DebugPanel Statistics;
             Vec2 Room{0.0F, 0.0F};
-            bool IsBuilt = false;
             bool IsOverPicture = false;
             bool IsTextWanted = false;
             bool IsPaused = false;

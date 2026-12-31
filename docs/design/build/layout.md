@@ -28,7 +28,7 @@ source/engine/systems/assets/     assetPack
 source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
 source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
   desktop/  web/                  pacing
-source/editor/                    run  editorWindow  outline  settings  imgui/  panels/
+source/editor/                    run  editorWindow  outline  settings  panelPlaces  textSearch  imgui/  panels/  shell/  assets/
 source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
@@ -314,9 +314,10 @@ application/
 ```text
 source/editor/src/
   run  editorWindow  outline  settings     built
-  imgui/  panels/                          built
+  panelPlaces  textSearch                  built
+  imgui/  panels/  shell/                  built
   viewport/  gizmos/  import/  commands/   designed
-source/editor/resources/     fonts/  icons/  themes/
+source/editor/assets/        the icon font and its licence
 source/runtime/src/          run  runSettings  splash
 source/tooling/
   assets/  package/  cli/       built: see game tooling

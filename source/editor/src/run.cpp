@@ -37,7 +37,8 @@ namespace bfrost::runtime
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);
-        const editor::EditorSettings look = LoadEditorSettings();
+        editor::EditorSettings look = LoadEditorSettings();
+        look.Title = title;
         Log::Instance().KeepLines(look.LogLines);
         BFROST_LOG_INFO(Engine, "blackfrost editor version={} commit={} build={} platform={}", VERSION, COMMIT,
                         BUILD_KIND, PLATFORM);

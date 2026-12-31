@@ -146,6 +146,17 @@ namespace
         CHECK(sortie.FlaresLeft == rimerun::FULL_FLARES - 1);
     }
 
+    TEST_CASE("SortieFlareWorksAtTheFarthestEnemyLaunch")
+    {
+        Sortie sortie = WithEnemyAt({0.0F, 0.0F, 3000.0F});
+        rimerun::LaunchHostile(sortie, PLAYER.Position + Vec3{0.0F, 0.0F, 890.0F}, PLAYER);
+
+        Run(sortie, {.IsFlaring = true}, STEP * 1.5F);
+        Run(sortie, {}, 8.0F);
+
+        CHECK(sortie.Health == rimerun::FULL_HEALTH);
+    }
+
     TEST_CASE("SortieClearingAWaveStartsTheNext")
     {
         Sortie sortie;

@@ -36,8 +36,8 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P0](#p0) | 2 |
 | [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
-| [No priority yet](#no-priority-yet) | 73 |
-| [Done](#done) | 55 |
+| [No priority yet](#no-priority-yet) | 83 |
+| [Done](#done) | 56 |
 
 ## P0
 
@@ -375,6 +375,21 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 |---|---|---|---|---|
 | RR-23 | Touch controls | [Rime Run](design/game/rime-run.md) | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
 
+### No priority yet: Rime Run gaps
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: arcade with weight, or a simulator | a test shows speed changing with climb and dive |
+| RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test shows an enemy evading a lock |
+| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test with two enemies picks the nearer to the nose |
+| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test crashes the jet into each |
+| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | you accept it in play |
+| RR-30 | Fixed simulation step, so phones and ghosts behave alike | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | the same inputs at 30 and 60 frames a second give the same path |
+| RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | they survive a restart |
+| RR-32 | Sun shadows for land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Blocked: OGL-05 | the jet casts a shadow on the land |
+| RR-33 | Textured land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: realistic or flat-colour art | you accept the picture |
+| RR-34 | Phone screens: any shape, pause in the background, lost graphics context | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Deferred: LAT-33 | it survives switching apps on a phone |
+
 ### No priority yet: When we leave raylib
 
 | ID | Task | From | State | Done when |
@@ -428,7 +443,8 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| LAT-01 | Editor, phases 1 to 6; phase 1 and pause, step, undo and editing of name, transform and shape are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: left: a scene file for save and stop, picking and gizmos, asset import, add and remove | each phase is useful alone |
+| LAT-01 | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo and editing of name, transform, visibility and a box tint are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: started 2026-12-31; left: the rest of the phases, saved layout, keyboard input, mouse position inside the game picture | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
+| LAT-08 | Editor controls drawn dimmed: stop, gizmos, Scene view, save, add component; mesh file names, `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: each needs an engine change or a new feature | the control works and is no longer dimmed |
 | LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
 | LAT-03 | Remote control for agents, undo and the command schema | [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed) | Deferred: an agent or the editor needs them | every editor action can be scripted, and release holds none of it |
 | LAT-04 | Luau scripts | [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown) | Deferred: C++ builds slow game making | the `longjmp` build works on the web first |
@@ -473,7 +489,9 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RR-24: a flare draws away every enemy missile in flight, so the warning never asks for a flare that cannot work | [research](design/research/graphics-and-audio.md#rime-run-gaps) | `SortieFlareWorksAtTheFarthestEnemyLaunch` failed (health 70) before the fix; `./bfrost test` on Linux then passed, game tests included |
 | ED-01: Dear ImGui's host, theme, panels and layout are in `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | `tools/rules.py` allows the include there only; `bfrost_editorWindow_test` passes |
+| ED-03: the editor matches the approved design as far as it can without engine changes | [how it looks](design/modules/editor-look.md) | `bfrost_editorPanels_test` and `bfrost_editorWindow_test` pass |
 | ED-02: the debug window is the editor's Statistics panel | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | the engine and runtime link no Dear ImGui |
 | S0-03, S0-04: `bfrost.py` (design notes rewritten to match, 2026-12-28) | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | dropped 2026-12-28 at your request: CMake presets, CTest and `emcmake` do the work; all kinds pass on Mac and web. A Python tool returned on 2026-12-29 ([decision 104](design/build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging)) |
 | S0-05: assert, bounds and address canaries | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | in `tests/base/`, run by `test` |

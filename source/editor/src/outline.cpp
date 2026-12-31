@@ -1,7 +1,8 @@
 #include "outline.h"
 
+#include "textSearch.h"
+
 #include <algorithm>
-#include <cctype>
 #include <format>
 #include <map>
 
@@ -14,17 +15,6 @@ namespace bfrost::editor
             const usize end = name.find_last_not_of("0123456789");
             const bool isNumbered = end != std::string_view::npos && end + 1 < name.size() && name[end] == ' ';
             return isNumbered ? name.substr(0, end) : std::string_view{};
-        }
-
-        bool Holds(std::string_view name, std::string_view search)
-        {
-            const auto isSame = [](char first, char second)
-            {
-                return std::tolower(static_cast<unsigned char>(first)) ==
-                       std::tolower(static_cast<unsigned char>(second));
-            };
-
-            return search.empty() || !std::ranges::search(name, search, isSame).empty();
         }
     }  // namespace
 

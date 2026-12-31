@@ -55,7 +55,7 @@ namespace
 
         void ClickDownTheList()
         {
-            for (f32 y = 20.0F; y < 200.0F && !World.IsAlive(Window->Selected()); y += 6.0F)
+            for (f32 y = 20.0F; y < 420.0F && !World.IsAlive(Window->Selected()); y += 6.0F)
             {
                 Click({60.0F, y});
             }
@@ -63,7 +63,7 @@ namespace
 
         void Search(std::u32string_view text)
         {
-            for (f32 y = 20.0F; y < 120.0F && !Window->IsTyping(); y += 4.0F)
+            for (f32 y = 20.0F; y < 220.0F && !Window->IsTyping(); y += 4.0F)
             {
                 Click({60.0F, y});
             }
@@ -100,14 +100,19 @@ namespace
         }
     };
 
-    TEST_CASE("EditorWindowPictureKeepsTheScreensShapeInsideTheViewport")
+    TEST_CASE("EditorWindowPictureFillsTheViewportPanel")
     {
-        const Editor editor;
+        Editor editor;
+        editor.Draw({});
+        editor.Draw({});
+        editor.Draw({});
 
         const bfrost::Extent2 size = editor.Window->PictureSize(SCREEN);
 
-        CHECK(size.Width == 934);
-        CHECK(size.Height == 525);
+        CHECK(size.Width > 960);
+        CHECK(size.Width < 1010);
+        CHECK(size.Height > 350);
+        CHECK(size.Height < 390);
     }
 
     TEST_CASE("EditorWindowWithNoScreenStillAsksForAPicture")
@@ -167,7 +172,7 @@ namespace
 
     TEST_CASE("EditorWindowLeftColumnIsAsWideAsTheSettingSays")
     {
-        Editor editor{{.LeftWidth = 0.4F}};
+        Editor editor{{.Layout = {.LeftWidth = 0.4F}}};
 
         const bool isTaken = editor.Hover({400.0F, 250.0F});
 
@@ -199,7 +204,7 @@ namespace
         editor.Draw({});
         editor.Draw({});
 
-        CHECK(IsPainted(editor.Screen, {21, 21, 21}));
+        CHECK(IsPainted(editor.Screen, {23, 26, 31}));
         CHECK_FALSE(IsPainted(editor.Screen, {245, 245, 245}));
     }
 
@@ -234,9 +239,9 @@ namespace
         const bool isShownAtFirst = editor.IsShowingTheFigures();
 
         bool isShown = false;
-        for (f32 x = 700.0F; x > 270.0F && !isShown; x -= 2.0F)
+        for (f32 x = 1270.0F; x > 700.0F && !isShown; x -= 6.0F)
         {
-            editor.Click({x, 541.0F});
+            editor.Click({x, 500.0F});
             isShown = editor.IsShowingTheFigures();
         }
 
@@ -247,14 +252,15 @@ namespace
     TEST_CASE("EditorSettingsComeFromTheFile")
     {
         bfrost::Config file;
-        file.LoadText("[layout]\nleftWidth = 0.3\nhierarchyHeight = 0.5\nbottomHeight = 0.2\n"
+        file.LoadText("[layout]\nleftWidth = 0.3\nhierarchyHeight = 0.5\nbottomHeight = 0.2\nconsoleWidth = 0.5\n"
                       "[text]\nfontSize = 18\n[log]\nlines = 40\n[look]\nuiScale = 2\ntheme = light\n");
 
         const EditorSettings settings = bfrost::editor::ReadEditorSettings(file);
 
-        CHECK(settings.LeftWidth == 0.3F);
-        CHECK(settings.HierarchyHeight == 0.5F);
-        CHECK(settings.BottomHeight == 0.2F);
+        CHECK(settings.Layout.LeftWidth == 0.3F);
+        CHECK(settings.Layout.HierarchyHeight == 0.5F);
+        CHECK(settings.Layout.BottomHeight == 0.2F);
+        CHECK(settings.Layout.ConsoleWidth == 0.5F);
         CHECK(settings.FontSize == 18.0F);
         CHECK(settings.LogLines == 40);
         CHECK(settings.UiScale == 2.0F);
@@ -269,9 +275,9 @@ namespace
 
         const EditorSettings settings = bfrost::editor::ReadEditorSettings(file);
 
-        CHECK(settings.LeftWidth == 0.4F);
-        CHECK(settings.BottomHeight == 0.1F);
-        CHECK(settings.FontSize == 15.0F);
+        CHECK(settings.Layout.LeftWidth == 0.4F);
+        CHECK(settings.Layout.BottomHeight == 0.1F);
+        CHECK(settings.FontSize == 13.0F);
         CHECK(settings.LogLines == 1);
         CHECK(settings.UiScale == 4.0F);
         CHECK(settings.Colours == Theme::Dark);
@@ -342,8 +348,13 @@ namespace
     bool HideByClicking(Editor& editor, EntityId box)
     {
         editor.ClickDownTheList();
-        editor.Click({96.0F, 544.0F});
-        return editor.World.Find<bfrost::world::Shape>(box)->IsHidden;
+        const bfrost::world::Shape* shape = editor.World.Find<bfrost::world::Shape>(box);
+        for (f32 y = 380.0F; y < 480.0F && !shape->IsHidden; y += 4.0F)
+        {
+            editor.Click({225.0F, y});
+        }
+
+        return shape->IsHidden;
     }
 
     TEST_CASE("EditorPauseKeysStopAndRestartTheGame")
@@ -385,9 +396,9 @@ namespace
         const bool isStopped = !Updates(editor);
 
         bool isOneStep = false;
-        for (f32 x = 100.0F; x < 500.0F && !isOneStep; x += 8.0F)
+        for (f32 x = 600.0F; x < 800.0F && !isOneStep; x += 8.0F)
         {
-            editor.Click({x, 10.0F});
+            editor.Click({x, 53.0F});
             if (Updates(editor))
             {
                 isOneStep = !Updates(editor);

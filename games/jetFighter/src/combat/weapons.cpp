@@ -19,7 +19,6 @@ namespace rimerun
         constexpr f32 MISSILE_SPEED = 260.0F;
         constexpr f32 MISSILE_LIFE = 8.0F;
         constexpr f32 FLARE_LIFE = 3.0F;
-        constexpr f32 FLARE_REACH = 700.0F;
 
         bool IsInReach(const Enemy& enemy, const Aircraft& player, f32 cone)
         {
@@ -104,7 +103,7 @@ namespace rimerun
             const usize dropped = static_cast<usize>(flare - sortie.Flares.data());
             for (Missile& missile : sortie.Missiles)
             {
-                if (missile.IsHostile && glm::length(missile.Position - player.Position) < FLARE_REACH)
+                if (missile.IsHostile)
                 {
                     missile.IsDecoyed = true;
                     missile.Target = dropped;
