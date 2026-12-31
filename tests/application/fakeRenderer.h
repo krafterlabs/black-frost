@@ -19,6 +19,7 @@ struct FakeScreen
 public:
     bfrost::u32 Boxes = 0;
     bfrost::u32 Meshes = 0;
+    bfrost::Vec2 Size{1280.0F, 720.0F};
     bfrost::u32 Uploads = 0;
     bool HasShaders = false;
     std::size_t FontBytes = 0;
@@ -93,7 +94,7 @@ public:
 
     bfrost::Vec2 ScreenSize() const override
     {
-        return {1280.0F, 720.0F};
+        return Seen.Size;
     }
 
     void DrawText(std::string_view text, bfrost::Vec2 at, bfrost::f32 height, bfrost::Color) override

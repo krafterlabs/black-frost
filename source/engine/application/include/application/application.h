@@ -14,6 +14,9 @@
 
 namespace bfrost::application
 {
+    class RunTrace;
+    struct TracedState;
+
     struct Services
     {
     public:
@@ -34,6 +37,7 @@ namespace bfrost::application
                     f32 maxFrameSeconds = DEFAULT_MAX_FRAME_SECONDS);
 
         Application(Application&&) = delete;
+        ~Application();
 
         bool Frame();
         void Run();
@@ -41,6 +45,7 @@ namespace bfrost::application
     private:
         static bool Step(void* application);
 
+        TracedState Traced(u64 now) const;
         void DrawWorld();
         void DrawDebug(u64 frameStart, u64 elapsed);
         void DrawEditor(u32 picture, u64 elapsed);
@@ -54,6 +59,7 @@ namespace bfrost::application
         std::unique_ptr<application::Game> Game;
         std::unique_ptr<DebugWindow> Debug;
         std::unique_ptr<EditorWindow> Editor;
+        std::unique_ptr<RunTrace> Trace;
         world::World World;
         InputActions Input;
         ModelLibrary Models{*Renderer, Assets};

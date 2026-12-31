@@ -4,9 +4,13 @@
 #include "fakeWindow.h"
 
 #include <application/application.h>
+#include <base/diagnostics/log.h>
 
 #include <doctest/doctest.h>
 
+#include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <memory>
 #include <string>
 #include <vector>
@@ -350,5 +354,92 @@ namespace
         const bfrost::application::Application application = MakeApplication(seen);
 
         CHECK(seen.Screen.HasShaders);
+    }
+
+    void OpenEmptyLog(const char* path)
+    {
+        std::filesystem::remove(path);
+        REQUIRE(bfrost::Log::Instance().OpenFile(path));
+    }
+
+    std::size_t Count(const char* path, std::string_view text)
+    {
+        std::ifstream file(path);
+        const std::string written{std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
+        std::size_t count = 0;
+        for (std::size_t at = written.find(text); at != std::string::npos; at = written.find(text, at + 1))
+        {
+            ++count;
+        }
+
+        return count;
+    }
+
+    TEST_CASE("ApplicationCreatedLogsThatTheGameStarted")
+    {
+        Seen seen;
+        OpenEmptyLog("logs/started.log");
+
+        const bfrost::application::Application application = MakeApplication(seen);
+
+        CHECK(Count("logs/started.log", "game started load_ms=0 entities=3 screen=1280x720") == 1);
+    }
+
+    TEST_CASE("ApplicationFramesWithNothingNewLogNothing")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        OpenEmptyLog("logs/steady.log");
+        seen.WindowState.Microseconds += 16'000;
+
+        application.Frame();
+
+        CHECK(Count("logs/steady.log", "[bfrost::engine]") == 0);
+    }
+
+    TEST_CASE("ApplicationFrameAfterFocusSizeAndCursorChangeLogsEachOnce")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        OpenEmptyLog("logs/changes.log");
+        seen.WindowState.IsFocused = false;
+        seen.Screen.Size = {800.0F, 600.0F};
+        seen.WantsCursor = true;
+
+        application.Frame();
+        application.Frame();
+
+        CHECK(Count("logs/changes.log", "focus=false") == 1);
+        CHECK(Count("logs/changes.log", "screen resized width=800 height=600") == 1);
+        CHECK(Count("logs/changes.log", "cursor captured=true") == 1);
+    }
+
+    TEST_CASE("ApplicationSlowFramesAreLoggedAtMostOnceASecond")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+        OpenEmptyLog("logs/slow.log");
+
+        for (int frame = 0; frame < 6; ++frame)
+        {
+            seen.WindowState.Microseconds += 250'000;
+            application.Frame();
+        }
+
+        CHECK(Count("logs/slow.log", "slow frame ms=250") == 2);
+    }
+
+    TEST_CASE("ApplicationDestroyedLogsHowTheRunWent")
+    {
+        Seen seen;
+        OpenEmptyLog("logs/ended.log");
+
+        {
+            bfrost::application::Application application = MakeApplication(seen);
+            seen.WindowState.Microseconds += 2'000'000;
+            application.Frame();
+        }
+
+        CHECK(Count("logs/ended.log", "game ended seconds=2 frames=1 slow_frames=1") == 1);
     }
 }  // namespace

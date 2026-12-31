@@ -1,3 +1,5 @@
+#include "runTrace.h"
+
 #include <application/application.h>
 #include <platform/mainLoop.h>
 #include <platform/process.h>
@@ -15,8 +17,10 @@ namespace bfrost::application
           Game(std::move(game)),
           Debug(std::move(services.Debug)),
           Editor(std::move(services.Editor)),
+          Trace(std::make_unique<RunTrace>()),
           MaxFrameSeconds(maxFrameSeconds)
     {
+        const u64 loadStart = Window->Microseconds();
         Renderer->SetShaders(Game->Shaders());
         if (const std::string_view font = Game->Font(); !font.empty())
         {
@@ -31,6 +35,20 @@ namespace bfrost::application
         Game->OnStart(Context);
         LastMicroseconds = Window->Microseconds();
         StartMicroseconds = LastMicroseconds;
+        Trace->Start(Traced(LastMicroseconds), LastMicroseconds - loadStart, World.Size());
+    }
+
+    Application::~Application()
+    {
+        Trace->End();
+    }
+
+    TracedState Application::Traced(u64 now) const
+    {
+        return {.Microseconds = now,
+                .Screen = Renderer->ScreenSize(),
+                .IsFocused = Window->IsFocused(),
+                .IsCursorCaptured = Input.IsCursorCaptured()};
     }
 
     bool Application::Frame()
@@ -45,6 +63,7 @@ namespace bfrost::application
         LastMicroseconds = now;
 
         Input.Read(*Window, IsPointerTaken);
+        Trace->Frame(Traced(now), static_cast<u64>(MaxFrameSeconds * 1'000'000.0F));
         if (Input.WasPressed(DebugToggle))
         {
             IsDebugShown = !IsDebugShown;
