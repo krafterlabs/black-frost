@@ -26,7 +26,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 |---|---|---|---|
 | 1 | [Three layers, one target per module](../architecture.md#decision-three-layers-one-target-per-module) | Accepted | 2026-12-27 |
 | 2 | [The renderer receives a render frame](../architecture.md#decision-the-renderer-receives-a-render-frame) | Accepted | 2026-12-27 |
-| 3 | [One GPU boundary, WebGPU behind it](../architecture.md#decision-one-gpu-boundary-with-webgpu-behind-it) | Accepted | 2026-12-27 |
+| 3 | [One GPU boundary, WebGPU behind it](../architecture.md#decision-one-gpu-boundary-with-webgpu-behind-it) | Superseded by 145 | 2026-12-27 |
 | 4 | [Games are separate projects](../architecture.md#decision-games-are-separate-projects) | Accepted; 96 changes where the first game lives | 2026-12-27 |
 | 5 | [Values first, one owner, handles](../architecture.md#decision-values-first-one-owner-handles-between-modules) | Accepted | 2026-12-27 |
 | 6 | [CMake with a Python front script](build/build-and-ship.md#decision-cmake-with-a-python-front-script) | CMake stands; the script is replaced by 104 | 2026-12-27 |
@@ -80,7 +80,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 54 | [Web memory is fixed per platform](build/performance.md#decision-web-memory-is-fixed-per-platform) | Proposed | 2026-12-28 |
 | 55 | [Memory goes through named, counted resources](build/safety-and-testing.md#decision-counters-catch-leaks-sanitisers-confirm) | Proposed; 112 drops the sanitiser | 2026-12-28 |
 | 56 | [GPU ids and a fixed, small surface](modules/gpu.md#decision-ids-and-a-fixed-small-surface) | Proposed | 2026-12-28 |
-| 57 | [One platform class, SDL on both targets](modules/platform.md#decision-one-class-sdl-for-window-and-input-on-both-targets) | Proposed | 2026-12-28 |
+| 57 | [One platform class, SDL on both targets](modules/platform.md#decision-one-class-sdl-for-window-and-input-on-both-targets) | Superseded by 145 | 2026-12-28 |
 | 58 | [A small subset of C++20](../coding-conventions.md#decision-a-small-subset-of-c20) | Proposed | 2026-12-28 |
 | 59 | [Forward lighting for sprites](plan/goals-and-graphics.md#decision-forward-lighting-for-sprites) | Proposed | 2026-12-28 |
 | 60 | [C++ everywhere, Emscripten for the web](research/stack.md#decision-c-everywhere-emscripten-for-the-web) | Proposed | 2026-12-28 |
@@ -110,7 +110,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 84 | [SIMD in math through GLM](modules/core.md#decision-simd-in-math-through-glm) | Accepted | 2026-12-28 |
 | 85 | [No check asks for a marker comment](build/safety-and-testing.md#decision-no-check-asks-for-a-marker-comment) | Accepted | 2026-12-28 |
 | 86 | [Ship a game first, own the parts later](plan/build-plan.md#decision-ship-a-game-first-own-the-parts-later) | Accepted | 2026-12-28 |
-| 87 | [raylib under platform for now](modules/app.md#decision-raylib-under-platform-for-now) | Accepted | 2026-12-28 |
+| 87 | [raylib under platform for now](modules/app.md#decision-raylib-under-platform-for-now) | Superseded by 145 for the window and drawing | 2026-12-28 |
 | 88 | [One update each drawn frame](modules/app.md#decision-one-update-each-drawn-frame) | Accepted | 2026-12-29 |
 | 89 | [No fixed limits; tunable values are settings](modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings) | Accepted | 2026-12-29 |
 | 90 | [The top layer is `application`, with one header for all of it](build/layout.md#decision-the-top-layer-is-application-with-one-header-for-all-of-it) | Accepted | 2026-12-29 |
@@ -120,7 +120,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 94 | [A default id names nothing](modules/world.md#decision-a-default-id-names-nothing) | Accepted | 2026-12-29 |
 | 95 | [Checks run in the Git hooks](build/safety-and-testing.md#decision-checks-run-in-the-git-hooks) | Accepted; 104 changes the commands | 2026-12-29 |
 | 96 | [Games live in `games/` until they have their own repository](build/layout.md#decision-games-live-in-games-until-they-have-their-own-repository) | Accepted | 2026-12-29 |
-| 97 | [raylib does whatever it can](game/rime-run.md#decision-raylib-does-whatever-it-can) | Accepted | 2026-12-29 |
+| 97 | [raylib does whatever it can](game/rime-run.md#decision-raylib-does-whatever-it-can) | Superseded by 145 for the window and drawing | 2026-12-29 |
 | 98 | [One button table with GLFW numbers](modules/platform.md#decision-one-button-table-with-glfws-numbers) | Accepted | 2026-12-29 |
 | 99 | [HLSL shaders through SPIR-V at build time](modules/renderer.md#decision-hlsl-shaders-compiled-through-spir-v-at-build-time) | Accepted | 2026-12-29 |
 | 100 | [Adding during a loop is allowed](modules/world.md#decision-adding-during-a-loop-is-allowed) | Accepted | 2026-12-29 |
@@ -166,6 +166,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 140 | [The build job runs only when something it reads changed](build/tooling.md#decision-the-build-job-runs-only-when-something-it-reads-changed) | Accepted | 2026-12-31 |
 | 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Accepted | 2026-12-30 |
 | 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Accepted | 2026-12-31 |
+| 145 | [Our own renderer on GLFW and OpenGL](modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) | Accepted; not built | 2026-12-31 |
 
 ## Choices you still have to make
 
