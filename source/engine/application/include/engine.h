@@ -5,6 +5,7 @@
 // The game interface, its input actions and the frame loop
 #include <application/application.h>
 #include <application/debugWindow.h>
+#include <application/editorWindow.h>
 #include <application/game.h>
 #include <application/hud.h>
 #include <application/inputActions.h>

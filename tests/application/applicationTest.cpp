@@ -286,6 +286,63 @@ namespace
         CHECK(seen.Screen.Texts == std::vector<std::string>{"hud"});
     }
 
+    struct EditorSeen
+    {
+        u32 Picture = 0;
+        u32 Entities = 0;
+        bool IsDrawnOverThePicture = false;
+    };
+
+    class SpyEditor final : public bfrost::application::EditorWindow
+    {
+    public:
+        SpyEditor(Seen& seen, EditorSeen& editor) : Screen(seen.Screen), Record(editor) {}
+
+        bfrost::Extent2 PictureSize(bfrost::Vec2) const override
+        {
+            return {640, 360};
+        }
+
+        bfrost::world::EntityId Selected() const override
+        {
+            return {};
+        }
+
+        bool Draw(bfrost::world::World& world, u32 picture, const bfrost::application::DebugPointer&, bfrost::Vec2, f32,
+                  bfrost::renderer::Renderer&) override
+        {
+            Record.Picture = picture;
+            Record.Entities = world.Size();
+            Record.IsDrawnOverThePicture = Screen.IsInPicture;
+            return false;
+        }
+
+    private:
+        FakeScreen& Screen;
+        EditorSeen& Record;
+    };
+
+    TEST_CASE("ApplicationWithAnEditorDrawsTheGameIntoAPictureAndGivesItToTheEditor")
+    {
+        Seen seen;
+        EditorSeen editor;
+        bfrost::application::Services services{.Window = std::make_unique<FakeWindow>(seen.WindowState),
+                                               .Renderer = std::make_unique<FakeRenderer>(seen.Screen),
+                                               .Audio = std::make_unique<FakeAudio>(seen.Mixer),
+                                               .Assets = {},
+                                               .Editor = std::make_unique<SpyEditor>(seen, editor)};
+        bfrost::application::Application application(std::move(services), std::make_unique<SpyGame>(seen));
+
+        const bool keepRunning = application.Frame();
+
+        CHECK(keepRunning);
+        CHECK(seen.Screen.Picture.Width == 640);
+        CHECK(seen.Screen.BoxesInPicture == 1);
+        CHECK(editor.Picture == 7);
+        CHECK(editor.Entities == 3);
+        CHECK_FALSE(editor.IsDrawnOverThePicture);
+    }
+
     TEST_CASE("ApplicationCreatedGivesTheRendererTheGameShaders")
     {
         Seen seen;

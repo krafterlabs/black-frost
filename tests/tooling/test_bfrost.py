@@ -64,6 +64,22 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(project.output_name("debug", "mac"), "Debug-macos-arm64")
         self.assertEqual(project.output_name("dist", "web"), "Dist-web-wasm32")
 
+    def test_edit_starts_the_editor_inside_a_copy_of_the_packaged_app(self):
+        game = self.root / "games" / "jetFighter"
+        (game / "game.json").write_text('{"name": "Jet"}')
+        (game / "build" / "debug" / "bin").mkdir(parents=True)
+        (game / "build" / "debug" / "bin" / "JetEditor").write_text("editor program")
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS").mkdir(parents=True)
+        (game / "dist" / "Jet.app" / "Contents" / "MacOS" / "Jet").write_text("dist program")
+        self.patch(sys, "platform", "darwin")
+        self.patch(builder, "install")
+
+        bfrost.main(["edit", "jetFighter"])
+
+        app = game / "build" / "editorApp" / "Jet.app"
+        self.assertEqual((app / "Contents" / "MacOS" / "JetEditor").read_text(), "editor program")
+        self.assertEqual(self.run_command.call_args, mock.call(app / "Contents" / "MacOS" / "JetEditor"))
+
 
 class Commands(unittest.TestCase):
     def setUp(self):

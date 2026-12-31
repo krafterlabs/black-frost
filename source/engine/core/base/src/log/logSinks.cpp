@@ -96,6 +96,37 @@ namespace bfrost::detail
     void LogSinks::Write(Channel channel, LogLevel level, std::string_view message)
     {
         Loggers[static_cast<usize>(channel)]->log(ToSpdlog(level), message);
+        Count.fetch_add(1, std::memory_order_relaxed);
+    }
+
+    void LogSinks::KeepLines(u32 count)
+    {
+        const std::scoped_lock lock(FileGuard);
+        if (Kept)
+        {
+            Fanout->remove_sink(Kept);
+        }
+
+        Kept = std::make_shared<spdlog::sinks::ringbuffer_sink_mt>(count);
+        Kept->set_formatter(MakeFormatter());
+        Fanout->add_sink(Kept);
+    }
+
+    std::vector<std::string> LogSinks::Lines() const
+    {
+        const std::scoped_lock lock(FileGuard);
+        std::vector<std::string> lines = Kept ? Kept->last_formatted() : std::vector<std::string>();
+        for (std::string& line : lines)
+        {
+            line.erase(line.find_last_not_of("\r\n") + 1);
+        }
+
+        return lines;
+    }
+
+    u64 LogSinks::Written() const
+    {
+        return Count.load(std::memory_order_relaxed);
     }
 
 }  // namespace bfrost::detail

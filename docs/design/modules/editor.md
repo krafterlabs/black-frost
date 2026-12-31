@@ -1,7 +1,7 @@
 ---
 title: "editor: commands, panels and agents"
 description: "The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # editor: commands, panels and agents
@@ -62,7 +62,16 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-Nothing is built, and it is not in the minimal engine. Work on it starts when editing scenes by hand slows you.
+The first slice is built, and the rest is not. `make edit GAME=<name>` (Mac, debug build) opens the game running inside the editor:
+
+| Part | Shows | Not built yet |
+|---|---|---|
+| Entities, left | every living entity as `Entity <index>` | names, tree, search, changes |
+| Game, middle | the game, drawn into a texture | Scene view, gizmos, picking, letterboxing |
+| Inspector, right | `Transform` and `Shape`, read only | game components (they need `reflect`), editing |
+| Log, bottom | the newest `editorLogLines` lines | filters, commands, assets |
+
+The panels are fixed. The game always runs: there is no Play, Stop, save or command. Code is in `source/editor/` (the program) and `source/adapters/imgui/src/editorWindow.cpp` (the panels). The game still reads the mouse position of the whole window, not of its picture.
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
 
@@ -373,6 +382,13 @@ Each command has a name, typed arguments and an access level, read or mutate.
 - **Why:** live inspection with no protocol, and it works on the web. Rejected: a separate game process, which survives game crashes but needs a protocol, shared textures and two builds to match.
 - **How:** commands and `const` reads; recovery file for crashes.
 - **Impact:** a game crash closes the editor. Reopen this if that happens often.
+
+## Decision: the editor replaces the runtime when a game is linked
+
+- **What:** a game's build links `mainModule.cpp` twice: with `bfrost::runtime` for the game, and with `bfrost::editor` for `<name>Editor`. Both libraries define `bfrost::runtime::Run`. The engine draws the editor through `application::EditorWindow`.
+- **Why:** no game changes, and no editor code in the runtime or a dist build. Rejected: a second main file in every game; an editor switch inside the runtime, which would ship with games.
+- **How:** `bfrost::editor` is listed before the runtime on the link line, so the runtime's `Run` is not taken from its library. It is not built in dist.
+- **Impact:** a game must call `bfrost::runtime::Run` from `mainModule.cpp`.
 
 ## Decision: play restores a snapshot
 

@@ -29,6 +29,9 @@ public:
     std::size_t Corners = 0;
     std::size_t Indices = 0;
     std::vector<bfrost::Color> Tints;
+    bfrost::Extent2 Picture;
+    bool IsInPicture = false;
+    bfrost::u32 BoxesInPicture = 0;
 };
 
 class FakeRenderer final : public bfrost::renderer::Renderer
@@ -66,6 +69,7 @@ public:
     void DrawBox(const bfrost::Transform&, bfrost::Color) override
     {
         ++Seen.Boxes;
+        Seen.BoxesInPicture += Seen.IsInPicture ? 1 : 0;
     }
 
     void DrawMesh(bfrost::u32, const bfrost::Transform&) override
@@ -74,6 +78,18 @@ public:
     }
 
     void EndWorld() override {}
+
+    bfrost::u32 SetPicture(bfrost::Extent2 size) override
+    {
+        Seen.Picture = size;
+        Seen.IsInPicture = true;
+        return 7;
+    }
+
+    void EndPicture() override
+    {
+        Seen.IsInPicture = false;
+    }
 
     bfrost::Vec2 ScreenSize() const override
     {

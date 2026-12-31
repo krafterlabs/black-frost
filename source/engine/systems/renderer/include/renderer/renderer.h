@@ -66,6 +66,13 @@ namespace bfrost::renderer
             return false;
         }
 
+        virtual u32 SetPicture(Extent2)
+        {
+            return 0;
+        }
+
+        virtual void EndPicture() {}
+
         virtual void BeginFrame(const Camera& camera) = 0;
         virtual void DrawBox(const Transform& transform, Color tint) = 0;
         virtual void DrawMesh(u32 mesh, const Transform& transform) = 0;

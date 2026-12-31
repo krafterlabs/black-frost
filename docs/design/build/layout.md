@@ -316,7 +316,7 @@ application/
 
 ```text
 source/editor/src/
-  main.cpp  shell/  viewport/  gizmos/  import/  commands/
+  run.cpp                     built; shell/  viewport/  gizmos/  import/  commands/ are designed
   panels/hierarchy/  panels/assets/        other panels come from application/debug
 source/editor/resources/     fonts/  icons/  themes/
 source/runtime/src/main.cpp   source/runtime/web/shell.html
@@ -428,7 +428,7 @@ The rest, with undo and schemas, come later into the places named above, and hav
 | Not a module note | Where it is designed |
 |---|---|
 | `remote` | [driving it with agents](../modules/editor.md#agents-and-mcp); later |
-| `bfrostEditor` program | [editor](../modules/editor.md#the-editor); later |
+| `bfrostEditor` program | [editor](../modules/editor.md#the-editor); the first slice is built |
 | `bfrostRuntime` program | [programs and tools](#programs-and-tools); not designed further |
 | `bfrost_cli`, `shaderCompiler`, `assetBuilder`, `packager` | [build system](build-system.md), [layout](#programs-and-tools); tool internals not designed |
 | `procedural`, `navigation`, `network`, `ui`, `script` | [deferred](../plan/build-plan.md#deferred) until a game needs them |

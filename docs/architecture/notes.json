@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-30",
+ "updatedAt": "2026-12-31",
  "modules": {
   "base": {
    "area": "Engine: core",
@@ -381,6 +381,10 @@
     "The engine must not know the UI library",
     "Draws one report and says whether it took the mouse"
    ],
+   "EditorWindow": [
+    "The engine must not know the UI library",
+    "Draws the editor around the game's picture and says whether it took the mouse"
+   ],
    "DebugStyle": [
     "The look must come from settings",
     "Scale and theme of the tool windows"
@@ -397,6 +401,10 @@
    ]
   },
   "raylib adapter": {
+   "Picture": [
+    "The editor shows the game inside its own window",
+    "The offscreen frame the game is drawn into"
+   ],
    "RaylibWindow": [
     "platform::Window needs a real window",
     "Implements it with raylib"
@@ -716,6 +724,10 @@
    "Host": [
     "Every tool screen needs the same context, input and drawing",
     "Owns Dear ImGui and paints it through the renderer"
+   ],
+   "ImguiEditor": [
+    "application::EditorWindow needs a real window",
+    "The entity list, inspector, log and game picture"
    ],
    "DebugPanel": [
     "One screen on the layer",

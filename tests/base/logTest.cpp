@@ -6,6 +6,7 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <vector>
 
 namespace
 {
@@ -72,4 +73,20 @@ namespace
         CHECK_MESSAGE((Read("logs/error.log").find("ERROR: still shown") != std::string::npos), "error written");
     }
 
+    TEST_CASE("LogKeptLinesHoldTheNewestOnesUpToTheLimit")
+    {
+        bfrost::Log& log = OpenEmptyLog("logs/kept.log");
+        log.KeepLines(2);
+        const bfrost::u64 before = log.Written();
+
+        BFROST_LOG_WARN(Base, "first");
+        BFROST_LOG_WARN(Base, "second");
+        BFROST_LOG_WARN(Base, "third");
+
+        const std::vector<std::string> lines = log.Lines();
+        REQUIRE(lines.size() == 2);
+        CHECK_MESSAGE((lines[0].ends_with("WARN: second")), "oldest kept line, no line break");
+        CHECK_MESSAGE((lines[1].ends_with("WARN: third")), "newest line");
+        CHECK(log.Written() == before + 3);
+    }
 }  // namespace

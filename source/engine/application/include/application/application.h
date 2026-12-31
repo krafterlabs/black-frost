@@ -1,6 +1,7 @@
 #pragma once
 
 #include <application/debugWindow.h>
+#include <application/editorWindow.h>
 #include <application/game.h>
 #include <platform/window.h>
 #include <renderer/renderer.h>
@@ -21,6 +22,7 @@ namespace bfrost::application
         std::unique_ptr<audio::Audio> Audio;
         assets::AssetPack Assets;
         std::unique_ptr<DebugWindow> Debug = nullptr;
+        std::unique_ptr<EditorWindow> Editor = nullptr;
     };
 
     class Application
@@ -41,6 +43,8 @@ namespace bfrost::application
 
         void DrawWorld();
         void DrawDebug(u64 frameStart, u64 elapsed);
+        void DrawEditor(u32 picture, u64 elapsed);
+        DebugPointer ReadPointer() const;
 
     private:
         std::unique_ptr<platform::Window> Window;
@@ -49,6 +53,7 @@ namespace bfrost::application
         assets::AssetPack Assets;
         std::unique_ptr<application::Game> Game;
         std::unique_ptr<DebugWindow> Debug;
+        std::unique_ptr<EditorWindow> Editor;
         world::World World;
         InputActions Input;
         ModelLibrary Models{*Renderer, Assets};

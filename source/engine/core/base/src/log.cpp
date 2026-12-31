@@ -31,6 +31,21 @@ namespace bfrost
         return Sinks->OpenFile(path, rotation);
     }
 
+    void Log::KeepLines(u32 count)
+    {
+        Sinks->KeepLines(count);
+    }
+
+    std::vector<std::string> Log::Lines() const
+    {
+        return Sinks->Lines();
+    }
+
+    u64 Log::Written() const
+    {
+        return Sinks->Written();
+    }
+
     void Log::Emit(Channel channel, LogLevel level, std::string_view message)
     {
         Sinks->Write(channel, level, message);

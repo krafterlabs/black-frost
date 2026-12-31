@@ -40,6 +40,7 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, and CMake's files to `bin-i
 | `check --staged` | copy what is staged to `build/staged/`, then `check --quick` there |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
 | `format` | `lint.sh format` |
+| `edit` | package the game, build and test its debug kind, open `<name>Editor` in a copy of the app (Mac) |
 | `clean` | move `bin/`, `bin-int/` and `build/` to the Trash |
 
 `rules.py` fails when the [generated architecture pages](../../architecture/how-it-connects.md#how-these-pages-stay-current) are stale. `check --staged` redraws them and stops the commit until they are staged.

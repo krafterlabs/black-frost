@@ -66,6 +66,13 @@ set_target_properties(bfrost_program PROPERTIES OUTPUT_NAME ${BFROST_GAME_name})
 target_link_libraries(bfrost_program PRIVATE bfrost_game bfrost::runtime)
 bfrost_warnings(bfrost_program)
 
+if(TARGET bfrost::editor)
+    add_executable(bfrost_editor_program "${BFROST_GAME}/src/mainModule.cpp")
+    set_target_properties(bfrost_editor_program PROPERTIES OUTPUT_NAME ${BFROST_GAME_name}Editor)
+    target_link_libraries(bfrost_editor_program PRIVATE bfrost_game bfrost::editor)
+    bfrost_warnings(bfrost_editor_program)
+endif()
+
 enable_testing()
 file(GLOB BFROST_TESTS CONFIGURE_DEPENDS "${BFROST_GAME}/tests/*Test.cpp")
 foreach(BFROST_SOURCE IN LISTS BFROST_TESTS)

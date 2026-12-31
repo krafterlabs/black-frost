@@ -47,7 +47,7 @@ foreach(BFROST_SOURCE IN LISTS BFROST_TESTS)
     cmake_path(GET BFROST_FOLDER FILENAME BFROST_MODULE)
     cmake_path(GET BFROST_SOURCE STEM BFROST_STEM)
     string(REGEX REPLACE "Test$" "" BFROST_STEM ${BFROST_STEM})
-    if(BFROST_MODULE STREQUAL "imgui" AND BFROST_KIND STREQUAL "dist")
+    if(BFROST_MODULE MATCHES "^(imgui|editor)$" AND BFROST_KIND STREQUAL "dist")
         continue()
     endif()
     bfrost_add_test(bfrost_${BFROST_STEM}_test

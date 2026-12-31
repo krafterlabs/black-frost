@@ -6,8 +6,10 @@
 #include <atomic>
 #include <format>
 #include <memory>
+#include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 namespace bfrost
 {
@@ -56,6 +58,10 @@ namespace bfrost
         void SetLevel(Channel channel, LogLevel level);
 
         bool OpenFile(std::string_view path, FileRotation rotation = {});
+
+        void KeepLines(u32 count);
+        std::vector<std::string> Lines() const;
+        u64 Written() const;
 
         template <typename... Args>
         void Write(Channel channel, LogLevel level, std::format_string<Args...> format, Args&&... args)
