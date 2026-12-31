@@ -8,7 +8,7 @@ updatedAt: 2026-12-31
 
 > **Context**: The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks. Up: [start here](design/start-here.md).
 
-**Six parts: a game, the runtime around it, the engine (application, systems and core layers), one raylib adapter, and `bfrostTool`. The editor is not built.**
+**Six parts: a game, the runtime around it, the engine (application, systems and core layers), the raylib and Dear ImGui adapters, a read-only editor, and `bfrostTool`.**
 
 Read in this order:
 
@@ -72,7 +72,7 @@ Goals and their measures are in [goals and graphics](design/plan/goals-and-graph
 
 - One person with AI agents, and only a Mac.
 - The web cannot block, so anything slow returns a state or a ticket.
-- The design has WebGPU as the only graphics interface; today raylib draws with OpenGL ([decision 97](design/game/rime-run.md#decision-raylib-does-whatever-it-can)). C++20, no exceptions, no RTTI.
+- The graphics interface is OpenGL, through our own back end on GLFW ([own renderer](design/modules/own-renderer.md), not built); today raylib draws. The `gpu` and WebGPU parts of the design below are superseded. C++20, no exceptions, no RTTI.
 - Phones have fixed memory, so watch how collections grow; there are [no fixed maximums](design/modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings).
 
 ## System context

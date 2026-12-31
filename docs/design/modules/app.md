@@ -20,7 +20,7 @@ The engine core is what every game stands on: a window, a loop, input, drawing a
 |---|---|---|---|
 | Engine, `source/engine/` | the loop, world, input actions, window and renderer interfaces | a settings file name, a window size, anything one game needs | built |
 | Runtime, `source/runtime/` | the program around a game: reads settings, opens the window and renderer, runs | game rules | built: `runtime::Run` |
-| Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | not built |
+| Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | read-only; editing not built |
 | Game, `games/jetFighter` | rules, its own components, which keys mean what | library calls | a box jet |
 
 ### The contract
@@ -63,10 +63,12 @@ runtime::Run           read settings, open the window and renderer
 | `[window] highDpi` | draw at the screen's pixel density; on by default; needs a restart; the web build ignores it |
 | `[time] maxFrameSeconds` | longest step one frame may give the game; at least 0.001 |
 | `[audio] volume` | 0 to 1 |
-| `[tools] uiScale` | size of the debug window, 0.5 to 4; default 1 |
+| `[tools] uiScale` | size of the debug window and, until [decision 150](editor.md#decision-the-editor-owns-dear-imgui), the editor, 0.5 to 4; default 1 |
 | `[tools] theme` | `dark` (default) or `light` |
 | `[log] file`, `fileMegabytes`, `fileCount` | log file and its rotation; an empty name writes none |
 | `[logLevels] engine`, `base`, `game` | `trace`, `info`, `warn`, `error` or `critical` |
+
+The editor's own settings are in [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini`.
 
 ### Library messages
 
@@ -104,10 +106,9 @@ The web never destroys the application, so it has no `game ended` line. What onl
 | Piece | When |
 |---|---|
 | Events (resize, focus) | when something must react to one |
-| Layers | with the first overlay or the editor |
+| Layers | when the editor needs more than its one hook |
 | Button actions (fire), rebinding from a file | when the game first shoots, and with `game.json` |
-| Assets, audio, physics | iterations 3 to 5 |
-| Escape as a game key: raylib closes the window on it | before a game binds it |
+| Physics | when the game needs it |
 
 ### What is ours and what a library does
 

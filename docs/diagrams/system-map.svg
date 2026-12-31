@@ -41,9 +41,9 @@
 <text x="910" y="88" text-anchor="middle" font-weight="bold">Tooling: bfrostTool</text>
 <text x="910" y="104" text-anchor="middle">a separate program on the</text>
 <text x="910" y="120" text-anchor="middle">developer's Mac</text>
-<rect x="760" y="230" width="300" height="80" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="910" y="266" text-anchor="middle" font-weight="bold">Editor: NOT BUILT</text>
-<text x="910" y="282" text-anchor="middle">designed; there is no source/editor/</text>
+<rect x="760" y="230" width="300" height="80" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="910" y="266" text-anchor="middle" font-weight="bold">Editor: source/editor/</text>
+<text x="910" y="282" text-anchor="middle">read-only panels around a game</text>
 <rect x="20" y="862" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
 <text x="37" y="876" text-anchor="middle" font-weight="bold"></text>
 <rect x="20" y="888" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>

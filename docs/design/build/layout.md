@@ -28,7 +28,9 @@ source/engine/systems/assets/     assetPack
 source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
 source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
   desktop/  web/                  pacing
-source/runtime/                   run  runSettings  splash
+source/adapters/imgui/            debug window; editor panels until decision 150 is built
+source/editor/                    run  outline  settings
+source/runtime/                   run  runSettings  splash  debugWindow
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
@@ -41,7 +43,8 @@ games/jetFighter/                 built by bfrostTool, not by this repository's 
     view/                         what the player sees and hears
   tests/
 samples/minimal/src/              main (not built)
-tests/                            application/ assets/ base/ math/ raylib/ runtime/ scene/ tooling/
+tests/                            application/ assets/ base/ editor/ imgui/ math/ raylib/ runtime/
+                                  world/ tooling/
   tooling/                        Python tests of tools/, and assets/ package/ for bfrostTool
 cmake/                            settings  clang  libraries  modules  engine  shaders  tests
                                   version  embedShader  expectCrash  install
@@ -51,7 +54,7 @@ tools/                            project  machine  builder  checker  rules  arc
 config/                           engine.ini  editor.ini
 ```
 
-Every other folder below is planned. The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.
+Every other folder below is planned. Not built: `source/adapters/openGl/` ([files](../modules/own-renderer.md#files)) and the editor's move ([decision 150](../modules/editor.md#decision-the-editor-owns-dear-imgui)). The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.
 
 ## The repository root
 
@@ -142,9 +145,9 @@ The code is in [build system](build-system.md#cmake-files) and the include forms
   source/
     engine/              the library; depends on none of the three folders below
       core/              base  math  jobs  reflect  formats  platform
-      systems/           gpu  renderer  assets  scene  physics  audio  animation
+      systems/           renderer  assets  world  physics  audio  animation
       application/       (itself a module)  project  bindings  control  services  debug
-    adapters/            code over one library: raylib/
+    adapters/            code over one library: raylib/  openGl/  imgui/
     editor/              editor program: src/  resources/
     runtime/             game program: src/  web/
     tooling/             bfrostTool: assets/  package/  cli/
@@ -204,10 +207,9 @@ core/
   platform/
     include/platform/    Platform, Types, Limits
     src/
-      sdl/         window and input on Mac and web; files on Mac
       web/         fetch, browser storage, frame callback
       headless/    no window, for tests and servers
-      os/macos/  os/windows/  os/linux/    only what SDL lacks
+      os/macos/  os/windows/  os/linux/    only what GLFW lacks
 ```
 
 | Folder | Holds | May use |
@@ -221,7 +223,7 @@ core/
 | `jobs` | work queues and workers | `base`, `math` |
 | `reflect` | type descriptions and serialisers | `base`, `math`, yyjson (private) |
 | `formats` | file layouts and pure readers over bytes; no input or output | `base`, `math`, zstd (private) |
-| `platform` | everything that asks the operating system | `base`, `math`, SDL3 (private) |
+| `platform` | everything that asks the operating system; window and input come from an adapter | `base`, `math` |
 
 Only `platform` reads the compiler's platform macros. It exposes `enum class OperatingSystem` and the constant `OPERATING_SYSTEM`, which other modules use.
 
@@ -229,12 +231,9 @@ Only `platform` reads the compiler's platform macros. It exposes `enum class Ope
 
 ```text
 systems/
-  gpu/
-    include/gpu/   Device, Buffer, Texture, Pipeline, CommandList, Limits, Handles
-    src/webGpu/           the only WebGPU includes: Device, Upload, PipelineCache
-    src/null/             records calls and draws nothing, for tests
   renderer/
     include/renderer/  Renderer, RenderFrame, View, Handles, RenderPath, RenderFeature, Settings
+    include/renderer/device/   Device and its resources (own-renderer)
     src/
       null/           the BFROST_RENDERER=null build: records, draws nothing
       api/            renderer facade, settings
@@ -271,7 +270,6 @@ The deepest file is `source/engine/systems/renderer/src/paths/raster/passes/shad
 
 | Module | Private libraries |
 |---|---|
-| `gpu` | Dawn or the browser |
 | `assets` | Basis transcoder, meshoptimizer |
 | `world` | none ([own storage](../modules/world.md#decision-our-own-small-component-storage)) |
 | `physics` | Box2D (a default you have not confirmed), Jolt once 3D physics arrives |
@@ -279,7 +277,7 @@ The deepest file is `source/engine/systems/renderer/src/paths/raster/passes/shad
 
 `application` tells `assets` which compressed texture formats the device supports, so `assets` never asks `gpu`.
 
-[Dawn, SDL3 and the shader tools](../research/stack.md#pinned-versions) say how the pinned libraries arrive.
+The WebGPU `gpu` module and the SDL3 window are superseded by [own renderer](../modules/own-renderer.md); GLFW and OpenGL live in `source/adapters/openGl/`. The `gpu` rows in the tables here describe that older design. [Pinned versions](../research/stack.md#pinned-versions) say how libraries arrive.
 
 The [table above](#who-may-depend-on-whom) is the one that counts for modules.
 
@@ -316,10 +314,11 @@ application/
 
 ```text
 source/editor/src/
-  run.cpp                     built; shell/  viewport/  gizmos/  import/  commands/ are designed
-  panels/hierarchy/  panels/assets/        other panels come from application/debug
+  run.cpp  outline.cpp  settings.cpp       built
+  editorWindow.cpp  imgui/  panels/        moving here (decision 150)
+  viewport/  gizmos/  import/  commands/   designed
 source/editor/resources/     fonts/  icons/  themes/
-source/runtime/src/main.cpp   source/runtime/web/shell.html
+source/runtime/src/          run  runSettings  splash  debugWindow
 source/tooling/
   assets/  package/  cli/       built: see game tooling
 tools/

@@ -1,7 +1,7 @@
 ---
 title: "assets: load, share and release data"
 description: "How data is made in Blender, built, loaded, shared, reloaded and released."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # assets: load, share and release data
@@ -17,6 +17,8 @@ Ask for an asset and you get a handle at once; the data follows later. This note
 3. `Pump`, called on the main thread, makes it visible to the game.
 
 Asking twice returns the same handle. The renderer never sees an asset handle.
+
+Built today, and much smaller than this: `assets::AssetPack` reads `assets.pack`, and `bfrostTool` turns `.glb`, or `.obj` with its `.mtl` colours, into meshes and packs other files as they are.
 
 ## Module contract
 

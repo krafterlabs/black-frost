@@ -20,7 +20,7 @@ updatedAt: 2026-12-31
 | Item | Design |
 |---|---|
 | Responsibility | the only code that asks the operating system or browser: window, input, files, saved data, clock |
-| Libraries | SDL3 (private) |
+| Libraries | GLFW, in an adapter (not built; raylib today) |
 | Main types and ownership | `Platform` owns one window and is made by `Create` as a `unique_ptr` |
 | Lifecycle | created first; `Run` takes over on the web |
 | Errors | `Result` and tickets; missing is `NotFound`, other failures `IoFailed`; nothing throws |
@@ -36,12 +36,11 @@ Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the
 
 ## Adapters and platform folders
 
-Designed, not built. Code over SDL3 is an adapter ([decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters)); `web/` and `headless/` stay in `platform`.
+Designed, not built. The window and input move from raylib to GLFW, in an adapter ([decision 113](../build/layout.md#decision-code-over-a-library-lives-in-sourceadapters), [own renderer](own-renderer.md)); `web/` and `headless/` stay in `platform`. The SDL3 design below is superseded.
 
 | Folder | Compiled for | Does |
 |---|---|---|
-| `source/adapters/sdl/` | Mac and web | window and input events through [SDL3](../research/stack.md#sdl3) |
-| `source/adapters/sdl/` | Mac only | files, saved data, main loop |
+| `source/adapters/openGl/` | Mac and web | window, input and the OpenGL context through GLFW |
 | `src/web/` | web only | fetch, browser storage, main loop through the browser's frame callback |
 | `src/headless/` | every build | no window; used when `PlatformDesc::IsHeadless` is true. `run` is a plain loop that returns, on the web too; files still come from the target's own folder |
 
@@ -164,6 +163,8 @@ The saving half is four calls on `Platform`: `Load`, `Write`, `Remove` and `Comm
 - File and folder dialogs, clipboard and text input.
 
 ## Decision: one class, SDL for window and input on both targets
+
+> Superseded for window and input by [our own renderer on GLFW and OpenGL](own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl). The SDL3 interface above is not being built.
 
 - **What:** a concrete `Platform` class; the web build reuses `src/sdl/` for the window and input.
 - **Why:** there is one implementation per build, and SDL already handles keys and touch in the browser. Rejected: a virtual interface, and a second input layer written on the browser's own events.

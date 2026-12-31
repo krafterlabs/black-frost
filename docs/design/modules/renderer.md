@@ -10,6 +10,9 @@ updatedAt: 2026-12-31
 
 ## The short answer
 
+> [!NOTE]
+> The `gpu` device and WebGPU types below are superseded by [own renderer](own-renderer.md), which has its own small `Device`. The frame-description design is not built.
+
 The game changes a scene. Once a frame, `bindings` turns that scene into a `RenderFrame`, a plain list of what to draw, and the renderer draws it.
 
 Four things can be swapped. Settings and render paths change while the game runs; the whole renderer and the graphics back end are chosen when it is built. A new way to draw is one new path folder. Every GPU resource must say how to rebuild itself, because the graphics device can be lost.

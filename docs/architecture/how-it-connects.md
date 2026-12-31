@@ -1,14 +1,14 @@
 ---
 title: "How the parts connect"
 description: "Runtime, engine, adapter, tooling, game and editor: who calls whom and what each gives the others, as built."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # How the parts connect
 
 > **Context**: What is built on `master` today. Up: [architecture](../architecture.md). Every type: [classes](classes.md).
 
-**The game is a library of rules. The runtime is the program around it. The engine runs the frame and calls the game. The adapter does the real drawing, sound and window work with raylib. There is no editor.**
+**The game is a library of rules. The runtime is the program around it. The engine runs the frame and calls the game. The adapter does the real drawing, sound and window work with raylib. The editor runs a game inside itself and only reads.**
 
 ![System map](../diagrams/system-map.svg)
 
@@ -26,7 +26,7 @@ Edit: [`system-map.drawio`](../diagrams/system-map.drawio) (generated; change `p
 | application | systems | the `Window`, `Renderer`, `Audio`, `World` and `AssetPack` types |
 | adapter | raylib | direct calls. No other code may include raylib (`tools/rules.py` checks) |
 | bfrostTool | game | builds the game against an installed copy of the engine, runs its tests, packages it |
-| editor | anything | nothing: it is not built |
+| editor | application | builds `Services` with an `EditorWindow` and runs; it replaces the runtime's `Run` in `<name>Editor` |
 
 ## What the engine gives a game
 
@@ -68,7 +68,7 @@ The engine's own build never builds a game. `./bfrost` (the Makefile) is only fo
 
 ## What the editor gives
 
-Nothing. There is no `source/editor/` folder. The [design](../design/modules/editor.md) has panels and a command queue (`control`) through which outside edits would reach the world.
+Read-only panels around the running game, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/adapters/imgui/` today and move to `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui), not built). Editing, commands (`control`) and saving are not built.
 
 ## Start-up
 

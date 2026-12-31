@@ -1,7 +1,7 @@
 ---
 title: "debug: the overlay in non-release builds"
 description: "The on-screen panels, how they are switched on, what they cost and how release stays free of them."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # debug: the overlay in non-release builds
@@ -180,6 +180,8 @@ Supersedes: a small engine debug view first, the ImGui panels later.
 - **Impact:** `make run GAME=<name> CONFIG=release` shows the window; without `CONFIG` it packages `dist`, which has none. GPU time is not measured, and memory is not measured on the web.
 
 ## Decision: one Dear ImGui layer, with each screen drawn on top
+
+> The editor's part moves into `source/editor/` under [decision 150](editor.md#decision-the-editor-owns-dear-imgui); [decision 151](editor.md#decision-the-debug-window-moves-into-the-editor), proposed, would move the debug window too.
 
 - **What:** `source/adapters/imgui/` has one layer (`Host`) that owns the Dear ImGui context, its input, font textures and drawing, with docking on. One theme file sets every colour and size, from the [editor's colour tokens](editor.md#colour-tokens), dark or light. The debug window is one panel on it (`DebugPanel`); the editor's panels go on the same layer. `[tools] uiScale` and `theme` in `config/engine.ini` change the look.
 - **Why:** the owner asked on 2026-12-30 for a base an editor can use, with the look customised. Rejected for now: windows dragged outside the game window and a gizmo library, which the renderer and a new library would have to pay for before anything needs them.
