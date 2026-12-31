@@ -21,7 +21,9 @@ namespace rimerun
         bfrost::Vec3 Foot{0.0F};
     };
 
+    struct Kit;
+
     std::array<Landmark, 3> Landmarks(const Terrain& terrain);
-    void AddLandmarks(Model& model, const Terrain& terrain);
+    void AddLandmarks(Model& model, const Terrain& terrain, const Kit& kit);
 
 }  // namespace rimerun

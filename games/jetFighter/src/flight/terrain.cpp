@@ -12,8 +12,10 @@ namespace rimerun
     {
         constexpr f32 SEA_BED = -25.0F;
         constexpr f32 WARP = 220.0F;
-        constexpr f32 PEAK = 440.0F;
+        constexpr f32 PEAK = 260.0F;
+        constexpr f32 CRAG = 90.0F;
         constexpr int OCTAVES = 3;
+        constexpr f32 ROUNDING = 0.02F;
 
         f32 Corner(u32 seed, f32 x, f32 z)
         {
@@ -45,7 +47,9 @@ namespace rimerun
         f32 share = 1.0F;
         for (int octave = 0; octave < OCTAVES; ++octave)
         {
-            const f32 fold = 1.0F - std::abs(Noise(x / scale, z / scale) * 2.0F - 1.0F);
+            const f32 across = Noise(x / scale, z / scale) * 2.0F - 1.0F;
+            const f32 crest = std::sqrt(1.0F + ROUNDING);
+            const f32 fold = (crest - std::sqrt(across * across + ROUNDING)) / (crest - std::sqrt(ROUNDING));
             const f32 ridge = fold * fold;
             sum += ridge * share * weight;
             total += share;
@@ -62,6 +66,11 @@ namespace rimerun
         return std::sin(z * 0.0017F) * 340.0F + std::sin(z * 0.0041F) * 110.0F;
     }
 
+    f32 Terrain::TrailOffset(f32 z)
+    {
+        return 92.0F + std::sin(z * 0.021F) * 9.0F + std::sin(z * 0.057F) * 3.0F;
+    }
+
     f32 Terrain::Height(f32 x, f32 z) const
     {
         if (std::max(std::abs(x), std::abs(z)) > MAP_HALF)
@@ -74,9 +83,13 @@ namespace rimerun
         const f32 broad = Noise(x / 900.0F, z / 900.0F);
         const f32 mass = glm::smoothstep(0.22F, 0.68F, Noise(x / 1100.0F + 17.0F, z / 1100.0F + 31.0F));
         const f32 detail = Noise(x / 70.0F, z / 70.0F);
-        const f32 hills = broad * 70.0F + mass * Ridges(warpX, warpZ) * PEAK + detail * 14.0F - 16.0F;
-        const f32 wall = glm::smoothstep(70.0F, 420.0F, std::abs(x - ChannelCentre(z)));
-        return glm::mix(SEA_BED, hills, wall);
+        const f32 out = std::abs(x - ChannelCentre(z));
+        const f32 shelf = glm::mix(SEA_BED, 6.0F + detail * 8.0F, glm::smoothstep(30.0F, 80.0F, out));
+        const f32 peaks = 250.0F + broad * 90.0F + Ridges(warpX, warpZ) * (320.0F + mass * PEAK) + detail * 14.0F;
+        const f32 ragged = (Noise(x / 150.0F + 5.0F, z / 150.0F) - 0.5F) * 190.0F;
+        const f32 climb = glm::smoothstep(105.0F, 540.0F, out + ragged * glm::smoothstep(105.0F, 210.0F, out));
+        const f32 crags = (Ridges(warpX * 3.5F, warpZ * 3.5F) - 0.5F) * CRAG * climb;
+        return glm::mix(shelf, peaks, climb) + crags;
     }
 
     f32 Terrain::Surface(f32 x, f32 z) const

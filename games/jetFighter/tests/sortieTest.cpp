@@ -17,7 +17,7 @@ namespace
     using rimerun::Triggers;
 
     constexpr f32 STEP = 1.0F / 60.0F;
-    const Aircraft PLAYER{{0.0F, 600.0F, 0.0F}, bfrost::Quat{1.0F, 0.0F, 0.0F, 0.0F}};
+    const Aircraft PLAYER{{0.0F, 1500.0F, 0.0F}, bfrost::Quat{1.0F, 0.0F, 0.0F, 0.0F}};
 
     Sortie WithEnemyAt(Vec3 offset)
     {

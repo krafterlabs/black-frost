@@ -1,0 +1,2 @@
+a = icosphere(4.0, subdiv=1) | scale(1.2,0.9,0.7) | rot(8,12,30) | move(0,0,1.4) | mat("stone", color=(0.50,0.46,0.44), metallic=0.0, roughness=0.85)
+b = icosphere(2.2, subdiv=0) | rot(20,40,10) | move(3.6,1.6,0.6) | mat("stone-dark", color=(0.40,0.37,0.36), metallic=0.0, roughness=0.85)

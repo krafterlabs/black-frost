@@ -1,16 +1,42 @@
-newmtl body
-Kd 0.5412 0.5765 0.6275
-newmtl panel
-Kd 0.4235 0.4588 0.5137
-newmtl edge
-Kd 0.3294 0.3608 0.4157
-newmtl trim
-Kd 0.8392 0.3216 0.1569
-newmtl glass
-Kd 0.1490 0.2431 0.3765
-newmtl metal
-Kd 0.3608 0.3294 0.3137
+newmtl radome
+Kd 0.4000 0.4500 0.5000
+newmtl paint-grey
+Kd 0.4700 0.5200 0.5700
+newmtl glass-canopy
+Kd 0.6200 0.7400 0.8000
+newmtl red
+Kd 0.7200 0.1000 0.0800
 newmtl dark
-Kd 0.1176 0.1255 0.1490
-newmtl missile
-Kd 0.8078 0.8157 0.8314
+Kd 0.0700 0.0800 0.1000
+newmtl trim
+Kd 0.1000 0.1800 0.4500
+newmtl frame
+Kd 0.4000 0.4500 0.5000
+newmtl paint-panel
+Kd 0.4000 0.4500 0.5000
+newmtl lamp-green
+Kd 0.0500 1.0000 0.2500
+newmtl lamp-red
+Kd 1.0000 0.0500 0.0300
+newmtl lamp-white
+Kd 1.0000 0.9700 0.9000
+newmtl missile-fin
+Kd 0.2700 0.3000 0.3500
+newmtl missile-white
+Kd 0.8600 0.8700 0.8900
+newmtl titanium-burnt
+Kd 0.6900 0.6600 0.6300
+newmtl soot
+Kd 0.1500 0.1500 0.1500
+newmtl metal
+Kd 0.6900 0.6600 0.6300
+newmtl edge
+Kd 0.2700 0.3000 0.3500
+newmtl white
+Kd 0.9000 0.9000 0.9000
+newmtl glass-seeker
+Kd 0.1600 0.2000 0.2800
+newmtl glass-dark
+Kd 0.3000 0.4000 0.4600
+newmtl tank
+Kd 0.4000 0.4500 0.5000

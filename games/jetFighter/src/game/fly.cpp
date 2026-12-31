@@ -69,6 +69,7 @@ namespace rimerun
 
         *context.World.Find<Transform>(Body) = pose;
         context.World.Find<bfrost::world::Shape>(Body)->IsHidden = !isShown;
+        Surfaces.Show(context.World, pose, Elapsed, isShown);
 
         Transform& flame = *context.World.Find<Transform>(Flame);
         flame = pose;

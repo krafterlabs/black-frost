@@ -16,6 +16,7 @@ namespace rimerun
         bfrost::f32 Height(bfrost::f32 x, bfrost::f32 z) const;
         bfrost::f32 Surface(bfrost::f32 x, bfrost::f32 z) const;
         static bfrost::f32 ChannelCentre(bfrost::f32 z);
+        static bfrost::f32 TrailOffset(bfrost::f32 z);
 
     private:
         bfrost::f32 Noise(bfrost::f32 x, bfrost::f32 z) const;

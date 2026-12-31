@@ -29,6 +29,8 @@ namespace rimerun
         std::array<bfrost::world::EntityId, FLARE_COUNT> Flares{};
         std::array<bfrost::world::EntityId, BLAST_COUNT> Blasts{};
         bfrost::world::EntityId Lock;
+        bfrost::world::ModelId Fighter;
+        bfrost::world::ModelId Ace;
         bfrost::world::ModelId Tracer;
         bfrost::world::ModelId HostileTracer;
         bfrost::world::ModelId Locking;

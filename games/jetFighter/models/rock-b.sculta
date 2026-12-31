@@ -1,0 +1,2 @@
+a = icosphere(3.0, subdiv=1) | scale(0.8,0.9,1.5) | rot(14,-9,55) | move(0,0,2.8) | mat("stone", color=(0.54,0.50,0.47), metallic=0.0, roughness=0.85)
+b = icosphere(2.0, subdiv=0) | rot(35,10,70) | move(-2.6,1.2,0.5) | mat("stone-moss", color=(0.40,0.45,0.28), metallic=0.0, roughness=0.75)

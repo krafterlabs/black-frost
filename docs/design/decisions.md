@@ -130,7 +130,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 102 | [One ship command, by game, platform and release type](build/build-system.md#decision-one-ship-command-by-game-platform-and-release-type) | Replaced by 110 | 2026-12-29 |
 | 105 | [Editor settings live in the repository](build/build-system.md#decision-editor-settings-live-in-the-repository) | Accepted | 2026-12-29 |
 | 106 | [The tooling lives in `tools/`, split by job](build/tooling.md#decision-the-tooling-lives-in-tools-split-by-job) | Accepted | 2026-12-29 |
-| 107 | [The jet is our own `.obj` file, loaded by the engine](game/rime-run.md#decision-the-jet-is-our-own-obj-file-loaded-by-the-engine) | Accepted | 2026-12-29 |
+| 107 | [The jet is our own `.obj` file, loaded by the engine](game/rime-run.md#decision-the-jet-is-our-own-obj-file-loaded-by-the-engine) | Superseded by 141 | 2026-12-29 |
 | 108 | [Packed assets are converted, compressed and scrambled](modules/formats.md#decision-packed-assets-are-converted-compressed-and-scrambled) | Accepted | 2026-12-29 |
 | 109 | [A game supplies its own look](modules/renderer.md#decision-a-game-supplies-its-own-look) | Accepted | 2026-12-29 |
 | 110 | [CMake builds the engine and the runtime only](build/build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only) | Accepted | 2026-12-30 |
@@ -164,6 +164,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 138 | [A Dear ImGui debug window in debug and release builds](modules/debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds) | Accepted | 2026-12-30 |
 | 139 | [One Dear ImGui layer, with each screen drawn on top](modules/debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) | Accepted | 2026-12-30 |
 | 140 | [The build job runs only when something it reads changed](build/tooling.md#decision-the-build-job-runs-only-when-something-it-reads-changed) | Accepted | 2026-12-31 |
+| 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Accepted | 2026-12-30 |
 
 ## Choices you still have to make
 

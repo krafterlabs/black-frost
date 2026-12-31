@@ -26,10 +26,10 @@ namespace rimerun::testing
     using bfrost::u32;
     using bfrost::platform::Button;
 
-    constexpr u32 BODY = 3;
-    constexpr u32 FLAME = 4;
-    constexpr u32 NEXT_GATE = 5;
-    constexpr u32 OTHER_GATE = 6;
+    constexpr u32 BODY = 4;
+    constexpr u32 FLAME = 5;
+    constexpr u32 NEXT_GATE = 6;
+    constexpr u32 OTHER_GATE = 7;
     constexpr u32 CRASH_SOUND = 2;
     constexpr u32 GUN_SOUND = 3;
     constexpr u32 MOVE_SOUND = 9;
