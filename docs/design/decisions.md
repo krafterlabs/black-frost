@@ -165,7 +165,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 139 | [One Dear ImGui layer, with each screen drawn on top](modules/debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) | Accepted | 2026-12-30 |
 | 140 | [The build job runs only when something it reads changed](build/tooling.md#decision-the-build-job-runs-only-when-something-it-reads-changed) | Accepted | 2026-12-31 |
 | 141 | [Models are Sculta scripts, converted to the `.obj` the engine reads](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-obj-the-engine-reads) | Accepted | 2026-12-30 |
-| 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Proposed | 2026-12-31 |
+| 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 

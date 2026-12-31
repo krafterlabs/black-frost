@@ -6,7 +6,7 @@ updatedAt: 2026-12-31
 
 # What belongs in the engine, and what in a game
 
-**The engine holds how. A game holds what and when, its content and its numbers.** Proposed, not yet confirmed by the owner.
+**The engine holds how. A game holds what and when, its content and its numbers.** Confirmed by the owner on 2026-12-31.
 
 This extends [decision 117](../modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here), which already lists the calls a game makes; this note says why, and places the rest.
 
@@ -24,9 +24,9 @@ Ask them in order. The first "yes" decides.
 
 ## Decision: the engine holds how, a game holds what and when
 
-Proposed.
+Accepted.
 
-- **What:** the engine stays free of any genre. It offers ways of doing things; a game chooses what happens and supplies the content and the numbers. There is no genre layer yet. When a second game needs the same genre code, it becomes modules that use only the engine's public headers. The engine does not aim to suit every game: it is tuned first for single-player 3D games with outdoor worlds, mouse and keyboard, on the Mac and the web. The other kinds and platforms in the [goal](../start-here.md#goal) stay later.
+- **What:** the engine stays free of any genre. It offers ways of doing things; a game chooses what happens and supplies the content and the numbers. There is no genre layer yet. When a second game needs the same genre code, it becomes modules that use only the engine's public headers. The engine does not aim to suit every game.
 - **Why:** the owner wants a game to hold only logic and gameplay, and wants to add genre flavours later as needed. Rejected: a general engine, because no game would ship; and a flight or racing layer now, because one game cannot show which parts are shared.
 - **How:** new work is placed with the three questions above. General mechanisms move first. The camera and the land move only as the calls of decision 117, and each is tried on a second small user, such as a sample, before it is called general. Code moves one piece at a time, each with its tests.
 - **Impact:** games get smaller. A genre layer can live in another repository and need not be open. Each move changes public headers.
@@ -99,7 +99,7 @@ Judgement, not researched in depth. None of it is planned.
 ## Not decided
 
 - **Licence.** The repository is public and has no licence file, so others may read it but not reuse it. An open engine needs one.
-- **The scope above.** Older notes say [2.5D play first](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes); the game being built is fully 3D.
+- **The scope, still a proposal.** Tune the engine first for single-player 3D games with outdoor worlds, mouse and keyboard, on the Mac and the web; the other kinds and platforms in the [goal](../start-here.md#goal) stay later. Older notes say [2.5D play first](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes); the game being built is fully 3D.
 - **One game cannot test question 1.** Whether something is general stays a guess until a second user tries it.
 
 ## Sources

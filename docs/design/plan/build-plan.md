@@ -39,7 +39,7 @@ The [first game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-mesh
 
 ## What goes in the engine
 
-The engine holds how; a game holds what and when, its content and its numbers ([engine and game](../build/engine-and-game.md), proposed). The same note has the [order for moving game code into the engine](../build/engine-and-game.md#order-of-the-moves).
+The engine holds how; a game holds what and when, its content and its numbers ([engine and game](../build/engine-and-game.md)). The same note has the [order for moving game code into the engine](../build/engine-and-game.md#order-of-the-moves).
 
 ## Step 0: skeleton and checks
 
