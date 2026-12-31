@@ -16,7 +16,7 @@ namespace rimerun
 
     Aircraft RimeGame::Player() const
     {
-        return {Jet.Now().Position, Jet.Attitude(), Jet.Speed()};
+        return {Jet.Now().Position, Jet.Attitude(), Jet.Speed(), Jet.Doing() == Manoeuvre::BarrelRoll};
     }
 
     void RimeGame::Fight(GameContext& context, bool hasJustCrashed, f32 seconds)
@@ -32,13 +32,17 @@ namespace rimerun
             StepSortie(Combat, Player(),
                        {.IsFiring = input.IsDown(Keys.Fire),
                         .IsLaunching = input.WasPressed(Keys.Launch),
-                        .IsFlaring = input.WasPressed(Keys.Flare)},
+                        .IsFlaring = input.WasPressed(Keys.Flare),
+                        .IsSwitching = input.WasPressed(Keys.NextTarget)},
                        Land, seconds);
             Sounds.Combat.Play(Sound(context), Combat);
             if (Has(Combat, Cue::Damage))
             {
                 Fx.Flash = Show::FLASH_SECONDS;
+                Fx.Shake = 1.0F;
             }
+
+            Blow.Watch(Combat, Player(), seconds);
 
             Battle.Show(context.World, Combat, Player());
         }
@@ -54,7 +58,7 @@ namespace rimerun
     {
         const bool wasCrashed = Jet.IsCrashed();
         Elapsed += ToTicks(seconds);
-        Jet.Step(controls, Land, seconds);
+        Jet.Step(controls, Land, seconds, &Solids);
         if (Jet.IsCrashed() && !wasCrashed)
         {
             BFROST_LOG_INFO(Game, "crashed seconds={:.0f}", ToSeconds(Elapsed));

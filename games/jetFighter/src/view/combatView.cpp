@@ -68,7 +68,6 @@ namespace rimerun
         const ModelId missile =
             AddMesh(context, MissileModel({.Corners = std::move(casing.Corners), .Tints = std::move(casing.Tints)}));
         const ModelId flare = AddMesh(context, FlareModel());
-        const ModelId blast = AddMesh(context, BlastModel());
         const ModelId marker = AddMesh(context, MarkerModel());
         Locking = AddMesh(context, LockModel(false));
         Locked = AddMesh(context, LockModel(true));
@@ -87,7 +86,6 @@ namespace rimerun
         fill(Shots, Tracer, "Tracer");
         fill(Missiles, missile, "Missile");
         fill(Flares, flare, "Flare");
-        fill(Blasts, blast, "Blast");
         Lock = Add(world, Locking, "Lock marker");
     }
 
@@ -113,7 +111,6 @@ namespace rimerun
         hide(Shots);
         hide(Missiles);
         hide(Flares);
-        hide(Blasts);
         rimerun::Hide(world, Lock);
     }
 
@@ -182,15 +179,6 @@ namespace rimerun
             const Flare& flare = sortie.Flares[at];
             flare.Life > 0.0F ? Place(world, Flares[at], {flare.Position, {1.0F, 0.0F, 0.0F, 0.0F}, Vec3{1.0F}})
                               : rimerun::Hide(world, Flares[at]);
-        }
-
-        for (usize at = 0; at < BLAST_COUNT; ++at)
-        {
-            const Blast& blast = sortie.Blasts[at];
-            const f32 grown = 2.0F + std::max(1.0F - blast.Life / BLAST_SECONDS, 0.0F) * 14.0F;
-            blast.Life > 0.0F
-                ? Place(world, Blasts[at], {blast.Position, {1.0F, 0.0F, 0.0F, 0.0F}, Vec3{grown * blast.Size}})
-                : rimerun::Hide(world, Blasts[at]);
         }
     }
 

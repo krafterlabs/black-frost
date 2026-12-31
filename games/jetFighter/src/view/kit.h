@@ -1,5 +1,6 @@
 #pragma once
 
+#include "flight/obstacles.h"
 #include "view/models.h"
 
 #include <assets/assetPack.h>
@@ -56,5 +57,6 @@ namespace rimerun
     std::string_view NameOf(Prop prop);
     Kit LoadKit(const bfrost::assets::AssetPack& pack);
     bool Stamp(Model& into, const Kit& kit, const Placement& placement);
+    void Solidify(std::vector<Obstacle>* solids, const Kit& kit, const Placement& placement);
 
 }  // namespace rimerun

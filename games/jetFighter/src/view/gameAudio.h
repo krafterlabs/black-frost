@@ -20,6 +20,15 @@ namespace rimerun
         Lose
     };
 
+    struct Alerts
+    {
+    public:
+        bool IsGroundClose = false;
+        bool IsHullLow = false;
+        bool IsLocked = false;
+        bfrost::f32 Tracking = 0.0F;
+    };
+
     class GameAudio
     {
     public:
@@ -27,7 +36,7 @@ namespace rimerun
         void Play(const Speaker& speaker, Chime chime) const;
         void Crashed(const Speaker& speaker) const;
         void Menu(const Speaker& speaker);
-        void Flying(const Speaker& speaker, const Flight& jet, bool isStopped);
+        void Flying(const Speaker& speaker, const Flight& jet, bool isStopped, const Alerts& alerts = {});
 
         CombatAudio Combat;
 
@@ -38,6 +47,10 @@ namespace rimerun
         bfrost::u32 Wind = 0;
         bfrost::u32 MenuMusic = 0;
         bfrost::u32 FlightMusic = 0;
+        bfrost::u32 PullUp = 0;
+        bfrost::u32 LowHull = 0;
+        bfrost::u32 Tracking = 0;
+        bfrost::u32 Locked = 0;
     };
 
 }  // namespace rimerun

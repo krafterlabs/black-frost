@@ -1,5 +1,6 @@
 #pragma once
 
+#include "game/rimeGame.h"
 #include "jetFighter.h"
 #include "view/scenery.h"
 
@@ -199,7 +200,7 @@ namespace rimerun::testing
                   rimerun::CreateJetFighter())
         {
             WindowState.IsFocused = isFocused;
-            Play(1);
+            Play(LOADING_FRAMES + 1);
             if (isInFreeFlight)
             {
                 Tap(Button::S);

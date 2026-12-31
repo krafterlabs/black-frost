@@ -1,5 +1,6 @@
 #pragma once
 
+#include "view/effects.h"
 #include "view/models.h"
 
 namespace rimerun
@@ -9,8 +10,8 @@ namespace rimerun
     Model HostileTracerModel();
     Model MissileModel(Model body);
     Model FlareModel();
-    Model BlastModel();
     Model MarkerModel();
     Model LockModel(bool isLocked);
+    Model SparkModel(Spark kind);
 
 }  // namespace rimerun

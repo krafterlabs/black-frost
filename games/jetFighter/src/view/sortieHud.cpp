@@ -47,6 +47,34 @@ namespace rimerun
             }
         }
 
+        void DrawTargetBox(Hud& hud, const Flight& jet, const Sortie& sortie, const bfrost::renderer::Camera& view)
+        {
+            constexpr f32 OFF_SCREEN = 17.0F;
+            const Enemy& target = sortie.Enemies[sortie.LockTarget];
+            if (sortie.LockedFor <= 0.0F || !target.IsAlive())
+            {
+                return;
+            }
+
+            const std::optional<bfrost::Vec2> at = RowsFromCentre(view, target.Position);
+            if (!at || std::abs(at->x) > OFF_SCREEN * 1.5F || std::abs(at->y) > OFF_SCREEN)
+            {
+                const bool isRight = ClockPosition(jet.Now().Position, jet.Now().Heading, target.Position) < 7U;
+                Print(hud, Anchor::Centre, Px(isRight ? 420.0F : -560.0F, 0.0F), SMALL, AMBER, "{}",
+                      isRight ? "TARGET >" : "< TARGET");
+                return;
+            }
+
+            const bool isLocked = IsLocked(sortie);
+            const f32 part = std::min(sortie.LockedFor / LOCK_SECONDS, 1.0F);
+            const f32 half = 1.4F + (1.0F - part) * 2.0F;
+            const bfrost::Color tint = isLocked ? DANGER : AMBER;
+            Frame(hud, Anchor::Centre, *at - bfrost::Vec2{half}, bfrost::Vec2{half * 2.0F}, tint);
+            const f32 away = glm::length(target.Position - jet.Now().Position);
+            Print(hud, Anchor::Centre, *at + bfrost::Vec2{-half, half + 0.3F}, SMALL, tint, "{} {:.0f} M",
+                  isLocked ? "SHOOT" : "TRACK", away);
+        }
+
         void DrawRadio(Hud& hud, const Flight& jet, const Sortie& sortie)
         {
             const bool isNewWave = sortie.Message == "ENEMIES AHEAD" || sortie.Message == "FINAL WAVE";
@@ -68,26 +96,32 @@ namespace rimerun
                 }
             }
         }
-
-        void DrawTarget(Hud& hud, const Flight& jet, const Sortie& sortie)
-        {
-            if (IsLocked(sortie))
-            {
-                const f32 away = glm::length(sortie.Enemies[sortie.LockTarget].Position - jet.Now().Position);
-                Print(hud, Anchor::Centre, Px(60.0F, -34.0F), SMALL, AMBER, "LOCK  {:.1f} KM", away / 1000.0F);
-            }
-        }
     }  // namespace
 
-    void DrawSortie(Hud& hud, const Flight& jet, const Sortie& sortie, const Show& show)
+    void DrawSortie(Hud& hud, const Flight& jet, const Sortie& sortie, const Show& show,
+                    const bfrost::renderer::Camera* view)
     {
+        if (view != nullptr)
+        {
+            DrawTargetBox(hud, jet, sortie, *view);
+        }
+
+        if (sortie.Health <= LOW_HEALTH)
+        {
+            const bfrost::Color edge = Faded(DANGER, 0.25F + 0.2F * std::sin(show.Age * 6.0F));
+            hud.Rect(Anchor::TopLeft, {0.0F, 0.0F}, {WIDE, 0.5F}, edge);
+            hud.Rect(Anchor::BottomLeft, {0.0F, -0.5F}, {WIDE, 0.5F}, edge);
+            hud.Rect(Anchor::TopLeft, {0.0F, 0.0F}, {0.5F, Hud::ROWS}, edge);
+            hud.Rect(Anchor::TopRight, {-0.5F, 0.0F}, {0.5F, Hud::ROWS}, edge);
+            Print(hud, Anchor::Bottom, Px(-52.0F, -150.0F), SMALL, DANGER, "LOW HULL");
+        }
+
         DrawStores(hud, sortie);
-        DrawTarget(hud, jet, sortie);
         if (IsUnderAttack(sortie) && std::fmod(show.Age, 0.5F) < 0.35F)
         {
             hud.Rect(Anchor::Top, Px(-140.0F, 128.0F), Px(280.0F, 38.0F), Faded(DANGER, 0.16F));
             Frame(hud, Anchor::Top, Px(-140.0F, 128.0F), Px(280.0F, 38.0F), DANGER);
-            Print(hud, Anchor::Top, Px(-112.0F, 137.0F), SMALL, DANGER, "MISSILE   F FLARE");
+            Print(hud, Anchor::Top, Px(-132.0F, 137.0F), SMALL, DANGER, "MISSILE  F FLARE  V ROLL");
         }
 
         if (sortie.MessageSeconds > 0.0F && show.Countdown <= 0.0F)

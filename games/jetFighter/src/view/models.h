@@ -17,8 +17,10 @@ namespace rimerun
     };
 
     struct Kit;
+    struct Obstacle;
 
-    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed = true);
+    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed = true,
+                    std::vector<Obstacle>* solids = nullptr);
     Model WaterModel();
     Model FlameModel();
     Model NextGateModel();

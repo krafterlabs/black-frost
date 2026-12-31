@@ -5,6 +5,8 @@
 #include "view/kit.h"
 #include "view/shaders.h"
 
+#include <base/diagnostics/log.h>
+
 namespace rimerun
 {
     using bfrost::f32;
@@ -37,17 +39,45 @@ namespace rimerun
         Sounds.Start(context.Audio);
         Markers.Start(context, Run);
         Battle.Start(context);
+        Blow.Start(context);
         Cockpit.Start(context);
         Rival.Start(context);
-        const Kit kit = LoadKit(context.Assets);
-        Ground.Add(context, LandModel(Land, kit), Sight::Near);
-        Ground.Add(context, LandModel(Land, kit, false), Sight::Far);
+        View = &context.Camera;
         OpenStartScreen(context);
-        Ground.Show(context.World, context.Camera);
+    }
+
+    void RimeGame::Load(GameContext& context)
+    {
+        ++Frames;
+        if (Frames == 2)
+        {
+            Parts = LoadKit(context.Assets);
+            std::vector<Obstacle> solids;
+            Ground.Add(context, LandModel(Land, *Parts, true, &solids), Sight::Near);
+            for (const Obstacle& solid : solids)
+            {
+                Solids.Add(solid);
+            }
+
+            BFROST_LOG_INFO(Game, "land loaded solids={}", Solids.Count());
+        }
+        else if (Frames == LOADING_FRAMES)
+        {
+            Ground.Add(context, LandModel(Land, *Parts, false), Sight::Far);
+            Parts.reset();
+            Fx.Open();
+            Ground.Show(context.World, context.Camera);
+        }
     }
 
     void RimeGame::OnUpdate(GameContext& context, f32 seconds)
     {
+        if (Frames < LOADING_FRAMES)
+        {
+            Load(context);
+            return;
+        }
+
         Update(context, seconds);
         Ground.Show(context.World, context.Camera);
         Cockpit.Show(context.World, Jet, context.Camera, Playing != Mode::StartScreen);
@@ -99,6 +129,12 @@ namespace rimerun
 
     void RimeGame::OnDrawHud(bfrost::application::Hud& hud)
     {
+        if (Frames < LOADING_FRAMES)
+        {
+            DrawLoading(hud, static_cast<f32>(Frames) / static_cast<f32>(LOADING_FRAMES));
+            return;
+        }
+
         if (Playing == Mode::StartScreen)
         {
             DrawStartScreen(hud, Choice, Run.Best(), Fx);
@@ -111,7 +147,9 @@ namespace rimerun
                  .Seconds = isRun ? Run.Seconds() : ToSeconds(Elapsed),
                  .IsPaused = IsPaused,
                  .Run = isRun ? &Run : nullptr,
-                 .Fight = Playing == Mode::Sortie ? &Combat : nullptr});
+                 .Fight = Playing == Mode::Sortie ? &Combat : nullptr,
+                 .View = View,
+                 .IsGroundClose = IsHeadingForImpact(Jet, Land)});
     }
 
     bool RimeGame::IsFinished() const

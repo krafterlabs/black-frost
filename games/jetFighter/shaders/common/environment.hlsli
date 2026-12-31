@@ -17,6 +17,10 @@ static const float SUN_GLOW_SHARPNESS = 6.0;
 static const float SUN_GLOW_STRENGTH = 0.75;
 static const float EXPOSURE = 0.95;
 static const float CLOUD_STRENGTH = 0.6;
+static const float SATURATION = 1.14;
+static const float CONTRAST = 1.06;
+static const float3 SHADOW_TINT = float3(0.92, 1.0, 1.10);
+static const float3 LIGHT_TINT = float3(1.08, 1.01, 0.93);
 
 float3 SkyColour(float3 ray) {
     float height = saturate(ray.y);
@@ -37,9 +41,16 @@ float3 CloudedSky(float3 ray) {
     return lerp(SkyColour(ray), lit, Clouds(ray) * CLOUD_STRENGTH);
 }
 
+float3 Grade(float3 colour) {
+    float luma = dot(colour, float3(0.2126, 0.7152, 0.0722));
+    float3 rich = max(lerp(luma.xxx, colour, SATURATION), 0.0);
+    float3 toned = rich * lerp(SHADOW_TINT, LIGHT_TINT, smoothstep(0.03, 0.5, luma));
+    return saturate(pow(toned / 0.18, CONTRAST) * 0.18);
+}
+
 float3 ToneMap(float3 colour) {
     float3 x = colour * EXPOSURE;
-    return saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14));
+    return Grade(saturate((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14)));
 }
 
 #endif

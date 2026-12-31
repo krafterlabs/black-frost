@@ -31,9 +31,12 @@ namespace rimerun
                                                 {"SORTIE", "THREE WAVES OF ENEMY JETS"},
                                                 {"FREE FLIGHT", "NO CLOCK AND NO ENEMIES"},
                                                 {"CONTROLS", "KEYBOARD AND MOUSE"}}};
-        constexpr std::array<Key, 10> KEYS{{{"W A S D, ARROWS, MOUSE", "STEER"},
+        constexpr std::array<Key, 13> KEYS{{{"W A S D, ARROWS, MOUSE", "STEER"},
                                             {"SHIFT", "BOOST"},
-                                            {"SPACE", "BRAKE"},
+                                            {"SPACE", "AIRBRAKE, TIGHTER TURN"},
+                                            {"Z  X", "THROTTLE DOWN / UP"},
+                                            {"V  G  B", "BARREL ROLL / LOOP / REVERSE"},
+                                            {"T", "NEXT TARGET"},
                                             {"Q  E", "ROLL"},
                                             {"C", "COCKPIT VIEW"},
                                             {"LEFT CLICK, J", "GUNS"},
@@ -91,13 +94,21 @@ namespace rimerun
             hud.Rect(Anchor::TopLeft, Px(72.0F, 136.0F), Px(96.0F, 6.0F), AMBER);
             for (u32 at = 0; at < KEYS.size(); ++at)
             {
-                const f32 y = 176.0F + static_cast<f32>(at) * 44.0F;
+                const f32 y = 170.0F + static_cast<f32>(at) * 36.0F;
                 Print(hud, Anchor::TopLeft, Px(72.0F, y), SMALL, ICE, "{}", KEYS[at].Name);
                 Print(hud, Anchor::TopLeft, Px(400.0F, y), SMALL, DIM, "{}", KEYS[at].Does);
-                hud.Rect(Anchor::TopLeft, Px(72.0F, y + 30.0F), Px(560.0F, 1.0F), FAINT);
+                hud.Rect(Anchor::TopLeft, Px(72.0F, y + 28.0F), Px(720.0F, 1.0F), FAINT);
             }
         }
     }  // namespace
+
+    void DrawLoading(Hud& hud, f32 part)
+    {
+        Veil(hud, NIGHT);
+        Print(hud, Anchor::Centre, Px(-150.0F, -90.0F), BIG, ICE, "RIME RUN");
+        Print(hud, Anchor::Centre, Px(-200.0F, 20.0F), SMALL, DIM, "BUILDING THE VALLEY  {:.0f}%", part * 100.0F);
+        hud.Bar(Anchor::Centre, Px(-200.0F, 60.0F), Px(400.0F, 8.0F), part, AMBER);
+    }
 
     void DrawStartScreen(Hud& hud, u32 choice, std::optional<f32> best, const Show& show)
     {

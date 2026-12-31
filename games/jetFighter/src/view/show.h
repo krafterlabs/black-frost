@@ -23,6 +23,7 @@ namespace rimerun
         bfrost::f32 Go = 0.0F;
         bfrost::f32 Pop = 0.0F;
         bfrost::f32 Flash = 0.0F;
+        bfrost::f32 Shake = 0.0F;
         bfrost::f32 ResultAge = 0.0F;
         bfrost::f32 Score = 0.0F;
         bool IsOver = false;

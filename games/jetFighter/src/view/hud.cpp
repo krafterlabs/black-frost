@@ -142,7 +142,12 @@ namespace rimerun
         DrawRadar(hud, jet, state.Run, state.Fight);
         if (state.Fight != nullptr)
         {
-            DrawSortie(hud, jet, *state.Fight, show);
+            DrawSortie(hud, jet, *state.Fight, show, state.View);
+        }
+
+        if (state.IsGroundClose && !jet.IsCrashed() && std::fmod(show.Age, 0.4F) < 0.28F)
+        {
+            Print(hud, Anchor::Centre, Px(-62.0F, 110.0F), MID, DANGER, "PULL UP");
         }
 
         DrawCountdown(hud, show);

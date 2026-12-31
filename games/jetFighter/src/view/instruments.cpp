@@ -2,6 +2,8 @@
 
 #include "flight/flight.h"
 
+#include <application/hud.h>
+
 #include <algorithm>
 #include <cmath>
 #include <numbers>
@@ -58,6 +60,22 @@ namespace rimerun
     {
         const f32 part = std::clamp(health / FULL_HEALTH, 0.0F, 1.0F);
         return static_cast<u32>(std::ceil(part * static_cast<f32>(HULL_SEGMENTS)));
+    }
+
+    std::optional<Vec2> RowsFromCentre(const bfrost::renderer::Camera& camera, Vec3 point)
+    {
+        const Vec3 ahead = glm::normalize(camera.Target - camera.Position);
+        const Vec3 right = glm::normalize(glm::cross(ahead, camera.Up));
+        const Vec3 up = glm::cross(right, ahead);
+        const Vec3 away = point - camera.Position;
+        const f32 depth = glm::dot(away, ahead);
+        if (depth <= 1.0F)
+        {
+            return std::nullopt;
+        }
+
+        const f32 rows = bfrost::application::Hud::ROWS * 0.5F / std::tan(glm::radians(camera.FieldOfView) * 0.5F);
+        return Vec2{glm::dot(away, right), -glm::dot(away, up)} * (rows / depth);
     }
 
     char RankOf(const Sortie& sortie)

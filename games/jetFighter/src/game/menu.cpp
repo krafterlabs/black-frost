@@ -47,6 +47,7 @@ namespace rimerun
         Trail.Clear(context.World);
         Markers.Hide(context.World);
         Battle.Hide(context.World);
+        Blow.Reset(context.World);
         Fx.Open();
         DriftAlongValley(context.Camera, Drifted);
         Sounds.Menu(Sound(context));
@@ -115,6 +116,7 @@ namespace rimerun
         }
 
         Battle.Hide(context.World);
+        Blow.Reset(context.World);
         if (mode == Mode::Sortie)
         {
             StartSortie(Combat, Player());

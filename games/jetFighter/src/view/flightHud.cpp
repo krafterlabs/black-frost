@@ -34,6 +34,28 @@ namespace rimerun
             }
         }
 
+        std::string_view StateOf(const Flight& jet)
+        {
+            switch (jet.Doing())
+            {
+            case Manoeuvre::BarrelRoll:
+                return "BARREL ROLL";
+            case Manoeuvre::Loop:
+                return "LOOP";
+            case Manoeuvre::Reversal:
+                return "REVERSAL";
+            case Manoeuvre::None:
+                break;
+            }
+
+            if (jet.IsBoosting())
+            {
+                return "AFTERBURNER";
+            }
+
+            return jet.IsBraking() ? "AIRBRAKE" : "";
+        }
+
         void DrawScale(Hud& hud, f32 line, f32 outwards)
         {
             hud.Rect(Anchor::Centre, Px(line, -110.0F), Px(2.0F, 218.0F), DIM);
@@ -85,6 +107,12 @@ namespace rimerun
         Print(hud, Anchor::Centre, Px(-316.0F, -44.0F), SMALL, DIM, "KM/H");
         Print(hud, Anchor::Centre, Px(-312.0F, -9.0F), SMALL, ICE, "{:.0f}", jet.Speed() * 3.6F);
         hud.Bar(Anchor::Centre, Px(-354.0F, 23.0F), Px(100.0F, 4.0F), jet.Boost(), jet.IsBoosting() ? AMBER : DIM);
+        hud.Bar(Anchor::Centre, Px(-354.0F, 31.0F), Px(100.0F, 4.0F), jet.Throttle(), ICE);
+        Print(hud, Anchor::Centre, Px(-354.0F, 42.0F), SMALL, DIM, "THR {:.0f}%", jet.Throttle() * 100.0F);
+        if (const std::string_view doing = StateOf(jet); !doing.empty())
+        {
+            Print(hud, Anchor::Centre, Px(-354.0F, 68.0F), SMALL, AMBER, "{}", doing);
+        }
         DrawScale(hud, 246.0F, 1.0F);
         Frame(hud, Anchor::Centre, Px(254.0F, -17.0F), Px(100.0F, 36.0F), low);
         Print(hud, Anchor::Centre, Px(256.0F, -44.0F), SMALL, DIM, "ALT M");

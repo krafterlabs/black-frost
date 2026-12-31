@@ -18,9 +18,12 @@ namespace rimerun
         bool IsPaused = false;
         const Race* Run = nullptr;
         const Sortie* Fight = nullptr;
+        const bfrost::renderer::Camera* View = nullptr;
+        bool IsGroundClose = false;
     };
 
     void DrawHud(bfrost::application::Hud& hud, const Flight& jet, const HudState& state);
+    void DrawLoading(bfrost::application::Hud& hud, bfrost::f32 part);
     void DrawStartScreen(bfrost::application::Hud& hud, bfrost::u32 choice, std::optional<bfrost::f32> best,
                          const Show& show);
     void DrawFinish(bfrost::application::Hud& hud, const Race& race, const Show& show);

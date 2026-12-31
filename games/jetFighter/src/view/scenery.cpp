@@ -23,6 +23,7 @@ namespace rimerun
         constexpr f32 SHEER = 1.35F;
         constexpr f32 DETAIL_REACH = 320.0F;
         constexpr f32 MODEL_SIZE = 10.0F;
+        constexpr f32 TREE_GIRTH = 0.14F;
         constexpr int BUSHES = 4;
         constexpr f32 BUSH_REACH = 220.0F;
         constexpr f32 TRAIL_WIDTH = 6.0F;
@@ -203,7 +204,8 @@ namespace rimerun
         return site.Pick < 0.97F ? Plant::Shrub : Plant::Rock;
     }
 
-    void Grow(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings, const Cell& cell)
+    void Grow(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings, const Cell& cell,
+              std::vector<Obstacle>* solids)
     {
         const f32 middle = cell.Size * 0.5F;
         const Vec2 centre{cell.Corner.x + middle, cell.Corner.z + middle};
@@ -244,6 +246,12 @@ namespace rimerun
             if (plant != Plant::Rock)
             {
                 Soften(model, first);
+            }
+
+            const bool isTree = plant == Plant::Spruce || plant == Plant::Pine || plant == Plant::Birch;
+            if (isTree && solids != nullptr)
+            {
+                solids->push_back({foot, size * TREE_GIRTH, size});
             }
         }
 
