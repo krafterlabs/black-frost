@@ -27,7 +27,8 @@ namespace rimerun
     void Fire(Sortie& sortie, const Shot& shot);
 
     void StepEnemies(Sortie& sortie, const Aircraft& player, const Terrain& terrain, bfrost::f32 seconds);
-    void StepWeapons(Sortie& sortie, const Aircraft& player, const Triggers& triggers, bfrost::f32 seconds);
-    void StepProjectiles(Sortie& sortie, const Aircraft& player, bfrost::f32 seconds);
+    void StepWeapons(Sortie& sortie, const Aircraft& player, const Triggers& triggers, const Terrain& terrain,
+                     bfrost::f32 seconds);
+    void StepProjectiles(Sortie& sortie, const Aircraft& player, const Terrain& terrain, bfrost::f32 seconds);
 
 }  // namespace rimerun

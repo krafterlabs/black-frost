@@ -231,4 +231,65 @@ namespace
         CHECK(wasHeard);
         CHECK_FALSE(rimerun::Has(sortie, Cue::Gun));
     }
+    TEST_CASE("SortieLockTakesTheEnemyNearestTheNose")
+    {
+        Sortie sortie = WithEnemyAt({120.0F, 0.0F, -500.0F});
+        sortie.Enemies[1] = sortie.Enemies[0];
+        sortie.Enemies[1].Position = PLAYER.Position + Vec3{-20.0F, 0.0F, -500.0F};
+
+        Run(sortie, {}, STEP * 1.5F);
+
+        CHECK(sortie.LockTarget == 1);
+    }
+
+    TEST_CASE("SortieSwitchingMovesTheLockToAnotherEnemy")
+    {
+        Sortie sortie = WithEnemyAt({0.0F, 0.0F, -500.0F});
+        sortie.Enemies[1] = sortie.Enemies[0];
+        sortie.Enemies[1].Position = PLAYER.Position + Vec3{100.0F, 0.0F, -500.0F};
+        Run(sortie, {}, rimerun::LOCK_SECONDS + 0.2F);
+
+        Run(sortie, {.IsSwitching = true}, STEP * 1.5F);
+
+        CHECK(sortie.LockTarget == 1);
+        CHECK_FALSE(rimerun::IsLocked(sortie));
+    }
+
+    TEST_CASE("SortieLockIsLostWhenTheEnemyLeavesTheNose")
+    {
+        Sortie sortie = WithEnemyAt({0.0F, 0.0F, -500.0F});
+        Run(sortie, {}, rimerun::LOCK_SECONDS + 0.2F);
+        sortie.Enemies[0].Position = PLAYER.Position + Vec3{0.0F, 0.0F, 500.0F};
+
+        Run(sortie, {}, STEP * 1.5F);
+
+        CHECK_FALSE(rimerun::IsLocked(sortie));
+    }
+
+    TEST_CASE("SortieLandHidesTheEnemyFromTheLock")
+    {
+        const Terrain terrain{1};
+
+        const bool isSeen = rimerun::HasSight(terrain, {-1500.0F, 100.0F, 0.0F}, {1500.0F, 100.0F, 0.0F});
+
+        CHECK_FALSE(isSeen);
+        CHECK(rimerun::HasSight(terrain, PLAYER.Position, PLAYER.Position + Vec3{0.0F, 0.0F, -500.0F}));
+    }
+
+    TEST_CASE("SortieBarrelRollShakesOffANearMissile")
+    {
+        Sortie sortie = WithEnemyAt({0.0F, 0.0F, 3000.0F});
+        rimerun::LaunchHostile(sortie, PLAYER.Position + Vec3{0.0F, 0.0F, 150.0F}, PLAYER);
+        Aircraft rolling = PLAYER;
+        rolling.IsDodging = true;
+        const Terrain terrain{1};
+
+        for (int frame = 0; frame < 300; ++frame)
+        {
+            rimerun::StepSortie(sortie, rolling, {}, terrain, STEP);
+        }
+
+        CHECK(sortie.Health == rimerun::FULL_HEALTH);
+        CHECK_FALSE(rimerun::IsUnderAttack(sortie));
+    }
 }  // namespace
