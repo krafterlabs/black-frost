@@ -518,7 +518,7 @@
      "line": 166,
      "call": "CookMesh",
      "layer": "tooling",
-     "what": "At packaging time turns jet.obj and jet.mtl into a list of coloured triangle corners, jet.mesh.",
+     "what": "At packaging time turns jet.glb into a list of coloured triangle corners, jet.mesh.",
      "why": "The game reads a ready format and never parses text (decision 107, 108)."
     },
     {

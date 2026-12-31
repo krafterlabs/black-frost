@@ -1,34 +1,34 @@
 import collections
+import importlib.util
 import pathlib
 import unittest
 
-ASSETS = pathlib.Path(__file__).resolve().parents[2] / "games" / "jetFighter" / "assetsSrc"
+GAME = pathlib.Path(__file__).resolve().parents[2] / "games" / "jetFighter"
+SPEC = importlib.util.spec_from_file_location("export", GAME / "models" / "export.py")
+export = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(export)
 
 
 def read_model(path):
-    points, faces, material = [], [], None
-    for line in path.read_text().splitlines():
-        kind, *values = line.split() or [""]
-        if kind == "v":
-            points.append(tuple(float(value) for value in values))
-        elif kind == "usemtl":
-            material = values[0]
-        elif kind == "f":
-            faces.append((material, tuple(int(value) - 1 for value in values)))
-    return points, faces
+    document, data = export.chunks(path.read_bytes())
+    faces = []
+    for part in document["meshes"][0]["primitives"]:
+        material = document["materials"][part["material"]]
+        corners = [at for (at,) in export.values(document, data, part["indices"])]
+        faces += [(material, triangle) for triangle in zip(corners[::3], corners[1::3], corners[2::3])]
+    return export.values(document, data, part["attributes"]["POSITION"]), faces
 
 
 class JetModel(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.points, cls.faces = read_model(ASSETS / "jet.obj")
+        cls.points, cls.faces = read_model(export.ASSETS / "jet.glb")
 
     def test_every_face_is_a_triangle_of_real_points_with_a_known_colour(self):
-        colours = {line.split()[1] for line in (ASSETS / "jet.mtl").read_text().splitlines() if "newmtl" in line}
         for material, corners in self.faces:
             self.assertEqual(len(set(corners)), 3)
             self.assertTrue(all(0 <= corner < len(self.points) for corner in corners))
-            self.assertIn(material, colours)
+            self.assertEqual(len(material["pbrMetallicRoughness"]["baseColorFactor"]), 4)
 
     def test_surface_is_closed_and_faces_outwards(self):
         edges = collections.Counter()

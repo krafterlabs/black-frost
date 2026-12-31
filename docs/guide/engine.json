@@ -428,7 +428,7 @@
   },
   "tooling assets": {
    "folder": "source/tooling/assets",
-   "what": "The cooker: turns .obj models into meshes and packs every source file into assets.pack.",
+   "what": "The cooker: turns .glb and .obj models into meshes and packs every source file into assets.pack.",
    "why": "Source art is converted once, before the game ships.",
    "impact": "Without it a package has no game data.",
    "depends": [
@@ -1038,7 +1038,7 @@
    "why": "The one call the packager needs."
   },
   "source/tooling/assets/cooker.cpp": {
-   "does": "Converts .obj models and their colours, then writes every source file into assets.pack.",
+   "does": "Converts .glb and .obj models and their colours, then writes every source file into assets.pack.",
    "why": "The game ships one compact file."
   },
   "source/tooling/assets/readFile.h": {

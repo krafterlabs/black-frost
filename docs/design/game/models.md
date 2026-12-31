@@ -21,7 +21,7 @@ python3 games/jetFighter/models/export.py jet
 It needs Node, and writes two things:
 
 - `models/glb/`: the master model, with every part, its hinge point, UVs, tangents and material values.
-- `assetsSrc/`: the `.obj` and `.mtl` the game packs. It holds shape and colour only, and leaves out `gear_`, `cockpit_` and `bay_` parts.
+- `assetsSrc/`: the smaller `.glb` files the game packs. They hold shape and flat colour only, and leave out `gear_`, `cockpit_` and `bay_` parts.
 
 A part named `move_` in the player's jet gets its own file, so the game can turn it on its hinge.
 

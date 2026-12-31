@@ -92,7 +92,7 @@
    "area": "Tooling: bfrostTool",
    "why": "Cooks source art",
    "provides": [
-    ".obj to .mesh",
+    ".glb to .mesh",
     "writes assets.pack"
    ]
   },
