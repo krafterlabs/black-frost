@@ -72,6 +72,26 @@ namespace
         CHECK(vertices.Positions.empty());
     }
 
+    TEST_CASE("BuildVerticesTwoTrianglesKeepEveryCornerInOrder")
+    {
+        const std::array<Vec3, 6> corners{Vec3{0.0F, 0.0F, 0.0F}, Vec3{1.0F, 0.0F, 0.0F}, Vec3{0.0F, 1.0F, 0.0F},
+                                          Vec3{2.0F, 0.0F, 0.0F}, Vec3{2.0F, 0.0F, 3.0F}, Vec3{5.0F, 0.0F, 0.0F}};
+        const std::array<Color, 6> tints{Color{1, 2, 3, 4},     Color{5, 6, 7, 8},     Color{9, 10, 11, 12},
+                                         Color{13, 14, 15, 16}, Color{17, 18, 19, 20}, Color{21, 22, 23, 24}};
+
+        const Vertices vertices = BuildVertices(corners, tints);
+
+        const std::vector<bfrost::f32> positions{0.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F,
+                                                 2.0F, 0.0F, 0.0F, 2.0F, 0.0F, 3.0F, 5.0F, 0.0F, 0.0F};
+        const std::vector<bfrost::f32> normals{0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F,
+                                               0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F};
+        const std::vector<bfrost::u8> colours{1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12,
+                                              13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24};
+        CHECK(vertices.Positions == positions);
+        CHECK(vertices.Normals == normals);
+        CHECK(vertices.Colours == colours);
+    }
+
     TEST_CASE("NormalizeOrZeroVectorGivesTheFallback")
     {
         const Vec3 zero{0.0F};
