@@ -91,7 +91,7 @@ namespace rimerun
 
     void RimeGame::StartFlying(GameContext& context, Mode mode)
     {
-        BFROST_LOG_INFO(Game, "flight started mode={}", static_cast<int>(mode));
+        BFROST_LOG_INFO(Game, "flight started mode=\"{}\"", NameOf(mode));
         Playing = mode;
         Jet = Flight{StartOf(mode, Run)};
         Run.Restart();
@@ -122,7 +122,6 @@ namespace rimerun
         }
 
         SnapView(context);
-        BFROST_LOG_INFO(Game, "started mode={}", static_cast<int>(mode));
     }
 
     void RimeGame::ReadCommands(GameContext& context)
@@ -131,6 +130,7 @@ namespace rimerun
         const bool isStopped = IsPaused || IsFinished();
         if (isStopped && input.WasPressed(Keys.Confirm))
         {
+            BFROST_LOG_INFO(Game, "back to menu from mode=\"{}\"", NameOf(Playing));
             OpenStartScreen(context);
             return;
         }
@@ -143,6 +143,7 @@ namespace rimerun
         if (input.WasPressed(Keys.View))
         {
             ChaseCamera.ToggleCockpit();
+            BFROST_LOG_TRACE(Game, "cockpit={}", ChaseCamera.IsCockpit());
         }
 
         if (input.WasPressed(Keys.Restart))

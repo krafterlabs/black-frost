@@ -312,6 +312,7 @@ Ties the game together
 | [`parts.h`](../../games/jetFighter/src/combat/parts.h) | `FindSpare`, `AngleBetween`, `Say`, `Raise`, `Explode`, `DamageEnemy`, `Fire`, `StepEnemies`, `StepWeapons`, `StepProjectiles` | Steps shared by enemies, weapons and projectiles |
 | [`sortie.h`](../../games/jetFighter/src/combat/sortie.h) | `StartSortie`, `StepSortie`, `AgeBlasts`, `ShootDown`, `DamagePlayer`, `LaunchHostile`, `EnemiesLeft`, `IsLocked`, `IsUnderAttack`, `Has` | Start and step a sortie and ask it questions |
 | [`flight.h`](../../games/jetFighter/src/flight/flight.h) | `ToTicks`, `ToSeconds`, `Forward`, `HeadingTo`, `PitchTo`, `WrapAngle` | Time in whole nanoseconds, and the direction a jet points |
+| [`rimeGame.h`](../../games/jetFighter/src/game/rimeGame.h) | `NameOf` | Name each mode in the logs |
 | [`jetFighter.h`](../../games/jetFighter/src/jetFighter.h) | `CreateJetFighter` | Make the game; mainModule.cpp passes it to the runtime |
 
 ## Game view and sound

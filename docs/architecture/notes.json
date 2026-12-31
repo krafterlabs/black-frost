@@ -746,6 +746,7 @@
   "games/jetFighter/src/view/landmarks.h": "Where landmarks stand, and their meshes",
   "games/jetFighter/src/view/models.h": "Land, water, flame and gate meshes",
   "games/jetFighter/src/view/noise.h": "A sine tone",
+  "games/jetFighter/src/game/rimeGame.h": "Name each mode in the logs",
   "games/jetFighter/src/view/falls.h": "Lay waterfalls over the valley walls",
   "games/jetFighter/src/view/plants.h": "Plant and cone meshes",
   "games/jetFighter/src/view/render.h": "Turn a wave function into samples",

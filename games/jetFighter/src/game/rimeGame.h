@@ -30,6 +30,23 @@ namespace rimerun
         Sortie
     };
 
+    constexpr std::string_view NameOf(Mode mode)
+    {
+        switch (mode)
+        {
+        case Mode::StartScreen:
+            return "start screen";
+        case Mode::GateRun:
+            return "gate race";
+        case Mode::FreeFlight:
+            return "free flight";
+        case Mode::Sortie:
+            return "sortie";
+        }
+
+        return "unknown";
+    }
+
     const Pose START_POSE{{Terrain::ChannelCentre(1200.0F), 70.0F, 1200.0F}, 0.0F, 0.0F};
 
     class RimeGame final : public bfrost::application::Game

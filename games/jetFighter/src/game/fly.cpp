@@ -1,5 +1,7 @@
 #include "game/rimeGame.h"
 
+#include <base/diagnostics/log.h>
+
 #include <cmath>
 
 namespace rimerun
@@ -29,15 +31,33 @@ namespace rimerun
 
         if (!Jet.IsCrashed())
         {
+            const bfrost::u32 downed = Combat.Downed;
+            const bfrost::u32 wave = Combat.Wave;
             StepSortie(Combat, Player(),
                        {.IsFiring = input.IsDown(Keys.Fire),
                         .IsLaunching = input.WasPressed(Keys.Launch),
                         .IsFlaring = input.WasPressed(Keys.Flare)},
                        Land, seconds);
             Sounds.Combat.Play(Sound(context), Combat);
+            if (Combat.Downed != downed)
+            {
+                BFROST_LOG_INFO(Game, "enemy destroyed total={} score={}", Combat.Downed, Combat.Score);
+            }
+
+            if (Combat.Wave != wave)
+            {
+                BFROST_LOG_INFO(Game, "wave started wave={}", Combat.Wave);
+            }
+
+            if (Has(Combat, Cue::Launch))
+            {
+                BFROST_LOG_TRACE(Game, "missile launched left={}", Combat.MissilesLeft);
+            }
+
             if (Has(Combat, Cue::Damage))
             {
                 Fx.Flash = Show::FLASH_SECONDS;
+                BFROST_LOG_TRACE(Game, "player hit health={:.0f}", Combat.Health);
             }
 
             Battle.Show(context.World, Combat, Player());
@@ -52,13 +72,8 @@ namespace rimerun
 
     void RimeGame::Fly(const Controls& controls, f32 seconds)
     {
-        const bool wasCrashed = Jet.IsCrashed();
         Elapsed += ToTicks(seconds);
         Jet.Step(controls, Land, seconds);
-        if (Jet.IsCrashed() && !wasCrashed)
-        {
-            BFROST_LOG_INFO(Game, "crashed seconds={:.0f}", ToSeconds(Elapsed));
-        }
     }
 
     void RimeGame::ShowJet(GameContext& context)

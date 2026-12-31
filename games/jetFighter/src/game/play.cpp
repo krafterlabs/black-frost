@@ -26,8 +26,8 @@ namespace rimerun
         const bool hasJustCrashed = !wasCrashed && Jet.IsCrashed();
         if (hasJustCrashed)
         {
-            BFROST_LOG_INFO(Game, "jet crashed x={:.0f} y={:.0f} z={:.0f}", Jet.Now().Position.x, Jet.Now().Position.y,
-                            Jet.Now().Position.z);
+            BFROST_LOG_INFO(Game, "jet crashed seconds={:.1f} x={:.0f} y={:.0f} z={:.0f}", ToSeconds(Elapsed),
+                            Jet.Now().Position.x, Jet.Now().Position.y, Jet.Now().Position.z);
             Sounds.Crashed(Sound(context));
             Fx.Flash = Show::FLASH_SECONDS;
         }
@@ -62,6 +62,7 @@ namespace rimerun
             return;
         }
 
+        BFROST_LOG_INFO(Game, "gate passed gate={} of={} seconds={:.1f}", Run.Passed(), GATE_COUNT, Run.Seconds());
         Fx.Pop = Show::POP_SECONDS;
         Fx.IsNewBest = Run.IsFinished() && (!best || Run.Seconds() < *best);
         if (!Run.IsFinished())
@@ -73,7 +74,8 @@ namespace rimerun
     void RimeGame::Finish(GameContext& context)
     {
         const bool isLost = Playing == Mode::Sortie && Combat.Result == Outcome::Lost;
-        BFROST_LOG_INFO(Game, "run finished mode={} lost={}", static_cast<int>(Playing), isLost);
+        BFROST_LOG_INFO(Game, "run finished mode=\"{}\" lost={} seconds={:.1f} score={}", NameOf(Playing), isLost,
+                        ToSeconds(Elapsed), Combat.Score);
         Fx.OpenResult();
         Sounds.Play(Sound(context), isLost ? Chime::Lose : Chime::Finish);
         if (isLost)
