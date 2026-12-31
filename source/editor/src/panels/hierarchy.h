@@ -1,8 +1,10 @@
 #pragma once
 
+#include "imgui/widgets.h"
 #include "outline.h"
 
 #include <array>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -12,16 +14,27 @@ namespace bfrost::editor
     class Hierarchy
     {
     public:
-        void Show(world::World& world, f32 seconds);
+        void Show(const Look& look, world::World& world, f32 seconds);
         world::EntityId Selected() const;
 
     private:
+        struct Line
+        {
+        public:
+            const OutlineRow* Group = nullptr;
+            const OutlineEntry* Entry = nullptr;
+            bool IsInside = false;
+        };
+
         void Refresh(world::World& world, f32 seconds);
-        void ShowRows();
-        void ShowEntry(const OutlineEntry& entry);
+        void Flatten();
+        void ShowRows(const Look& look, world::World& world);
+        void ShowRow(const Look& look, world::World& world, const Line& line, int number);
 
     private:
         std::vector<OutlineRow> Rows;
+        std::vector<Line> Lines;
+        std::set<std::string, std::less<>> Open;
         std::array<char, 64> Search{};
         std::string Searched;
         world::EntityId Picked;

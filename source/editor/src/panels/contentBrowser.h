@@ -1,6 +1,7 @@
 #pragma once
 
-#include <base/types.h>
+#include "folderHistory.h"
+#include "imgui/widgets.h"
 
 #include <array>
 #include <filesystem>
@@ -13,7 +14,9 @@ namespace bfrost::editor
     class ContentBrowser
     {
     public:
-        void Show();
+        ContentBrowser();
+
+        void Show(const Look& look, const std::string& project);
 
     private:
         struct Item
@@ -23,12 +26,25 @@ namespace bfrost::editor
             bool IsFolder = false;
         };
 
-        void Open(const std::filesystem::path& folder);
-        void ShowTile(const Item& item, std::filesystem::path& next) const;
+        struct Branch
+        {
+        public:
+            std::filesystem::path Folder;
+            u32 Depth = 0;
+        };
+
+        void Load();
+        void ShowBar(const Look& look, const std::string& project);
+        void ShowTree(const Look& look);
+        void ShowTiles(const Look& look);
+        void ShowTile(const Look& look, const Item& item, f32 width);
 
     private:
-        std::filesystem::path Folder;
+        FolderHistory History;
+        std::filesystem::path Loaded;
         std::vector<Item> Items;
+        std::vector<Branch> Tree;
+        std::string Picked;
         std::array<char, 64> Search{};
     };
 

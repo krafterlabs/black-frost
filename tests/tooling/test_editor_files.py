@@ -13,6 +13,8 @@ COPIED = {
     "config/editor.ini": "config/editor.ini",
     "vendor/imgui/misc/fonts/Roboto-Medium.ttf": "fonts/Roboto-Medium.ttf",
     "vendor/imgui/docs/FONTS.md": "fonts/FONTS.md",
+    "source/editor/assets/fa-solid-900.ttf": "fonts/fa-solid-900.ttf",
+    "source/editor/assets/font-awesome-license.txt": "fonts/font-awesome-license.txt",
     "games/jet/assetsSrc/jet.glb": "assetsSrc/jet.glb",
 }
 

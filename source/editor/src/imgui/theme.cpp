@@ -6,145 +6,158 @@ namespace bfrost::editor
 {
     namespace
     {
-        struct Palette
-        {
-        public:
-            u32 Gap;
-            u32 Panel;
-            u32 Field;
-            u32 Edge;
-            u32 Line;
-            u32 Raise;
-            u32 Pick;
-            u32 On;
-            u32 Text;
-            u32 Dim;
-        };
-
-        constexpr Palette PAPER{.Gap = 0xC8C8C8,
-                                .Panel = 0xF5F5F5,
+        constexpr Palette NIGHT{.Gap = 0x0B0D10,
+                                .Bar = 0x121418,
+                                .BarTop = 0x22262D,
+                                .TabStrip = 0x111317,
+                                .Field = 0x0F1114,
+                                .Panel = 0x171A1F,
+                                .Header = 0x20252C,
+                                .Hover = 0x272C34,
+                                .Line = 0x282D35,
+                                .Edge = 0x2E343D,
+                                .Text = 0xE6E9EE,
+                                .Soft = 0xAEB6C2,
+                                .Dim = 0x8B94A1,
+                                .Off = 0x626B77,
+                                .Accent = 0xF2A63B,
+                                .OnAccent = 0x17130B,
+                                .Play = 0x2F7D46,
+                                .Water = 0x6AA9F0,
+                                .Model = 0xB98CF0,
+                                .Gate = 0x46C4B2,
+                                .Folder = 0xE3B25F,
+                                .Info = 0x8FB8E8,
+                                .Warning = 0xF0C654,
+                                .Error = 0xFF7B72,
+                                .Running = 0x8CC265};
+        constexpr Palette PAPER{.Gap = 0xC8CCD2,
+                                .Bar = 0xE4E7EB,
+                                .BarTop = 0xEEF0F3,
+                                .TabStrip = 0xE4E7EB,
                                 .Field = 0xFFFFFF,
-                                .Edge = 0xC4C4C4,
-                                .Line = 0xD6D6D6,
-                                .Raise = 0xE2E2E2,
-                                .Pick = 0xDCDCDC,
-                                .On = 0x262626,
-                                .Text = 0x1A1A1A,
-                                .Dim = 0x555555};
-        constexpr Palette NIGHT{.Gap = 0x0B0B0B,
-                                .Panel = 0x151515,
-                                .Field = 0x0A0A0A,
-                                .Edge = 0x333333,
-                                .Line = 0x262626,
-                                .Raise = 0x222222,
-                                .Pick = 0x2E2E2E,
-                                .On = 0xE9A954,
-                                .Text = 0xC9C9C9,
-                                .Dim = 0x7C7C7C};
+                                .Panel = 0xF5F5F5,
+                                .Header = 0xE4E7EB,
+                                .Hover = 0xD8DCE2,
+                                .Line = 0xD0D4DA,
+                                .Edge = 0xC2C7CF,
+                                .Text = 0x1A1D21,
+                                .Soft = 0x3D4450,
+                                .Dim = 0x565E6A,
+                                .Off = 0x969DA8,
+                                .Accent = 0xF2A63B,
+                                .OnAccent = 0x17130B,
+                                .Play = 0x2F7D46,
+                                .Water = 0x2F66AD,
+                                .Model = 0x7A4FC0,
+                                .Gate = 0x1F7F72,
+                                .Folder = 0xA9761F,
+                                .Info = 0x2F66AD,
+                                .Warning = 0x8A6400,
+                                .Error = 0xB5403C,
+                                .Running = 0x48792A};
 
-        ImVec4 Solid(u32 hex)
+        ImVec4 Solid(u32 hex, f32 alpha = 1.0F)
         {
             const auto part = [hex](u32 shift)
             {
                 return static_cast<f32>((hex >> shift) & 0xFFU) / 255.0F;
             };
 
-            return {part(16), part(8), part(0), 1.0F};
+            return {part(16), part(8), part(0), alpha};
         }
 
-        void Paint(ImGuiStyle& style, const Palette& palette)
+        void PaintPanels(ImGuiStyle& style, const Palette& palette)
         {
             style.Colors[ImGuiCol_WindowBg] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_ChildBg] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_PopupBg] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_MenuBarBg] = Solid(palette.Gap);
+            style.Colors[ImGuiCol_ChildBg] = Solid(palette.Panel, 0.0F);
+            style.Colors[ImGuiCol_PopupBg] = Solid(palette.Bar);
+            style.Colors[ImGuiCol_MenuBarBg] = Solid(palette.Bar);
             style.Colors[ImGuiCol_DockingEmptyBg] = Solid(palette.Gap);
-            style.Colors[ImGuiCol_Border] = Solid(palette.Line);
-            style.Colors[ImGuiCol_Separator] = Solid(palette.Line);
+            style.Colors[ImGuiCol_Border] = Solid(palette.Edge);
+            style.Colors[ImGuiCol_Separator] = Solid(palette.Gap);
             style.Colors[ImGuiCol_SeparatorHovered] = Solid(palette.Dim);
-            style.Colors[ImGuiCol_SeparatorActive] = Solid(palette.On);
+            style.Colors[ImGuiCol_SeparatorActive] = Solid(palette.Accent);
             style.Colors[ImGuiCol_Text] = Solid(palette.Text);
             style.Colors[ImGuiCol_TextDisabled] = Solid(palette.Dim);
+            style.Colors[ImGuiCol_DockingPreview] = Solid(palette.Accent, 0.4F);
+        }
+
+        void PaintControls(ImGuiStyle& style, const Palette& palette)
+        {
             style.Colors[ImGuiCol_FrameBg] = Solid(palette.Field);
-            style.Colors[ImGuiCol_FrameBgHovered] = Solid(palette.Raise);
-            style.Colors[ImGuiCol_FrameBgActive] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_TitleBg] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_TitleBgActive] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_TitleBgCollapsed] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_Button] = Solid(palette.Raise);
-            style.Colors[ImGuiCol_ButtonHovered] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_ButtonActive] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_Header] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_HeaderHovered] = Solid(palette.Raise);
-            style.Colors[ImGuiCol_HeaderActive] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_Tab] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_TabHovered] = Solid(palette.Raise);
-            style.Colors[ImGuiCol_TabSelected] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_TabDimmed] = Solid(palette.Panel);
-            style.Colors[ImGuiCol_TabDimmedSelected] = Solid(palette.Raise);
-            style.Colors[ImGuiCol_DockingPreview] = Solid(palette.Pick);
-            style.Colors[ImGuiCol_CheckMark] = Solid(palette.On);
-            style.Colors[ImGuiCol_SliderGrab] = Solid(palette.Dim);
-            style.Colors[ImGuiCol_SliderGrabActive] = Solid(palette.On);
-            style.Colors[ImGuiCol_ScrollbarBg] = Solid(palette.Panel);
+            style.Colors[ImGuiCol_FrameBgHovered] = Solid(palette.Field);
+            style.Colors[ImGuiCol_FrameBgActive] = Solid(palette.Field);
+            style.Colors[ImGuiCol_Button] = Solid(palette.Hover);
+            style.Colors[ImGuiCol_ButtonHovered] = Solid(palette.Hover);
+            style.Colors[ImGuiCol_ButtonActive] = Solid(palette.Edge);
+            style.Colors[ImGuiCol_Header] = Solid(palette.Hover);
+            style.Colors[ImGuiCol_HeaderHovered] = Solid(palette.Hover);
+            style.Colors[ImGuiCol_HeaderActive] = Solid(palette.Edge);
+            style.Colors[ImGuiCol_CheckMark] = Solid(palette.Accent);
+            style.Colors[ImGuiCol_ScrollbarBg] = Solid(palette.Panel, 0.0F);
             style.Colors[ImGuiCol_ScrollbarGrab] = Solid(palette.Edge);
-            style.Colors[ImGuiCol_ScrollbarGrabHovered] = Solid(palette.Dim);
-            style.Colors[ImGuiCol_ScrollbarGrabActive] = Solid(palette.On);
-            style.Colors[ImGuiCol_ResizeGrip] = Solid(palette.Edge);
-            style.Colors[ImGuiCol_ResizeGripHovered] = Solid(palette.Dim);
-            style.Colors[ImGuiCol_ResizeGripActive] = Solid(palette.On);
-            style.Colors[ImGuiCol_PlotLines] = Solid(palette.On);
-            style.Colors[ImGuiCol_PlotLinesHovered] = Solid(palette.On);
-            style.Colors[ImGuiCol_PlotHistogram] = Solid(palette.On);
-            style.Colors[ImGuiCol_PlotHistogramHovered] = Solid(palette.On);
+            style.Colors[ImGuiCol_ScrollbarGrabHovered] = Solid(palette.Off);
+            style.Colors[ImGuiCol_ScrollbarGrabActive] = Solid(palette.Accent);
+            style.Colors[ImGuiCol_PlotLines] = Solid(palette.Accent);
+            style.Colors[ImGuiCol_PlotLinesHovered] = Solid(palette.Accent);
+        }
+
+        void PaintTabs(ImGuiStyle& style, const Palette& palette)
+        {
+            for (const ImGuiCol strip : {ImGuiCol_TitleBg, ImGuiCol_TitleBgActive, ImGuiCol_TitleBgCollapsed,
+                                         ImGuiCol_Tab, ImGuiCol_TabDimmed})
+            {
+                style.Colors[strip] = Solid(palette.TabStrip);
+            }
+
+            style.Colors[ImGuiCol_TabHovered] = Solid(palette.Hover);
+            style.Colors[ImGuiCol_TabSelected] = Solid(palette.Panel);
+            style.Colors[ImGuiCol_TabDimmedSelected] = Solid(palette.Panel);
+            style.Colors[ImGuiCol_TabSelectedOverline] = Solid(palette.Accent);
+            style.Colors[ImGuiCol_TabDimmedSelectedOverline] = Solid(palette.Accent);
         }
 
         void Shape(ImGuiStyle& style)
         {
-            style.WindowRounding = 12.0F;
-            style.ChildRounding = 9.0F;
-            style.FrameRounding = 7.0F;
+            style.WindowRounding = 0.0F;
+            style.ChildRounding = 0.0F;
+            style.FrameRounding = 4.0F;
             style.PopupRounding = 7.0F;
-            style.TabRounding = 7.0F;
-            style.GrabRounding = 7.0F;
-            style.WindowPadding = {10.0F, 10.0F};
-            style.ItemSpacing = {6.0F, 4.0F};
-            style.WindowBorderSize = 1.0F;
+            style.TabRounding = 0.0F;
+            style.GrabRounding = 4.0F;
+            style.ScrollbarRounding = 2.0F;
+            style.ScrollbarSize = 6.0F;
+            style.WindowPadding = {8.0F, 8.0F};
+            style.FramePadding = {8.0F, 4.0F};
+            style.ItemSpacing = {8.0F, 4.0F};
+            style.ItemInnerSpacing = {6.0F, 4.0F};
+            style.WindowBorderSize = 0.0F;
+            style.PopupBorderSize = 1.0F;
+            style.DockingSeparatorSize = 4.0F;
+            style.TabBarBorderSize = 1.0F;
+            style.TabBarOverlineSize = 2.0F;
+            style.WindowMenuButtonPosition = ImGuiDir_None;
         }
     }  // namespace
 
-    void ApplyTheme(ImGuiStyle& style, const EditorSettings& settings)
+    Look ApplyTheme(ImGuiStyle& style, const EditorSettings& settings)
     {
         const Palette& palette = settings.Colours == Theme::Light ? PAPER : NIGHT;
         Shape(style);
-        Paint(style, palette);
-        style.Colors[ImGuiCol_Header] = Solid(ACCENT);
-        style.Colors[ImGuiCol_HeaderActive] = Solid(ACCENT);
-        style.Colors[ImGuiCol_TitleBg] = Solid(palette.Gap);
-        style.Colors[ImGuiCol_TitleBgActive] = Solid(palette.Gap);
-        style.Colors[ImGuiCol_Tab] = Solid(palette.Gap);
-        style.Colors[ImGuiCol_TabDimmed] = Solid(palette.Gap);
-        style.Colors[ImGuiCol_TabSelected] = Solid(palette.Raise);
-        style.Colors[ImGuiCol_TabDimmedSelected] = Solid(palette.Raise);
-        style.Colors[ImGuiCol_TabSelectedOverline] = Solid(ACCENT);
-        style.Colors[ImGuiCol_TabDimmedSelectedOverline] = Solid(palette.Raise);
-        style.Colors[ImGuiCol_CheckMark] = Solid(ACCENT);
-        style.WindowRounding = 0.0F;
-        style.ChildRounding = 0.0F;
-        style.FrameRounding = 3.0F;
-        style.PopupRounding = 3.0F;
-        style.TabRounding = 3.0F;
-        style.GrabRounding = 3.0F;
-        style.WindowPadding = {6.0F, 6.0F};
-        style.FramePadding = {6.0F, 3.0F};
-        style.ItemSpacing = {6.0F, 3.0F};
-        style.IndentSpacing = 14.0F;
-        style.DockingSeparatorSize = 3.0F;
-        style.WindowMenuButtonPosition = ImGuiDir_None;
-        style.ScrollbarSize = 10.0F;
+        PaintPanels(style, palette);
+        PaintControls(style, palette);
+        PaintTabs(style, palette);
+        style.DockingSeparatorSize = settings.Layout.PanelGap;
         style.ScaleAllSizes(settings.UiScale);
         style.FontSizeBase = settings.FontSize;
         style.FontScaleMain = settings.UiScale;
+        return {.Colours = palette,
+                .Scale = settings.UiScale,
+                .Text = settings.FontSize,
+                .Small = settings.FontSize - 1.0F,
+                .Tag = settings.FontSize - 2.0F,
+                .Sizes = settings.Layout};
     }
 
 }  // namespace bfrost::editor
