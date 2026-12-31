@@ -12,7 +12,7 @@ The first game is [Rime Run](game/rime-run.md).
 
 ## The short answer
 
-Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: a small jet game is written on a log, settings, vector math, a window, input, entities, meshes, a sky and flat drawing, but it is not built today ([what exists](build/layout.md#what-exists-today)).
+Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: a small jet game runs on a log, settings, vector math, a window, input, entities, meshes, a sky and flat drawing, and a read-only editor opens it ([what exists](build/layout.md#what-exists-today)). Next is [our own renderer](modules/own-renderer.md) on GLFW and OpenGL, not built.
 
 The first job is a small engine for a [2.5D jet fighter game](#decision-a-jet-fighter-game-first-with-3d-meshes) on the web and the Mac. The [build plan](plan/build-plan.md) gets there in steps, and each step must pass its checks before the next begins. A [web trial](research/web-trial.md) was built earlier, and the engine does not reuse it.
 

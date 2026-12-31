@@ -1,35 +1,34 @@
 ---
-description: gpu and renderer boundaries, GPU resources and HLSL; use when changing gpu, renderer or shader code.
+description: renderer and graphics device boundaries, GPU resources and HLSL; use when changing gpu, renderer or shader code.
 paths:
-  - "source/engine/systems/{gpu,renderer}/**"
+  - "source/engine/systems/renderer/**"
+  - "source/adapters/openGl/**"
   - "**/*.hlsl"
 ---
 
 # Rendering and Shaders
 
-The `gpu` and `renderer` boundaries, and HLSL compiled to SPIR-V: to GLSL while raylib draws ([decision 99](../../../docs/design/modules/renderer.md#decision-hlsl-shaders-compiled-through-spir-v-at-build-time)), to WGSL after. Part of the [engine rules](bfrost.md).
+The `renderer` and graphics device boundaries, and HLSL compiled to SPIR-V, then GLSL ([decision 99](../../../docs/design/modules/renderer.md#decision-hlsl-shaders-compiled-through-spir-v-at-build-time)). The graphics API is OpenGL 4.1 and WebGL 2 ([own renderer](../../../docs/design/modules/own-renderer.md), not built). Part of the [engine rules](bfrost.md).
 
 **Does not govern:** C++ GPU structs ([C++](cpp.md), TYP-07), allocation in a frame ([runtime](runtime.md)).
 
-Design: [gpu](../../../docs/design/modules/gpu.md), [renderer](../../../docs/design/modules/renderer.md), [shader tools](../../../docs/design/research/stack.md#shader-tools), [build system](../../../docs/design/build/build-system.md#shaders-and-games).
+Design: [own renderer](../../../docs/design/modules/own-renderer.md), [renderer](../../../docs/design/modules/renderer.md), [shader tools](../../../docs/design/research/stack.md#shader-tools), [build system](../../../docs/design/build/build-system.md#shaders-and-games).
 
 ## Folder layout
 
 ```text
-source/engine/systems/gpu/
-  include/gpu/   src/webGpu/   src/null/
 source/engine/systems/renderer/
-  include/renderer/
-  src/  api/ graph/ resources/ world/ null/
-        paths/<path>/  features/<feature>/
-source/shaders/                      the engine's shaders, built into the renderer
-games/<name>/shaders/                a game's own (not built today)
+  include/renderer/  renderer.h  device/     (device/ not built)
+  src/
+source/adapters/openGl/              GLFW and OpenGL (not built)
+source/shaders/                      the engine's shaders
+games/<name>/shaders/                a game's own
   common/                            shared lighting and packing
 ```
 
 ## Boundaries and resources
 
-- **RND-01 · MUST** include WebGPU only inside `gpu`. The types spread and no other back end is possible. *Check: private link of Dawn.*
+- **RND-01 · MUST** include OpenGL and GLFW only in `source/adapters/openGl/`. The types spread and no other back end is possible. *Check: private link; review until the adapter exists.*
 - **RND-02 · MUST NOT** make `renderer` depend on `assets` or `world`. `bindings` fills the `RenderFrame` and uploads loaded assets. Either side can then change and be tested alone. *Check: configure (the order in `engine.cmake`).*
 - **RND-03 · MUST NOT** block on the GPU. Poll a state or a ticket. A browser cannot block. *Check: web run.*
 - **RND-04 · MUST NOT** create a resource before the device is `Ready`. There is no device to create it on yet. *Check: GPU validation in develop.*
@@ -39,7 +38,7 @@ games/<name>/shaders/                a game's own (not built today)
 - **RND-08 · MUST** be able to rebuild every GPU resource from its source. Today a lost device means save and reload. A resource made in code with no rebuild cannot return after a device loss or renderer swap.
 - **RND-09 · MUST** keep a feature or path free of other features or paths. One folder and one registration line can then be deleted.
 - **RND-10 · MUST** state each texture as colour (sRGB) or data (linear). A normal map read as sRGB lights wrongly. *Check: image test.*
-- **RND-11 · SHOULD** test drawing on the `null` back end. Order, ids and counts are checked with no graphics chip. *Check: `BFROST_GPU=null` tests (not built).*
+- **RND-11 · SHOULD** test drawing on a fake device. Order, ids and counts are checked with no graphics chip. *Check: `tests/renderer/` (not built).*
 
 ## Shaders
 
@@ -60,9 +59,9 @@ games/<name>/shaders/                a game's own (not built today)
   };
   ```
 
-- **SHD-06 · SHOULD** group bindings by how often they change: frame, material, object. With explicit layouts. A change then rebinds only what moved. The annotation form and how `space` maps to a WebGPU group are not designed. Confirm with the first compiled shader.
+- **SHD-06 · SHOULD** group bindings by how often they change: frame, material, object. With explicit layouts. A change then rebinds only what moved. OpenGL 4.1 has no `binding =`, so the device sets each block's binding after linking.
 - **SHD-07 · MUST** keep the old shader when a reload fails. A typo must not blank the screen while you edit. *Check: broken-shader test ends `PipelineState::Failed`, not a crash.*
-- **SHD-08 · MUST** stay within WebGPU's default limits or ask. 8 storage buffers per stage, 128 MiB per storage binding. The pipeline fails on a player's device. *Check: run in a browser.*
+- **SHD-08 · MUST** use only what OpenGL 4.1 and WebGL 2 both have: no compute or geometry shaders, storage buffers or more than 16 textures in one draw. The shader fails on a player's device. *Check: the shader compile and a run in a browser.*
 
 - **SHD-09 · MUST** keep one effect in one file, with `VertexMain` and `PixelMain` (no `VertexMain` where the library's own is used), and one struct for what passes between them. Old GLSL links the two stages by name, so two structs can fail to link. *Check: the shader compile.*
 - **SHD-10 · MUST** give every vertex input a `[[vk::location(n)]]`. The generated GLSL has no HLSL semantics, and the build renames inputs by location. *Check: the shader compile.*

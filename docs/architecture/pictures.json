@@ -118,10 +118,10 @@
      300,
      80
     ],
-    "kind": "ghost",
+    "kind": "runtime",
     "lines": [
-     "Editor: NOT BUILT",
-     "designed; there is no source/editor/"
+     "Editor: source/editor/",
+     "read-only panels around a game"
     ]
    }
   ],

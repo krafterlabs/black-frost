@@ -1,7 +1,7 @@
 ---
 title: "Coding conventions: how code is written, and why"
 description: "One page a developer signs off, the reasons behind the C++ rules, and the source of each rule."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Coding conventions: how code is written, and why
@@ -28,6 +28,16 @@ How code is shaped, made explicit and laid out in folders is in [C++](../.claude
 |---|---|
 | How HLSL `space` maps to a WebGPU bind group | settle with the first compiled shader |
 | Spelling of warnings for `clang-cl` on Windows | settle when a Windows machine exists |
+
+A large C++ engine written in another common style would differ from ours in these ways. Ours stay unless you say otherwise.
+
+| Choice | Ours (kept) | The other style |
+|---|---|---|
+| member names | `Position` | a prefix such as `m_Position` or `s_Instance` |
+| file names | `vertexArray.cpp` | `VertexArray.cpp`, with the library's name first for back-end files |
+| ownership | `std::unique_ptr` and ids | short aliases for `unique_ptr` and `shared_ptr`, shared freely |
+| reaching systems | passed in, only the log is global | a global application object and static renderer calls |
+| indenting | 4 spaces | tabs |
 
 ## Sign-off
 

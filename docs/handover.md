@@ -58,7 +58,7 @@ These come from the owner's global and project instructions.
 
 - **Engine:** Blackfrost. C++20, no exceptions, no RTTI, no raw `new` or `delete`, no `shared_ptr` in engine, runtime or games. macOS and web first. Desktop (Mac) is the focus; web packaging and iOS are parked.
 - **First game:** Rime Run, a low-flying jet game in `games/jetFighter/` ([brief](design/game/rime-run.md)). It exists to test the engine. Built: flight, chase camera, terrain, water, sky, crash and restart, boost by flying low, HUD, made-up sounds. Not built: gates, combat, menus.
-- **Backend:** raylib 6.2 does window, drawing, sound, compression, behind our own interfaces.
+- **Backend:** raylib 6.2 does window, drawing, sound, compression, behind our own interfaces. Window, input and drawing are to move to [our own GLFW and OpenGL back end](design/modules/own-renderer.md), not built; the [editor is to own Dear ImGui](design/modules/editor.md#decision-the-editor-owns-dear-imgui).
 - **Libraries:** git submodules in `vendor/` at release tags: raylib, spdlog, inih, glm, doctest.
 - **Tools needed on the Mac:** Apple clang, CMake, Ninja, `glslang`, `spirv-cross`, Homebrew LLVM (`clang-tidy`), `shellcheck`, `shfmt`, `actionlint`, `black`, Emscripten and Node for web checks.
 

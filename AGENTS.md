@@ -7,7 +7,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 - Never push to `master`. Work on a branch from `master`, named as [GIT-01](.claude/rules/git.md) says, in the main checkout, and open a pull request. Do not create worktrees. If an edit hook blocks the main checkout, ask the owner to run `git config agents.allowMainCheckout true`; never set it yourself.
 - Commit only when asked. Stage only documentation (`.md`) and test (`tests/`) files; the owner stages the rest.
 - Add only what the current [Rime Run](docs/design/game/rime-run.md) milestone needs, or what the owner asks for.
-- Use raylib for whatever it can do, behind our own interfaces. Do not add a review step.
+- Window, input and drawing move to our own GLFW and OpenGL back end ([own renderer](docs/design/modules/own-renderer.md)); until it matches, raylib stays the default. raylib stays for audio, inflate and decoding, behind our own interfaces. Only the editor owns Dear ImGui's look and panels ([editor](docs/design/modules/editor.md#decision-the-editor-owns-dear-imgui), not moved yet). Do not add a review step.
 - Ask before adding a library or downloading anything.
 - Prefer an existing open-source tool to a script of our own.
 - Where a rule and a design note disagree, ask.

@@ -60,12 +60,21 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| OGL-01 | Back-end switch, GLFW window, input, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum | an empty window in the sky colour; its tests pass |
-| OGL-02 | 2D batch, images, `DrawTriangles` | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-01 | the splash and debug window draw |
+| OGL-01 | Step 1: back-end switch, GLFW window, input, context, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum | an empty window in the sky colour; its tests pass |
+| OGL-07 | Step 2: `Device`, buffers, vertex array, shader | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-01 | one rectangle draws; fake device tests pass |
+| OGL-02 | Step 3: textures, 2D batch, images, `DrawTriangles` | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-07 | the splash and debug window draw |
 | OGL-03 | Fonts and text | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-02 | the menu and HUD draw |
-| OGL-04 | Meshes, boxes, camera, depth | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-03 | the jet and land draw in plain colours |
+| OGL-08 | Step 5: framebuffer for the editor's viewport | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-03 | the viewport shows the game's flat drawing |
+| OGL-04 | Step 6: meshes, boxes, camera, depth | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-08 | the jet and land draw in plain colours |
 | OGL-05 | Game shaders and background | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-04 | the full look draws |
 | OGL-06 | Web and Retina parity, then make `openGl` the default | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-05 | you play both back ends and say yes; raylib's window and renderer are deleted |
+
+### P1: Editor
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| ED-01 | Move Dear ImGui's host, theme, panels and layout into `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | Open | the engine and adapters hold no editor code; `make edit` looks the same |
+| ED-02 | Move the debug window into the editor | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | Needs you: yes or no | engine and runtime hold no Dear ImGui, or the decision is marked rejected |
 
 ### P1: Rendering
 

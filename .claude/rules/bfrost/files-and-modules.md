@@ -84,7 +84,7 @@ source/engine/<layer>/<module>/
 | a macro | `macros.h` or `<subject>macros.h` in the module that owns it, such as `base/assertMacros.h`; the early return (`error/macros.h`) is not built |
 | which macros may exist | [types and containers](cpp.md#types-and-containers), TYP-18 |
 | compiler platform macros (`_WIN32`, `__APPLE__`, `__EMSCRIPTEN__`) | `platform` only |
-| code for one operating system | `platform`'s `src/web/` or `src/desktop/`, or an adapter's `source/adapters/<library>/src/<desktop or web>/`; an `sdl` adapter is designed, not built |
+| code for one operating system | `platform`'s `src/web/` or `src/desktop/`, or an adapter's `source/adapters/<library>/src/<desktop or web>/`; an `openGl` adapter is designed, not built |
 | code with no window | `platform`'s `src/headless/`, chosen at run time (not built) |
 
 - **FIL-13 · MUST NOT** test a compiler platform macro outside `platform`. Use its `OPERATING_SYSTEM` constant with `if constexpr`, so every branch is still compiled and checked.
