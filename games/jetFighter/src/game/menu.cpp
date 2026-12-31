@@ -43,6 +43,7 @@ namespace rimerun
         context.Input.SetCursorCaptured(false);
         context.World.Find<bfrost::world::Shape>(Body)->IsHidden = true;
         context.World.Find<Transform>(Flame)->Scale = Vec3{0.0F};
+        Surfaces.Hide(context.World);
         Trail.Clear(context.World);
         Markers.Hide(context.World);
         Battle.Hide(context.World);

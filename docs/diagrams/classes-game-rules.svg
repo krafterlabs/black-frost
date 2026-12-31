@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1254" height="3955" viewBox="0 0 1254 3955" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1254" height="4011" viewBox="0 0 1254 4011" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="1254" height="3955" fill="#ffffff"/>
+<rect width="1254" height="4011" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Game rules</text>
 <polyline points="483.2,150 526,150 526,150 632,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="87.2,150 137.2,150 137.2,150 243.2,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
@@ -24,22 +24,23 @@
 <polyline points="483.2,2464 526,2464 526,2464 632,2464" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="108.8,2488 137.2,2488 137.2,2464 243.2,2464" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="108.8,2488 137.2,2488 137.2,2616 243.2,2616" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,2750 632,2750" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,2806 632,2806" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,2862 632,2862" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,2918 632,2918" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,2974 632,2974" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3078 632,3078" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3182 632,3182" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3238 632,3238" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3294 632,3294" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3350 632,3350" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3406 632,3406" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3462 632,3462" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3518 632,3518" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3574 632,3574" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3190 526,3190 526,3630 632,3630" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="108.8,3190 137.2,3190 137.2,3190 243.2,3190" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,2750 632,2750" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,2806 632,2806" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,2862 632,2862" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,2918 632,2918" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,2974 632,2974" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3078 632,3078" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3182 632,3182" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3238 632,3238" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3294 632,3294" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3350 632,3350" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3406 632,3406" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3462 632,3462" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3518 632,3518" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3574 632,3574" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3630 632,3630" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3218 526,3218 526,3686 632,3686" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="108.8,3218 137.2,3218 137.2,3218 243.2,3218" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <rect x="20" y="127" width="67.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="53.6" y="146" text-anchor="middle" font-weight="bold">game</text>
 <text x="53.6" y="162" text-anchor="middle">module</text>
@@ -233,18 +234,18 @@
 <text x="345.2" y="2660" text-anchor="middle">IsFinished()</text>
 <text x="345.2" y="2676" text-anchor="middle">Seconds()</text>
 <text x="345.2" y="2692" text-anchor="middle">and 1 more</text>
-<rect x="20" y="3167" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="64.4" y="3186" text-anchor="middle" font-weight="bold">game play</text>
-<text x="64.4" y="3202" text-anchor="middle">module</text>
-<rect x="243.2" y="3119" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="374" y="3138" text-anchor="middle" font-weight="bold">RimeGame</text>
-<text x="374" y="3154" text-anchor="middle">This is the game the engine calls</text>
-<text x="374" y="3170" text-anchor="middle">——————————</text>
-<text x="374" y="3186" text-anchor="middle">Shaders()</text>
-<text x="374" y="3202" text-anchor="middle">Font()</text>
-<text x="374" y="3218" text-anchor="middle">OnStart()</text>
-<text x="374" y="3234" text-anchor="middle">OnUpdate()</text>
-<text x="374" y="3250" text-anchor="middle">OnDrawHud()</text>
+<rect x="20" y="3195" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="64.4" y="3214" text-anchor="middle" font-weight="bold">game play</text>
+<text x="64.4" y="3230" text-anchor="middle">module</text>
+<rect x="243.2" y="3147" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="374" y="3166" text-anchor="middle" font-weight="bold">RimeGame</text>
+<text x="374" y="3182" text-anchor="middle">This is the game the engine calls</text>
+<text x="374" y="3198" text-anchor="middle">——————————</text>
+<text x="374" y="3214" text-anchor="middle">Shaders()</text>
+<text x="374" y="3230" text-anchor="middle">Font()</text>
+<text x="374" y="3246" text-anchor="middle">OnStart()</text>
+<text x="374" y="3262" text-anchor="middle">OnUpdate()</text>
+<text x="374" y="3278" text-anchor="middle">OnDrawHud()</text>
 <rect x="632" y="2727" width="81.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="672.8" y="2746" text-anchor="middle" font-weight="bold">EntityId</text>
 <text x="672.8" y="2762" text-anchor="middle">(world)</text>
@@ -293,25 +294,28 @@
 <rect x="632" y="3551" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="683.6" y="3570" text-anchor="middle" font-weight="bold">Show</text>
 <text x="683.6" y="3586" text-anchor="middle">(game view)</text>
-<rect x="632" y="3607" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3626" text-anchor="middle" font-weight="bold">VapourTrail</text>
-<text x="683.6" y="3642" text-anchor="middle">(game view)</text>
-<rect x="20" y="3695" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="3709" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3721" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="3735" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3747" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="3761" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3773" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="3787" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3799" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="3813" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3825" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="3839" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3851" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="3865" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3877" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="3891" text-anchor="middle" font-weight="bold"></text>
+<rect x="632" y="3607" width="132" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="698" y="3626" text-anchor="middle" font-weight="bold">ControlSurfaces</text>
+<text x="698" y="3642" text-anchor="middle">(game view)</text>
+<rect x="632" y="3663" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="3682" text-anchor="middle" font-weight="bold">VapourTrail</text>
+<text x="683.6" y="3698" text-anchor="middle">(game view)</text>
+<rect x="20" y="3751" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="3765" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3777" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="3791" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3803" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="3817" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3829" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="3843" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3855" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="3869" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3881" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="3895" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3907" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="3921" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="3933" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="3947" text-anchor="middle" font-weight="bold"></text>
 <text x="532" y="145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="535" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="2149" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
@@ -332,15 +336,16 @@
 <text x="532" y="3513" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="3569" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="3625" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="3683" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="3709" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="3735" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="3761" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="3787" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="3813" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="3839" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="3865" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="3891" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="3913" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="3935" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="532" y="3681" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="3739" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="3765" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="3791" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="3817" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="3843" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="3869" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="3895" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="3921" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="3947" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="3969" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="3991" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

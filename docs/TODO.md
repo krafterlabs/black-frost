@@ -1,7 +1,7 @@
 ---
 title: "Open work"
 description: "Every piece of open work by priority, then feature, then task, with its state and what done means."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Open work
@@ -340,7 +340,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RV-33 | Rime Run: choose free, high-detail models for the jets and scenery, then set the player's jet limits, wire its control surfaces and see it in the game | 2026-12-30, [models](design/game/models.md) | Needs you: pick the models | the player's jet is the chosen model and its surfaces move |
+| RV-33 | Rime Run: choose free, higher-detail models to replace the scripted ones; see the new jet's surfaces move on the Mac | 2026-12-30, [models](design/game/models.md) | Needs you: pick the models; the scripted Rafale is in the game, not yet seen on a Mac | the chosen models are in the game |
 | RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) | 2026-12-30, [models](design/game/models.md) | Open: built and tested on Linux only | the jet crashes into a house, and the game holds 60 FPS on the Mac |
 | RV-26 | A second compiler, when you name one | 2026-12-30 review | Deferred | the named compiler builds the engine and passes the tests |
 

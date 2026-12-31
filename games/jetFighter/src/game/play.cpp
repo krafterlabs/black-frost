@@ -81,6 +81,7 @@ namespace rimerun
             ShootDown(Combat, Jet.Now().Position);
             context.World.Find<bfrost::world::Shape>(Body)->IsHidden = true;
             context.World.Find<Transform>(Flame)->Scale = Vec3{0.0F};
+            Surfaces.Hide(context.World);
         }
     }
 

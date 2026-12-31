@@ -28,6 +28,7 @@ namespace rimerun
         AddModel(context, WaterModel());
         Body = AddShape(context, context.Models.Find("jet"));
         Flame = AddModel(context, FlameModel());
+        Surfaces.Start(context);
         Trail.Start(context.World);
         Sounds.Start(context.Audio);
         Markers.Start(context, Run);

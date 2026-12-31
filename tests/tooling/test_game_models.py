@@ -55,6 +55,13 @@ class GameModels(unittest.TestCase):
         )
         self.assertEqual(mtl.splitlines(), ["newmtl red-paint", "Kd 1.0000 0.5020 0.0000"])
 
+    def test_corners_in_one_place_become_one_point_and_flat_triangles_are_dropped(self):
+        source = triangle({"scale": [1, 0, 1]})
+
+        obj, _ = export.convert(source, "shape.mtl")
+
+        self.assertEqual(obj.splitlines()[1:], ["v 0.0000 0.0000 0.0000", "v 1.0000 0.0000 0.0000", "usemtl red-paint"])
+
     def test_a_shared_shape_is_scaled_then_moved_into_place(self):
         source = triangle({"scale": [2, 3, 1], "translation": [10, 0, -1]})
 

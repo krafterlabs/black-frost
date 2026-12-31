@@ -334,7 +334,7 @@ What is seen and heard
 | [`CockpitView`](../../games/jetFighter/src/view/cockpitView.h)<br>class | The cockpit is seen only from inside | Shows the cockpit model in front of the camera | rimeGame |
 | [`CombatAudio`](../../games/jetFighter/src/view/combatAudio.h)<br>class | Combat cues need sounds | Plays a sound for each cue and the lock warning | gameAudio |
 | [`CombatView`](../../games/jetFighter/src/view/combatView.h)<br>class | Combat state must be seen | Keeps one entity for each enemy and projectile | rimeGame |
-| [`ControlSurfaces`](../../games/jetFighter/src/view/surfaces.h)<br>class | The jet's control surfaces move as it turns | Keeps one entity for each surface and turns it on its hinge | own files |
+| [`ControlSurfaces`](../../games/jetFighter/src/view/surfaces.h)<br>class | The jet's control surfaces move as it turns | Keeps one entity for each surface and turns it on its hinge | rimeGame |
 | [`Entry`](../../games/jetFighter/src/view/startScreen.cpp)<br>struct | The start menu is a list | Name and line of one menu item | own files |
 | [`GameAudio`](../../games/jetFighter/src/view/gameAudio.h)<br>class | One owner for the game's sounds | Adds samples and plays chimes, engine, wind and music | rimeGame |
 | [`GateMarkers`](../../games/jetFighter/src/view/gateMarkers.h)<br>class | The course must be seen | Entities for the gates, the next one marked | rimeGame |

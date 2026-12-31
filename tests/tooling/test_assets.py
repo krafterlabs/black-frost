@@ -41,19 +41,20 @@ class JetModel(unittest.TestCase):
         self.assertEqual([edge for edge, uses in edges.items() if uses != 1 or edges[edge[::-1]] != 1], [])
         self.assertGreater(volume, 0.0)
 
-    def test_left_side_mirrors_the_right(self):
+    def test_left_side_mirrors_the_right_apart_from_the_probe_and_sensor(self):
         places = {tuple(round(value, 3) + 0.0 for value in point) for point in self.points}
+        one_sided = {(-x + 0.0, y, z) for x, y, z in places} - places
 
-        self.assertEqual({(-x + 0.0, y, z) for x, y, z in places}, places)
+        self.assertLess(len(one_sided), 0.05 * len(places))
 
     def test_size_matches_the_flight_model(self):
         xs, ys, zs = zip(*self.points)
 
         self.assertAlmostEqual(max(xs), 5.6, delta=0.2)
-        self.assertAlmostEqual(min(zs), -8.6, delta=0.2)
-        self.assertLess(max(zs), 6.4)
-        self.assertAlmostEqual(max(ys), 2.6, delta=0.2)
+        self.assertAlmostEqual(min(zs), -9.15, delta=0.2)
+        self.assertLess(max(zs), 6.8)
+        self.assertAlmostEqual(max(ys), 3.2, delta=0.2)
 
     def test_detail_stays_within_budget(self):
         self.assertGreater(len(self.faces), 2000)
-        self.assertLess(len(self.faces), 12000)
+        self.assertLess(len(self.faces), 100000)

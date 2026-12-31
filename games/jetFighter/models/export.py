@@ -72,7 +72,7 @@ def prepare(script, colours):
 
 def read(source, library, names):
     document, data = chunks(source)
-    points, faces, colours = [], [], {}
+    points, faces, colours = {}, [], {}
     for node in document["nodes"]:
         if names is not None and node["name"] not in names:
             continue
@@ -83,11 +83,14 @@ def read(source, library, names):
             name = "-".join(material["name"].split())
             colour = material["pbrMetallicRoughness"]["baseColorFactor"][:3]
             colours[name] = " ".join(f"{srgb(value):.4f}" for value in colour)
-            first = len(points) + 1
-            points += [placed(node, point) for point in values(document, data, part["attributes"]["POSITION"])]
-            corners = [first + corner for (corner,) in values(document, data, part["indices"])]
-            faces.append((name, list(zip(corners[::3], corners[1::3], corners[2::3]))))
-    obj = [f"mtllib {library}"] + ["v " + " ".join(f"{value + 0.0:.4f}" for value in point) for point in points]
+            places = [
+                " ".join(f"{value + 0.0:.4f}" for value in placed(node, point))
+                for point in values(document, data, part["attributes"]["POSITION"])
+            ]
+            corners = [points.setdefault(places[at], len(points) + 1) for (at,) in values(document, data, part["indices"])]
+            triangles = zip(corners[::3], corners[1::3], corners[2::3])
+            faces.append((name, [triangle for triangle in triangles if len(set(triangle)) == 3]))
+    obj = [f"mtllib {library}"] + [f"v {point}" for point in points]
     for name, triangles in faces:
         obj.append(f"usemtl {name}")
         obj += [f"f {a} {b} {c}" for a, b, c in triangles]

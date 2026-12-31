@@ -1,7 +1,7 @@
 ---
 title: "Rime Run: models and materials"
 description: "The jet game's 3D models, how they are made, their sizes and material values, and what the engine cannot draw yet."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Rime Run: models and materials
@@ -25,7 +25,7 @@ It needs Node, and writes two things:
 
 A part named `move_` in the player's jet gets its own file, so the game can turn it on its hinge.
 
-**The game still flies the old jet.** The new Rafale fails the old jet's limits in `tests/tooling/test_assets.py`: 12,000 triangles, its length, left-right symmetry and a closed surface. It is in `models/` only, and `view/surfaces.h`, which turns its control surfaces, is tested and not wired in. Running `export.py` without a name writes over `assetsSrc/jet.obj`; restore that file until the limits change.
+**The game flies the new Rafale**, about 91,000 triangles with its nine control surfaces, which `view/surfaces.h` turns on their hinges as the jet pitches, rolls and yaws. It was built and tested on Linux; its frame rate on the Mac is not measured. `missile-r77` is exported and not used: enemies fire guns only.
 
 ## Models
 
