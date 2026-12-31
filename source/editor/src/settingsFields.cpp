@@ -48,6 +48,8 @@ namespace bfrost::editor
         constexpr std::array EDITOR{Field{"look", "theme", "Theme", FieldKind::Choice, "dark", 0.0F, 1.0F, THEMES},
                                     Number("look", "uiScale", "Scale", "1", 0.5F, 4.0F),
                                     Toggle("look", "shadows", "Soft shadows"),
+                                    Field{"code", "program", "Code editor program", FieldKind::Text, ""},
+                                    Field{"code", "arguments", "Code editor arguments", FieldKind::Text, "{file}"},
                                     Number("text", "fontSize", "Text size", "13", 8.0F, 32.0F),
                                     Whole("log", "lines", "Console lines", "500", 1.0F, 10000.0F),
                                     Number("bars", "menuHeight", "Menu bar height", "30", 24.0F, 60.0F),

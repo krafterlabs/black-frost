@@ -765,6 +765,18 @@
     "Building needed the command line",
     "The build and package screen"
    ],
+   "Problem": [
+    "An error must lead to its line",
+    "File, line and message of a compiler line"
+   ],
+   "CodeProgram": [
+    "People keep their own code editor",
+    "The program and arguments that open a file"
+   ],
+   "Kind": [
+    "Compilers mark errors and warnings in the line",
+    "One marker and whether it is an error"
+   ],
    "Command": [
     "Menus must say what they want without doing it",
     "One value for each menu item that acts"
@@ -1003,6 +1015,7 @@
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
   "source/editor/src/job.h": "Know the project and run one command with a bounded log",
   "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
+  "source/editor/src/problems.h": "Read compiler errors and build the command that opens a file",
   "source/editor/src/settingsForm.h": "Load and save the settings screen values",
   "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
   "source/editor/src/textFile.h": "Read a text file within a limit",

@@ -230,6 +230,10 @@ namespace bfrost::editor
                 case Command::WideLayout:
                     ApplyWideLayout();
                     break;
+                case Command::OpenProjectCode:
+                    Builder.Open();
+                    Builder.OpenCode(Settings.Code, Builder.ProjectFolder(), 1);
+                    break;
                 case Command::BuildScreen:
                 case Command::BuildAndTest:
                 case Command::Package:
@@ -260,7 +264,7 @@ namespace bfrost::editor
             void ShowBuild()
             {
                 std::string copied;
-                Builder.Show(Style, Settings.LogLines, copied);
+                Builder.Show(Style, Settings.LogLines, Settings.Code, copied);
                 if (!copied.empty())
                 {
                     Requests.Clipboard = std::move(copied);

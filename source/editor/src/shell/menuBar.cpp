@@ -64,13 +64,14 @@ namespace bfrost::editor
             }
         }
 
-        void FileItems(Command& chosen)
+        void FileItems(const MenuState& state, Command& chosen)
         {
             Item("Reload editor settings", Command::ReloadSettings, chosen);
             Item("Save current layout", Command::SaveLayout, chosen);
             Tooltip("Writes config/editorLayout.ini, read after editor.ini and editorUser.ini");
             Item("Forget saved layout", Command::ForgetLayout, chosen);
             Item("Copy assets folder path", Command::CopyAssetsPath, chosen);
+            Item("Open project in my code editor", Command::OpenProjectCode, chosen, state.HasProject);
             ImGui::Separator();
             NotBuiltItems({"Open scene", "Save scene"});
             ImGui::Separator();
@@ -171,7 +172,7 @@ namespace bfrost::editor
 
         void ShowMenus(const Look& look, const MenuState& state, Command& chosen)
         {
-            Menu(look, "File", [&] { FileItems(chosen); });
+            Menu(look, "File", [&] { FileItems(state, chosen); });
             Menu(look, "Edit", [&] { EditItems(state, chosen); });
             Menu(look, "View", [&] { ViewItems(state); });
             Menu(look, "Entity", [&] { EntityItems(state, chosen); });

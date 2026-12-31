@@ -1,6 +1,7 @@
 #include "buildWindow.h"
 
 #include <array>
+#include <format>
 
 namespace bfrost::editor
 {
@@ -29,6 +30,11 @@ namespace bfrost::editor
     bool BuildWindow::HasProject() const
     {
         return !Game.Folder.empty();
+    }
+
+    const std::filesystem::path& BuildWindow::ProjectFolder() const
+    {
+        return Game.Folder;
     }
 
     void BuildWindow::Start(Action action, usize lines)
@@ -92,6 +98,64 @@ namespace bfrost::editor
         NotBuiltTip();
     }
 
+    void BuildWindow::OpenCode(const CodeProgram& code, const std::filesystem::path& file, u32 line)
+    {
+        const std::filesystem::path full = file.is_absolute() ? file : Game.Folder / file;
+        const std::vector<std::string> command = CodeCommand(code, full, line);
+        Editor.Detach();
+        if (command.empty())
+        {
+            Notice = code.Program.empty() ? "Set your code editor in Edit, Settings, Editor."
+                                          : "That file is not on this computer.";
+        }
+        else
+        {
+            Notice = Editor.Start(command) ? "" : "Your code editor could not be started.";
+        }
+    }
+
+    void BuildWindow::ShowProblems(const Look& look, const CodeProgram& code)
+    {
+        if (!Notice.empty())
+        {
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(Paint(look.Colours.Warning)), "%s", Notice.c_str());
+        }
+
+        std::vector<Problem> problems;
+        for (const std::string& line : Running.Lines())
+        {
+            if (std::optional<Problem> problem = ParseProblem(line))
+            {
+                problems.push_back(std::move(*problem));
+            }
+        }
+
+        if (problems.empty())
+        {
+            return;
+        }
+
+        ImGui::Text("Problems: %d (double-click to open)", static_cast<int>(problems.size()));
+        if (ImGui::BeginChild("problems", {0.0F, ImGui::GetTextLineHeightWithSpacing() * 6.0F},
+                              ImGuiChildFlags_Borders))
+        {
+            for (usize at = 0; at < problems.size(); ++at)
+            {
+                const Problem& problem = problems[at];
+                const std::string row = std::format("{}  {}:{}  {}###{}", problem.IsError ? "error" : "warning",
+                                                    std::filesystem::path(problem.File).filename().string(),
+                                                    problem.Line, problem.Message, at);
+                if (ImGui::Selectable(row.c_str(), false, ImGuiSelectableFlags_AllowDoubleClick) &&
+                    ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    OpenCode(code, problem.File, problem.Line);
+                }
+            }
+        }
+
+        ImGui::EndChild();
+    }
+
     void BuildWindow::ShowLog(const Look& look) const
     {
         ImGui::PushStyleColor(ImGuiCol_ChildBg, Paint(look.Colours.Field));
@@ -119,9 +183,11 @@ namespace bfrost::editor
         ImGui::PopStyleColor();
     }
 
-    bool BuildWindow::Show(const Look& look, usize lines, std::string& clipboard)
+    bool BuildWindow::Show(const Look& look, usize lines, const CodeProgram& code, std::string& clipboard)
     {
         Running.Update();
+        std::string ignored;
+        Editor.Poll(ignored);
         if (!IsOpen)
         {
             return false;
@@ -149,6 +215,7 @@ namespace bfrost::editor
 
             ShowActions(lines, clipboard);
             ImGui::TextDisabled("%s", StateName(Running.State()));
+            ShowProblems(look, code);
             ShowLog(look);
         }
 

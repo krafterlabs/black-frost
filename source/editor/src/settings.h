@@ -1,5 +1,7 @@
 #pragma once
 
+#include "problems.h"
+
 #include <base/config/config.h>
 #include <base/types.h>
 
@@ -82,6 +84,7 @@ namespace bfrost::editor
         Theme Colours = Theme::Dark;
         std::string Title = "Blackfrost";
         std::filesystem::path Folder = "config";
+        CodeProgram Code{};
     };
 
     EditorSettings ReadEditorSettings(const Config& settings);

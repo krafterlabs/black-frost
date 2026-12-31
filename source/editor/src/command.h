@@ -34,7 +34,8 @@ namespace bfrost::editor
         BuildAndTest,
         Package,
         RunPackaged,
-        StopBuild
+        StopBuild,
+        OpenProjectCode
     };
 
 }  // namespace bfrost::editor

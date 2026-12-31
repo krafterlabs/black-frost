@@ -38,6 +38,24 @@ namespace bfrost::editor
             return names;
         }
 
+        CodeProgram OwnCodeProgram(const std::filesystem::path& folder)
+        {
+            Config own;
+            for (const char* file : {USER_FILE, CHOSEN_FILE})
+            {
+                std::error_code unreadable;
+                if (std::filesystem::exists(folder / file, unreadable))
+                {
+                    own.Load((folder / file).string());
+                }
+            }
+
+            CodeProgram code;
+            code.Program = own.Find("code", "program").value_or(code.Program);
+            code.Arguments = own.Find("code", "arguments").value_or(code.Arguments);
+            return code;
+        }
+
         std::vector<IniEntry> Entries(const LayoutSettings& layout)
         {
             const auto share = [](f32 value)
@@ -80,6 +98,7 @@ namespace bfrost::editor
         }
 
         EditorSettings read = ReadEditorSettings(settings);
+        read.Code = OwnCodeProgram(folder);
         read.Folder = folder;
         return read;
     }
