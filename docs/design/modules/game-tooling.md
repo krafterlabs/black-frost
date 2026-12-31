@@ -140,7 +140,7 @@ Replaces the last sentence of the Impact of the first decision above.
 |---|---|---|---|---|
 | T1 | The engine build writes a folder an outside game can use | a tiny project outside the repository builds and starts | P0 | Built |
 | T2 | `bfrostTool` configure, compile and `test`; publish test fakes | `bfrostTool test games/jetFighter` passes | P0 | Built |
-| T3 | Pack format in one header; C++ cooker | a test packs `jet.obj` and the engine reads it back | P0 | Built; `tools/packer.py` is removed |
+| T3 | Pack format in one header; C++ cooker | a test packs a model and the engine reads it back | P0 | Built; `tools/packer.py` is removed |
 | T4 | Stage, check, package for Mac | the refusal tests pass and the app opens | P0 | Built; started from a terminal, not watched on screen |
 | T5 | The same for web | the folder plays in a browser from a static server | P1 | Not built: no `--platform web`, no `.data` |
 | T6 | Editor Ship button | the button makes the same package | P2 | Not built: waits for the editor |

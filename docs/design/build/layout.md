@@ -32,7 +32,7 @@ source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
 games/jetFighter/                 built by bfrostTool, not by this repository's build
-  assetsSrc/                      models and the Rajdhani font with its licence
+  assetsSrc/                      jet.glb  Rajdhani-SemiBold.ttf  Rajdhani-OFL.txt
   shaders/                        surface  sky  common/
   src/                            jetFighter  bindings  mainModule
     flight/                       flight  terrain
@@ -381,7 +381,7 @@ What goes in, and what comes out with `bfrostTool package`:
 |---|---|---|
 | `src/`, `shaders/` | the program in `dist/RimeRun.app/Contents/MacOS/` | built for Mac |
 | `config/engine.ini` | over the engine's values, in `Contents/Resources/config/engine.ini` | built for Mac |
-| `assetsSrc/` | `Contents/Resources/assets.pack` | `.obj` meshes; other files as they are |
+| `assetsSrc/` | `Contents/Resources/assets.pack` | `.glb` and `.obj` meshes; other files as they are |
 | `scenes/` | loaded at start | not built |
 
 The web game is not built. Nothing under a game's `build/` or `dist/` is committed.
