@@ -18,7 +18,7 @@ namespace rimerun
 
     struct Kit;
 
-    Model LandModel(const Terrain& terrain, const Kit& kit);
+    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed = true);
     Model WaterModel();
     Model FlameModel();
     Model NextGateModel();

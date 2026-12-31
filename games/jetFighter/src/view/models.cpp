@@ -164,7 +164,7 @@ namespace rimerun
         }
     }  // namespace
 
-    Model LandModel(const Terrain& terrain, const Kit& kit)
+    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed)
     {
         Model model;
         const std::vector<Placement> village = Village(terrain);
@@ -181,7 +181,8 @@ namespace rimerun
 
         const HeightGrid grid{terrain};
         AddGround(model, grid);
-        AddGrowth(model, terrain, kit, clearings, grid);
+        const Kit simple{};
+        AddGrowth(model, terrain, isDetailed ? kit : simple, clearings, grid);
 
         AddLandmarks(model, terrain, kit);
         for (const Placement& placed : village)
