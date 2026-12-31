@@ -36,8 +36,8 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P0](#p0) | 2 |
 | [P1](#p1) | 104 |
 | [P2](#p2) | 41 |
-| [No priority yet](#no-priority-yet) | 73 |
-| [Done](#done) | 53 |
+| [No priority yet](#no-priority-yet) | 83 |
+| [Done](#done) | 54 |
 
 ## P0
 
@@ -382,6 +382,21 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 |---|---|---|---|---|
 | RR-23 | Touch controls | [Rime Run](design/game/rime-run.md) | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
 
+### No priority yet: Rime Run gaps
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: arcade with weight, or a simulator | a test shows speed changing with climb and dive |
+| RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test shows an enemy evading a lock |
+| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test with two enemies picks the nearer to the nose |
+| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test crashes the jet into each |
+| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | you accept it in play |
+| RR-30 | Fixed simulation step, so phones and ghosts behave alike | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | the same inputs at 30 and 60 frames a second give the same path |
+| RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | they survive a restart |
+| RR-32 | Sun shadows for land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Blocked: OGL-05 | the jet casts a shadow on the land |
+| RR-33 | Textured land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: realistic or flat-colour art | you accept the picture |
+| RR-34 | Phone screens: any shape, pause in the background, lost graphics context | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Deferred: LAT-33 | it survives switching apps on a phone |
+
 ### No priority yet: When we leave raylib
 
 | ID | Task | From | State | Done when |
@@ -480,6 +495,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RR-24: a flare draws away every enemy missile in flight, so the warning never asks for a flare that cannot work | [research](design/research/graphics-and-audio.md#rime-run-gaps) | `SortieFlareWorksAtTheFarthestEnemyLaunch` failed (health 70) before the fix; `./bfrost test` on Linux then passed, game tests included |
 | S0-03, S0-04: `bfrost.py` (design notes rewritten to match, 2026-12-28) | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | dropped 2026-12-28 at your request: CMake presets, CTest and `emcmake` do the work; all kinds pass on Mac and web. A Python tool returned on 2026-12-29 ([decision 104](design/build/build-system.md#decision-a-python-tool-for-everything-but-compiling-and-packaging)) |
 | S0-05: assert, bounds and address canaries | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | in `tests/base/`, run by `test` |
 | S0-06: two layer fixtures | [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | `bfrost_layer_upward` and `bfrost_layer_outOfOrder` pass |
