@@ -1,7 +1,7 @@
 ---
 title: "Architecture: the whole engine on one page"
 description: "The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Architecture: the whole engine on one page
@@ -70,7 +70,7 @@ Goals and their measures are in [goals and graphics](design/plan/goals-and-graph
 
 ## Constraints
 
-- One person with AI agents, and only a Mac. No Git remote, so the continuous integration workflow has never run.
+- One person with AI agents, and only a Mac.
 - The web cannot block, so anything slow returns a state or a ticket.
 - The design has WebGPU as the only graphics interface; today raylib draws with OpenGL ([decision 97](design/game/rime-run.md#decision-raylib-does-whatever-it-can)). C++20, no exceptions, no RTTI.
 - Phones have fixed memory, so watch how collections grow; there are [no fixed maximums](design/modules/memory-and-limits.md#decision-no-fixed-limits-tunable-values-are-settings).

@@ -25,7 +25,6 @@ namespace rimerun
     void RimeGame::OnStart(GameContext& context)
     {
         Keys.Bind(context.Input);
-        AddModel(context, LandModel(Land, LoadKit(context.Assets)));
         AddModel(context, WaterModel());
         AddModel(context, FallsModel(Land));
         Body = AddShape(context, context.Models.Find("jet"));
@@ -37,12 +36,17 @@ namespace rimerun
         Battle.Start(context);
         Cockpit.Start(context);
         Rival.Start(context);
+        const Kit kit = LoadKit(context.Assets);
+        Ground.Add(context, LandModel(Land, kit), Sight::Near);
+        Ground.Add(context, LandModel(Land, kit, false), Sight::Far);
         OpenStartScreen(context);
+        Ground.Show(context.World, context.Camera);
     }
 
     void RimeGame::OnUpdate(GameContext& context, f32 seconds)
     {
         Update(context, seconds);
+        Ground.Show(context.World, context.Camera);
         Cockpit.Show(context.World, Jet, context.Camera, Playing != Mode::StartScreen);
         Rival.Show(context.World, Jet, Playing == Mode::GateRun ? &Run : nullptr);
     }

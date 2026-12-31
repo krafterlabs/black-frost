@@ -10,7 +10,7 @@ namespace bfrost::raylib
         return false;
     }
 
-    unsigned int SizingFlags()
+    unsigned int SizingFlags(bool)
     {
         return 0;
     }

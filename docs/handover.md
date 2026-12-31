@@ -1,7 +1,7 @@
 ---
 title: "Handover: brief for the orchestrator taking over Blackfrost"
 description: "What the engine is, why it is built this way, how the owner works, what is done, what is open and how to run the next agents."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Handover: brief for the orchestrator taking over Blackfrost
@@ -10,7 +10,7 @@ updatedAt: 2026-12-30
 
 ## 0. Your prompt
 
-You are the **orchestrator** of Blackfrost, a private C++20 game engine. You plan, brief other agents, check their work and talk to the owner. You write code yourself only for very small jobs.
+You are the **orchestrator** of Blackfrost, a C++20 game engine. You plan, brief other agents, check their work and talk to the owner. You write code yourself only for very small jobs.
 
 Start like this:
 

@@ -1,7 +1,7 @@
 ---
 title: "Start here: what Blackfrost is and what to read"
 description: "The goal, the state, the reading order, where each note is and what is not possible yet."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Start here: what Blackfrost is and what to read
@@ -35,7 +35,7 @@ Owning the engine is a goal here, even where it slows shipping.
 | 2 | [Build plan](plan/build-plan.md) | scope, [order of work](plan/build-plan.md#order-of-work-the-jet-game-first), checks |
 | 3 | [Rules](../../.claude/rules/bfrost/bfrost.md) and [coding conventions](../coding-conventions.md) | how to write every file |
 | 4 | [Layout](build/layout.md) | where a file goes |
-| 5 | [Memory and limits](modules/memory-and-limits.md) | ownership, handles, maximums |
+| 5 | [Engine and game](build/engine-and-game.md), then [memory and limits](modules/memory-and-limits.md) | what goes where; ownership, handles, maximums |
 | 6 | [Build and ship](build/build-and-ship.md), then [build system](build/build-system.md) and [tooling](build/tooling.md) | a fresh Mac to a building project |
 | 7 | the note of the module your step names: [every module](build/layout.md#every-module-and-how-far-its-design-is) | the details |
 
@@ -61,7 +61,8 @@ docs/
       editor.md              control, editor, agents
       memory-and-limits.md   ownership and every maximum
     plan/                    build-plan  goals-and-graphics
-    build/                   layout  build-system  tooling  build-and-ship  safety-and-testing  performance
+    build/                   layout  engine-and-game  build-system  tooling  build-and-ship
+                             safety-and-testing  performance
     game/                    rime-run
     research/                stack  research  web-trial  graphics-and-audio
     assets/                  logo, icons, splash, editor screens
@@ -71,7 +72,6 @@ You have reviewed the decisions, the goal and most of the architecture page. The
 
 ## What you cannot do yet
 
-- No Git remote, so no continuous integration. The Git hooks and `make check` run the checks on your Mac.
 - No Windows or Linux machine, so those builds stay unproven.
 - No automated check opens the web build in a browser.
 
