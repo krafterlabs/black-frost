@@ -84,9 +84,13 @@ namespace
         BFROST_LOG_WARN(Base, "third");
 
         const std::vector<std::string> lines = log.Lines();
-        REQUIRE(lines.size() == 2);
-        CHECK_MESSAGE((lines[0].ends_with("WARN: second")), "oldest kept line, no line break");
-        CHECK_MESSAGE((lines[1].ends_with("WARN: third")), "newest line");
-        CHECK(log.Written() == before + 3);
+        const bool hasTwoLines = lines.size() == 2;
+        REQUIRE(hasTwoLines);
+        const bool isOldestKept = lines[0].ends_with("WARN: second");
+        const bool isNewestKept = lines[1].ends_with("WARN: third");
+        CHECK(isOldestKept);
+        CHECK(isNewestKept);
+        const bool countedAll = log.Written() == before + 3;
+        CHECK(countedAll);
     }
 }  // namespace

@@ -9,11 +9,13 @@
 
 namespace bfrost::runtime
 {
+    namespace
+    {
+        constexpr u32 MAX_LOG_LINES = 10'000;
+    }  // namespace
 
     int Run(std::string_view title, std::unique_ptr<application::Game> game)
     {
-        constexpr u32 MAX_LOG_LINES = 10'000;
-
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);

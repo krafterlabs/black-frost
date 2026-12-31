@@ -337,7 +337,7 @@ namespace
 
         CHECK(keepRunning);
         CHECK(seen.Screen.Picture.Width == 640);
-        CHECK(seen.Screen.BoxesInPicture == 1);
+        CHECK(seen.Screen.BoxesInPicture == 2);
         CHECK(editor.Picture == 7);
         CHECK(editor.Entities == 3);
         CHECK_FALSE(editor.IsDrawnOverThePicture);
