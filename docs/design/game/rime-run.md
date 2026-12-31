@@ -24,7 +24,7 @@ The camera sits behind the jet, with a cockpit view as a second choice. Hitting 
 
 The game opens on a start screen (after the splash in Release and Dist) with "New game", which is the gate run, "Free flight" and "Sortie", over a camera drifting down the valley. The gate run and the sortie begin with a 3-2-1-GO countdown. There is no "Quit": the engine gives a game no call to close itself, so close the window.
 
-Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: the ghost, and keeping the best time after the game closes.
+Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: keeping the best time and its ghost after the game closes.
 
 Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stronger one. Enemies turn onto you, fire guns and missiles, break away and come back. Guns aim themselves a little at a jet close to the nose; a missile needs a lock held for 1.2 seconds; a flare draws missiles away. Ammunition, missiles and flares refill with each wave, health does not. A crash costs about a third of the health. The result screen shows the score and the wave. Not built: keeping the best score.
 
