@@ -1,6 +1,7 @@
 #include "view/scenery.h"
 
 #include "flight/terrain.h"
+#include "view/kit.h"
 #include "view/landmarks.h"
 #include "view/models.h"
 #include "view/plants.h"
@@ -134,13 +135,27 @@ namespace
         CHECK(std::ranges::all_of(highest, [](f32 height) { return height < 560.0F; }));
     }
 
+    rimerun::Kit StandIns()
+    {
+        rimerun::Kit kit;
+        for (bfrost::usize at = 0; at < rimerun::PROP_COUNT; ++at)
+        {
+            const bool isPlant = at <= static_cast<bfrost::usize>(rimerun::Prop::RockB);
+            const bfrost::usize corners = (isPlant ? 260U : 4'000U) * 3U;
+            kit.Props[at].Corners.assign(corners, Vec3{0.0F, 1.0F, 0.0F});
+            kit.Props[at].Tints.assign(corners, bfrost::Color{1, 2, 3});
+        }
+
+        return kit;
+    }
+
     TEST_CASE("LandModelStaysWithinItsTriangleBudget")
     {
         const Terrain terrain{1};
 
-        const rimerun::Model land = rimerun::LandModel(terrain);
+        const rimerun::Model land = rimerun::LandModel(terrain, StandIns());
 
-        CHECK(land.Corners.size() / 3 > 500'000);
-        CHECK(land.Corners.size() / 3 < 1'300'000);
+        CHECK(land.Corners.size() / 3 > 1'200'000);
+        CHECK(land.Corners.size() / 3 < 3'000'000);
     }
 }  // namespace

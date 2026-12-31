@@ -2,6 +2,7 @@
 #include "flight/flight.h"
 #include "flight/terrain.h"
 #include "view/chaseCamera.h"
+#include "view/kit.h"
 #include "view/models.h"
 #include "view/vapourTrail.h"
 
@@ -310,7 +311,7 @@ namespace
     {
         const Terrain terrain{1};
 
-        const rimerun::Model land = rimerun::LandModel(terrain);
+        const rimerun::Model land = rimerun::LandModel(terrain, {});
         const rimerun::Model water = rimerun::WaterModel();
         const rimerun::Model flame = rimerun::FlameModel();
 

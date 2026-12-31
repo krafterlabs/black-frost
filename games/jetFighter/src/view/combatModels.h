@@ -7,7 +7,7 @@ namespace rimerun
 
     Model TracerModel();
     Model HostileTracerModel();
-    Model MissileModel();
+    Model MissileModel(Model body);
     Model FlareModel();
     Model BlastModel();
     Model MarkerModel();

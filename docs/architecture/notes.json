@@ -652,6 +652,26 @@
    "VapourTrail::Wing": [
     "Each wing has its own trail",
     "Side, last point and pieces"
+   ],
+   "ControlSurfaces": [
+    "The jet's control surfaces move as it turns",
+    "Keeps one entity for each surface and turns it on its hinge"
+   ],
+   "Kit": [
+    "Trees and buildings are models, not code",
+    "The loaded model of each prop"
+   ],
+   "Placement": [
+    "A model is stamped into the land at a place",
+    "Prop, foot point, turn, size and light"
+   ],
+   "Prop": [
+    "Name the things that can be stamped",
+    "Trees, rocks, houses, harbour and landmarks"
+   ],
+   "Surface": [
+    "Each control surface has its own hinge and job",
+    "Model, hinge, axis and how far it follows pitch, roll and yaw"
    ]
   },
   "game tests": {
@@ -734,6 +754,9 @@
   "games/jetFighter/tests/session.h": "Build the fake asset pack the tests load",
   "source/engine/core/platform/include/platform/process.h": "Read how much memory the process has used at most",
   "source/runtime/src/debugWindow.h": "Give the runtime a debug window, or none in dist",
-  "source/adapters/imgui/src/theme.h": "Set every colour and size of the tool screens"
+  "source/adapters/imgui/src/theme.h": "Set every colour and size of the tool screens",
+  "games/jetFighter/src/view/kit.h": "Load the prop models and stamp them into a land mesh",
+  "games/jetFighter/src/view/surfaces.h": "Work out how far each control surface turns and pose it",
+  "games/jetFighter/src/view/village.h": "Choose where the houses, docks and boats stand"
  }
 }

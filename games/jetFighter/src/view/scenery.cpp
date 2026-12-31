@@ -22,6 +22,8 @@ namespace rimerun
         constexpr f32 GROVE = 210.0F;
         constexpr f32 STEEP = 0.95F;
         constexpr f32 SHEER = 1.25F;
+        constexpr f32 DETAIL_REACH = 320.0F;
+        constexpr f32 MODEL_SIZE = 10.0F;
 
         f32 Patch(f32 x, f32 z, f32 scale, int salt)
         {
@@ -53,6 +55,28 @@ namespace rimerun
             }
 
             return 0.0F;
+        }
+
+        Prop PropOf(Plant plant, f32 pick)
+        {
+            const bool isFirst = pick < 0.5F;
+            switch (plant)
+            {
+            case Plant::Spruce:
+                return isFirst ? Prop::SpruceA : Prop::SpruceB;
+            case Plant::Pine:
+                return Prop::Pine;
+            case Plant::Birch:
+                return pick > 0.6F ? Prop::BirchRust : Prop::BirchGold;
+            case Plant::Shrub:
+                return Prop::Shrub;
+            case Plant::Rock:
+                return isFirst ? Prop::RockA : Prop::RockB;
+            case Plant::None:
+                break;
+            }
+
+            return Prop::Count;
         }
     }  // namespace
 
@@ -158,7 +182,7 @@ namespace rimerun
         return site.Pick < 0.97F ? Plant::Shrub : Plant::Rock;
     }
 
-    void Grow(Model& model, const Terrain& terrain, std::span<const Landmark> landmarks, const Cell& cell)
+    void Grow(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings, const Cell& cell)
     {
         const f32 middle = cell.Size * 0.5F;
         const Vec2 centre{cell.Corner.x + middle, cell.Corner.z + middle};
@@ -171,9 +195,8 @@ namespace rimerun
             const f32 x = cell.Corner.x + Chance(cell.Column, cell.Row, attempt * 3 + 1) * cell.Size;
             const f32 z = cell.Corner.z + Chance(cell.Column, cell.Row, attempt * 3 + 2) * cell.Size;
             const f32 height = terrain.Height(x, z);
-            const bool isCleared =
-                std::ranges::any_of(landmarks, [x, z](const Landmark& mark)
-                                    { return glm::length(Vec2{x - mark.Foot.x, z - mark.Foot.z}) < CLEARANCE; });
+            const bool isCleared = std::ranges::any_of(clearings, [x, z](const Vec3& at)
+                                                       { return glm::length(Vec2{x - at.x, z - at.z}) < CLEARANCE; });
             if (height < SHORE || isCleared)
             {
                 continue;
@@ -185,7 +208,18 @@ namespace rimerun
                 ChoosePlant({.Height = height + ragged, .Slope = cell.Slope, .Cover = cover, .Pick = pick});
             const f32 grown = Chance(cell.Column, cell.Row, attempt + 141);
             const f32 stunted = glm::clamp(1.0F - (height - 90.0F) / 220.0F, 0.5F, 1.0F);
-            AddPlant(model, plant, {x, height - 1.0F, z}, SizeOf(plant, grown) * stunted, grown);
+            const Vec3 foot{x, height - 1.0F, z};
+            const f32 size = SizeOf(plant, grown) * stunted;
+            const bool isNear = std::abs(x - Terrain::ChannelCentre(z)) < DETAIL_REACH;
+            const Placement placed{.Of = PropOf(plant, grown),
+                                   .Foot = foot,
+                                   .Yaw = grown * 6.3F,
+                                   .Scale = size / MODEL_SIZE,
+                                   .Light = 0.85F + grown * 0.3F};
+            if (!isNear || plant == Plant::None || !Stamp(model, kit, placed))
+            {
+                AddPlant(model, plant, foot, size, grown);
+            }
         }
     }
 

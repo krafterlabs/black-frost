@@ -1,0 +1,6 @@
+floor = box(9, 12, 1.0, at=(0,0,0.3)) | mat("plank", color=(0.42,0.30,0.20), metallic=0.0, roughness=0.8)
+walls = box(8, 10, 4.5, z0=0.8) | cut(box(5, 2, 3.5, at=(0,5,2.5))) | mat("wall", color=(0.48,0.14,0.11), metallic=0.0, roughness=0.5)
+roof = extrude2d([(-4.8, 5.0), (0, 8.2), (4.8, 5.0), (4.8, 5.6), (0, 8.9), (-4.8, 5.6)], -5.6, 5.6, plane="xz") | mat("roof", color=(0.20,0.20,0.23), metallic=0.0, roughness=0.5)
+gable = extrude2d([(-4, 5.3), (4, 5.3), (0, 8.0)], -5, 5, plane="xz") | mat("wall", color=(0.48,0.14,0.11), metallic=0.0, roughness=0.5)
+dark = box(5, 0.2, 3.4, at=(0,4.0,2.5)) | mat("door", color=(0.10,0.07,0.06), metallic=0.0, roughness=0.5)
+stilts = union([box(0.6,0.6,6, at=(x*4, y*5.4, -2.6)) for x in [-1,1] for y in [-1,0,1]]) | mat("post", color=(0.26,0.19,0.13), metallic=0.0, roughness=0.8)

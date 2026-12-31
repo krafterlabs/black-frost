@@ -1,6 +1,6 @@
 #pragma once
 
-#include "view/landmarks.h"
+#include "view/kit.h"
 #include "view/plants.h"
 
 #include <span>
@@ -31,6 +31,7 @@ namespace rimerun
     bfrost::Color Shade(bfrost::Color tint, bfrost::f32 by);
     bfrost::Color GroundTint(const bfrost::Vec3& middle, bfrost::f32 up, bfrost::f32 chance);
     Plant ChoosePlant(const Site& site);
-    void Grow(Model& model, const Terrain& terrain, std::span<const Landmark> landmarks, const Cell& cell);
+    void Grow(Model& model, const Terrain& terrain, const Kit& kit, std::span<const bfrost::Vec3> clearings,
+              const Cell& cell);
 
 }  // namespace rimerun

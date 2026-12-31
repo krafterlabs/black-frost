@@ -1,0 +1,6 @@
+hull = loft([(0.0, [(-1.2,-4.2), (1.2,-4.2), (1.4,1.6), (0.0,4.4), (-1.4,1.6)]), (1.6, [(-2.0,-4.8), (2.0,-4.8), (2.3,1.8), (0.0,6.0), (-2.3,1.8)])]) | move(0,0,-0.4) | mat("hull", color=(0.16,0.28,0.42), metallic=0.0, roughness=0.5)
+rail = extrude2d([(-2.1,-4.9), (2.1,-4.9), (2.4,1.8), (0.0,6.2), (-2.4,1.8)], 1.1, 1.45) | mat("trim", color=(0.92,0.90,0.84), metallic=0.0, roughness=0.5)
+cabin = box(2.4, 2.8, 2.0, at=(0,-1.6,2.4)) | mat("wall", color=(0.90,0.88,0.82), metallic=0.0, roughness=0.5)
+windows = box(2.5, 2.9, 0.6, at=(0,-1.6,2.8)) | mat("window", color=(0.14,0.22,0.32), metallic=0.0, roughness=0.05)
+top = box(2.8, 3.2, 0.3, at=(0,-1.6,3.55)) | mat("roof", color=(0.62,0.18,0.13), metallic=0.0, roughness=0.5)
+mast = cyl(0.14, 4.2, segs=6) | move(0,1.6,3.4) | mat("post", color=(0.28,0.20,0.14), metallic=0.0, roughness=0.8)

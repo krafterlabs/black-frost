@@ -1,0 +1,16 @@
+_r = 0.08
+_len = 3.1
+def quad(y, span, chord, t) = extrude2d([(y, _r*0.9), (y-chord*0.45, _r+span), (y-chord, _r+span), (y-chord*1.02, _r*0.9)], -t/2, t/2, plane="yz") | rot(0,45,0)
+def four(f) = f | add(f | rot(0,90,0)) | add(f | rot(0,180,0)) | add(f | rot(0,270,0))
+body = cyl(_r, _len-_r*4.5, segs=20, axis="y") | move(0,-_r*1.6,0) | mat("missile-white", color=(0.87,0.88,0.90), metallic=0.0, roughness=0.4)
+nose = loft([(_len/2-_r*4.8, [(_r*cos(2*pi*i/20), _r*sin(2*pi*i/20)) for i in range(20)]), (_len/2-_r*2.6, [(_r*0.86*cos(2*pi*i/20), _r*0.86*sin(2*pi*i/20)) for i in range(20)]), (_len/2-_r*1.2, [(_r*0.62*cos(2*pi*i/20), _r*0.62*sin(2*pi*i/20)) for i in range(20)])]) | rot(-90,0,0) | mat("radome", color=(0.47,0.52,0.57), metallic=0.0, roughness=0.6)
+seeker = sphere(_r*0.63, segs=20) | move(0,_len/2-_r*1.2,0) | mat("glass-seeker", color=(0.16,0.20,0.28), metallic=0.0, roughness=0.02, transmission=0.6)
+wings = four(quad(-_len*0.02, _r*1.4, _len*0.30, 0.018)) | mat("missile-fin", color=(0.30,0.33,0.38), metallic=0.0, roughness=0.5)
+tails = four(quad(-_len*0.34, _r*2.6, _len*0.14, 0.022)) | mat("missile-fin", color=(0.30,0.33,0.38), metallic=0.0, roughness=0.5)
+canards = four(quad(_len*0.30, _r*1.0, _len*0.07, 0.016)) | mat("missile-fin", color=(0.30,0.33,0.38), metallic=0.0, roughness=0.5)
+bands = union([cyl(_r*1.04, 0.06, segs=20, axis="y") | move(0,y,0) for y in [_len*0.22, _len*0.17]]) | mat("band-yellow", color=(0.90,0.70,0.10), metallic=0.0, roughness=0.5)
+motorband = cyl(_r*1.04, 0.09, segs=20, axis="y") | move(0,-_len*0.22,0) | mat("band-brown", color=(0.45,0.25,0.12), metallic=0.0, roughness=0.5)
+lugs = union([box(0.05, 0.12, 0.05, at=(0,y,_r+0.015)) for y in [_len*0.12, -_len*0.26]]) | mat("steel", color=(0.84,0.82,0.80), metallic=1.0, roughness=0.4)
+nozzle = pipe(_r*0.85, _r*0.55, _r*1.4, segs=20) | rot(90,0,0) | move(0,-_len/2+_r*0.6,0) | mat("steel-burnt", color=(0.30,0.27,0.24), metallic=1.0, roughness=0.4)
+flame_outer = cone(0.02, _r*1.5, _len*0.45, segs=14) | rot(-90,0,0) | move(0,-_len/2-_len*0.22,0) | mat("flame-orange", color=(1.0,0.45,0.08), metallic=0.0, roughness=0.3, emissive=(1.0,0.45,0.08))
+flame_core = cone(0.01, _r*0.7, _len*0.24, segs=10) | rot(-90,0,0) | move(0,-_len/2-_len*0.12,0) | mat("flame-white", color=(1.0,0.92,0.70), metallic=0.0, roughness=0.3, emissive=(1.0,0.92,0.70))

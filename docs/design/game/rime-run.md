@@ -51,7 +51,7 @@ The text is [Rajdhani](https://fonts.google.com/specimen/Rajdhani) SemiBold, und
 
 ## Look and sound
 
-Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, trees, jets, sounds and music are made in code. A downloaded asset needs a licence that allows it, and your yes before the download.
+Our own style: flat colours and hard-edged light under a low sun, haze with distance, with smoothed edges, a painted sky and rippled water that mirrors it. Maps, at first one, then three: an ice fjord at dawn, a dry canyon at noon, a forest coast at dusk. Land, water, sounds and music are made in code; enemy jets, missiles, trees and buildings are [models](models.md). A downloaded asset needs a licence that allows it, and your yes before the download.
 
 ## What the engine needs
 
@@ -92,6 +92,15 @@ Each milestone runs on the Mac before the next starts. The browser and phones ar
 - **Why:** you chose this on 2026-12-29, to test with a detailed jet now and replace it later. Rejected: a downloaded model, for the doubt about its safety and licence; building the jet in C++, which mixes art into game code.
 - **How:** `bfrostTool package` reads the file. Each material's diffuse colour becomes the vertex colour; textures are ignored. A mesh that does not load is logged and the jet is not drawn.
 - **Impact:** replacing the jet means replacing two files. glTF through `assetBuilder` stays the designed route and is not built.
+
+## Decision: models are Sculta scripts, converted to the `.obj` the engine reads
+
+Supersedes: the jet is our own `.obj` file, loaded by the engine.
+
+- **What:** every model is a script in `games/jetFighter/models/`. `export.py` builds the master `.glb` and writes `.obj` and `.mtl` into `assetsSrc/`; both are committed. The sizes, materials and limits are in [models](models.md).
+- **Why:** you chose this on 2026-12-30, to have detailed models that need no rework when the engine draws more. Rejected: modelling in C++, which mixes art into game code, and reading `.glb` in the engine, which is an engine change.
+- **How:** `export.py` runs Sculta through `npx`, pinned to 0.6.0, only when a model changes. The build needs neither.
+- **Impact:** to change a model, change its script and export again; never edit an `.obj` by hand.
 
 ## The jet today
 

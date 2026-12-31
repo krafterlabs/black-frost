@@ -34,7 +34,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P0](#p0) | 2 |
 | [P1](#p1) | 98 |
 | [P2](#p2) | 41 |
-| [No priority yet](#no-priority-yet) | 74 |
+| [No priority yet](#no-priority-yet) | 76 |
 | [Done](#done) | 50 |
 
 ## P0
@@ -340,6 +340,8 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
+| RV-33 | Rime Run: choose free, high-detail models for the jets and scenery, then set the player's jet limits, wire its control surfaces and see it in the game | 2026-12-30, [models](design/game/models.md) | Needs you: pick the models | the player's jet is the chosen model and its surfaces move |
+| RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) | 2026-12-30, [models](design/game/models.md) | Open: built and tested on Linux only | the jet crashes into a house, and the game holds 60 FPS on the Mac |
 | RV-26 | A second compiler, when you name one | 2026-12-30 review | Deferred | the named compiler builds the engine and passes the tests |
 
 ### No priority yet: Left from the 2026-12-28 session

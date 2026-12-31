@@ -1,0 +1,8 @@
+def star(r, spin) = [((r*(1.0+0.12*sin(i*1.7+spin)) if i%2==0 else r*0.52)*cos(pi*i/7+spin), (r*(1.0+0.12*sin(i*2.3+spin)) if i%2==0 else r*0.52)*sin(pi*i/7+spin)) for i in range(14)]
+def tier(r, z, h, spin) = loft([(z, star(r, spin)), (z+h, star(0.12, spin))])
+trunk = cone(0.26, 0.10, 9.0, segs=6) | move(0,0,4.5) | mat("bark", color=(0.30,0.21,0.16), metallic=0.0, roughness=0.8)
+t1 = tier(2.2, 1.3, 2.4, 0.0) | mat("needle-dark", color=(0.09,0.23,0.23), metallic=0.0, roughness=0.75)
+t2 = tier(2.2*0.84, 2.7, 2.3, 0.7) | mat("needle", color=(0.13,0.31,0.30), metallic=0.0, roughness=0.75)
+t3 = tier(2.2*0.67, 4.2, 2.3, 1.5) | mat("needle-dark", color=(0.09,0.23,0.23), metallic=0.0, roughness=0.75)
+t4 = tier(2.2*0.50, 5.8, 2.2, 2.4) | mat("needle", color=(0.13,0.31,0.30), metallic=0.0, roughness=0.75)
+t5 = tier(2.2*0.32, 7.3, 2.7, 3.1) | mat("needle-light", color=(0.20,0.42,0.36), metallic=0.0, roughness=0.75)

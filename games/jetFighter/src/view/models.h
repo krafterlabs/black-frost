@@ -16,7 +16,9 @@ namespace rimerun
         std::vector<bfrost::Color> Tints;
     };
 
-    Model LandModel(const Terrain& terrain);
+    struct Kit;
+
+    Model LandModel(const Terrain& terrain, const Kit& kit);
     Model WaterModel();
     Model FlameModel();
     Model NextGateModel();

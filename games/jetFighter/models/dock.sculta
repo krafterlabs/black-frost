@@ -1,0 +1,3 @@
+deck = box(4, 26, 0.5, at=(0,0,1.3)) | mat("plank", color=(0.46,0.34,0.22), metallic=0.0, roughness=0.8)
+beams = union([box(5, 0.7, 0.5, at=(0, -12 + i*4.8, 0.85)) for i in range(6)]) | mat("post", color=(0.28,0.20,0.14), metallic=0.0, roughness=0.8)
+posts = union([cyl(0.35, 7, segs=6) | move(x*2.1, -12 + i*4.8, -1.6) for x in [-1,1] for i in range(6)]) | mat("post", color=(0.28,0.20,0.14), metallic=0.0, roughness=0.8)

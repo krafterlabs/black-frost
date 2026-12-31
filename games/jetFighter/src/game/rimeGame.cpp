@@ -1,6 +1,7 @@
 #include "game/rimeGame.h"
 
 #include "view/hud.h"
+#include "view/kit.h"
 #include "view/shaders.h"
 
 namespace rimerun
@@ -23,7 +24,7 @@ namespace rimerun
     void RimeGame::OnStart(GameContext& context)
     {
         Keys.Bind(context.Input);
-        AddModel(context, LandModel(Land));
+        AddModel(context, LandModel(Land, LoadKit(context.Assets)));
         AddModel(context, WaterModel());
         Body = AddShape(context, context.Models.Find("jet"));
         Flame = AddModel(context, FlameModel());

@@ -1,0 +1,34 @@
+newmtl panel-line
+Kd 0.2200 0.2400 0.2800
+newmtl deep
+Kd 0.6200 0.4700 0.1400
+newmtl glass-canopy
+Kd 0.8600 0.7000 0.3400
+newmtl body
+Kd 0.1100 0.1200 0.1500
+newmtl dark
+Kd 0.0700 0.0800 0.1000
+newmtl frame
+Kd 0.6200 0.4700 0.1400
+newmtl panel
+Kd 0.1100 0.1200 0.1500
+newmtl glass-dark
+Kd 0.1200 0.1400 0.1800
+newmtl lamp-green
+Kd 0.0500 1.0000 0.2500
+newmtl lamp-red
+Kd 1.0000 0.0500 0.0300
+newmtl lamp-white
+Kd 1.0000 0.9700 0.9000
+newmtl paint-deep
+Kd 0.6200 0.4700 0.1400
+newmtl paint-blue
+Kd 0.1100 0.1200 0.1500
+newmtl titanium-burnt
+Kd 0.7000 0.6700 0.6400
+newmtl soot
+Kd 0.1500 0.1500 0.1500
+newmtl metal
+Kd 0.7000 0.6700 0.6400
+newmtl red
+Kd 0.7500 0.1000 0.0800

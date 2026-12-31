@@ -1,9 +1,11 @@
 #include "models.h"
 
 #include "race/race.h"
+#include "view/kit.h"
 #include "view/landmarks.h"
 #include "view/scenery.h"
 #include "view/shapes.h"
+#include "view/village.h"
 
 #include <algorithm>
 #include <cmath>
@@ -48,7 +50,7 @@ namespace rimerun
         }
     }  // namespace
 
-    Model LandModel(const Terrain& terrain)
+    Model LandModel(const Terrain& terrain, const Kit& kit)
     {
         Model model;
         const auto at = [&terrain](int column, int row)
@@ -65,7 +67,17 @@ namespace rimerun
             Triangle(model, a, b, c, GroundTint(middle, normal.y, chance));
         };
 
-        const auto landmarks = Landmarks(terrain);
+        const std::vector<Placement> village = Village(terrain);
+        std::vector<Vec3> clearings;
+        for (const Landmark& mark : Landmarks(terrain))
+        {
+            clearings.push_back(mark.Foot);
+        }
+
+        for (const Placement& placed : village)
+        {
+            clearings.push_back(placed.Foot);
+        }
 
         for (int row = 0; row < CELLS; ++row)
         {
@@ -95,12 +107,17 @@ namespace rimerun
                 }
 
                 const f32 slope = (top - std::min({a.y, b.y, c.y, d.y})) / CELL;
-                Grow(model, terrain, landmarks,
+                Grow(model, terrain, kit, clearings,
                      {.Column = column, .Row = row, .Corner = a, .Size = CELL, .Slope = slope});
             }
         }
 
-        AddLandmarks(model, terrain);
+        AddLandmarks(model, terrain, kit);
+        for (const Placement& placed : village)
+        {
+            Stamp(model, kit, placed);
+        }
+
         return model;
     }
 
@@ -137,14 +154,14 @@ namespace rimerun
     Model FlameModel()
     {
         Model model;
-        for (const f32 x : {-0.7F, 0.7F})
+        for (const f32 x : {-0.54F, 0.54F})
         {
             Hull(model,
-                 {{x - 0.25F, 0.0F, 4.9F},
-                  {x, 0.25F, 4.9F},
-                  {x + 0.25F, 0.0F, 4.9F},
-                  {x, -0.25F, 4.9F},
-                  {x, 0.0F, 7.4F}},
+                 {{x - 0.25F, 0.0F, 6.5F},
+                  {x, 0.25F, 6.5F},
+                  {x + 0.25F, 0.0F, 6.5F},
+                  {x, -0.25F, 6.5F},
+                  {x, 0.0F, 9.0F}},
                  {{0, 1, 4}, {1, 2, 4}, {2, 3, 4}, {3, 0, 4}, {0, 1, 2, 3}}, HOT);
         }
 
