@@ -2,36 +2,15 @@
 #include "splash.h"
 
 #include <base/version.h>
-#include <platform/programFolder.h>
 #include <runtime/run.h>
 
 #include <engine.h>
 
 #include <memory>
-#include <system_error>
 #include <utility>
 
 namespace bfrost::runtime
 {
-    namespace
-    {
-        void EnterResourceFolder()
-        {
-            const std::filesystem::path resources = ResourceFolder(platform::ProgramFolder());
-            if (resources.empty())
-            {
-                return;
-            }
-
-            std::error_code unreadable;
-            std::filesystem::current_path(resources, unreadable);
-            if (unreadable)
-            {
-                BFROST_LOG_ERROR(Engine, "resource folder not entered reason={}", unreadable.message());
-            }
-        }
-    }  // namespace
-
     int Run(std::string_view title, std::unique_ptr<application::Game> game)
     {
         EnterResourceFolder();

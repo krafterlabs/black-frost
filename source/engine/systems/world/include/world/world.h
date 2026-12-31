@@ -67,6 +67,18 @@ namespace bfrost::world
             return Items<T>().Find(entity);
         }
 
+        template <typename Visit>
+        void EachAlive(Visit&& visit) const
+        {
+            for (u32 index = 1; index < Generations.size(); ++index)
+            {
+                if (Generations[index] % 2 == 1)
+                {
+                    visit(EntityId{index, Generations[index]});
+                }
+            }
+        }
+
         template <typename... Components, typename Visit>
         void Each(Visit&& visit)
         {

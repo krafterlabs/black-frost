@@ -23,6 +23,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | `make setup` (`FOR="build web check"`) | set up a clone and install what those jobs need |
 | `make build` (`CONFIG=debug\|release\|dist`, `PLATFORM=web`) | build and test one configuration; debug by default |
 | `make run GAME=<name>` (`CONFIG=debug\|release`) | install the engine, then package and open a game (Mac); `CONFIG` adds the debug window and keeps the game's logs in the terminal |
+| `make edit GAME=<name>` | open a game inside the editor, debug build (Mac) |
 | `./bfrost guide` | build the engineer's guide into `bin/guide/`; publish that folder to its page after docs change |
 | `make format`, `clean` | format C++, Python and shell, move outputs to the Trash |
 
@@ -35,6 +36,7 @@ The Makefile only calls `./bfrost`, which is only the command line. Setup, runni
 | engine code | `source/engine/<layer>/<module>/`; layers `core`, `systems`, `application` |
 | code that connects the engine to a library | `source/adapters/<library>/`; nothing outside it includes or names it, the engine declares what it defines |
 | the program around a game | `source/runtime/` |
+| the editor around a game | `source/editor/`; not in dist |
 | a game | `games/<name>/` ([folders and assets](docs/design/build/layout.md#the-first-games-folders)); built by `bfrostTool`, not by the engine's build |
 | a minimal example | `samples/<name>/`; not built today |
 | a new module | one line in `cmake/engine.cmake` with its `DEPENDS`; its files are found by themselves |

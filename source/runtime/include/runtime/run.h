@@ -15,6 +15,7 @@ namespace bfrost::runtime
     inline constexpr std::string_view SPLASH_MARKER = "bfrost.splash.v1";
 
     std::filesystem::path ResourceFolder(const std::filesystem::path& programFolder);
+    void EnterResourceFolder();
     platform::WindowDesc ReadWindow(const Config& settings, std::string_view title);
     f32 ReadMaxFrameSeconds(const Config& settings);
     application::DebugStyle ReadDebugStyle(const Config& settings);

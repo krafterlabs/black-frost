@@ -17,7 +17,7 @@ Our own C++20 game engine for Mac and web, built to make small 2.5D games, start
 | Works | Not built |
 |---|---|
 | Rime Run flight, chase and cockpit views, crash and restart, boost by flying low | gates, combat, menus |
-| 3D meshes, a game's own sky and surface shaders, HUD, sounds made in code | the editor |
+| 3D meshes, a game's own sky and surface shaders, HUD, sounds made in code, a read-only editor | editing in the editor |
 | keyboard and mouse input, settings, logging, resizable window on desktop | saving, gamepad and touch |
 | engine builds and tests for Mac and web | packaging a web game |
 | `bfrostTool` tests and packages a game as a Mac app | samples |
@@ -45,6 +45,7 @@ The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev contain
 | `make all` | set up, format, then run every check |
 | `make check`, `format` | every check; format C++, Python and shell |
 | `make run GAME=jetFighter` | install the engine, package the game and open it (Mac); add `CONFIG=release` for the debug window and the logs in the terminal |
+| `make edit GAME=jetFighter` | open the game inside the editor (Mac, debug build) |
 | `make install`, `clean` | write the engine and `bfrostTool` to `build/sdk/`; move outputs to the Trash |
 
 ## Read next

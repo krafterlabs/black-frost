@@ -418,7 +418,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| LAT-01 | Editor, phases 1 to 6 | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Deferred: placing content by text slows you | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
+| LAT-01 | Editor, phases 1 to 6; the read-only panels of phase 1 are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: started 2026-12-31; left: the rest of the phases, saved layout, keyboard input, mouse position inside the game picture | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
 | LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
 | LAT-03 | Remote control for agents, undo and the command schema | [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed) | Deferred: an agent or the editor needs them | every editor action can be scripted, and release holds none of it |
 | LAT-04 | Luau scripts | [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown) | Deferred: C++ builds slow game making | the `longjmp` build works on the web first |

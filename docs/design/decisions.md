@@ -168,6 +168,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 142 | [Models are Sculta scripts, converted to the `.glb` the asset tool cooks](game/rime-run.md#decision-models-are-sculta-scripts-converted-to-the-glb-the-asset-tool-cooks) | Accepted | 2026-12-31 |
 | 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Accepted | 2026-12-31 |
 | 144 | [Anti-aliasing and high pixel density are settings](modules/platform.md#decision-anti-aliasing-and-high-pixel-density-are-settings) | Accepted | 2026-12-31 |
+| 146 | [The editor replaces the runtime when a game is linked](modules/editor.md#decision-the-editor-replaces-the-runtime-when-a-game-is-linked) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 
