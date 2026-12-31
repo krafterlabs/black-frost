@@ -4,51 +4,15 @@
 
 #include <imgui.h>
 
-#include <array>
-#include <format>
+#include <glm/gtc/type_ptr.hpp>
+
+#include <algorithm>
 #include <string>
 
 namespace bfrost::editor
 {
     namespace
     {
-        using Text = std::array<char, 32>;
-
-        template <typename... Values>
-        Text Written(std::format_string<Values...> pattern, Values&&... values)
-        {
-            Text text{};
-            std::format_to_n(text.data(), text.size() - 1, pattern, std::forward<Values>(values)...);
-            return text;
-        }
-
-        void Box(f32 width, const char* value)
-        {
-            const ImVec2 from = ImGui::GetCursorScreenPos();
-            const ImVec2 to{from.x + width, from.y + ImGui::GetFrameHeight()};
-            const ImVec2 padding = ImGui::GetStyle().FramePadding;
-            ImDrawList& list = *ImGui::GetWindowDrawList();
-            list.AddRectFilled(from, to, ImGui::GetColorU32(ImGuiCol_FrameBg), ImGui::GetStyle().FrameRounding);
-            list.PushClipRect(from, to, true);
-            list.AddText({from.x + padding.x * 0.5F, from.y + padding.y}, ImGui::GetColorU32(ImGuiCol_Text), value);
-            list.PopClipRect();
-            ImGui::Dummy({width, to.y - from.y});
-        }
-
-        void Tag(const char* letter, ImU32 colour)
-        {
-            const ImVec2 from = ImGui::GetCursorScreenPos();
-            const f32 height = ImGui::GetFrameHeight();
-            const f32 width = height * 0.75F;
-            ImDrawList& list = *ImGui::GetWindowDrawList();
-            list.AddRectFilled(from, {from.x + width, from.y + height}, colour, ImGui::GetStyle().FrameRounding);
-            list.AddText(
-                {from.x + (width - ImGui::CalcTextSize(letter).x) * 0.5F, from.y + ImGui::GetStyle().FramePadding.y},
-                IM_COL32_WHITE, letter);
-            ImGui::Dummy({width, height});
-            ImGui::SameLine(0.0F, 0.0F);
-        }
-
         void Label(const char* name)
         {
             ImGui::TableNextRow();
@@ -58,26 +22,14 @@ namespace bfrost::editor
             ImGui::TableNextColumn();
         }
 
-        void Vector(const char* name, const Vec3& value)
+        bool Drag(const char* name, Vec3& value, f32 speed)
         {
             Label(name);
-            const f32 gap = 2.0F;
-            const f32 part = (ImGui::GetContentRegionAvail().x - gap * 2.0F) / 3.0F;
-            const f32 box = part - ImGui::GetFrameHeight() * 0.75F;
-            Tag("X", IM_COL32(178, 56, 52, 255));
-            Box(box, Written("{:.2f}", value.x).data());
-            ImGui::SameLine(0.0F, gap);
-            Tag("Y", IM_COL32(84, 138, 50, 255));
-            Box(box, Written("{:.2f}", value.y).data());
-            ImGui::SameLine(0.0F, gap);
-            Tag("Z", IM_COL32(48, 98, 176, 255));
-            Box(box, Written("{:.2f}", value.z).data());
-        }
-
-        void Value(const char* name, const char* value)
-        {
-            Label(name);
-            Box(ImGui::GetContentRegionAvail().x, value);
+            ImGui::SetNextItemWidth(-1.0F);
+            ImGui::PushID(name);
+            const bool isChanged = ImGui::DragFloat3("##value", glm::value_ptr(value), speed, 0.0F, 0.0F, "%.2f");
+            ImGui::PopID();
+            return isChanged;
         }
 
         bool BeginSection(const char* title)
@@ -97,7 +49,7 @@ namespace bfrost::editor
         }
     }  // namespace
 
-    void ShowProperties(world::World& world, world::EntityId entity)
+    void Properties::Show(world::World& world, world::EntityId entity, application::Commands& commands, bool isRunning)
     {
         if (!world.IsAlive(entity))
         {
@@ -105,28 +57,125 @@ namespace bfrost::editor
             return;
         }
 
-        const std::string name = NameOf(world, entity);
-        ImGui::TextUnformatted(name.c_str());
-        ImGui::SameLine();
-        ImGui::TextDisabled("#%u", entity.Index);
-        ImGui::Spacing();
+        if (entity != Shown)
+        {
+            Shown = entity;
+            Dragged = 0;
+            IsTurning = false;
+            IsNaming = false;
+        }
+
+        if (!ImGui::IsAnyItemActive())
+        {
+            Dragged = 0;
+        }
+
+        ImGui::PushID(static_cast<int>(entity.Index));
+        ShowName(world, entity, commands);
+        if (isRunning)
+        {
+            ImGui::TextDisabled("The game is running and may overwrite edits.");
+        }
 
         if (const Transform* transform = world.Find<Transform>(entity); transform && BeginSection("Transform"))
         {
-            Vector("Position", transform->Position);
-            Vector("Rotation", glm::degrees(glm::eulerAngles(transform->Rotation)));
-            Vector("Scale", transform->Scale);
+            ShowTransform(*transform, entity, commands);
             ImGui::EndTable();
         }
 
         if (const world::Shape* shape = world.Find<world::Shape>(entity); shape && BeginSection("Shape"))
         {
-            const Color tint = shape->Tint;
-            Value("Model", Written("{}", shape->Model.Index).data());
-            Value("Tint", Written("{}, {}, {}, {}", tint.R, tint.G, tint.B, tint.A).data());
-            Value("Hidden", shape->IsHidden ? "yes" : "no");
+            ShowShape(*shape, entity, commands);
             ImGui::EndTable();
         }
+
+        ImGui::PopID();
+    }
+
+    void Properties::ShowName(world::World& world, world::EntityId entity, application::Commands& commands)
+    {
+        const world::Name* name = world.Find<world::Name>(entity);
+        const std::string current = name != nullptr ? name->Text : std::string{};
+        if (!IsNaming)
+        {
+            Text = {};
+            current.copy(Text.data(), Text.size() - 1);
+        }
+
+        ImGui::SetNextItemWidth(-1.0F);
+        ImGui::InputTextWithHint("##name", NameOf(world, entity).c_str(), Text.data(), Text.size());
+        IsNaming = ImGui::IsItemActive();
+        if (ImGui::IsItemDeactivatedAfterEdit())
+        {
+            commands.Post({entity, world::Name{Text.data()}});
+        }
+    }
+
+    void Properties::ShowTransform(const Transform& transform, world::EntityId entity, application::Commands& commands)
+    {
+        Transform edited = transform;
+        if (!IsTurning)
+        {
+            Angles = glm::degrees(glm::eulerAngles(transform.Rotation));
+        }
+
+        if (Drag("Position", edited.Position, 0.1F))
+        {
+            commands.Post({entity, edited, IsContinuing(ImGui::GetItemID())});
+        }
+
+        const bool isTurned = Drag("Rotation", Angles, 0.5F);
+        IsTurning = ImGui::IsItemActive();
+        if (isTurned)
+        {
+            edited.Rotation = Quat{glm::radians(Angles)};
+            commands.Post({entity, edited, IsContinuing(ImGui::GetItemID())});
+        }
+
+        if (Drag("Scale", edited.Scale, 0.01F))
+        {
+            commands.Post({entity, edited, IsContinuing(ImGui::GetItemID())});
+        }
+    }
+
+    void Properties::ShowShape(const world::Shape& shape, world::EntityId entity, application::Commands& commands)
+    {
+        world::Shape edited = shape;
+        Label("Hidden");
+        if (ImGui::Checkbox("##hidden", &edited.IsHidden))
+        {
+            commands.Post({entity, edited});
+        }
+
+        Label("Model");
+        if (shape.Model.Index != 0)
+        {
+            ImGui::Text("%u", shape.Model.Index);
+            return;
+        }
+
+        ImGui::TextUnformatted("Box");
+        Label("Tint");
+        std::array<f32, 4> tint{static_cast<f32>(shape.Tint.R) / 255.0F, static_cast<f32>(shape.Tint.G) / 255.0F,
+                                static_cast<f32>(shape.Tint.B) / 255.0F, static_cast<f32>(shape.Tint.A) / 255.0F};
+        ImGui::SetNextItemWidth(-1.0F);
+        if (ImGui::ColorEdit4("##tint", tint.data()))
+        {
+            const auto byte = [](f32 part)
+            {
+                return static_cast<u8>(std::clamp(part, 0.0F, 1.0F) * 255.0F + 0.5F);
+            };
+
+            edited.Tint = {byte(tint[0]), byte(tint[1]), byte(tint[2]), byte(tint[3])};
+            commands.Post({entity, edited, IsContinuing(ImGui::GetID("##tint"))});
+        }
+    }
+
+    bool Properties::IsContinuing(u32 field)
+    {
+        const bool isSame = Dragged == field;
+        Dragged = field;
+        return isSame;
     }
 
 }  // namespace bfrost::editor

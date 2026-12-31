@@ -15,6 +15,11 @@ namespace bfrost::editor
         void Show(world::World& world, f32 seconds);
         world::EntityId Selected() const;
 
+        void Invalidate()
+        {
+            IsStale = true;
+        }
+
     private:
         void Refresh(world::World& world, f32 seconds);
         void ShowRows();

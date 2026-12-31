@@ -62,13 +62,13 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-A read-only editor is built, and editing is not. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
+An editor that edits the running game is built. It cannot save, because there is no scene file yet. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
 
 | Part | Shows | Not built yet |
 |---|---|---|
-| Menu bar | show or hide each panel, reset the layout; frames a second, entities and draws | file and edit menus |
+| Menu bar | Edit (undo, redo), View, Window, Play (pause, step), Pause and Step buttons; frames a second, entities and draws | file menu, stop |
 | Scene Hierarchy, top left | every living entity by its `Name`, else `Entity <index>`; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
-| Properties, bottom left | the name, then `Transform` and `Shape` in closing sections, read only | game components (they need `reflect`), editing |
+| Properties, bottom left | edit the name, `Transform`, a shape's hidden flag and a box's tint | game components (they need `reflect`), add and remove |
 | Viewport, middle | the game, drawn into a texture at the window's shape | Scene view, gizmos, picking |
 | Content Browser, bottom tab | the files in the game's `assetsSrc/`, folders opened by double click | thumbnails, import, drag into the scene |
 | Log, bottom tab | the newest lines, coloured by level | filters, commands |
@@ -76,7 +76,7 @@ A read-only editor is built, and editing is not. `make edit GAME=<name>` (Mac, d
 
 Panels dock and resize; a drag lasts until the editor closes. The starting layout and the font size come from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). `uiScale` and `theme` are there too. The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0), copied beside the editor, not shipped in a game.
 
-The game always runs: there is no Play, Stop, save or command. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
+`Cmd` (or `Ctrl`) with `.` pauses and resumes, with `Z` undoes, with `Shift` and `Z` redoes; the game gets no keys while the command key is held. A paused game is drawn but not updated, and Step runs one update of 1/60 s; its looping sounds keep playing. A running game may overwrite an edit on its next update. There is no Stop or save. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
 
@@ -458,3 +458,12 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 - **Why:** it is the last reason for Dear ImGui outside the editor. Rejected: keeping it, which keeps `source/adapters/imgui/`, a second theme and `[tools]` in `engine.ini`.
 - **How:** delete `application::DebugWindow`, `DebugStyle` and `DebugTheme`, `source/runtime/src/debugWindow*`, `source/adapters/imgui/` and `[tools]`; `debugPanel` moves to `source/editor/src/panels/`. `DebugReport` stays as engine data.
 - **Impact:** `make run GAME=<name> CONFIG=release` no longer shows frame figures; `make edit` does.
+
+## Decision: an edit is a component's new value
+
+**Taken for you, not confirmed.** Built.
+
+- **What:** `application::Commands` takes an `Edit` (an entity and a new `Transform`, `Shape` or `Name`), applies the queued edits between frames and keeps the value from before for undo. Edits of one drag are one undo step. `editor.ini` sets how many steps are kept.
+- **Why:** undo needs only the old value, so no class for each command. Rejected for now: the `Command` class with tickets in [Commands](#commands), which nothing needs until a command takes more than one frame.
+- **How:** the editor owns one `Commands` and applies it after drawing its panels; no panel writes the world.
+- **Impact:** creating, deleting and game components need more kinds of edit, and agents need the queue moved out of the editor.

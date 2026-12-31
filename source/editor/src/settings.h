@@ -20,6 +20,7 @@ namespace bfrost::editor
         f32 BottomHeight = 0.27F;
         f32 FontSize = 15.0F;
         u32 LogLines = 500;
+        u32 UndoSteps = 256;
         f32 UiScale = 1.0F;
         Theme Colours = Theme::Dark;
     };

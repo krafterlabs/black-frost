@@ -30,6 +30,10 @@ namespace bfrost::application
         bool IsAvailable = false;
         std::u32string_view Typed{};
         bool IsErasing = false;
+        bool IsCommandDown = false;
+        bool IsShiftDown = false;
+        bool IsUndoDown = false;
+        bool IsPauseDown = false;
     };
 
 }  // namespace bfrost::application

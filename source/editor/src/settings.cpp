@@ -42,6 +42,8 @@ namespace bfrost::editor
                 .BottomHeight = read("layout", "bottomHeight", fallback.BottomHeight, 0.1F, 0.6F),
                 .FontSize = read("text", "fontSize", fallback.FontSize, 8.0F, 32.0F),
                 .LogLines = Within(settings.ReadU32("log", "lines", fallback.LogLines), 1U, 10'000U, "lines"),
+                .UndoSteps =
+                    Within(settings.ReadU32("edit", "undoSteps", fallback.UndoSteps), 1U, 10'000U, "undoSteps"),
                 .UiScale = read("look", "uiScale", fallback.UiScale, 0.5F, 4.0F),
                 .Colours = theme == "light" ? Theme::Light : Theme::Dark};
     }

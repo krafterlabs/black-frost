@@ -8,6 +8,8 @@
 #include "panels/logPanel.h"
 #include "panels/properties.h"
 
+#include <application/commands.h>
+
 #include <imgui.h>
 #include <imgui_internal.h>
 
@@ -16,6 +18,7 @@
 #include <filesystem>
 #include <format>
 #include <system_error>
+#include <utility>
 
 namespace bfrost::editor
 {
@@ -28,6 +31,7 @@ namespace bfrost::editor
         constexpr const char* LOG = "Log";
         constexpr const char* STATISTICS = "Statistics";
         constexpr const char* FONT_FILE = "fonts/Roboto-Medium.ttf";
+        constexpr f32 STEP_SECONDS = 1.0F / 60.0F;
 
         struct Panels
         {
@@ -43,7 +47,7 @@ namespace bfrost::editor
         class ImguiEditor final : public Editor
         {
         public:
-            explicit ImguiEditor(const EditorSettings& settings) : Settings(settings)
+            explicit ImguiEditor(const EditorSettings& settings) : Settings(settings), History(settings.UndoSteps)
             {
                 ApplyTheme(ImGui::GetStyle(), Settings);
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
@@ -71,7 +75,22 @@ namespace bfrost::editor
 
             bool IsTyping() const override
             {
-                return IsTextWanted;
+                return IsTextWanted || IsCommandHeld;
+            }
+
+            std::optional<f32> UpdateSeconds(f32 elapsed) override
+            {
+                if (!IsPaused)
+                {
+                    return elapsed;
+                }
+
+                if (!std::exchange(IsStepAsked, false))
+                {
+                    return std::nullopt;
+                }
+
+                return STEP_SECONDS;
             }
 
             bool Draw(world::World& world, const application::DebugReport& report, u32 picture,
@@ -80,6 +99,7 @@ namespace bfrost::editor
                 const Extent2 size = PictureSize(report.Screen);
                 Statistics.Record(report.FrameSeconds);
                 Layer.Begin(pointer, report.Screen, report.FrameSeconds);
+                ReadShortcuts(pointer);
                 ShowMenu(world, report.Graphics);
                 const ImGuiID dock = ImGui::GetID("dock");
                 const bool isNew = !IsBuilt;
@@ -97,12 +117,115 @@ namespace bfrost::editor
                     ImGui::SetWindowFocus(CONTENT);
                 }
 
+                Run(world);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
                 return Layer.End(renderer) && (!IsOverPicture || isDragging);
             }
 
         private:
+            enum class Asked : u8
+            {
+                Nothing,
+                Undo,
+                Redo
+            };
+
+            void ReadShortcuts(const application::DebugPointer& pointer)
+            {
+                const bool isUndo = pointer.IsCommandDown && pointer.IsUndoDown;
+                const bool isPause = pointer.IsCommandDown && pointer.IsPauseDown;
+                if (isUndo && !WasUndo && !IsTextWanted)
+                {
+                    Request = pointer.IsShiftDown ? Asked::Redo : Asked::Undo;
+                }
+
+                if (isPause && !WasPause)
+                {
+                    IsPaused = !IsPaused;
+                }
+
+                WasUndo = isUndo;
+                WasPause = isPause;
+                IsCommandHeld = pointer.IsCommandDown;
+            }
+
+            void Run(world::World& world)
+            {
+                History.Apply(world);
+                const Asked request = std::exchange(Request, Asked::Nothing);
+                if (request == Asked::Undo)
+                {
+                    History.Undo(world);
+                }
+                else if (request == Asked::Redo)
+                {
+                    History.Redo(world);
+                }
+                else
+                {
+                    return;
+                }
+
+                Entities.Invalidate();
+            }
+
+            void ShowEditMenu()
+            {
+                if (!ImGui::BeginMenu("Edit"))
+                {
+                    return;
+                }
+
+                if (ImGui::MenuItem("Undo", "Cmd+Z", false, History.CanUndo()))
+                {
+                    Request = Asked::Undo;
+                }
+
+                if (ImGui::MenuItem("Redo", "Shift+Cmd+Z", false, History.CanRedo()))
+                {
+                    Request = Asked::Redo;
+                }
+
+                ImGui::EndMenu();
+            }
+
+            void ShowPlayMenu()
+            {
+                if (!ImGui::BeginMenu("Play"))
+                {
+                    return;
+                }
+
+                if (ImGui::MenuItem(IsPaused ? "Resume" : "Pause", "Cmd+."))
+                {
+                    IsPaused = !IsPaused;
+                }
+
+                if (ImGui::MenuItem("Step one frame", nullptr, false, IsPaused))
+                {
+                    IsStepAsked = true;
+                }
+
+                ImGui::EndMenu();
+            }
+
+            void ShowTransport()
+            {
+                if (ImGui::Button(IsPaused ? "Resume" : "Pause"))
+                {
+                    IsPaused = !IsPaused;
+                }
+
+                ImGui::BeginDisabled(!IsPaused);
+                if (ImGui::Button("Step"))
+                {
+                    IsStepAsked = true;
+                }
+
+                ImGui::EndDisabled();
+            }
+
             void BuildLayout(ImGuiID dock)
             {
                 const ImVec2 size = ImGui::GetMainViewport()->WorkSize;
@@ -133,6 +256,7 @@ namespace bfrost::editor
                     return;
                 }
 
+                ShowEditMenu();
                 if (ImGui::BeginMenu("View"))
                 {
                     ImGui::MenuItem(HIERARCHY, nullptr, &Shown.IsHierarchyShown);
@@ -155,6 +279,9 @@ namespace bfrost::editor
                     ImGui::EndMenu();
                 }
 
+                ShowPlayMenu();
+                ImGui::Separator();
+                ShowTransport();
                 std::array<char, 96> text{};
                 std::format_to_n(text.data(), text.size() - 1, "{:.0f} fps   {} entities   {} draws",
                                  ImGui::GetIO().Framerate, world.Size(), stats.Meshes + stats.Boxes);
@@ -210,7 +337,8 @@ namespace bfrost::editor
             void ShowPanels(world::World& world, const application::DebugReport& report)
             {
                 ShowPanel(HIERARCHY, Shown.IsHierarchyShown, [&] { Entities.Show(world, report.FrameSeconds); });
-                ShowPanel(PROPERTIES, Shown.IsPropertiesShown, [&] { ShowProperties(world, Entities.Selected()); });
+                ShowPanel(PROPERTIES, Shown.IsPropertiesShown,
+                          [&] { Inspector.Show(world, Entities.Selected(), History, !IsPaused); });
                 ShowPanel(CONTENT, Shown.IsContentShown, [&] { Content.Show(); });
                 ShowPanel(LOG, Shown.IsLogShown, [&] { Messages.Show(); });
                 ShowPanel(STATISTICS, Shown.IsStatisticsShown, [&] { Statistics.Show(report); });
@@ -221,6 +349,9 @@ namespace bfrost::editor
             EditorSettings Settings;
             Panels Shown;
             Hierarchy Entities;
+            Properties Inspector;
+            application::Commands History;
+            Asked Request = Asked::Nothing;
             ContentBrowser Content;
             LogPanel Messages;
             DebugPanel Statistics;
@@ -228,6 +359,11 @@ namespace bfrost::editor
             bool IsBuilt = false;
             bool IsOverPicture = false;
             bool IsTextWanted = false;
+            bool IsPaused = false;
+            bool IsStepAsked = false;
+            bool IsCommandHeld = false;
+            bool WasUndo = false;
+            bool WasPause = false;
         };
     }  // namespace
 

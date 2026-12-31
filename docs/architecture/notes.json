@@ -387,6 +387,18 @@
    "EditorWindow": [
     "The engine must not know the UI library",
     "Draws the editor around the game's picture and says whether it took the mouse"
+   ],
+   "Commands": [
+    "Every outside edit must be applied in one place and undone",
+    "Queues edits, applies them between frames and keeps the undo history"
+   ],
+   "Commands::Change": [
+    "Undo needs the value from before",
+    "One entity's component before and after an edit"
+   ],
+   "Edit": [
+    "A panel must not write the world itself",
+    "The entity and the new component value"
    ]
   },
   "runtime": {
@@ -767,6 +779,14 @@
    "Theme": [
     "One of a fixed set",
     "Dark or light"
+   ],
+   "ImguiEditor::Asked": [
+    "A menu click is carried out after the panels are drawn",
+    "Nothing, undo or redo"
+   ],
+   "Properties": [
+    "A panel must keep what is being typed or turned between frames",
+    "Shows the selected entity and posts its edits"
    ]
   }
  },
@@ -821,7 +841,6 @@
   "source/tooling/package/process.h": "Run another program",
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",
   "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
-  "source/editor/src/panels/properties.h": "Draw the components of the selected entity",
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",

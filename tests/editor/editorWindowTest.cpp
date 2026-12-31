@@ -320,4 +320,112 @@ namespace
         CHECK(found[0].Entries.front().Name == "Cockpit");
         CHECK(none.empty());
     }
+
+    const DebugPointer PAUSE_KEYS{.IsAvailable = true, .IsCommandDown = true, .IsPauseDown = true};
+    const DebugPointer UNDO_KEYS{.IsAvailable = true, .IsCommandDown = true, .IsUndoDown = true};
+    const DebugPointer REDO_KEYS{
+        .IsAvailable = true, .IsCommandDown = true, .IsShiftDown = true, .IsUndoDown = true};
+
+    bool Updates(Editor& editor)
+    {
+        return editor.Window->UpdateSeconds(0.016F).has_value();
+    }
+
+    EntityId Box(Editor& editor)
+    {
+        const EntityId box = editor.World.Create();
+        editor.World.Add<bfrost::Transform>(box, {});
+        editor.World.Add<bfrost::world::Shape>(box, {});
+        return box;
+    }
+
+    bool HideByClicking(Editor& editor, EntityId box)
+    {
+        editor.ClickDownTheList();
+        editor.Click({96.0F, 544.0F});
+        return editor.World.Find<bfrost::world::Shape>(box)->IsHidden;
+    }
+
+    TEST_CASE("EditorPauseKeysStopAndRestartTheGame")
+    {
+        Editor editor;
+
+        editor.Draw(PAUSE_KEYS);
+        const bool isStopped = !Updates(editor);
+        editor.Draw({});
+        editor.Draw(PAUSE_KEYS);
+
+        CHECK(isStopped);
+        CHECK(Updates(editor));
+    }
+
+    TEST_CASE("EditorHeldPauseKeysToggleOnce")
+    {
+        Editor editor;
+
+        editor.Draw(PAUSE_KEYS);
+        editor.Draw(PAUSE_KEYS);
+
+        CHECK_FALSE(Updates(editor));
+    }
+
+    TEST_CASE("EditorKeepsTheKeyboardFromTheGameWhileTheCommandKeyIsHeld")
+    {
+        Editor editor;
+
+        editor.Draw({.IsCommandDown = true});
+
+        CHECK(editor.Window->IsTyping());
+    }
+
+    TEST_CASE("EditorStepButtonAsksForOneUpdateWhilePaused")
+    {
+        Editor editor;
+        editor.Draw(PAUSE_KEYS);
+        const bool isStopped = !Updates(editor);
+
+        bool isOneStep = false;
+        for (f32 x = 100.0F; x < 500.0F && !isOneStep; x += 8.0F)
+        {
+            editor.Click({x, 10.0F});
+            if (Updates(editor))
+            {
+                isOneStep = !Updates(editor);
+                if (!isOneStep)
+                {
+                    editor.Draw({});
+                    editor.Draw(PAUSE_KEYS);
+                }
+            }
+        }
+
+        CHECK(isStopped);
+        CHECK(isOneStep);
+    }
+
+    TEST_CASE("EditorSettingsReadHowFarUndoGoes")
+    {
+        bfrost::Config file;
+        CHECK(file.LoadText("[edit]\nundoSteps = 0\n"));
+
+        const EditorSettings settings = bfrost::editor::ReadEditorSettings(file);
+
+        CHECK(settings.UndoSteps == 1);
+    }
+
+    TEST_CASE("EditorUndoAndRedoKeysTakeAnEditBackAndForth")
+    {
+        Editor editor;
+        const EntityId box = Box(editor);
+        const bool wasHidden = HideByClicking(editor, box);
+
+        editor.Draw(UNDO_KEYS);
+        const bool isUndone = !editor.World.Find<bfrost::world::Shape>(box)->IsHidden;
+        editor.Draw({});
+        editor.Draw(REDO_KEYS);
+
+        CHECK(wasHidden);
+        CHECK(isUndone);
+        CHECK(editor.World.Find<bfrost::world::Shape>(box)->IsHidden);
+    }
 }  // namespace
