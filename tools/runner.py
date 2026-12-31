@@ -33,7 +33,26 @@ def run(game, config):
 def edit(game):
     tool, folder, app, name = packaged(game)
     app = with_program(tool, folder, app, name, "debug", f"{name}Editor", "editorApp")
+    add_editor_files(folder, app / "Contents" / "Resources")
     project.run(app / "Contents" / "MacOS" / f"{name}Editor")
+
+
+def add_editor_files(game, resources):
+    fonts = project.ROOT / "vendor" / "imgui"
+    copies = {
+        project.ROOT / "config" / "editor.ini": resources / "config" / "editor.ini",
+        project.ROOT / "config" / "editorUser.ini": resources / "config" / "editorUser.ini",
+        fonts / "misc" / "fonts" / "Roboto-Medium.ttf": resources / "fonts" / "Roboto-Medium.ttf",
+        fonts / "docs" / "FONTS.md": resources / "fonts" / "FONTS.md",
+    }
+    for source, target in copies.items():
+        target.unlink(missing_ok=True)
+        if source.is_file():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+    shutil.rmtree(resources / "assetsSrc", ignore_errors=True)
+    if (game / "assetsSrc").is_dir():
+        shutil.copytree(game / "assetsSrc", resources / "assetsSrc")
 
 
 def with_program(tool, folder, source, name, config, program=None, into=None):

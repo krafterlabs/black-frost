@@ -48,7 +48,7 @@ cmake/                            settings  clang  libraries  modules  engine  s
   game/                           CMakeLists.txt  tool: every CMake file for a game
 tools/                            project  machine  builder  checker  rules  architecture  drawing
                                   lint.sh
-config/                           engine.ini
+config/                           engine.ini  editor.ini
 ```
 
 Every other folder below is planned. The engine's shaders are in `source/shaders/`, not in the module as [decision 79](#decision-code-in-source-three-layers) says.

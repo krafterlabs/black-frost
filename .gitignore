@@ -20,6 +20,7 @@ build.ninja
 # Personal presets and editor state
 CMakeUserPresets.json
 /config/user.ini
+/config/editorUser.ini
 /.cache/
 .idea/
 .vs/

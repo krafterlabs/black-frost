@@ -17,6 +17,7 @@ namespace rimerun
         const Model model = CockpitModel();
         Frame = context.World.Create();
         context.World.Add<Transform>(Frame, {});
+        context.World.Add<bfrost::world::Name>(Frame, {"Cockpit"});
         context.World.Add<bfrost::world::Shape>(
             Frame, {.Tint = {}, .Model = context.Models.Add(model.Corners, model.Tints), .IsHidden = true});
     }

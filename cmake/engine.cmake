@@ -60,8 +60,13 @@ endif()
 
 if(TARGET bfrost::imgui)
     add_library(bfrost_editor STATIC
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/bottomPanels.cpp
         ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/editorWindow.cpp
-        ${PROJECT_SOURCE_DIR}/source/editor/src/run.cpp)
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/hierarchy.cpp
+        ${PROJECT_SOURCE_DIR}/source/adapters/imgui/src/properties.cpp
+        ${PROJECT_SOURCE_DIR}/source/editor/src/outline.cpp
+        ${PROJECT_SOURCE_DIR}/source/editor/src/run.cpp
+        ${PROJECT_SOURCE_DIR}/source/editor/src/settings.cpp)
     add_library(bfrost::editor ALIAS bfrost_editor)
     bfrost_warnings(bfrost_editor)
 endif()

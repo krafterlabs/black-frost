@@ -62,7 +62,7 @@ namespace bfrost::application
         const u64 elapsed = now - LastMicroseconds;
         LastMicroseconds = now;
 
-        Input.Read(*Window, IsPointerTaken);
+        Input.Read(*Window, IsPointerTaken, IsKeyboardTaken);
         Trace->Frame(Traced(now), static_cast<u64>(MaxFrameSeconds * 1'000'000.0F));
         if (Input.WasPressed(DebugToggle))
         {
@@ -115,6 +115,7 @@ namespace bfrost::application
         Renderer->EndPicture();
         IsPointerTaken = Editor->Draw(World, picture, ReadPointer(), Renderer->ScreenSize(),
                                       static_cast<f32>(elapsed) / 1'000'000.0F, *Renderer);
+        IsKeyboardTaken = Editor->IsTyping();
     }
 
     DebugPointer Application::ReadPointer() const
@@ -122,7 +123,9 @@ namespace bfrost::application
         return {.At = Window->MousePosition(),
                 .Wheel = Window->MouseWheel(),
                 .IsDown = Window->IsDown(platform::Button::MouseLeft),
-                .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured()};
+                .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured(),
+                .Typed = Window->Typed(),
+                .IsErasing = Window->IsDown(platform::Button::Backspace)};
     }
 
     void Application::DrawWorld()

@@ -70,6 +70,9 @@ namespace rimerun
         {
             Entities[at] = context.World.Create();
             context.World.Add<Transform>(Entities[at], {.Scale = Vec3{0.0F}});
+            std::string name{JetSurfaces()[at].Model.substr(4)};
+            std::ranges::replace(name, '-', ' ');
+            context.World.Add<bfrost::world::Name>(Entities[at], {"Jet " + name});
             context.World.Add<bfrost::world::Shape>(
                 Entities[at], {.Tint = {}, .Model = context.Models.Find(JetSurfaces()[at].Model)});
         }

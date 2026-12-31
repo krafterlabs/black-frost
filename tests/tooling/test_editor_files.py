@@ -1,0 +1,52 @@
+import pathlib
+import sys
+import tempfile
+import unittest
+from unittest import mock
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
+
+import project
+import runner
+
+COPIED = {
+    "config/editor.ini": "config/editor.ini",
+    "vendor/imgui/misc/fonts/Roboto-Medium.ttf": "fonts/Roboto-Medium.ttf",
+    "vendor/imgui/docs/FONTS.md": "fonts/FONTS.md",
+    "games/jet/assetsSrc/jet.glb": "assetsSrc/jet.glb",
+}
+
+
+class EditorFiles(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = pathlib.Path(folder.name)
+        self.resources = self.root / "editorApp"
+        for name in COPIED:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text(name)
+
+    def add(self):
+        with mock.patch.object(project, "ROOT", self.root):
+            runner.add_editor_files(self.root / "games" / "jet", self.resources)
+
+    def test_the_editor_gets_its_settings_font_and_the_games_sources(self):
+        self.add()
+
+        for target in COPIED.values():
+            self.assertTrue((self.resources / target).is_file(), target)
+
+    def test_a_personal_file_that_was_removed_is_removed_from_the_editor(self):
+        personal = self.root / "config" / "editorUser.ini"
+        personal.write_text("[text]\nfontSize = 20\n")
+        self.add()
+        personal.unlink()
+
+        self.add()
+
+        self.assertFalse((self.resources / "config" / "editorUser.ini").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

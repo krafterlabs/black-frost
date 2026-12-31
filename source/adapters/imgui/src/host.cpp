@@ -60,6 +60,12 @@ namespace bfrost::imgui
                             pointer.IsAvailable ? pointer.At.y : -FLT_MAX);
         io.AddMouseButtonEvent(0, pointer.IsAvailable && pointer.IsDown);
         io.AddMouseWheelEvent(0.0F, pointer.IsAvailable ? pointer.Wheel : 0.0F);
+        io.AddKeyEvent(ImGuiKey_Backspace, pointer.IsErasing);
+        for (const char32_t character : pointer.Typed)
+        {
+            io.AddInputCharacter(static_cast<unsigned int>(character));
+        }
+
         ImGui::NewFrame();
     }
 

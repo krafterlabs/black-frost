@@ -41,6 +41,16 @@ namespace bfrost::imgui
                                 .On = 0x262626,
                                 .Text = 0x1A1A1A,
                                 .Dim = 0x555555};
+        constexpr Palette NIGHT{.Gap = 0x0B0B0B,
+                                .Panel = 0x151515,
+                                .Field = 0x0A0A0A,
+                                .Edge = 0x333333,
+                                .Line = 0x262626,
+                                .Raise = 0x222222,
+                                .Pick = 0x2E2E2E,
+                                .On = 0xE9A954,
+                                .Text = 0xC9C9C9,
+                                .Dim = 0x7C7C7C};
         constexpr f32 FONT_SIZE = 13.0F;
 
         ImVec4 Solid(u32 hex)
@@ -120,6 +130,40 @@ namespace bfrost::imgui
         Paint(style, look.Theme == application::DebugTheme::Light ? PAPER : GRAPHITE);
         style.ScaleAllSizes(look.Scale);
         style.FontSizeBase = FONT_SIZE;
+        style.FontScaleMain = look.Scale;
+    }
+
+    void ApplyEditorTheme(ImGuiStyle& style, const application::DebugStyle& look, f32 fontSize)
+    {
+        const Palette& palette = look.Theme == application::DebugTheme::Light ? PAPER : NIGHT;
+        Shape(style);
+        Paint(style, palette);
+        style.Colors[ImGuiCol_Header] = Solid(ACCENT);
+        style.Colors[ImGuiCol_HeaderActive] = Solid(ACCENT);
+        style.Colors[ImGuiCol_TitleBg] = Solid(palette.Gap);
+        style.Colors[ImGuiCol_TitleBgActive] = Solid(palette.Gap);
+        style.Colors[ImGuiCol_Tab] = Solid(palette.Gap);
+        style.Colors[ImGuiCol_TabDimmed] = Solid(palette.Gap);
+        style.Colors[ImGuiCol_TabSelected] = Solid(palette.Raise);
+        style.Colors[ImGuiCol_TabDimmedSelected] = Solid(palette.Raise);
+        style.Colors[ImGuiCol_TabSelectedOverline] = Solid(ACCENT);
+        style.Colors[ImGuiCol_TabDimmedSelectedOverline] = Solid(palette.Raise);
+        style.Colors[ImGuiCol_CheckMark] = Solid(ACCENT);
+        style.WindowRounding = 0.0F;
+        style.ChildRounding = 0.0F;
+        style.FrameRounding = 3.0F;
+        style.PopupRounding = 3.0F;
+        style.TabRounding = 3.0F;
+        style.GrabRounding = 3.0F;
+        style.WindowPadding = {6.0F, 6.0F};
+        style.FramePadding = {6.0F, 3.0F};
+        style.ItemSpacing = {6.0F, 3.0F};
+        style.IndentSpacing = 14.0F;
+        style.DockingSeparatorSize = 3.0F;
+        style.WindowMenuButtonPosition = ImGuiDir_None;
+        style.ScrollbarSize = 10.0F;
+        style.ScaleAllSizes(look.Scale);
+        style.FontSizeBase = fontSize;
         style.FontScaleMain = look.Scale;
     }
 

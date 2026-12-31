@@ -169,6 +169,9 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 143 | [The engine holds how, a game holds what and when](build/engine-and-game.md#decision-the-engine-holds-how-a-game-holds-what-and-when) | Accepted | 2026-12-31 |
 | 144 | [Anti-aliasing and high pixel density are settings](modules/platform.md#decision-anti-aliasing-and-high-pixel-density-are-settings) | Accepted | 2026-12-31 |
 | 146 | [The editor replaces the runtime when a game is linked](modules/editor.md#decision-the-editor-replaces-the-runtime-when-a-game-is-linked) | Accepted | 2026-12-31 |
+| 147 | [The editor docks its panels](modules/editor.md#decision-the-editor-docks-its-panels) | Accepted | 2026-12-31 |
+| 148 | [Editor settings have their own file](modules/editor.md#decision-editor-settings-have-their-own-file) | Accepted | 2026-12-31 |
+| 149 | [A name is a component](modules/world.md#decision-a-name-is-a-component) | Accepted | 2026-12-31 |
 
 ## Choices you still have to make
 

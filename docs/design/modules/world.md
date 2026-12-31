@@ -1,7 +1,7 @@
 ---
 title: "world: scene, physics, animation and audio"
 description: "Entities and scene files, movement and collision, sprite clips, sound, and the camera and tiles built on them."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # world: scene, physics, animation and audio
@@ -348,3 +348,11 @@ Removing or destroying inside `Each`, and adding to an entity that no longer exi
 - **Why:** a default-made id used to name the first entity or action, so a forgotten assignment changed the wrong one. Rejected: `std::optional` around every id.
 - **How:** `World::Create` counts from 1 and `Add` asserts on 0; `ActionId::Index` defaults to the largest value.
 - **Impact:** code must not treat an entity index as a position counted from 0.
+
+## Decision: a name is a component
+
+- **What:** `world::Name` holds an entity's text name. An entity without one is shown as `Entity <index>`.
+- **Why:** the editor needs to tell entities apart, and most engine code does not. Rejected: a name field on every entity, paid by those that have none.
+- **How:** game code adds it where it creates the entity. It holds a `std::string` until saving needs fixed bytes (step 6).
+- **Impact:** nothing reads it in a frame of the game.
+

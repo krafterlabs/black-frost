@@ -10,6 +10,7 @@
 #include <application/hud.h>
 #include <application/inputActions.h>
 #include <application/modelLibrary.h>
+#include <application/outline.h>
 
 // World and drawing
 #include <renderer/renderer.h>

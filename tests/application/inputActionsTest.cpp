@@ -26,6 +26,21 @@ namespace
         CHECK(input.Axis(move) == -1.0F);
     }
 
+    TEST_CASE("InputActionsKeyboardTakenByTheEditorKeepsKeysFromTheGameButNotTheMouse")
+    {
+        FakeWindowState state;
+        FakeWindow window{state};
+        bfrost::application::InputActions input;
+        const bfrost::application::ActionId move = input.AddAxis(MoveRight());
+        const bfrost::application::ActionId fire = input.AddButton({Button::MouseLeft});
+        state.Down = {Button::Left, Button::MouseLeft};
+
+        input.Read(window, false, true);
+
+        CHECK(input.Axis(move) == 0.0F);
+        CHECK(input.IsDown(fire));
+    }
+
     TEST_CASE("InputActionsWindowWithoutFocusIsReportedOnEveryRead")
     {
         FakeWindowState state;

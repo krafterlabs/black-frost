@@ -3,6 +3,7 @@
 #include <platform/window.h>
 
 #include <set>
+#include <string>
 
 struct FakeWindowState
 {
@@ -14,6 +15,7 @@ struct FakeWindowState
     bool IsMouseCaptured = false;
     bfrost::Vec2 Pointer{0.0F, 0.0F};
     bfrost::f32 Wheel = 0.0F;
+    std::u32string Typed;
 };
 
 class FakeWindow final : public bfrost::platform::Window
@@ -49,6 +51,11 @@ public:
     bfrost::f32 MouseWheel() const override
     {
         return WindowState.Wheel;
+    }
+
+    std::u32string_view Typed() const override
+    {
+        return WindowState.Typed;
     }
 
     void SetCursorCaptured(bool isCaptured) override

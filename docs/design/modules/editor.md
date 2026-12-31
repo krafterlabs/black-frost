@@ -62,16 +62,20 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-The first slice is built, and the rest is not. `make edit GAME=<name>` (Mac, debug build) opens the game running inside the editor:
+A read-only editor is built, and editing is not. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
 
 | Part | Shows | Not built yet |
 |---|---|---|
-| Entities, left | every living entity as `Entity <index>` | names, tree, search, changes |
-| Game, middle | the game, drawn into a texture | Scene view, gizmos, picking, letterboxing |
-| Inspector, right | `Transform` and `Shape`, read only | game components (they need `reflect`), editing |
-| Log, bottom | the newest `editorLogLines` lines | filters, commands, assets |
+| Menu bar | show or hide each panel, reset the layout; frames a second, entities and draws | file and edit menus |
+| Scene Hierarchy, top left | every living entity by its `Name`, else `Entity <index>`; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
+| Properties, bottom left | the name, then `Transform` and `Shape` in closing sections, read only | game components (they need `reflect`), editing |
+| Viewport, middle | the game, drawn into a texture at the window's shape | Scene view, gizmos, picking |
+| Content Browser, bottom tab | the files in the game's `assetsSrc/`, folders opened by double click | thumbnails, import, drag into the scene |
+| Log, bottom tab | the newest lines, coloured by level | filters, commands |
 
-The panels are fixed. The game always runs: there is no Play, Stop, save or command. Code is in `source/editor/` (the program) and `source/adapters/imgui/src/editorWindow.cpp` (the panels). The game still reads the mouse position of the whole window, not of its picture.
+Panels dock and resize; a drag lasts until the editor closes. The starting layout and the font size come from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0), copied beside the editor, not shipped in a game.
+
+The game always runs: there is no Play, Stop, save or command. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. Code is in `source/editor/` (the program, the settings, the hierarchy's rows) and `source/adapters/imgui/` (the panels).
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
 
@@ -100,7 +104,7 @@ Design mockups, not screenshots: nothing is built. Panels, sizes, colours and co
 | Web page editor | rich interface | a second code base and a protocol | rejected |
 | RmlUi | HTML-like styling | built for game menus; we would write docking and trees | rejected for tools |
 
-The layout does not use docking: see [built in Dear ImGui](#built-in-dear-imgui). [Step 7 already pins](debug.md#where-the-code-sits) the `docking` branch for the overlay, and the editor shares it. Which release is not yet checked. The editor hosts the overlay's panels through `debug`'s public headers.
+The layout uses docking ([decision](#decision-the-editor-docks-its-panels)). [Step 7 already pins](debug.md#where-the-code-sits) the `docking` branch for the overlay, and the editor shares it. Which release is not yet checked. The editor hosts the overlay's panels through `debug`'s public headers.
 
 ### Making it ours
 
@@ -217,7 +221,7 @@ Each phase is useful alone, and none starts before hand-editing scenes slows you
 
 ## How the editor looks
 
-**Final** design, approved on 2026-12-27; nothing is built.
+Design approved on 2026-12-27. The layout, colours and sizes below are replaced by [docked panels](#decision-the-editor-docks-its-panels); what that decision does not cover is not built.
 
 One window: hierarchy left, viewport centre, inspector right, assets and console below. Each panel is a compact rounded tile, the dark theme is **Graphite**, and colour is only for the game, Play, Stop and the axes. Open [editor-screens.html](../assets/editor/editor-screens.html) to drag the gaps and press Play. It has only today's features. An AI UI/UX reviewer saw the earlier square version, not this one.
 
@@ -410,3 +414,17 @@ Each command has a name, typed arguments and an access level, read or mutate.
 - **Why:** scenes, inspector, undo, scripting and agents all need both. Rejected: commands inside the editor, because agents would have to link it.
 - **How:** the editor, command line and agent server are clients.
 - **Impact:** both must exist before scenes or the editor.
+
+## Decision: the editor docks its panels
+
+- **What:** a menu bar over Dear ImGui docked panels: hierarchy above properties on the left, the viewport, and the content browser and log as tabs under it. Near-black with an orange accent. Replaces the fixed rounded tiles of [how the editor looks](#how-the-editor-looks).
+- **Why:** you asked for panels that resize and a dense tool-like look. Rejected: our own tiles with drag handles, which is code that docking already is.
+- **How:** `DockBuilder` lays out the panels once at start from `config/editor.ini`. Dear ImGui writes no file.
+- **Impact:** the editor uses one call set from Dear ImGui's internal header, which an upgrade may change.
+
+## Decision: editor settings have their own file
+
+- **What:** `config/editor.ini` holds what only the editor reads, and `config/editorUser.ini`, not in Git, overrides it.
+- **Why:** you want engine settings and editor settings apart. Rejected: an `[editor]` section in `engine.ini`, which every game package carries.
+- **How:** `make edit` copies both beside the editor. They are never in a game package. `uiScale` and `theme` stay in `engine.ini`, since the debug window reads them too.
+- **Impact:** a changed value shows the next time the editor starts.

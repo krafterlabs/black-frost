@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
 
 namespace rimerun
 {
@@ -28,9 +29,10 @@ namespace rimerun
             return context.Models.Add(model.Corners, model.Tints);
         }
 
-        EntityId Add(World& world, ModelId model)
+        EntityId Add(World& world, ModelId model, std::string name)
         {
             const EntityId entity = world.Create();
+            world.Add<bfrost::world::Name>(entity, {std::move(name)});
             world.Add<Transform>(entity, {});
             world.Add<Shape>(entity, {.Tint = {}, .Model = model, .IsHidden = true});
             return entity;
@@ -72,20 +74,21 @@ namespace rimerun
         Locked = AddMesh(context, LockModel(true));
         for (usize at = 0; at < ENEMY_COUNT; ++at)
         {
-            Enemies[at] = Add(world, Fighter);
-            Markers[at] = Add(world, marker);
+            Enemies[at] = Add(world, Fighter, std::format("Enemy {}", at + 1));
+            Markers[at] = Add(world, marker, std::format("Enemy marker {}", at + 1));
         }
 
-        const auto fill = [&world](auto& entities, ModelId model)
+        const auto fill = [&world](auto& entities, ModelId model, std::string_view name)
         {
-            std::ranges::generate(entities, [&world, model] { return Add(world, model); });
+            usize number = 0;
+            std::ranges::generate(entities, [&] { return Add(world, model, std::format("{} {}", name, ++number)); });
         };
 
-        fill(Shots, Tracer);
-        fill(Missiles, missile);
-        fill(Flares, flare);
-        fill(Blasts, blast);
-        Lock = Add(world, Locking);
+        fill(Shots, Tracer, "Tracer");
+        fill(Missiles, missile, "Missile");
+        fill(Flares, flare, "Flare");
+        fill(Blasts, blast, "Blast");
+        Lock = Add(world, Locking, "Lock marker");
     }
 
     void CombatView::Show(World& world, const Sortie& sortie, const Aircraft& player)

@@ -55,7 +55,8 @@ namespace
 
     TEST_CASE("CheckPrivateFilesAreRefused")
     {
-        for (const std::string_view name : {"user.ini", ".env", ".env.local", "signing.pem", "ID.KEY", "cert.p12"})
+        for (const std::string_view name :
+             {"user.ini", "editorUser.ini", ".env", ".env.local", "signing.pem", "ID.KEY", "cert.p12"})
         {
             const Package package;
             package.Write("app/Contents/Resources/config/" + std::string(name), "x");

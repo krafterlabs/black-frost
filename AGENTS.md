@@ -44,6 +44,7 @@ The Makefile only calls `./bfrost`, which is only the command line. Setup, runni
 | a test | `tests/<module>/<name>Test.cpp`, found by itself; tooling tests in `tests/tooling/` |
 | setup, build and check logic | `tools/`, one file for each job |
 | engine settings | `config/engine.ini`; personal changes in `config/user.ini`, not in Git |
+| editor settings | `config/editor.ini`; personal changes in `config/editorUser.ini`, not in Git; never in a game package |
 | a library | only as a shallow git submodule in `vendor/` at a release tag, added in `cmake/libraries.cmake` |
 | a design choice | a `## Decision:` section in the note that owns it, numbered in [decisions](docs/design/decisions.md) |
 | open work | [docs/TODO.md](docs/TODO.md) |
@@ -59,7 +60,7 @@ No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.t
 - Log with `BFROST_LOG_*` from `base`; do not print from engine or game code.
 - Treat every file, message, save and network byte as untrusted.
 - No allocation, string building or virtual call per object in a frame.
-- No comments in any file that holds code or configuration. The exceptions are the short header on each CMake file, one line above each CMake function, the section comments in `.clang-format` and `.clang-tidy`, the group comments in `engine.h` and `config/engine.ini`; keep them true. Lines a tool reads stay: shebangs, `NOLINT`, `clang-format off`, and the version after a pinned action.
+- No comments in any file that holds code or configuration. The exceptions are the short header on each CMake file, one line above each CMake function, the section comments in `.clang-format` and `.clang-tidy`, the group comments in `engine.h`, `config/engine.ini` and `config/editor.ini`; keep them true. Lines a tool reads stay: shebangs, `NOLINT`, `clang-format off`, and the version after a pinned action.
 
 ## Tests
 

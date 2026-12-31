@@ -7,6 +7,7 @@
 #include <raylib.h>
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
 namespace bfrost::raylib
@@ -29,6 +30,12 @@ namespace bfrost::raylib
                 for (int key = GetKeyPressed(); key != 0; key = GetKeyPressed())
                 {
                     Tapped.push_back(key);
+                }
+
+                Characters.clear();
+                for (int character = GetCharPressed(); character != 0; character = GetCharPressed())
+                {
+                    Characters.push_back(static_cast<char32_t>(character));
                 }
 
                 return !IsCloseRequested();
@@ -67,6 +74,11 @@ namespace bfrost::raylib
                 return GetMouseWheelMove();
             }
 
+            std::u32string_view Typed() const override
+            {
+                return Characters;
+            }
+
             void SetCursorCaptured(bool isCaptured) override
             {
                 if (isCaptured && !IsCursorHidden() && (!WasCaptured || IsMouseButtonPressed(MOUSE_BUTTON_LEFT)))
@@ -88,6 +100,7 @@ namespace bfrost::raylib
 
         private:
             std::vector<int> Tapped;
+            std::u32string Characters;
             bool WasCaptured = false;
         };
     }  // namespace

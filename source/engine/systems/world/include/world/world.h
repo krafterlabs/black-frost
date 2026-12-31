@@ -5,6 +5,7 @@
 
 #include <deque>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -32,6 +33,12 @@ namespace bfrost::world
         Color Tint{};
         ModelId Model{};
         bool IsHidden = false;
+    };
+
+    struct Name
+    {
+    public:
+        std::string Text;
     };
 
     class World
