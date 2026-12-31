@@ -13,17 +13,19 @@ namespace rimerun
 
     namespace
     {
-        constexpr f32 THICKEST = 6.0F;
+        constexpr f32 THICKEST = 8.0F;
         constexpr f32 SHORE = 4.0F;
-        constexpr f32 TREE_LINE = 175.0F;
-        constexpr f32 SHRUB_LINE = 230.0F;
-        constexpr f32 SNOW_LINE = 250.0F;
+        constexpr f32 TREE_LINE = 260.0F;
+        constexpr f32 SHRUB_LINE = 330.0F;
         constexpr f32 CLEARANCE = 40.0F;
         constexpr f32 GROVE = 210.0F;
-        constexpr f32 STEEP = 0.95F;
-        constexpr f32 SHEER = 1.25F;
+        constexpr f32 STEEP = 1.1F;
+        constexpr f32 SHEER = 1.35F;
         constexpr f32 DETAIL_REACH = 320.0F;
         constexpr f32 MODEL_SIZE = 10.0F;
+        constexpr int BUSHES = 4;
+        constexpr f32 BUSH_REACH = 220.0F;
+        constexpr f32 TRAIL_WIDTH = 6.0F;
 
         f32 Patch(f32 x, f32 z, f32 scale, int salt)
         {
@@ -78,6 +80,53 @@ namespace rimerun
 
             return Prop::Count;
         }
+
+        bool IsTaken(std::span<const Vec3> clearings, f32 x, f32 z)
+        {
+            const f32 fromTrail = std::abs(std::abs(x - Terrain::ChannelCentre(z)) - Terrain::TrailOffset(z));
+            return fromTrail < TRAIL_WIDTH ||
+                   std::ranges::any_of(
+                       clearings, [x, z](const Vec3& at) { return glm::length(Vec2{x - at.x, z - at.z}) < CLEARANCE; });
+        }
+
+        void Soften(Model& model, bfrost::usize first)
+        {
+            for (Color& tint : std::span(model.Tints).subspan(first))
+            {
+                tint.A = FOLIAGE_MARK;
+            }
+        }
+
+        void AddBushes(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings,
+                       const Cell& cell)
+        {
+            for (int bush = 0; bush < BUSHES && cell.Slope < STEEP; ++bush)
+            {
+                const f32 x = cell.Corner.x + Chance(cell.Column, cell.Row, bush * 5 + 201) * cell.Size;
+                const f32 z = cell.Corner.z + Chance(cell.Column, cell.Row, bush * 5 + 202) * cell.Size;
+                const f32 height = terrain.Height(x, z);
+                if (height < SHORE || std::abs(x - Terrain::ChannelCentre(z)) > BUSH_REACH || IsTaken(clearings, x, z))
+                {
+                    continue;
+                }
+
+                const f32 grown = Chance(cell.Column, cell.Row, bush + 241);
+                const bfrost::usize first = model.Tints.size();
+                const Vec3 foot{x, height - 0.5F, z};
+                const f32 size = 4.0F + grown * 4.0F;
+                if (!Stamp(model, kit,
+                           {.Of = Prop::Shrub,
+                            .Foot = foot,
+                            .Yaw = grown * 6.3F,
+                            .Scale = size / MODEL_SIZE,
+                            .Light = 0.75F + grown * 0.4F}))
+                {
+                    AddPlant(model, Plant::Shrub, foot, size, grown);
+                }
+
+                Soften(model, first);
+            }
+        }
     }  // namespace
 
     f32 Chance(int x, int z, int salt)
@@ -97,43 +146,15 @@ namespace rimerun
         return {scale(tint.R), scale(tint.G), scale(tint.B), tint.A};
     }
 
-    Color GroundTint(const Vec3& middle, f32 up, f32 chance)
+    Color TerrainTint(const Vec3& place, const Vec3& normal)
     {
-        const f32 height = middle.y;
-        const f32 patch = Patch(middle.x, middle.z, 130.0F, 7);
-        const f32 snowLine = SNOW_LINE + (patch - 0.5F) * 80.0F;
-        Color tint{92, 128, 62};
-        if (height < 3.0F)
+        const auto pack = [](f32 value)
         {
-            tint = {112, 100, 84};
-        }
-        else if (height < 7.0F)
-        {
-            tint = {170, 150, 114};
-        }
-        else if ((height > snowLine && up > 0.66F) || (height > snowLine + 90.0F && up > 0.5F))
-        {
-            tint = {232, 238, 248};
-        }
-        else if (up < 0.66F)
-        {
-            const bool isDarkBand = std::sin(height * 0.09F + patch * 5.0F) > 0.2F;
-            tint = isDarkBand ? Color{98, 88, 88} : Color{130, 114, 104};
-        }
-        else if (height > TREE_LINE + 20.0F)
-        {
-            tint = {134, 120, 104};
-        }
-        else if (height > TREE_LINE - 20.0F || patch > 0.68F)
-        {
-            tint = {146, 132, 70};
-        }
-        else if (patch < 0.36F)
-        {
-            tint = {62, 104, 62};
-        }
+            return static_cast<bfrost::u8>(std::lround(std::clamp(value, 0.0F, 1.0F) * 255.0F));
+        };
 
-        return Shade(tint, 0.93F + chance * 0.14F);
+        return {pack(normal.x * 0.5F + 0.5F), pack(normal.z * 0.5F + 0.5F), pack(Patch(place.x, place.z, 130.0F, 7)),
+                TERRAIN_MARK};
     }
 
     Plant ChoosePlant(const Site& site)
@@ -195,9 +216,7 @@ namespace rimerun
             const f32 x = cell.Corner.x + Chance(cell.Column, cell.Row, attempt * 3 + 1) * cell.Size;
             const f32 z = cell.Corner.z + Chance(cell.Column, cell.Row, attempt * 3 + 2) * cell.Size;
             const f32 height = terrain.Height(x, z);
-            const bool isCleared = std::ranges::any_of(clearings, [x, z](const Vec3& at)
-                                                       { return glm::length(Vec2{x - at.x, z - at.z}) < CLEARANCE; });
-            if (height < SHORE || isCleared)
+            if (height < SHORE || IsTaken(clearings, x, z))
             {
                 continue;
             }
@@ -216,11 +235,19 @@ namespace rimerun
                                    .Yaw = grown * 6.3F,
                                    .Scale = size / MODEL_SIZE,
                                    .Light = 0.85F + grown * 0.3F};
+            const bfrost::usize first = model.Tints.size();
             if (!isNear || plant == Plant::None || !Stamp(model, kit, placed))
             {
                 AddPlant(model, plant, foot, size, grown);
             }
+
+            if (plant != Plant::Rock)
+            {
+                Soften(model, first);
+            }
         }
+
+        AddBushes(model, terrain, kit, clearings, cell);
     }
 
 }  // namespace rimerun

@@ -20,8 +20,10 @@ namespace rimerun
 
     namespace
     {
-        constexpr f32 CELL = 32.0F;
+        constexpr f32 CELL = 16.0F;
         constexpr int CELLS = static_cast<int>(MAP_HALF * 2.0F / CELL);
+        constexpr int GROWTH = 2;
+        constexpr f32 DROWNED = -2.0F;
         constexpr f32 EDGE = MAP_HALF * 3.0F;
         constexpr Color WATER{24, 52, 68, 200};
         constexpr Color HOT{255, 196, 96, 100};
@@ -48,25 +50,123 @@ namespace rimerun
                      {{0, 1, 2, 3}, {4, 5, 6, 7}, {0, 1, 5, 4}, {3, 2, 6, 7}, {0, 3, 7, 4}, {1, 2, 6, 5}}, tint);
             }
         }
+
+        class HeightGrid
+        {
+        public:
+            explicit HeightGrid(const Terrain& terrain)
+            {
+                Points.reserve(SIDE * SIDE);
+                for (int row = 0; row <= CELLS; ++row)
+                {
+                    for (int column = 0; column <= CELLS; ++column)
+                    {
+                        const f32 x = -MAP_HALF + static_cast<f32>(column) * CELL;
+                        const f32 z = -MAP_HALF + static_cast<f32>(row) * CELL;
+                        Points.emplace_back(x, terrain.Height(x, z), z);
+                    }
+                }
+            }
+
+            static usize IndexOf(int column, int row)
+            {
+                return static_cast<usize>(std::clamp(row, 0, CELLS)) * SIDE +
+                       static_cast<usize>(std::clamp(column, 0, CELLS));
+            }
+
+            const Vec3& At(int column, int row) const
+            {
+                return Points[IndexOf(column, row)];
+            }
+
+        private:
+            static constexpr usize SIDE = static_cast<usize>(CELLS) + 1;
+
+        private:
+            std::vector<Vec3> Points;
+        };
+
+        std::vector<Color> SlopeTints(const HeightGrid& grid)
+        {
+            std::vector<Color> tints;
+            for (int row = 0; row <= CELLS; ++row)
+            {
+                for (int column = 0; column <= CELLS; ++column)
+                {
+                    const f32 east = grid.At(column + 1, row).y - grid.At(column - 1, row).y;
+                    const f32 south = grid.At(column, row + 1).y - grid.At(column, row - 1).y;
+                    tints.push_back(
+                        TerrainTint(grid.At(column, row), glm::normalize(Vec3{-east, 2.0F * CELL, -south})));
+                }
+            }
+
+            return tints;
+        }
+
+        void AddGround(Model& model, const HeightGrid& grid)
+        {
+            const std::vector<Color> tints = SlopeTints(grid);
+            const auto corner = [&model, &grid, &tints](int column, int row)
+            {
+                model.Corners.push_back(grid.At(column, row));
+                model.Tints.push_back(tints[HeightGrid::IndexOf(column, row)]);
+            };
+
+            for (int row = 0; row < CELLS; ++row)
+            {
+                for (int column = 0; column < CELLS; ++column)
+                {
+                    const f32 a = grid.At(column, row).y;
+                    const f32 b = grid.At(column + 1, row).y;
+                    const f32 c = grid.At(column + 1, row + 1).y;
+                    const f32 d = grid.At(column, row + 1).y;
+                    if (std::max({a, b, c, d}) < DROWNED)
+                    {
+                        continue;
+                    }
+
+                    const bool isSplitFromNear = std::abs(a - c) < std::abs(b - d);
+                    corner(column, row);
+                    corner(column, row + 1);
+                    isSplitFromNear ? corner(column + 1, row + 1) : corner(column + 1, row);
+                    isSplitFromNear ? corner(column, row) : corner(column + 1, row);
+                    isSplitFromNear ? corner(column + 1, row + 1) : corner(column, row + 1);
+                    corner(column + 1, isSplitFromNear ? row : row + 1);
+                }
+            }
+        }
+
+        void AddGrowth(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings,
+                       const HeightGrid& grid)
+        {
+            constexpr f32 SIZE = CELL * static_cast<f32>(GROWTH);
+            for (int row = 0; row < CELLS; row += GROWTH)
+            {
+                for (int column = 0; column < CELLS; column += GROWTH)
+                {
+                    const std::array<f32, 4> corners{grid.At(column, row).y, grid.At(column + GROWTH, row).y,
+                                                     grid.At(column + GROWTH, row + GROWTH).y,
+                                                     grid.At(column, row + GROWTH).y};
+                    const auto [low, high] = std::ranges::minmax(corners);
+                    if (high < DROWNED)
+                    {
+                        continue;
+                    }
+
+                    Grow(model, terrain, kit, clearings,
+                         {.Column = column / GROWTH,
+                          .Row = row / GROWTH,
+                          .Corner = grid.At(column, row),
+                          .Size = SIZE,
+                          .Slope = (high - low) / SIZE});
+                }
+            }
+        }
     }  // namespace
 
     Model LandModel(const Terrain& terrain, const Kit& kit)
     {
         Model model;
-        const auto at = [&terrain](int column, int row)
-        {
-            const f32 x = -MAP_HALF + static_cast<f32>(column) * CELL;
-            const f32 z = -MAP_HALF + static_cast<f32>(row) * CELL;
-            return Vec3{x, terrain.Height(x, z), z};
-        };
-
-        const auto ground = [&model](const Vec3& a, const Vec3& b, const Vec3& c, f32 chance)
-        {
-            const Vec3 normal = glm::normalize(glm::cross(b - a, c - a));
-            const Vec3 middle = (a + b + c) / 3.0F;
-            Triangle(model, a, b, c, GroundTint(middle, normal.y, chance));
-        };
-
         const std::vector<Placement> village = Village(terrain);
         std::vector<Vec3> clearings;
         for (const Landmark& mark : Landmarks(terrain))
@@ -79,38 +179,9 @@ namespace rimerun
             clearings.push_back(placed.Foot);
         }
 
-        for (int row = 0; row < CELLS; ++row)
-        {
-            for (int column = 0; column < CELLS; ++column)
-            {
-                const Vec3 a = at(column, row);
-                const Vec3 b = at(column + 1, row);
-                const Vec3 c = at(column + 1, row + 1);
-                const Vec3 d = at(column, row + 1);
-                const f32 top = std::max({a.y, b.y, c.y, d.y});
-                if (top < -2.0F)
-                {
-                    continue;
-                }
-
-                const f32 first = Chance(column, row, 0);
-                const f32 second = Chance(column, row, 99);
-                if (std::abs(a.y - c.y) < std::abs(b.y - d.y))
-                {
-                    ground(a, d, c, first);
-                    ground(a, c, b, second);
-                }
-                else
-                {
-                    ground(a, d, b, first);
-                    ground(b, d, c, second);
-                }
-
-                const f32 slope = (top - std::min({a.y, b.y, c.y, d.y})) / CELL;
-                Grow(model, terrain, kit, clearings,
-                     {.Column = column, .Row = row, .Corner = a, .Size = CELL, .Slope = slope});
-            }
-        }
+        const HeightGrid grid{terrain};
+        AddGround(model, grid);
+        AddGrowth(model, terrain, kit, clearings, grid);
 
         AddLandmarks(model, terrain, kit);
         for (const Placement& placed : village)

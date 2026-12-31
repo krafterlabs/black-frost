@@ -653,6 +653,10 @@
     "Each wing has its own trail",
     "Side, last point and pieces"
    ],
+   "HeightGrid": [
+    "The land mesh reads each height once",
+    "Terrain points on the mesh grid"
+   ],
    "ControlSurfaces": [
     "The jet's control surfaces move as it turns",
     "Keeps one entity for each surface and turns it on its hinge"
@@ -742,6 +746,7 @@
   "games/jetFighter/src/view/landmarks.h": "Where landmarks stand, and their meshes",
   "games/jetFighter/src/view/models.h": "Land, water, flame and gate meshes",
   "games/jetFighter/src/view/noise.h": "A sine tone",
+  "games/jetFighter/src/view/falls.h": "Lay waterfalls over the valley walls",
   "games/jetFighter/src/view/plants.h": "Plant and cone meshes",
   "games/jetFighter/src/view/render.h": "Turn a wave function into samples",
   "games/jetFighter/src/view/scenery.h": "Colour the ground and decide what grows where",

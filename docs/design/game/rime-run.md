@@ -1,7 +1,7 @@
 ---
 title: "Rime Run: the first game"
 description: "Our jet game: what it plays like, its controls, what the engine still needs, and the order to build it."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # Rime Run: the first game
@@ -42,6 +42,8 @@ Built in the sortie: three waves of 2, 3 and 3 enemy jets, the last with a stron
 | Choose on the start screen | W S or up and down, Enter or Space | yes |
 | Back to the start screen | Enter or Space while paused or on the finish screen | yes |
 | Mute | M | yes |
+
+The land and water are shaded in the game's own `shaders/surface.hlsl`: rock grain, strata and a soft snow line on the terrain, foam at the shore, and waves that reflect the sky and clouds. The engine gives each triangle one flat normal, so a terrain vertex carries its smooth normal in its red and green, a vegetation patch value in its blue and `TERRAIN_MARK` in its alpha; the shader chooses the ground colour per pixel. Plants carry `FOLIAGE_MARK` and are lit softly. The terrain mesh has 16 m cells and the world is about 4.4 million triangles and takes about 1 GB of memory on Linux. The valley is a narrow gorge: a shelf with the river, a walking trail and bushes, then ragged walls with crags and ledges up to snow peaks. Waterfalls are ribbons laid on the drawn mesh and marked for the shader. Not measured on a Mac or in a browser.
 
 ## On screen
 

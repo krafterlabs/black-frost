@@ -92,8 +92,8 @@ namespace
                                   {
                                       const f32 ground = terrain.Height(placed.Foot.x, placed.Foot.z);
                                       const f32 off = std::abs(placed.Foot.x - Terrain::ChannelCentre(placed.Foot.z));
-                                      return (!IsHouse(placed) || (ground > 2.0F && off > 80.0F)) &&
-                                             (!IsAfloat(placed) || (ground < 0.0F && off > 60.0F));
+                                      return (!IsHouse(placed) || (ground > 2.0F && off > 60.0F)) &&
+                                             (!IsAfloat(placed) || (ground < 0.0F && off > 20.0F));
                                   }));
     }
 }  // namespace

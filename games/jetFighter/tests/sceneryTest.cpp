@@ -1,6 +1,7 @@
 #include "view/scenery.h"
 
 #include "flight/terrain.h"
+#include "view/falls.h"
 #include "view/kit.h"
 #include "view/landmarks.h"
 #include "view/models.h"
@@ -48,8 +49,8 @@ namespace
 
     TEST_CASE("SceneryTreesStopAtTheTreeLine")
     {
-        const rimerun::Site near{.Height = 200.0F, .Slope = 0.2F, .Cover = 1.0F};
-        const rimerun::Site above{.Height = 290.0F, .Slope = 0.2F, .Cover = 1.0F};
+        const rimerun::Site near{.Height = 290.0F, .Slope = 0.2F, .Cover = 1.0F};
+        const rimerun::Site above{.Height = 360.0F, .Slope = 0.2F, .Cover = 1.0F};
 
         const std::set<Plant> nearLine = Grown(near);
         const std::set<Plant> aboveLine = Grown(above);
@@ -73,6 +74,21 @@ namespace
         CHECK_FALSE(open.contains(Plant::Pine));
     }
 
+    TEST_CASE("SceneryTerrainColourCarriesTheSlopeAndTheTerrainMark")
+    {
+        const Vec3 place{0.0F, 80.0F, 0.0F};
+
+        const bfrost::Color flat = rimerun::TerrainTint(place, {0.0F, 1.0F, 0.0F});
+        const bfrost::Color steep = rimerun::TerrainTint(place, {0.8F, 0.6F, 0.0F});
+
+        CHECK(flat.R == 128);
+        CHECK(flat.G == 128);
+        CHECK(steep.R == 230);
+        CHECK(steep.G == 128);
+        CHECK(flat.A == rimerun::TERRAIN_MARK);
+        CHECK(steep.A == rimerun::TERRAIN_MARK);
+    }
+
     TEST_CASE("PlantsAreWholeTrianglesStandingOnTheirFoot")
     {
         const Vec3 foot{10.0F, 20.0F, 30.0F};
@@ -89,6 +105,29 @@ namespace
         }
 
         CHECK(isEachStanding);
+    }
+
+    TEST_CASE("FallsPourFromHighOnTheWallsDownToTheWater")
+    {
+        const Terrain terrain{1};
+
+        const rimerun::Model falls = rimerun::FallsModel(terrain);
+
+        const auto [low, high] = std::ranges::minmax(falls.Corners, {}, &Vec3::y);
+        CHECK(falls.Corners.size() % 3 == 0);
+        CHECK(falls.Tints.size() == falls.Corners.size());
+        CHECK(std::ranges::all_of(falls.Tints, [](bfrost::Color tint) { return tint.A == rimerun::FALLS_MARK; }));
+        CHECK(low.y < 10.0F);
+        CHECK(high.y > 250.0F);
+        bool isFacingUp = true;
+        for (std::size_t at = 0; at + 2 < falls.Corners.size(); at += 3)
+        {
+            const Vec3 normal =
+                glm::cross(falls.Corners[at + 1] - falls.Corners[at], falls.Corners[at + 2] - falls.Corners[at]);
+            isFacingUp = isFacingUp && normal.y > 0.0F;
+        }
+
+        CHECK(isFacingUp);
     }
 
     TEST_CASE("PlantsNoneAddsNothing")
@@ -131,8 +170,8 @@ namespace
             }
         }
 
-        CHECK(std::ranges::all_of(highest, [](f32 height) { return height > 300.0F; }));
-        CHECK(std::ranges::all_of(highest, [](f32 height) { return height < 560.0F; }));
+        CHECK(std::ranges::all_of(highest, [](f32 height) { return height > 600.0F; }));
+        CHECK(std::ranges::all_of(highest, [](f32 height) { return height < 900.0F; }));
     }
 
     rimerun::Kit StandIns()
@@ -156,6 +195,7 @@ namespace
         const rimerun::Model land = rimerun::LandModel(terrain, StandIns());
 
         CHECK(land.Corners.size() / 3 > 1'200'000);
-        CHECK(land.Corners.size() / 3 < 3'000'000);
+        CHECK(land.Corners.size() / 3 < 4'500'000);
+        CHECK(std::ranges::any_of(land.Tints, [](bfrost::Color tint) { return tint.A == rimerun::FOLIAGE_MARK; }));
     }
 }  // namespace
