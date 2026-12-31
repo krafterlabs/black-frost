@@ -1,7 +1,7 @@
 ---
 title: "application: the loop, the project file and the bindings"
 description: "Start-up, the frame loop, input, splash, game states, game UI and text, plus the modules project and bindings."
-updatedAt: 2026-12-30
+updatedAt: 2026-12-31
 ---
 
 # application: the loop, the project file and the bindings
@@ -623,7 +623,7 @@ public:
 | `context.Land.AddGround({halfSize, cell, height, colour})`, `AddWater({level, halfSize, colour})`, `AddScatter({model, place})` | `models.cpp` | not built: see the open question below |
 | `context.Camera.Chase(entity, {distance, height, lookAhead, lean, turnEase})`, `Seat(entity, {ahead, up})`, `SetFieldOfView(degrees)`, `Snap()`, `Hold()` | `chaseCamera.cpp` | not built: the camera stays above the ground of the row before |
 | `hud.Text(anchor, offset, size, text, colour)`, `Bar(anchor, offset, size, fraction, colour)`, `Rect(anchor, offset, size, colour)` | screen maths in `hud.cpp` | built |
-| `Shaders()` returns the game's compiled shaders and their values | `Renderer.SetLook` | built |
+| `Shaders()` returns the game's compiled shaders and their values | `Renderer.SetShaders` | built |
 
 - **Names:** `Find` on a missing name logs once and returns an id that names nothing; a shape with such an id is drawn as a box.
 - **Functions:** `height`, `colour` and `place` run while loading, never each frame. Ground is baked into meshes, so thousands of trees cost no entities.
