@@ -37,7 +37,7 @@ One set of vector types
 
 | Type | Why it exists | What it does | Used by |
 |---|---|---|---|
-| [`Color`](../../source/engine/core/math/include/math/types/types.h)<br>struct | One colour type for world, HUD and meshes | Red, green, blue, alpha | assetPack, cockpitModels, combatModels, falls, flightHud and 18 more |
+| [`Color`](../../source/engine/core/math/include/math/types/types.h)<br>struct | One colour type for world, HUD and meshes | Red, green, blue, alpha | assetPack, cockpitModels, combatModels, cooker, falls and 20 more |
 | [`Extent2`](../../source/engine/core/math/include/math/types/types.h)<br>struct | A size in pixels needs one shape | Width and height | host, renderer, session, window |
 | [`Transform`](../../source/engine/core/math/include/math/types/transform.h)<br>struct | Everything placed in the world needs a position | Position, rotation and scale | application, cockpitView, combatView, fly, gateMarkers and 8 more |
 
@@ -109,13 +109,13 @@ Data a game loads
 | Type | Why it exists | What it does | Used by |
 |---|---|---|---|
 | [`AssetPack`](../../source/engine/systems/assets/include/assets/assetPack.h)<br>class | A shipped game reads one checked file, not loose files | Loads assets.pack and finds entries and meshes by name | application, game, kit, modelLibrary, run and 1 more |
-| [`MeshData`](../../source/engine/systems/assets/include/assets/assetPack.h)<br>struct | A model read from the pack needs a plain shape | Triangle corners and one colour each | combatView, kit, modelLibrary |
+| [`MeshData`](../../source/engine/systems/assets/include/assets/assetPack.h)<br>struct | A model read from the pack needs a plain shape | Triangle corners and one colour each | combatView, cooker, kit, model, modelLibrary |
 
 ### Free functions: Systems layer
 
 | Header | Functions | What they do |
 |---|---|---|
-| [`assetPack.h`](../../source/engine/systems/assets/include/assets/assetPack.h) | `Inflate`, `Deflate` | Decompress and compress bytes; the adapter defines them |
+| [`assetPack.h`](../../source/engine/systems/assets/include/assets/assetPack.h) | `Inflate`, `Deflate`, `ReadModel` | Decompress and compress bytes; the adapter defines them |
 | [`packFormat.h`](../../source/engine/systems/assets/include/assets/packFormat.h) | `HashName`, `Checksum`, `Scramble` | Name hash, checksum and scramble shared by cooker and loader |
 
 ## Application layer and runtime
