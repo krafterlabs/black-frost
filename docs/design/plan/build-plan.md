@@ -74,6 +74,10 @@ Build each to its note: [base](../modules/core.md#public-surface-and-acceptance)
 
 The [check rules](../build/safety-and-testing.md#what-is-read) say what each rule reads, fails on and lets pass. Step 1 builds every rule except the two marked step 7, with an existing tool where one fits, else in `tools/rules.py`.
 
+## Own renderer
+
+Since 2026-12-31 our own window and renderer on GLFW and OpenGL replace raylib's, in the six steps of [own renderer](../modules/own-renderer.md#steps). It replaces the `gpu` and `platform` work of steps 2 to 4 below. Not built.
+
 ## Order of work: the jet game first
 
 Since 2026-12-29 the order is the [Rime Run milestones](../game/rime-run.md#build-order); the iterations below are the earlier plan.

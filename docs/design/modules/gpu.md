@@ -11,6 +11,8 @@ updatedAt: 2026-12-30
 ## The short answer
 
 > [!NOTE]
+> **Superseded** by [our own renderer on GLFW and OpenGL](own-renderer.md). Not being built.
+>
 > **Not yet reviewed by the owner.** The interface below was written to fill a gap. It has not been compiled.
 
 `gpu` is a thin layer over WebGPU, the graphics interface. It gives out ids, never WebGPU objects, and covers only what a 2D renderer needs. It takes plain bytes and WGSL shaders, and no call waits for the graphics card. Compute, mipmap generation and timestamps come with the first render path that needs them.
