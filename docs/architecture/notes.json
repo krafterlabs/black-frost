@@ -657,6 +657,22 @@
     "The land mesh reads each height once",
     "Terrain points on the mesh grid"
    ],
+   "LandTile": [
+    "The land is drawn in pieces",
+    "One square of land and its middle"
+   ],
+   "Sight": [
+    "A tile is drawn in detail, simply or not at all",
+    "What the camera needs of a tile"
+   ],
+   "LandTiles": [
+    "Only the land the camera sees is drawn",
+    "Keeps one entity for each tile and hides the unseen ones"
+   ],
+   "LandTiles::Placed": [
+    "Hiding needs the entity and where it lies",
+    "One tile in the world"
+   ],
    "ControlSurfaces": [
     "The jet's control surfaces move as it turns",
     "Keeps one entity for each surface and turns it on its hinge"
@@ -747,6 +763,7 @@
   "games/jetFighter/src/view/models.h": "Land, water, flame and gate meshes",
   "games/jetFighter/src/view/noise.h": "A sine tone",
   "games/jetFighter/src/view/falls.h": "Lay waterfalls over the valley walls",
+  "games/jetFighter/src/view/landTiles.h": "Cut the land into tiles and say which the camera sees",
   "games/jetFighter/src/view/plants.h": "Plant and cone meshes",
   "games/jetFighter/src/view/render.h": "Turn a wave function into samples",
   "games/jetFighter/src/view/scenery.h": "Colour the ground and decide what grows where",
