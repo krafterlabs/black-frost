@@ -717,6 +717,30 @@
    ]
   },
   "editor": {
+   "Field": [
+    "The screen needs each setting's key, range and default in one table",
+    "One setting of the settings screen"
+   ],
+   "FieldKind": [
+    "Each kind is edited and checked its own way",
+    "Toggle, whole, number, choice or text"
+   ],
+   "FormKind": [
+    "The engine and the editor have their own files",
+    "Which pair of files a form reads and writes"
+   ],
+   "Form": [
+    "Saving must write only what differs from the project",
+    "The project values, the shown values and the saved ones"
+   ],
+   "IniValue": [
+    "A save must not drop lines it does not know",
+    "One key to set, or to remove"
+   ],
+   "SettingsWindow": [
+    "Settings were text files edited by hand",
+    "The settings screen"
+   ],
    "Command": [
     "Menus must say what they want without doing it",
     "One value for each menu item that acts"
@@ -953,7 +977,9 @@
   "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
   "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
-  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout",
+  "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
+  "source/editor/src/settingsForm.h": "Load and save the settings screen values",
+  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
   "source/editor/src/textFile.h": "Read a text file within a limit",
   "source/editor/src/shell/helpWindow.h": "Show the controls and about windows",
   "source/editor/src/shell/bars.h": "Draw the menu bar, toolbar and status bar",

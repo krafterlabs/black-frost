@@ -27,7 +27,9 @@ namespace bfrost::editor
         DeleteEntity,
         ToggleVisibility,
         ShowControls,
-        ShowAbout
+        ShowAbout,
+        ShowSettings,
+        WideLayout
     };
 
 }  // namespace bfrost::editor

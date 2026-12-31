@@ -17,6 +17,7 @@
 #include "shell/bars.h"
 #include "shell/dock.h"
 #include "shell/helpWindow.h"
+#include "shell/settingsWindow.h"
 
 #include <base/diagnostics/log.h>
 #include <base/diagnostics/logMacros.h>
@@ -108,6 +109,11 @@ namespace bfrost::editor
                 ShowPanels(world, report, picture);
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
+                if (const Command chosen = Preferences.Show(Style); chosen != Command::None)
+                {
+                    Waiting = chosen;
+                }
+
                 Execute(std::exchange(Waiting, Command::None), world, report);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
@@ -214,6 +220,12 @@ namespace bfrost::editor
                 case Command::ShowAbout:
                     Help = HelpPage::About;
                     break;
+                case Command::ShowSettings:
+                    Preferences.Open(Settings.Folder);
+                    break;
+                case Command::WideLayout:
+                    ApplyWideLayout();
+                    break;
                 case Command::None:
                     break;
                 }
@@ -232,6 +244,18 @@ namespace bfrost::editor
                 }
 
                 SaveLayout(Settings.Folder, layout);
+            }
+
+            void ApplyWideLayout()
+            {
+                CloseHidden();
+                for (const PanelId panel :
+                     {PanelId::Properties, PanelId::Content, PanelId::Console, PanelId::Statistics})
+                {
+                    Shown[static_cast<usize>(panel)] = false;
+                }
+
+                SaveShownLayout();
             }
 
             void Change(Command command, world::World& world, const application::DebugReport& report)
@@ -387,6 +411,7 @@ namespace bfrost::editor
             ContentBrowser Browser;
             LogPanel Messages;
             TextViewer Viewer;
+            SettingsWindow Preferences;
             Properties Inspector;
             std::vector<world::EntityId> Made;
             application::EditorRequests Requests;

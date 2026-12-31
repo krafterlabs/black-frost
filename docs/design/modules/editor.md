@@ -75,6 +75,7 @@ An editor that changes the running game is built; nothing it changes is saved, a
 | Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
 | Console | the newest lines with time, source and level; level filters with counts, search, clear | commands |
 | Statistics | frame time and its graph, what a frame drew, peak memory, uptime and version | GPU time |
+| Settings | Edit, Settings: the engine's and the editor's values, range-checked. Only values that differ are written, to `config/user.ini` and `config/editorChosen.ini` beside the editor; other lines are kept. Editor values apply on save, engine values at the next start. Layout presets: Default, Wide view, save current | the Code preset, key bindings, writing the project's `engine.ini` |
 | Status bar | running, the selection, that edits are not saved | shortcuts, command search |
 
 Edits go straight into the `World` and are not saved; the game overwrites what it moves every frame, such as the jet. Only an entity made in the editor can be deleted, and no component can be removed: a game keeps the ids of its own entities and reads their components without checking.

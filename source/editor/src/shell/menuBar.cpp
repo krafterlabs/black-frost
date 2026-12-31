@@ -81,6 +81,8 @@ namespace bfrost::editor
         {
             NotBuiltItems({"Undo", "Redo"});
             ImGui::Separator();
+            Item("Settings", Command::ShowSettings, chosen);
+            ImGui::Separator();
             Item("Copy entity name", Command::CopyEntityName, chosen, state.HasEntity);
             Item("Copy transform", Command::CopyTransform, chosen, state.HasTransform);
             Item("Copy mesh name", Command::CopyMeshName, chosen, state.HasMesh);
