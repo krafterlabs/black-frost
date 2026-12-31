@@ -1,0 +1,6 @@
+newmtl heath
+Kd 0.2400 0.4000 0.1800
+newmtl heath-rust
+Kd 0.3600 0.4800 0.2000
+newmtl heath-light
+Kd 0.4800 0.5200 0.2200
