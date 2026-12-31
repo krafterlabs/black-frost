@@ -84,6 +84,21 @@ Library code lives in `source/adapters/<library>/`, outside the engine ([decisio
 
 How the parts connect, and every class, are in [how the parts connect](../../architecture/how-it-connects.md). The pictures are [generated](#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere). `OnStart` runs once, after the window and renderer exist.
 
+### What the engine logs about a run
+
+A game writes nothing for these. The lines are on the `engine` channel.
+
+| When | Line |
+|---|---|
+| the game has started | `game started`, with the load time, entity count and screen size |
+| the window gains or loses focus | `window focus=` |
+| the screen changes size | `screen resized` |
+| the cursor is taken or freed | `cursor captured=` |
+| a frame takes longer than `ReadMaxFrameSeconds` | `slow frame`, at most one a second |
+| the application is destroyed | `game ended`, with seconds, frames, slow frames and peak memory |
+
+The web never destroys the application, so it has no `game ended` line. What only the game knows, such as a gate passed, is not logged.
+
 ### Not built yet
 
 | Piece | When |
