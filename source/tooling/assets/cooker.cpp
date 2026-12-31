@@ -163,7 +163,39 @@ namespace bfrost::tooling
             }
         }
 
-        std::optional<Bytes> CookMesh(const std::filesystem::path& path, std::string_view text)
+        std::optional<Bytes> WriteMesh(const assets::MeshData& mesh)
+        {
+            Bytes raw;
+            Append(raw, mesh.Corners.size(), 4);
+            for (const Vec3& corner : mesh.Corners)
+            {
+                for (const f32 value : {corner.x, corner.y, corner.z})
+                {
+                    Append(raw, std::bit_cast<u32>(value), 4);
+                }
+            }
+
+            for (const Color& tint : mesh.Tints)
+            {
+                raw.insert(raw.end(), {tint.R, tint.G, tint.B, tint.A});
+            }
+
+            return raw;
+        }
+
+        std::optional<Bytes> CookModel(const std::filesystem::path& path, std::string_view bytes)
+        {
+            const std::optional<assets::MeshData> mesh = assets::ReadModel(Bytes(bytes.begin(), bytes.end()));
+            if (!mesh)
+            {
+                BFROST_LOG_ERROR(Base, "mesh refused file={}", path.string());
+                return std::nullopt;
+            }
+
+            return WriteMesh(*mesh);
+        }
+
+        std::optional<Bytes> CookObj(const std::filesystem::path& path, std::string_view text)
         {
             Mesh mesh;
             std::istringstream lines{std::string(text)};
@@ -183,22 +215,18 @@ namespace bfrost::tooling
                 return std::nullopt;
             }
 
-            Bytes raw;
-            Append(raw, mesh.Corners.size(), 4);
+            assets::MeshData data;
             for (const Point& corner : mesh.Corners)
             {
-                for (const f32 value : corner)
-                {
-                    Append(raw, std::bit_cast<u32>(value), 4);
-                }
+                data.Corners.emplace_back(corner[0], corner[1], corner[2]);
             }
 
             for (const Tint& tint : mesh.Tints)
             {
-                raw.insert(raw.end(), tint.begin(), tint.end());
+                data.Tints.push_back({tint[0], tint[1], tint[2], tint[3]});
             }
 
-            return raw;
+            return WriteMesh(data);
         }
 
         bool AddSource(std::map<std::string, Bytes>& entries, const std::filesystem::path& path,
@@ -213,10 +241,10 @@ namespace bfrost::tooling
 
             std::filesystem::path name = path.lexically_relative(sources);
             std::optional<Bytes> raw = Bytes(text->begin(), text->end());
-            if (path.extension() == ".obj")
+            if (path.extension() == ".obj" || path.extension() == ".glb")
             {
+                raw = path.extension() == ".glb" ? CookModel(path, *text) : CookObj(path, *text);
                 name.replace_extension(".mesh");
-                raw = CookMesh(path, *text);
             }
 
             if (!raw)

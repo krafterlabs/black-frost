@@ -365,6 +365,14 @@
     "An action needs its keys and its last value",
     "Pairs, value now and value before"
    ],
+   "RunTrace": [
+    "A run must be followed from the log without a game writing lines",
+    "Logs start, focus, size, cursor, slow frames and how the run ended"
+   ],
+   "TracedState": [
+    "The log needs one frame's state in one value",
+    "Time, screen size, focus and cursor capture"
+   ],
    "ModelLibrary": [
     "The same model must upload once",
     "Loads a mesh from the pack by name and remembers its id"
