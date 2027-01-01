@@ -400,7 +400,7 @@ The files are in `assets/appIcons/`. The editor, tools and sample programs use t
 
 #### Version stamp
 
-Built: the header (by `cmake/scripts/version.cmake`) and the first log line of a game. A Mac package holds the same four in `manifest.ini`. Not built: the overlay. Nothing is shown on screen. The commit ends in `-dirty` when the build had uncommitted changes.
+Built: the header (by `cmake/scripts/version.cmake`) and the first log line of a game. A Mac package holds the same four in `manifest.ini`. A game shows none of it on screen; the editor's Statistics panel shows the version. The commit ends in `-dirty` when the build had uncommitted changes.
 
 The version has one source: `project(bfrost VERSION 0.1.0 ...)` in the root `CMakeLists.txt`, with `0.1.0` as the first number; see [decision 155](../build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x). A build-time target, owned by `cmake/engine.cmake`, writes `base/version.h` into `base`'s generated include folder on every build, with the version, short commit, build kind and platform. Nothing else types a version by hand.
 

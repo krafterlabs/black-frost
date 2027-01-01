@@ -20,7 +20,7 @@ Blackfrost is our own C++20 game engine. It is made to build small 3D and 2.5D g
 | Rime Run: free flight, gate race and sortie with combat | keeping a best time or progress after the game closes |
 | packaging a game as a Mac app | packaging for the web, signing, installers, Windows |
 | engine builds and tests on Mac, web and Linux | Linux as a supported platform (no zip from `package`) |
-| editor: hierarchy, properties, game view, content browser, console, statistics, pause, step, undo and redo, move gizmo, settings, build screen, projects screen | saving a scene, stop, Scene view, rotate and scale gizmos, undo of create, duplicate and delete |
+| editor: hierarchy, properties, game view, content browser, console, statistics, pause, step, undo and redo, move gizmo, rotate and scale gizmos, Scene view with its own camera and click to select, settings, build screen, projects screen | saving a scene, stop, wireframe and grid, undo of create, duplicate and delete, parenting |
 | engine archive with installer | a published release |
 | raylib draws | [our own renderer](docs/design/modules/own-renderer.md) (designed) |
 

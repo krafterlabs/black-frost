@@ -1,7 +1,7 @@
 ---
 title: "How the parts connect"
 description: "Runtime, engine, adapter, tooling, game and editor: who calls whom and what each gives the others, as built."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # How the parts connect
@@ -68,7 +68,7 @@ The engine's own build never builds a game. `./bfrost` (the Makefile) is only fo
 
 ## What the editor gives
 
-Read-only panels around the running game, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui), not built). Editing, commands (`control`) and saving are not built.
+Panels around the running game that pause, step and change it, with undo, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui)). The `control` command queue and saving are not built.
 
 ## Start-up
 

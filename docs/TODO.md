@@ -10,9 +10,19 @@ Step 0 is done; step 1 pieces are built when a feature needs them.
 
 Next: milestone 2, the gate run, continuing at RR-11 in [Rime Run](design/game/rime-run.md).
 
-Waiting on the owner: the go-ahead for the first of the [moves into the engine](design/build/engine-and-game.md#order-of-the-moves), its scope, and a licence.
+Waiting on the owner: the [Resume here](#resume-here) items, and the go-ahead and scope for the first of the [moves into the engine](design/build/engine-and-game.md#order-of-the-moves).
 
-The editor can change the running game, but saves nothing ([editor guide](editor-guide.md)). The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
+The editor can change the running game, but saves nothing ([editor guide](editor-guide.md), ED-04). The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
+
+## Resume here
+
+State on 2027-01-01, with `master` at PR 164.
+
+1. **Editor stage 3** (ED-04: save, load, Stop) is on branch `claude/editor-3-179882893322532`, draft pull request [#165](https://github.com/krafterlabs/black-frost/pull/165). It waits for your choice of scene file format (OWN-29).
+2. **Editor stage 4** (ED-05: undo create and delete, parenting, content rescan, text-editing keys) is partly built, stopped and not merged.
+3. **Stage 5** (ED-06: wireframe and grid, shortcuts, command search) is not started.
+4. **Stage 6** (ED-07: recent projects, templates, folder picker) is not started.
+5. Only you can do: OWN-27 (renderer), OWN-28 (licence), OWN-29 (scene format), RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) questions, the splash on a Mac ([#45](https://github.com/krafterlabs/black-frost/issues/45)) and the Mac hand test (HT-01).
 
 ## How to use this list
 
@@ -34,10 +44,10 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 | Priority | Open rows |
 |---|---|
 | [P0](#p0) | 2 |
-| [P1](#p1) | 105 |
-| [P2](#p2) | 41 |
+| [P1](#p1) | 112 |
+| [P2](#p2) | 61 |
 | [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 64 |
+| [Done](#done) | 77 |
 
 ## P0
 
@@ -45,7 +55,7 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Open: a Mac package without the splash is refused (RV-31); it is one image now; not watched on screen, web not built | it is seen on Mac and web, shows with an empty game pack, and packaging fails without it |
+| RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Needs you: a look at the splash on a Mac. Built: a Mac package without the splash marker is refused (`CheckProgramWithoutTheSplashIsRefused`). Left: see it on screen with an empty game pack; web waits for RV-31 T5 | it is seen on a Mac (web once T5 exists) and shows with an empty game pack |
 
 ### P0: Games call only what app lists
 
@@ -55,17 +65,30 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 
 ## P1
 
+### P1: Editor
+
+The [editor guide](editor-guide.md) says what works today.
+
+| ID | What | Why | Needed | State | Done when |
+|---|---|---|---|---|---|
+| ED-04 | Save and load a scene, and Stop | edits are lost when the editor closes, and Play cannot be undone | merge draft pull request [#165](https://github.com/krafterlabs/black-frost/pull/165) | Needs you: the scene file format. The design says JSON ([scene files](design/modules/world.md#scene-files)); the branch writes plain text | a saved scene opens with the same entities, and Stop restores the scene from before Play |
+| ED-05 | Editor stage 4: undo create and delete, parenting, content rescan, text-editing keys | a deleted entity cannot be brought back, and new files do not show | finish the partly built stage | Open: partly built, not merged | each has an editor test and works in the guide |
+| ED-06 | Editor stage 5: wireframe and grid, keyboard shortcuts, command search | these controls are dimmed or missing | build them | Open: not started | each works and is no longer dimmed |
+| ED-07 | Editor stage 6: Projects screen extras (recent projects, templates, folder picker) | only projects in `games/` can be opened | build them | Open: not started | each works from `./bfrost hub` |
+| ED-08 | Code editor inside the editor | build errors open in your own editor today | nothing | Deferred: excluded from the present editor work | you ask for it |
+| HT-01 | Hand test on a Mac: editor, packaged game, splash, sound, cockpit view, each game mode | tests and Linux virtual displays cannot judge look, sound or feel | your Mac | Needs you | you have tried each and new faults are rows here |
+
 ### P1: Games and their tooling
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac, T6 is the editor's build screen; T5 web not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
+| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 and T6 built for Mac; T5, web packaging, is excluded from the present editor work; CI runs the jet game's debug tests on Linux | T5 builds a folder that plays in a browser, and `make check` passes |
 
 ### P1: Own renderer
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| OGL-01 | Step 1: back-end switch, GLFW window, input, context, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum | an empty window in the sky colour; its tests pass |
+| OGL-01 | Step 1: back-end switch, GLFW window, input, context, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum, and OWN-27 | an empty window in the sky colour; its tests pass |
 | OGL-07 | Step 2: `Device`, buffers, vertex array, shader | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-01 | one rectangle draws; fake device tests pass |
 | OGL-02 | Step 3: textures, 2D batch, images, `DrawTriangles` | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-07 | the splash and debug window draw |
 | OGL-03 | Fonts and text | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-02 | the menu and HUD draw |
@@ -80,6 +103,16 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 |---|---|---|---|---|
 | R-17 ([#32](https://github.com/krafterlabs/black-frost/issues/32)) | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | 2026-12-28 session | Open: approved 2026-12-30, not built | `Application::Frame` makes no virtual call per object |
 | RV-08 ([#37](https://github.com/krafterlabs/black-frost/issues/37)) | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | 2026-12-30 review | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built | 3D drawing and 2D drawing are separate classes, and `make check` passes |
+
+### P1: Engine features the game needs
+
+| ID | What | Why | Needed | State | Done when |
+|---|---|---|---|---|---|
+| GM-101 ([#101](https://github.com/krafterlabs/black-frost/issues/101)) | A Dist build still holds its shaders as readable text; function names are already stripped | you ship Dist and want no source in it | a choice: scramble the text or change graphics back end | Needs you | a Mac Dist package holds no readable shader source |
+| GM-102 ([#102](https://github.com/krafterlabs/black-frost/issues/102)) | Debug overlay over the running game | frame rate while playing | nothing: the figures are in the editor's Statistics panel (decision 151) | Needs you: close it, or keep an in-game overlay | you choose |
+| GM-103 ([#103](https://github.com/krafterlabs/black-frost/issues/103)) | PBR materials, shadows and post-processing | a near AAA look for the jet game | OWN-27, then #86, #87, #92 | Blocked: OWN-27 | a mesh with material textures is lit with shadows and bloom within the frame budget |
+| GM-131 ([#131](https://github.com/krafterlabs/black-frost/issues/131)) | Skip meshes the camera cannot see | frame time | mesh bounds in the renderer | Open | a mesh behind the camera is not drawn |
+| GM-79 ([#79](https://github.com/krafterlabs/black-frost/issues/79)) | Frames may run uncapped on a hidden window | high CPU use | a Mac to check | Needs you: not verified | a hidden window does not run uncapped |
 
 ### P1: Audio
 
@@ -99,7 +132,8 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | 2026-12-28 session | Blocked: needs a Windows machine or CI | a `clang-cl` build with MSVC settings passes, and a planted warning fails it |
-| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | 2026-12-28 session | Open | the workflow has Mac and Windows jobs, and both pass |
+| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | 2026-12-28 session | Open: CI builds and tests on Linux; the release workflow builds Mac and Linux archives but has not run; no Windows job | the workflow has Mac and Windows jobs, and both pass |
+| R-20 | The web `clang-tidy` pass of `make check` was reported failing (it analyses the files under `src/web/`) | 2027-01-01 session | Open: not verified, as the machine used has no Emscripten | `make check` prints `static analysis, web: clean` |
 | R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | 2026-12-28 session | Open | `make check` fails on an unformatted CMake file |
 | R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | 2026-12-28 session | Needs you: which LLVM version (Linux uses 20, the Mac a newer one); the other tools are warned about, SPIRV-Cross cannot report its version | `clang-format` and `clang-tidy` have one stated version, and setup and check warn about another |
 | RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | 2026-12-30 review | Open | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
@@ -123,16 +157,12 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)) | Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | Built; seen on Linux with a virtual display, not played on a Mac | passing out of order does not count |
 | RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Blocked: a game has no call to keep data across restarts; the ghost lasts until the game closes | it survives a restart |
 
 ### P1: Rime Run milestone 3: sortie
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)) | Guns and hits | [Rime Run](design/game/rime-run.md) | Built; a test shows a hit and a miss; not played by hand | a test shows a hit and a miss |
-| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)) | Enemy jets and waves | [Rime Run](design/game/rime-run.md) | Built; a test shows the next wave start; not played by hand | clearing a wave starts the next |
-| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)) | Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | Built: nearest the nose, T switches, land breaks the lock, lock tones; tests; not played by hand | a flare draws a missile away |
 | RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Built; seen in scripted play on Linux, not played by hand | seen in play |
 | RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Built with the game's own particle meshes; seen on Linux with a virtual display; see-through particles need the engine ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | seen in play |
 
@@ -149,13 +179,15 @@ The editor can change the running game, but saves nothing ([editor guide](editor
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Built; not heard by ear; a web game cannot be built yet | heard on both targets after the first key press |
-| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Built; tests start each mode from the menu; not played on a Mac | each mode starts from the menu |
 | RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Built; tests; not played through by hand | played through from the cockpit |
 
 ### P1: Your decisions
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
+| OWN-27 | Choose the renderer for bloom and shadows: build them on raylib now, or after our own renderer ([#87](https://github.com/krafterlabs/black-frost/issues/87), [#92](https://github.com/krafterlabs/black-frost/issues/92), [#103](https://github.com/krafterlabs/black-frost/issues/103)) | [own renderer](design/modules/own-renderer.md) | Needs you, before bloom or shadows | the choice is a decision in the owning note |
+| OWN-28 | Choose the repository licence: it is public and has no licence file | repository | Needs you | a `LICENSE` file, or a note that all rights are reserved |
+| OWN-29 | Choose the scene file format: JSON as designed, or the plain text already built (ED-04) | [scene files](design/modules/world.md#scene-files) | Needs you | the scene note says which |
 | OWN-05 | Confirm or change the Proposed decisions, 36 to 72 | [decisions](design/decisions.md) | Needs you, each before its step | no record there says Proposed |
 | OWN-06 | Review the module notes, the plan, the build notes and the layout | [start here](design/start-here.md) | Needs you, each before its step | start here names no note that waits for review |
 | OWN-07 | Confirm or change the ten contradiction fixes left | [fixes](design/decisions.md#fixes-not-yet-confirmed) | Needs you, steps 1 to 7; the Low tier colour, step 10 | the section is empty, and each choice is in its note |
@@ -259,9 +291,6 @@ Tracked in [#10](https://github.com/krafterlabs/black-frost/issues/10).
 | S7-03 | Write the `game.json` schema, and say where `Engine` keeps the `Manifest` | [project](design/modules/app.md#not-designed-1) | Open | the schema is in the project note; a bad file names its line |
 | S7-04 | Agree the command types and whether other threads may post | [control](design/modules/editor.md#not-designed) | Open | `CommandContext`, `CommandRegistry`, `Value` and `CommandQueue` have signatures |
 | S7-05 | Build `application`, `bindings`, `project`, `control`, `bfrostRuntime` and `samples/minimal` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | an outside project builds and runs on both targets |
-| S7-06 | Give the Dear ImGui layer what an editor needs: keyboard and typed text, a game view drawn into a texture, a saved layout | [debug](design/modules/debug.md#decision-one-dear-imgui-layer-with-each-screen-drawn-on-top) | Open | with the editor (LAT-01); the layer, theme and docking are built |
-| S7-07 | Build the debug overlay | [build plan](design/plan/build-plan.md#steps-2-to-11), [overlay cost](design/modules/debug.md#cost) | Open | the panels work, and time, memory and download cost are measured |
-| S7-08 | Prove that release has no overlay, with the two extra check rules | [release proof](design/modules/debug.md#proof-that-release-cannot-enable-it), [check rules](design/build/safety-and-testing.md#rules-added-at-step-7) | Open | the scan finds it in development and not in release builds |
 | S7-09 | Build the reduced-motion splash and let a long load hold the logo (the splash is built, RV-03) | [splash](design/modules/app.md#splash-screen-and-version-stamp) | Open | a test sees the still logo with reduced motion on |
 | S7-10 | Build the version stamp | [version stamp](design/modules/app.md#version-stamp) | Open | a test reads the version from the first log line |
 | S7-11 | Show the log after a crash | [crashes](design/modules/core.md#crash-reporting) | Open | a planted crash shows the last lines on Mac and web |
@@ -276,6 +305,31 @@ Tracked in [#10](https://github.com/krafterlabs/black-frost/issues/10).
 | RV-09 ([#38](https://github.com/krafterlabs/black-frost/issues/38)) | Engine shaders: keep only used ones | 2026-12-30 review | Open: not seen on screen; none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | every engine shader is used, and `mesh.hlsl` has been seen on screen |
 | RV-23 ([#52](https://github.com/krafterlabs/black-frost/issues/52)) | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | 2026-12-30 review | Open | `tools/rules.py` fails a wrongly named shader |
 | RV-24 ([#53](https://github.com/krafterlabs/black-frost/issues/53)) | Build a game's vertex shader when it has one | 2026-12-30 review | Open | a game with a vertex shader builds it and draws with it |
+
+### P2: Engine features the game needs
+
+| ID | What | Why | Needed | State | Done when |
+|---|---|---|---|---|---|
+| GM-80 ([#80](https://github.com/krafterlabs/black-frost/issues/80)) | Web: splash sound can play late and the wordmark can shimmer | looks broken | web packaging (RV-31 T5) | Blocked: RV-31 | both are right in a browser |
+| GM-86 ([#86](https://github.com/krafterlabs/black-frost/issues/86)) | Textured models and materials; only a flat base colour is read today | detail is lost | design | Open | a textured model draws on a Mac |
+| GM-87 ([#87](https://github.com/krafterlabs/black-frost/issues/87)) | 3D lighting and shadows in the engine | scenes look flat | OWN-27 | Blocked: OWN-27 | a sun casts shadows and frame time is measured |
+| GM-88 ([#88](https://github.com/krafterlabs/black-frost/issues/88)) | Animated glTF models; `.glb` is cooked without animation | moving parts | design | Open | an animated model plays |
+| GM-89 ([#89](https://github.com/krafterlabs/black-frost/issues/89)) | A game saves and loads small data | best times are lost on quit; blocks RR-11 | design a save call | Open | a best score survives a restart |
+| GM-90 ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | Particle effects, simulation included | explosions and smoke are game-made meshes | design | Open | the jet game shows a particle explosion |
+| GM-91 ([#91](https://github.com/krafterlabs/black-frost/issues/91)) | Give games the mouse position | menus cannot be clicked | an input call | Open | a menu item is chosen by clicking |
+| GM-92 ([#92](https://github.com/krafterlabs/black-frost/issues/92)) | Post-processing: bloom and full-screen grading | glow and grade | OWN-27 | Blocked: OWN-27 | the jet game turns both on |
+| GM-93 ([#93](https://github.com/krafterlabs/black-frost/issues/93)) | Reflections on water | water only mirrors the sky | design, after OWN-27 | Blocked: OWN-27 | land and jets reflect |
+| GM-94 ([#94](https://github.com/krafterlabs/black-frost/issues/94)) | Clouds the jet can fly through | clouds are painted on the sky | design | Open | the jet flies through one |
+| GM-96 ([#96](https://github.com/krafterlabs/black-frost/issues/96)) | Let a game quit | no Quit item in the menu | a call in `application` | Open | a menu item closes the game |
+| GM-97 ([#97](https://github.com/krafterlabs/black-frost/issues/97)) | Measure and align HUD text | menus are centred by hand | a `Hud` call | Open | the menus are centred by the engine |
+| GM-98 ([#98](https://github.com/krafterlabs/black-frost/issues/98)) | World position to screen position | markers on gates and enemies | an engine call | Open | the gate marker sits on the gate |
+| GM-120 ([#120](https://github.com/krafterlabs/black-frost/issues/120)) | See-through and glowing mesh materials | canopies hide the pilot, lamps are dull | opacity and glow per material | Open | a canopy is clear and a lamp glows |
+| GM-132 ([#132](https://github.com/krafterlabs/black-frost/issues/132)) | Swap far meshes for simpler ones | triangles nobody sees | a far mesh and distance on a shape | Open | the game's own switching code is removed |
+| GM-133 ([#133](https://github.com/krafterlabs/black-frost/issues/133)) | No normals stored for flat-shaded meshes | about 175 MB of graphics memory (estimate) | normal worked out in the shader | Open | pictures match and memory is written down |
+| GM-134 ([#134](https://github.com/krafterlabs/black-frost/issues/134)) | Draw many copies of a mesh in one call | trees are copied into the land mesh | a placement buffer | Open | memory and frame time measured before and after |
+| GM-135 ([#135](https://github.com/krafterlabs/black-frost/issues/135)) | Far trees as flat pictures | more trees | #86 first | Blocked: #86 | you accept the switch distance |
+| GM-136 ([#136](https://github.com/krafterlabs/black-frost/issues/136)) | Free meshes while the game runs | larger maps; blocks RR-19 | a remove call, then loading by distance | Open | only nearby tiles stay loaded, without stutter |
+| GM-138 ([#138](https://github.com/krafterlabs/black-frost/issues/138)) | Fewer triangles in shrubs, birches and pines | they are most of the 4.4 million triangles | new model exports | Needs you: compare pictures | you accept and counts are measured |
 
 ### P2: Audio
 
@@ -446,8 +500,8 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| LAT-01 | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo, editing of name, transform, visibility and box tint, settings, build and projects screens are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: started 2026-12-31; left: the rest of the phases, undo of create, duplicate and delete, other keyboard shortcuts, mouse position inside the game picture | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
-| LAT-35 | Editor controls drawn dimmed: stop, save; `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: each needs an engine change or a new feature | the control works and is no longer dimmed |
+| Editor, phases 1 to 6 ([build order](design/modules/editor.md#build-order)) | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo, editing of name, transform, visibility and box tint, settings, build and projects screens are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: built: panels, pause, step, undo of edits, Scene view with its own camera and click select, move, rotate and scale gizmos with local axes and snap, settings, build and projects screens. Left: ED-04 to ED-07, camera frame, asset import | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
+| LAT-35 Editor controls drawn dimmed: open and save scene, stop, Lit, wireframe, grid, camera icon and speed above the Game view, guide | Editor controls drawn dimmed: stop, save; `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: closes with ED-04 and ED-06 | the control works and is no longer dimmed |
 | LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
 | LAT-03 | Remote control for agents, undo and the command schema | [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed) | Deferred: an agent or the editor needs them | every editor action can be scripted, and release holds none of it |
 | LAT-04 | Luau scripts | [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown) | Deferred: C++ builds slow game making | the `longjmp` build works on the web first |
@@ -492,6 +546,19 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RR-09 ([#59](https://github.com/krafterlabs/black-frost/issues/59)): Gates, clock and gate count | [Rime Run](design/game/rime-run.md) | `RaceGateOutOfOrderDoesNotCount` in the game tests; hand play is HT-01 |
+| RR-12 ([#61](https://github.com/krafterlabs/black-frost/issues/61)): Guns and hits | [Rime Run](design/game/rime-run.md) | `SortieGunHitsTheEnemyAhead`, `SortieGunMissesTheEnemyBehind`; hand play is HT-01 |
+| RR-13 ([#62](https://github.com/krafterlabs/black-frost/issues/62)): Enemy jets and waves | [Rime Run](design/game/rime-run.md) | `SortieClearingAWaveStartsTheNext`; hand play is HT-01 |
+| RR-14 ([#63](https://github.com/krafterlabs/black-frost/issues/63)): Lock-on missiles and flares | [Rime Run](design/game/rime-run.md) | `SortieFlareDrawsTheMissileAway`; hand play is HT-01 |
+| RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)): Menu, pause and mute | [Rime Run](design/game/rime-run.md) | game tests `GameMenuMoveAndConfirmAreHeard`, `GameEnterOnNewGameStartsTheGateRun`; hand play is HT-01 |
+| S7-06: The Dear ImGui layer an editor needs: typed text, a game view in a texture, a saved layout | [editor](design/modules/editor.md#the-editor) | built in `source/editor/` (PR 149, 153); `bfrost_editorWindow_test` |
+| S7-07: Debug overlay over the game | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | replaced: its figures are the editor's Statistics panel |
+| S7-08: A release has no overlay | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | replaced: the engine and runtime link no Dear ImGui, and the editor is not built in dist |
+| [#130](https://github.com/krafterlabs/black-frost/issues/130): settings for anti-aliasing and Retina resolution | owner | `antiAliasing` and `highDpi` in `config/engine.ini` (PR 142) |
+| [#81](https://github.com/krafterlabs/black-frost/issues/81): a very narrow window overlapped the HUD | codebase review | the window has a minimum of half its starting size (`SetWindowMinSize`); not watched on screen |
+| ED-09: move gizmo | owner, 2027-01-01 | PR 162; `bfrost_editorScene_test` |
+| ED-10: Scene view with the editor's own camera and click to select | owner, 2027-01-01 | PR 163 |
+| ED-11: rotate and scale gizmos, local axes and snap | owner, 2027-01-01 | PR 164 |
 | Diagrams drawn by a script that names no classes | 2026-12-29 review | decision 137 removed `diagrams.py` |
 | RV-11 ([#40](https://github.com/krafterlabs/black-frost/issues/40)): `tools/` trimmed: `shell.py` and `format.sh` merged, `rules.py` shorter, `diagrams.py` replaced | 2026-12-30 review | [decision 137](design/modules/app.md#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere); the issue is still open |
 | RV-36: one version (semantic, from 0.x), an installable engine archive with checksum and a release workflow | owner, 2027-01-01 | `test_release.py` passes; `./bfrost archive` and `./bfrost smoke` on Linux; the workflow and macOS not run |

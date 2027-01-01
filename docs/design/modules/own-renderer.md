@@ -1,7 +1,7 @@
 ---
 title: "Own renderer: GLFW and OpenGL in place of raylib's window and drawing"
 description: "What raylib does today, what replaces each part, the steps, the tests, the platform limits and what needs approval."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Own renderer: GLFW and OpenGL in place of raylib's window and drawing
@@ -121,7 +121,7 @@ A full engine also needs these. None is part of the renderer steps, and each is 
 | entities and components | `world::World` with `Add`, `Find`, `Each`, `Name` | [scene](world.md#scene-entities-components-and-scene-files) |
 | scene files and saving | not built | [scene files](world.md#scene-files) |
 | project file, asset browser with import | `game.json` holds name and version; the browser only lists files | [project](app.md#project-reads-gamejson), [editor](editor.md) |
-| picking and gizmos | not built; needs a whole-number colour target, which 4.1 and WebGL 2 have | [editor](editor.md#build-order) |
+| picking and gizmos | built in the editor without the graphics card; picking on it would need a whole-number colour target, which 4.1 and WebGL 2 have | [editor](editor.md#build-order) |
 
 ## Testing without a screen
 

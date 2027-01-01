@@ -1,7 +1,7 @@
 ---
 title: "Build system: CMake, CTest and presets"
 description: "The commands, the CMake files, the presets and build kinds, libraries, shaders and how a build is proved right."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # Build system: CMake, CTest and presets
@@ -16,7 +16,7 @@ CMake holds every rule about the code. A broken rule or a wrong name stops the c
 
 ## Commands
 
-The commands are in the [README](../../../README.md#commands); the Git hooks in [tooling](tooling.md#git-hooks). Running or shipping a game is not built ([decision 110](#decision-cmake-builds-the-engine-and-the-runtime-only)). `check --quick` fails if the generated architecture pages are stale.
+The commands are in the [README](../../../README.md#commands); the Git hooks in [tooling](tooling.md#git-hooks). A game is run, packaged and edited by the game build, not the engine's ([decision 110](#decision-cmake-builds-the-engine-and-the-runtime-only)). `check --quick` fails if the generated architecture pages are stale.
 
 `./bfrost` fetches a missing library before it builds. Its logic is in `tools/` and its tests in `tests/tooling/` ([tooling](tooling.md)).
 
@@ -55,7 +55,7 @@ Added with the first thing that needs it, not before:
 | a second implementation of `gpu` or `renderer`, such as `null` | a `BFROST_GPU` or `BFROST_RENDERER` value in `settings.cmake`; the module passes its `SOURCES` |
 | worker threads | `-pthread` on every object, in `settings.cmake` |
 | host tools for a web build | built natively first; configure stops if their folder is missing |
-| a game's editor | the game build in `cmake/game/`, taking link options per target; the editor is not built |
+| a game's editor | the game build in `cmake/game/`, taking link options per target |
 
 A canary must die with its expected message. CTest's own `WILL_FAIL` is not enough, because any crash counts, so `expectCrash.cmake` checks the text. A container bounds trap prints nothing, so that canary prints before and after the fault.
 
@@ -111,7 +111,7 @@ CMake never downloads; `./bfrost` fetches a missing library before it builds. Ea
 
 `bfrost_add_shader` compiles one stage of a file in `source/shaders/`: glslang turns HLSL into SPIR-V and validates it, SPIRV-Cross turns that into GLSL 330 (GLSL ES 100 for web), and `embedShader.cmake` writes it into a header built into the renderer. The `common/*.hlsli` files of the engine and of that folder are inputs. Game shaders are not built. WGSL is not built.
 
-Game programs, the editor and a cook step for packaging are not built.
+The engine's build makes no game program; the game build and `bfrostTool` do ([game tooling](../modules/game-tooling.md)).
 
 ## How you know a build is right
 
