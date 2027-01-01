@@ -1,7 +1,7 @@
 ---
 title: "editor: how it looks and how its layout is set"
 description: "The approved design picture, the review it answers, the colour and size rules, and what config/editor.ini controls."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # editor: how it looks and how its layout is set
@@ -16,12 +16,12 @@ The picture is a mockup: its scene, numbers, log lines, folders and the `Flight`
 
 | Finding in the first read-only editor | Answer |
 |---|---|
-| properties looked editable and were not | plain read-only fields; the status bar says read only |
+| properties looked editable and were not | name, transform, visibility and box tint edit in place, with undo |
 | the game picture left dead space | the picture takes the panel's size |
 | the log had no filter, search or clear | console level chips with counts, a filter and a clear button |
 | the content browser was a wall of boxes | folder tree, breadcrumbs, type icons, two-line names, one case rule for every search |
 | panels barely separated; dim text too weak | gap, border, soft shadow; `#8B94A1` for the third text level |
-| select in view, play, gizmos, undo, save | not built; each needs an engine change or a new feature ([TODO](../../TODO.md)) |
+| select in view, gizmos, undo, save | undo is built; the rest each need an engine change or a new feature ([TODO](../../TODO.md)) |
 
 ## Colours
 

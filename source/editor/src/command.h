@@ -8,6 +8,11 @@ namespace bfrost::editor
     enum class Command : u8
     {
         None,
+        Undo,
+        Redo,
+        Play,
+        Pause,
+        Step,
         ReloadSettings,
         SaveLayout,
         ForgetLayout,

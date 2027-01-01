@@ -396,6 +396,18 @@
    "EditorWindow": [
     "The engine must not know the UI library",
     "Draws the editor around the game's picture and says whether it took the mouse"
+   ],
+   "Commands": [
+    "Every outside edit must be applied in one place and undone",
+    "Queues edits, applies them between frames and keeps the undo history"
+   ],
+   "Commands::Change": [
+    "Undo needs the value from before",
+    "One entity's component before and after an edit"
+   ],
+   "Edit": [
+    "A panel must not write the world itself",
+    "The entity and the new component value"
    ]
   },
   "runtime": {
@@ -841,9 +853,17 @@
     "The menu bar needs to know what can act",
     "Panel switches, layout switches and what the selection has"
    ],
+   "Playback": [
+     "The game must stop and step for editing",
+     "Whether the game is paused and which editing keys were down"
+   ],
+   "SceneEdits": [
+     "Menu and key edits must share one history",
+     "The edit queue, undo and the entities made in the editor"
+   ],
    "Properties": [
-    "Editing needs state between frames",
-    "The selected entity's name, components and their values"
+     "Editing needs state between frames",
+     "Shows the selected entity and posts its edits"
    ],
    "RowState": [
     "A row's background depends on three switches",

@@ -5,6 +5,8 @@
 
 #include <world/world.h>
 
+#include <optional>
+
 namespace bfrost::application
 {
 
@@ -18,6 +20,11 @@ namespace bfrost::application
 
         virtual Extent2 PictureSize(Vec2 screen) const = 0;
         virtual bool IsTyping() const = 0;
+
+        virtual std::optional<f32> UpdateSeconds(f32 elapsed)
+        {
+            return elapsed;
+        }
 
         virtual EditorRequests TakeRequests()
         {

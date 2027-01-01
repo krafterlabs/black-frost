@@ -37,6 +37,12 @@ namespace
             Draw();
         }
 
+        void Undo()
+        {
+            Draw({.IsAvailable = true, .IsCommandDown = true, .IsUndoDown = true});
+            Draw({});
+        }
+
         void Drag(bfrost::Vec2 at, bfrost::f32 across)
         {
             const DebugPointer over{.At = at, .IsAvailable = true};
@@ -141,6 +147,36 @@ namespace
         CHECK_FALSE(editor.Scene.Find<Shape>(made)->IsHidden);
     }
 
+    TEST_CASE("UndoTakesBackAMenuEdit")
+    {
+        Editor editor;
+        editor.Run(Command::CreateEntity);
+        const EntityId made = editor.Window->Selected();
+        editor.Run(Command::ToggleVisibility);
+
+        editor.Run(Command::Undo);
+        const bool isShownAgain = !editor.Scene.Find<Shape>(made)->IsHidden;
+        editor.Run(Command::Redo);
+
+        CHECK(isShownAgain);
+        CHECK(editor.Scene.Find<Shape>(made)->IsHidden);
+    }
+
+    TEST_CASE("MenuPausesStepsAndPlaysTheGame")
+    {
+        Editor editor;
+
+        editor.Run(Command::Pause);
+        const bool isStopped = !editor.Window->UpdateSeconds(0.016F).has_value();
+        editor.Run(Command::Step);
+        const bool isStepped = editor.Window->UpdateSeconds(0.016F).has_value();
+        editor.Run(Command::Play);
+
+        CHECK(isStopped);
+        CHECK(isStepped);
+        CHECK(editor.Window->UpdateSeconds(0.016F).has_value());
+    }
+
     TEST_CASE("DraggingAPropertyNumberChangesTheTransform")
     {
         Editor editor;
@@ -155,7 +191,10 @@ namespace
             isMoved = transform.Position.x > 1.0F;
         }
 
+        editor.Undo();
+
         CHECK(isMoved);
+        CHECK(editor.Scene.Find<Transform>(made)->Position == Vec3{1.0F, 2.0F, 3.0F});
     }
 
     TEST_CASE("ClickingTheEyeInTheHierarchyHidesTheEntity")
@@ -171,6 +210,9 @@ namespace
             isHidden = editor.Scene.Find<Shape>(jet)->IsHidden;
         }
 
+        editor.Undo();
+
         CHECK(isHidden);
+        CHECK_FALSE(editor.Scene.Find<Shape>(jet)->IsHidden);
     }
 }  // namespace

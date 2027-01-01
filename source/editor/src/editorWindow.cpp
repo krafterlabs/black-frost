@@ -1,6 +1,5 @@
 #include "editorWindow.h"
 
-#include "entityEdit.h"
 #include "imgui/fonts.h"
 #include "imgui/host.h"
 #include "imgui/icons.h"
@@ -14,6 +13,8 @@
 #include "panels/properties.h"
 #include "panels/textViewer.h"
 #include "panels/viewport.h"
+#include "playback.h"
+#include "sceneEdits.h"
 #include "settingsFile.h"
 #include "shell/bars.h"
 #include "shell/buildWindow.h"
@@ -31,7 +32,6 @@
 #include <string>
 #include <system_error>
 #include <utility>
-#include <vector>
 
 namespace bfrost::editor
 {
@@ -42,7 +42,8 @@ namespace bfrost::editor
         public:
             explicit ImguiEditor(const EditorSettings& settings)
                 : Settings(settings),
-                  Style(ApplyTheme(ImGui::GetStyle(), Settings))
+                  Style(ApplyTheme(ImGui::GetStyle(), Settings)),
+                  Edits(settings.UndoSteps)
             {
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 LoadFonts();
@@ -66,7 +67,12 @@ namespace bfrost::editor
 
             bool IsTyping() const override
             {
-                return IsTextWanted;
+                return IsTextWanted || IsCommandHeld;
+            }
+
+            std::optional<f32> UpdateSeconds(f32 elapsed) override
+            {
+                return Running.UpdateSeconds(elapsed);
             }
 
             void Run(Command command) override
@@ -84,6 +90,7 @@ namespace bfrost::editor
             {
                 Statistics.Record(report.FrameSeconds);
                 Layer.Begin(pointer, report.Screen, report.FrameSeconds);
+                ReadKeys(pointer);
                 ShowBars(world);
                 Docks.Show(Style);
                 IsOverPicture = false;
@@ -97,6 +104,7 @@ namespace bfrost::editor
                 }
 
                 Execute(std::exchange(Waiting, Command::None), world, report);
+                Edits.Apply(world, Entities);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
                 return Layer.End(renderer) && (!IsOverPicture || isDragging);
@@ -112,38 +120,50 @@ namespace bfrost::editor
                 }
             }
 
+            void ReadKeys(const application::DebugPointer& pointer)
+            {
+                Choose(Running.ReadKeys(pointer, IsTextWanted));
+                IsCommandHeld = pointer.IsCommandDown;
+            }
+
             void ShowBars(world::World& world)
             {
                 const world::EntityId picked = Entities.Selected();
                 const bool isAlive = world.IsAlive(picked);
                 const f32 volume = Settings.Volume;
-                const Command chosen = ShowMenuBar(Style, Settings.Title,
-                                                   {.Shown = Shown,
-                                                    .Layout = Settings.Layout,
-                                                    .Volume = Settings.Volume,
-                                                    .HasEntity = isAlive,
-                                                    .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
-                                                    .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
-                                                    .IsMadeHere = isAlive && IsMade(picked),
-                                                    .HasProject = Builder.HasProject()});
+                const MenuState state{.Shown = Shown,
+                                      .Layout = Settings.Layout,
+                                      .Volume = Settings.Volume,
+                                      .HasEntity = isAlive,
+                                      .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
+                                      .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
+                                      .IsMadeHere = isAlive && Edits.IsMade(picked),
+                                      .HasProject = Builder.HasProject(),
+                                      .IsPaused = Running.IsPaused(),
+                                      .CanUndo = Edits.Queue().CanUndo(),
+                                      .CanRedo = Edits.Queue().CanRedo()};
+                Choose(ShowMenuBar(Style, Settings.Title, state));
                 if (volume != Settings.Volume)
                 {
                     Requests.Volume = Settings.Volume;
                 }
 
-                if (chosen != Command::None)
+                if (Settings.Layout.HasToolbar)
                 {
-                    Waiting = chosen;
-                }
-
-                if (Settings.Layout.HasToolbar && ShowToolbar(Style))
-                {
-                    Waiting = Command::ResetLayout;
+                    Choose(ShowToolbar(Style, state));
                 }
 
                 if (Settings.Layout.HasStatusBar)
                 {
-                    ShowStatusBar(Style, isAlive ? NameOf(world, picked) : std::string());
+                    ShowStatusBar(Style, isAlive ? NameOf(world, picked) : std::string(), Running.IsPaused());
+                }
+            }
+
+            void Choose(Command chosen)
+            {
+                if (chosen != Command::None)
+                {
+                    Waiting = chosen;
                 }
             }
 
@@ -189,19 +209,19 @@ namespace bfrost::editor
                     Reveal(PanelId::Hierarchy);
                     Entities.Find();
                     break;
+                case Command::Undo:
+                case Command::Redo:
                 case Command::SelectNext:
                 case Command::SelectPrevious:
                 case Command::CreateEntity:
                 case Command::DuplicateEntity:
                 case Command::DeleteEntity:
                 case Command::ToggleVisibility:
-                    Change(command, world, report);
+                    Edits.Change(command, world, Entities, report.CameraTarget);
                     break;
                 case Command::ShowControls:
-                    Help = HelpPage::Controls;
-                    break;
                 case Command::ShowAbout:
-                    Help = HelpPage::About;
+                    Help = command == Command::ShowControls ? HelpPage::Controls : HelpPage::About;
                     break;
                 case Command::ShowSettings:
                     Preferences.Open(Settings.Folder);
@@ -220,7 +240,11 @@ namespace bfrost::editor
                 case Command::StopBuild:
                     Build(command);
                     break;
+                case Command::Play:
+                case Command::Pause:
+                case Command::Step:
                 case Command::None:
+                    Running.Run(command);
                     break;
                 }
             }
@@ -279,47 +303,6 @@ namespace bfrost::editor
                 }
 
                 SaveShownLayout();
-            }
-
-            void Change(Command command, world::World& world, const application::DebugReport& report)
-            {
-                const world::EntityId picked = Entities.Selected();
-                if (command == Command::SelectNext || command == Command::SelectPrevious)
-                {
-                    Entities.SelectStep(world, command == Command::SelectNext ? 1 : -1);
-                }
-                else if (command == Command::CreateEntity)
-                {
-                    Keep(CreateEntity(world, report.CameraTarget));
-                }
-                else if (command == Command::DuplicateEntity)
-                {
-                    Keep(DuplicateEntity(world, picked));
-                }
-                else if (command == Command::DeleteEntity && IsMade(picked))
-                {
-                    world.Destroy(picked);
-                    Entities.Select({});
-                }
-                else if (world::Shape* shape = world.Find<world::Shape>(picked);
-                         shape != nullptr && command == Command::ToggleVisibility)
-                {
-                    shape->IsHidden = !shape->IsHidden;
-                }
-            }
-
-            bool IsMade(world::EntityId entity) const
-            {
-                return std::ranges::find(Made, entity) != Made.end();
-            }
-
-            void Keep(world::EntityId entity)
-            {
-                if (entity != world::EntityId{})
-                {
-                    Made.push_back(entity);
-                    Entities.Select(entity);
-                }
             }
 
             void Copy(Command command, world::World& world, const application::DebugReport& report)
@@ -384,8 +367,9 @@ namespace bfrost::editor
 
             void ShowPanels(world::World& world, const application::DebugReport& report, u32 picture)
             {
-                Panel(PanelId::Hierarchy, [&] { Entities.Show(Style, world, report.FrameSeconds); });
-                Panel(PanelId::Properties, [&] { Inspector.Show(Style, world, Entities.Selected(), report.Models); });
+                Panel(PanelId::Hierarchy, [&] { Entities.Show(Style, world, report.FrameSeconds, Edits.Queue()); });
+                Panel(PanelId::Properties,
+                      [&] { Inspector.Show(Style, world, Entities.Selected(), report.Models, Edits.Queue()); });
                 Panel(PanelId::Scene, [] { ImGui::TextDisabled("  The Scene view is not built yet."); }, false);
                 Panel(PanelId::Game, [&] { ShowGame(world, report, picture); });
                 Panel(PanelId::Content,
@@ -431,13 +415,14 @@ namespace bfrost::editor
             PanelSwitches Shown{};
             Dock Docks;
             Hierarchy Entities;
+            Properties Inspector;
+            SceneEdits Edits;
+            Playback Running;
             ContentBrowser Browser;
             LogPanel Messages;
             TextViewer Viewer;
             SettingsWindow Preferences;
             BuildWindow Builder;
-            Properties Inspector;
-            std::vector<world::EntityId> Made;
             application::EditorRequests Requests;
             Command Waiting = Command::None;
             HelpPage Help = HelpPage::None;
@@ -445,6 +430,7 @@ namespace bfrost::editor
             Vec2 Room{0.0F, 0.0F};
             bool IsOverPicture = false;
             bool IsTextWanted = false;
+            bool IsCommandHeld = false;
         };
     }  // namespace
 

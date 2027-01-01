@@ -13,6 +13,7 @@ namespace bfrost::editor
     {
         Ready,
         Chosen,
+        Off,
         NotBuilt
     };
 

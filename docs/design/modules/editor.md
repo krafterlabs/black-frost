@@ -1,7 +1,7 @@
 ---
 title: "editor: commands, panels and agents"
 description: "The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # editor: commands, panels and agents
@@ -62,14 +62,14 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-An editor that changes the running game is built; nothing it changes is saved, and undo, `control` and scene files are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
+An editor that pauses, steps and changes the running game is built; nothing it changes is saved, and `control` and scene files are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
 
 | Part | Shows | Not built yet |
 |---|---|---|
-| Menu bar | File (reload editor settings, save the layout to `config/editorLayout.ini`, forget it, copy the assets folder path, quit), Edit (copy entity name, transform, mesh name), View (panels, toolbar, status bar), Run (game volume, log level for each channel), Entity (find, select next and previous, create a box, duplicate, show or hide, delete), Window (statistics, all panels, reset layout), Help (controls, about) | scenes, undo, play, frame selection, the guide: greyed |
-| Toolbar | the design's tools; only Reset layout works | save, undo, gizmos, play |
+| Menu bar | File (reload editor settings, save the layout to `config/editorLayout.ini`, forget it, copy the assets folder path, quit), Edit (undo, redo, settings, copy entity name, transform, mesh name), View (panels, toolbar, status bar), Run (play, pause, step, build and package, game volume, log level for each channel), Entity (find, select next and previous, create a box, duplicate, show or hide, delete), Window (statistics, all panels, reset layout), Help (controls, about) | scenes, stop, frame selection, the guide: greyed |
+| Toolbar | the design's tools; undo, redo, play, pause, step and Reset layout work | save, gizmos, stop |
 | Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden, which a click on the eye changes; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
-| Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape` | game components (they need `reflect`), removing a component |
+| Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape`; all of these can be undone | game components (they need `reflect`), removing a component |
 | Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; nothing is drawn over the game | Scene view, gizmos, picking |
 | Content browser | the game's `assetsSrc/` and `config/`: folder tree, breadcrumbs, back and forward, search, tiles named by file | thumbnails, import, drag into the scene |
 | Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
@@ -79,15 +79,17 @@ An editor that changes the running game is built; nothing it changes is saved, a
 | Build and package | Run, Build and package screen: build and test, package for Mac and run the package with `bfrostTool`, started with a list of arguments and no shell, without stopping the frame; log with copy and stop. `bfrost edit` writes the project and tool paths to `config/editorProject.ini` | web package, step list |
 | Code | errors and warnings in that log are listed with file and line; a double click, or File, Open project in my code editor, starts your own editor with a list of arguments and no shell. The program and arguments are read only from `config/editorUser.ini` and `config/editorChosen.ini`, never from the project's `editor.ini` | a code editor inside the editor |
 | Projects screen | `./bfrost hub`, a small program with no game in it: the projects in `games/`, open one (`bfrost edit`), make one from `samples/newGame/`, or move one to the Trash with the `trash` command after typing its folder name; links, folders without `game.json` and anything not directly inside `games/` are refused, and no code path deletes files | recent projects, project templates, a folder picker |
-| Status bar | running, the selection, that edits are not saved | shortcuts, command search |
+| Status bar | running or paused, the selection, that edits are not saved, the undo and pause keys | command search, save |
 
-Edits go straight into the `World` and are not saved; the game overwrites what it moves every frame, such as the jet. Only an entity made in the editor can be deleted, and no component can be removed: a game keeps the ids of its own entities and reads their components without checking.
+Changes to a component go through `application::Commands` and can be undone ([decision](#decision-an-edit-is-a-components-new-value)). Creating, duplicating and deleting an entity write the `World` directly and cannot be undone. Nothing is saved; the game overwrites what it moves every frame, such as the jet. Only an entity made in the editor can be deleted, and no component can be removed: a game keeps the ids of its own entities and reads their components without checking.
 
 Saving the layout writes `config/editorLayout.ini` beside the editor, read after `editor.ini` and `editorUser.ini`. It is a file of its own so that the next `edit`, which copies the repository's settings over the app's, keeps it. Forget saved layout removes it. Copy, Quit and the volume reach the engine as `application::EditorRequests`, because the engine owns the window and the sound device.
 
 The design and every layout setting are in [how it looks](editor-look.md). Panels dock and resize; a drag lasts until the editor closes. The layout comes from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0) with Font Awesome Free icons (SIL OFL 1.1), copied beside the editor, not shipped in a game.
 
-The game always runs: there is no Play, Stop, save or command. While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
+`Cmd` (or `Ctrl`) with `.` pauses and resumes, with `Z` undoes, with `Shift` and `Z` redoes; the game gets no keys while the command key is held. A paused game is drawn but not updated, and Step runs one update of 1/60 s; its looping sounds keep playing. A running game may overwrite an edit on its next update. There is no Stop or save.
+
+While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
 
@@ -394,6 +396,8 @@ Each command has a name, typed arguments and an access level, read or mutate.
 
 ## Decision: the editor edits the world directly until control is built
 
+> Replaced by [decision 154](#decision-an-edit-is-a-components-new-value): component edits go through `application::Commands` with undo.
+
 Confirm: the owner has not agreed this.
 
 - **What:** the properties, hierarchy and Entity menu write into the `World` between frames. Nothing is saved or undone.
@@ -485,3 +489,12 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 - **Why:** it is the last reason for Dear ImGui outside the editor. Rejected: keeping it, which keeps `source/adapters/imgui/`, a second theme and `[tools]` in `engine.ini`.
 - **How:** delete `application::DebugWindow`, `DebugStyle` and `DebugTheme`, `source/runtime/src/debugWindow*`, `source/adapters/imgui/` and `[tools]`; `debugPanel` moves to `source/editor/src/panels/`. `DebugReport` stays as engine data.
 - **Impact:** `make run GAME=<name> CONFIG=release` no longer shows frame figures; `make edit` does.
+
+## Decision: an edit is a component's new value
+
+**Taken for you, not confirmed.** Built. Replaces [the editor edits the world directly](#decision-the-editor-edits-the-world-directly-until-control-is-built).
+
+- **What:** a change to a `Transform`, `Shape` or `Name` from the properties, hierarchy or Entity menu is an `Edit` posted to `application::Commands`, which applies the queue between frames and keeps the value from before for undo. Undoing an added component removes it. Edits of one drag are one undo step, and `editor.ini` sets how many steps are kept. The Entity menu's create, duplicate and delete still write the `World` directly and cannot be undone. Nothing is saved.
+- **Why:** undo needs only the old value, so no class for each command. Rejected for now: the `Command` class with tickets in [Commands](#commands), which nothing needs until a command takes more than one frame. Also rejected: deleting the game's entities or removing its components, which leaves a game reading a null component.
+- **How:** the editor owns one `Commands` and applies it in `EditorWindow::Draw`, after its panels and outside any world loop; no panel writes the world. The queue moves out of the editor when `control` is built, as [commands and type descriptions sit below the editor](#decision-commands-and-type-descriptions-sit-below-the-editor) says.
+- **Impact:** a running game may overwrite an edit on its next update. Undo for create, duplicate and delete, and editing game components, need more kinds of edit.

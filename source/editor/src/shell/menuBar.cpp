@@ -56,9 +56,9 @@ namespace bfrost::editor
             }
         }
 
-        void Item(const char* name, Command command, Command& chosen, bool isEnabled = true)
+        void Item(const char* name, Command command, Command& chosen, bool isEnabled = true, const char* keys = nullptr)
         {
-            if (ImGui::MenuItem(name, nullptr, false, isEnabled))
+            if (ImGui::MenuItem(name, keys, false, isEnabled))
             {
                 chosen = command;
             }
@@ -80,7 +80,8 @@ namespace bfrost::editor
 
         void EditItems(const MenuState& state, Command& chosen)
         {
-            NotBuiltItems({"Undo", "Redo"});
+            Item("Undo", Command::Undo, chosen, state.CanUndo, "Cmd+Z");
+            Item("Redo", Command::Redo, chosen, state.CanRedo, "Shift+Cmd+Z");
             ImGui::Separator();
             Item("Settings", Command::ShowSettings, chosen);
             ImGui::Separator();
@@ -157,7 +158,10 @@ namespace bfrost::editor
 
         void RunItems(const Look& look, const MenuState& state, Command& chosen)
         {
-            NotBuiltItems({"Play", "Pause", "Step", "Stop"});
+            Item("Play", Command::Play, chosen, state.IsPaused, "Cmd+.");
+            Item("Pause", Command::Pause, chosen, !state.IsPaused, "Cmd+.");
+            Item("Step", Command::Step, chosen, state.IsPaused);
+            NotBuiltItems({"Stop"});
             ImGui::Separator();
             BuildItems(state, chosen);
             ImGui::Separator();
