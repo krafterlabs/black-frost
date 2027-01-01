@@ -24,7 +24,7 @@ Each file and its job: [build system](../../../docs/design/build/build-system.md
 - **CMK-20 · MUST** give each CMake file one job, and start it with three or four bullets, at most 500 characters, saying what it is and what problem it solves. A second job belongs in a second file. Put one line above each function saying what it does. No other CMake comment is allowed (ENG-05). *Check: review.*
 - **CMK-21 · MUST** use CMake only to compile and test C++. Fetching libraries, installing tools, running programs and cleaning are in `./bfrost` and `tools/`, in Python. Each tool then has one job, and a setup step does not need a configured build. *Check: review.*
 - **CMK-22 · MUST** keep all CMake for building or packaging a game in `cmake/game/`. Engine CMake never names it, and it reads only the installed engine package. The two builds then change apart. *Check: `tools/rules.py`.*
-- **CMK-01 · MUST** keep one `CMakeLists.txt` for the engine, at the root; the game build's is `cmake/game/CMakeLists.txt`. You chose to keep CMake out of code folders, and `include()` paths are written from the root. *Check: review (no automated check yet).*
+- **CMK-01 · MUST** keep one `CMakeLists.txt` for the engine, at the root; the game build's is `cmake/game/CMakeLists.txt`. You chose to keep CMake out of code folders, and `include()` paths are written from the root. *Check: `tools/rules.py` (no CMake file outside the root and `cmake/`); review.*
 - **CMK-19 · MUST** indent CMake by 4 spaces, as every other source file here, and start every global variable, function and target of ours with `BFROST_` or `bfrost_`. A variable local to a function is short lower case, such as `target`. The prefix then marks what other files can see. *Check: review.*
 - **CMK-02 · MUST** declare engine modules with `bfrost_add_module`. It checks the layer, sets the warnings and verifies headers; a raw `add_library` skips all three. Tests use `bfrost_add_program`. *Check: review.*
 
@@ -35,7 +35,7 @@ Each file and its job: [build system](../../../docs/design/build/build-system.md
 
 - **CMK-03 · MUST** let CMake find a module's `src/*.cpp` and `include/*.h`, and each `tests/<module>/*Test.cpp`, with `file(GLOB ... CONFIGURE_DEPENDS)`. Adding a file then needs no CMake edit. Do not glob anywhere else. *Check: the build reconfigures when a file appears.*
 - **CMK-04 · MUST** use target-based commands for what belongs to one target. Directory-wide settings leak into libraries and games.
-- **CMK-05 · MUST** choose the link scope by who needs the dependency. In `bfrost_add_module`: engine modules go in `DEPENDS`, third-party in `PRIVATE_DEPENDS`, and only `glm::glm` in `PUBLIC_DEPENDS`. A needless `PUBLIC` spreads a library to every user; a missing one breaks their compile. `bfrost_add_module` builds only modules with a `.cpp`: add header-only support with the first module that needs it.
+- **CMK-05 · MUST** choose the link scope by who needs the dependency. In `bfrost_add_module`: engine modules go in `DEPENDS`, third-party in `PRIVATE_DEPENDS`, and only `glm::glm` in `PUBLIC_DEPENDS`. A needless `PUBLIC` spreads a library to every user; a missing one breaks their compile. `bfrost_add_module` makes a module with no `.cpp` header-only.
 
   | Scope | When |
   |---|---|
@@ -64,7 +64,7 @@ Each file and its job: [build system](../../../docs/design/build/build-system.md
   | platform | a branch in `settings.cmake` |
 
 - **CMK-08 · MUST** set global compile flags and definitions only in `settings.cmake` and the compiler file. It is included before any library. Threads, SIMD, exceptions, RTTI and `-ffp-contract=off` must match in every object, or the link or replays break.
-- **CMK-09 · MUST** set warnings only through `bfrost_warnings`. Warnings are errors only when the engine is the top project (`BFROST_WERROR`). A game on a newer compiler must still build, and third-party code must not fail yours. *Check: CI builds the engine alone (needs a remote).*
+- **CMK-09 · MUST** set warnings only through `bfrost_warnings`. Warnings are errors only when the engine is the top project (`BFROST_WERROR`). A game on a newer compiler must still build, and third-party code must not fail yours. *Check: CI builds the engine.*
 - **CMK-10 · MUST** build with Clang and stop the configure otherwise. One warning list and one behaviour; `clang-cl` on Windows. *Check: configure.*
 - **CMK-11 · MUST** keep three configurations, `debug`, `release` and `dist`, each with its checks ([decision 103](../../../docs/design/build/build-system.md#decision-three-build-kinds-debug-release-and-dist), [112](../../../docs/design/build/build-system.md#decision-keep-only-what-the-current-work-uses)). Keep assertions on everywhere but `dist` (`-UNDEBUG`). A test run without assertions passes while checking less. *Check: canaries.*
 

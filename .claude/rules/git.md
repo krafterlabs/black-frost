@@ -19,8 +19,8 @@ Branches, commits, pull requests and tickets. The remote is `krafterlabs/black-f
   ```
 
 - **GIT-04 · MUST** keep one logical change per commit. It can then be reviewed and reverted alone.
-- **GIT-05 · MUST NOT** push to the default branch, force push a shared branch or use `--no-verify`. It skips review and checks, or rewrites history other people hold. *Check: `.githooks/pre-push` (blocks `master` only) and review.*
-- **GIT-06 · MUST** squash merge, after review and green checks. One pull request becomes one commit. The pull request body becomes the commit message, so it carries the footer too. *Check: review; GitHub cannot block a merge on this plan.*
+- **GIT-05 · MUST NOT** push to the default branch, force push a shared branch or use `--no-verify`. It skips review and checks, or rewrites history other people hold. *Check: `.githooks/pre-push` and the `master` ruleset on GitHub (both for `master` only), and review.*
+- **GIT-06 · MUST** squash merge, after review and green checks. One pull request becomes one commit. The pull request body becomes the commit message, so it carries the footer too. *Check: the `master` ruleset on GitHub allows only a squash merge and requires the three checks; review itself is not enforced.*
 - **GIT-07 · MUST** fill in the pull request template and keep its headings. Reviewers look in the same four places every time. The template is shared from `krafterlabs/.github`. *Check: the `checks` workflow.*
 
   ```text

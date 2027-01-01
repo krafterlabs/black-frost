@@ -5,7 +5,7 @@ paths:
   - "source/adapters/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
-  - "source/tools/**/*.{h,cpp}"
+  - "source/tooling/**/*.{h,cpp}"
   - "tests/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
   - "games/**/*.{h,cpp}"
@@ -121,13 +121,13 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
 
 - **MEM-08 · MUST NOT** call `new`, `delete`, `malloc`, `calloc`, `realloc` or `free`. Use a value, a container, `std::make_unique`, an `Arena` or a `Pool`, so bytes are counted and early returns do not leak.
 - **MEM-09 · MUST** use `std::unique_ptr` only when a value cannot work: polymorphic type, `Impl`, fixed address, or built later than its owner. Never to avoid a copy.
-- **MEM-10 · MUST NOT** use `std::shared_ptr` or `std::weak_ptr` outside `source/editor/` and `source/tools/`. Own in one place and hand out an `Id<Tag>`.
+- **MEM-10 · MUST NOT** use `std::shared_ptr` or `std::weak_ptr` outside `source/editor/` and `source/tooling/`. Own in one place and hand out an `Id<Tag>`.
 - **MEM-11 · MUST** wrap a C resource in an owning type at the call that creates it.
 
   ```cpp
-  using Window = std::unique_ptr<SDL_Window,
-      decltype([](SDL_Window* held) { SDL_DestroyWindow(held); })>;
-  Window window{SDL_CreateWindow(title, width, height, 0)};
+  using Window = std::unique_ptr<GLFWwindow,
+      decltype([](GLFWwindow* held) { glfwDestroyWindow(held); })>;
+  Window window{glfwCreateWindow(width, height, title, nullptr, nullptr)};
   ```
 
 ### Copy and move
@@ -165,7 +165,7 @@ Design: [Memory and limits](../../../docs/design/modules/memory-and-limits.md), 
   }
   ```
 
-  `BFROST_TRY_ASSIGN` does this return for you. It expands to two statements, so always put braces around an `if` that holds it.
+  `BFROST_TRY_ASSIGN` (designed, not built) does this return for you. It expands to two statements, so always put braces around an `if` that holds it.
 
 - **MEM-21 · MUST NOT** use `try`, `throw`, `catch` or a call that reports by throwing; with `-fno-exceptions` it ends the program. Use `std::get_if`, not `std::get`.
 
@@ -211,7 +211,7 @@ Ask what the value means, then take the first row that fits.
   const u32 bits = std::bit_cast<u32>(value);      // Good
   ```
 
-- **TYP-07 · MUST** pad a struct that is stored or shared with the GPU explicitly and assert its size. GPU structs are `alignas(16)` with no `vec3`. Never `#pragma pack`. The compiler and the shader place fields differently, and the draw reads garbage. *Check: `static_assert`; `-Wpadded` on `formats` and GPU struct files.*
+- **TYP-07 · MUST** pad a struct that is stored or shared with the GPU explicitly and assert its size. GPU structs are `alignas(16)` with no `vec3`. Never `#pragma pack`. The compiler and the shader place fields differently, and the draw reads garbage. *Check: `static_assert`; `-Wpadded` on `formats` and GPU struct files (not set).*
 
   ```cpp
   struct Light {   // Bad
@@ -288,7 +288,7 @@ Use the first that fits.
   }
   ```
 
-- **TYP-15 · MUST** use the engine generator for randomness. `std::rand` and the standard distributions differ between libraries, so a replay diverges. *Check: replay test; review.*
+- **TYP-15 · MUST** use the engine generator (not built) for randomness. `std::rand` and the standard distributions differ between libraries, so a replay diverges. *Check: replay test; review.*
 
 ### Text, choices and banned tools
 
@@ -302,7 +302,7 @@ Use the first that fits.
 | one of several types | `std::variant`, not inheritance |
 | an engine object | a typed id, never a stored pointer |
 
-- **TYP-16 · MUST NOT** use iostream, `std::regex`, or `std::function` called per frame. Use `std::format_to_n`, a small parser, and a template parameter or function reference. They add code size and allocate where you cannot see it. *Check: review; review (no automated check yet).*
+- **TYP-16 · MUST NOT** use iostream, `std::regex`, or `std::function` called per frame. Use `std::format_to_n`, a small parser, and a template parameter or function reference. They add code size and allocate where you cannot see it. *Check: review (no automated check yet).*
 - **TYP-17 · SHOULD NOT** use `std::unordered_map` in a hot loop. Use a sorted array or a `SlotMap`. Each lookup chases a pointer and allocation is per node. *Check: review; benchmark.*
 - **TYP-18 · MUST NOT** add a macro outside the allowed set, or use `#ifdef` outside `platform`, `gpu` and `base`. Allowed: `BFROST_ASSERT`, `BFROST_VERIFY`, `BFROST_LOG_*`, `BFROST_PROFILE_SCOPE`, `BFROST_TRY_ASSIGN`, `BFROST_REFLECT`. Use `constexpr` values and `if constexpr` for switches. Macros ignore scope and types, and code in a dead `#ifdef` stops compiling unnoticed.
 - **TYP-19 · SHOULD** order struct members from largest to smallest. Less padding, so more items per cache line.
@@ -314,7 +314,7 @@ Use the first that fits.
 |---|---|---|
 | CLS-03 | a value type that converts on purpose, as `Result(T)` | nothing |
 | MEM-08 | `base`'s `memory/` folders, test folders, a method named like the call, `= delete`, `SDL_free` | nothing |
-| MEM-10 | `source/editor/`, `source/tools/` | nothing |
+| MEM-10 | `source/editor/`, `source/tooling/` | nothing |
 | TYP-11 | a measured hot path | nothing |
 | TYP-11 | a store whose items must not move while it grows | nothing |
 
@@ -322,4 +322,4 @@ Any other exception: ask the owner and record a `## Decision:`.
 
 ## Checked by
 
-The memory rules. A tool: MEM-01, 06, 13, 16; MEM-21 (keywords only); MEM-03 and 05 in part. Planned, not built or not wired in: MEM-02, 07, 08, 10, 14 and the MEM-18 canary. MEM-11, 12 and 15 in part. The rest: review.
+The memory rules. A tool: MEM-01, 08, 10, 13, 14, 16; MEM-21 (keywords only); MEM-02, 03 and 05 in part; MEM-06 only warns where the mark is already there. Planned, not built: MEM-07 and the MEM-18 canary. MEM-11, 12 and 15 in part. The rest: review.

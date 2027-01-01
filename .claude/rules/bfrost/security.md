@@ -4,7 +4,7 @@ paths:
   - "source/engine/core/{formats,reflect,platform}/**"
   - "source/engine/application/{remote,services,project,control}/**"
   - "source/engine/systems/{assets,world}/**"
-  - "source/tools/**"
+  - "source/tooling/**"
   - "source/runtime/**"
   - "source/engine/core/base/src/config/**"
   - "tools/**"
@@ -26,14 +26,14 @@ Design: [Safety, testing and checks](../../../docs/design/build/safety-and-testi
 source/engine/core/   formats/ reflect/ platform/     readers of outside data
 source/engine/systems/      assets/ world/
 source/engine/application/    remote/ services/ project/ control/
-source/tools/  source/runtime/
+source/tooling/  source/runtime/
 ```
 
-Most of these are not built. Outside data read today: the INI settings (`base`), input events (`platform`) and the files `tools/` reads ([SECURITY.md](../../../SECURITY.md#outside-data-read-today)).
+Most of the `source/engine/` folders here are not built. The outside data read today, and how each is handled, is listed in [SECURITY.md](../../../SECURITY.md#outside-data-read-today).
 
 ## Rules
 
-- **SEC-01 · MUST** check magic, version and total size before reading the rest. Anyone can edit a web game's files, and the reader then walks off the end. *Check: broken-input and fuzz tests.*
+- **SEC-01 · MUST** check magic, version and total size before reading the rest. Anyone can edit a web game's files, and the reader then walks off the end. *Check: broken-input tests; fuzz tests (not built).*
 - **SEC-02 · MUST** compute `offset + count * size` in 64 bits and compare with the real length. 32-bit arithmetic wraps to a small number that passes the check. *Check: fuzz tests (not built) and review.*
 
   ```cpp

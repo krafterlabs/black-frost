@@ -29,7 +29,7 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | `./bfrost hub` | the projects screen: new, open in the editor, move to the Trash |
 | `make format`, `clean` | format C++, Python and shell, move outputs to the Trash |
 
-The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is made, built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). Samples are not built.
+The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is made, built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). `samples/minimal/` is not built.
 
 The version is in the root `CMakeLists.txt` only. Change it with `./bfrost bump <major|minor|patch>`, which also updates `games/*/game.json` and `CHANGELOG.md`. A tag `v<version>` starts `.github/workflows/release.yml`, which runs `./bfrost archive` and `./bfrost smoke` and drafts a release ([decision 155](docs/design/build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x)).
 
@@ -43,7 +43,9 @@ The version is in the root `CMakeLists.txt` only. Change it with `./bfrost bump 
 | the editor, the only code that includes Dear ImGui | `source/editor/` |
 | the editor around a game | `source/editor/`; not in dist |
 | a game | `games/<name>/` ([folders and assets](docs/design/build/layout.md#the-first-games-folders)); built by `bfrostTool`, not by the engine's build |
-| a minimal example | `samples/<name>/`; not built today |
+| the editor | `source/editor/`; not built into `dist` |
+| `bfrostTool` | `source/tooling/`, built by `cmake/game/tool.cmake` |
+| a minimal example | `samples/<name>/`; `samples/minimal/` is not built. `samples/newGame/` is what `bfrostTool new` copies, and `make test` builds it |
 | the project `bfrostTool new` writes, its README and `AGENTS.md` included | `samples/newGame/`; `New game` in it becomes the game's name |
 | a new module | one line in `cmake/engine.cmake` with its `DEPENDS`; its files are found by themselves |
 | compiler and platform flags | `cmake/settings.cmake`, `cmake/compiler/clang.cmake` |
@@ -66,7 +68,7 @@ No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.t
 - Log with `BFROST_LOG_*` from `base`; do not print from engine or game code.
 - Treat every file, message, save and network byte as untrusted.
 - No allocation, string building or virtual call per object in a frame.
-- No comments in any file that holds code or configuration. The exceptions are the short header on each CMake file, one line above each CMake function, the section comments in `.clang-format` and `.clang-tidy`, the group comments in `engine.h`, `config/engine.ini` and `config/editor.ini`; keep them true. Lines a tool reads stay: shebangs, `NOLINT`, `clang-format off`, and the version after a pinned action.
+- No comments in any file that holds code or configuration. The exceptions are the short header on each CMake file, one line above each CMake function, the section comments in `.clang-format` and `.clang-tidy`, the group comments in `engine.h`, the comments in `config/engine.ini` and `config/editor.ini`; keep them true. Lines a tool reads stay: shebangs, `NOLINT`, `clang-format off`, and the version after a pinned action.
 
 ## Tests
 
@@ -82,7 +84,7 @@ No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.t
 - Docs changed with the behaviour, with `updatedAt` bumped.
 - Say what you did not run.
 
-The Git hooks in `.githooks/` run `./bfrost check --quick` on commit (on what is staged) and on push; enable them with `git config core.hooksPath .githooks`. CI runs only `./bfrost test`, on Linux. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
+The Git hooks in `.githooks/` run `./bfrost check --quick` on commit (on what is staged) and on push; enable them with `git config core.hooksPath .githooks`. CI runs `tools/rules.py`, the pull request format check and `./bfrost test`, on Linux. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
 
 ## Issues and pull requests
 
