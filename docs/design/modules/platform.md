@@ -1,7 +1,7 @@
 ---
 title: "platform: window, input, files and clock"
 description: "The one class between the engine and the operating system or browser."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # platform: window, input, files and clock
@@ -33,6 +33,8 @@ updatedAt: 2026-12-31
 Under `source/engine/core/platform/include/platform/`: `platform.h` (the one class; window, input, files, saved data and clock are parts of it, not separate headers), `types.h` (its plain structs and enums, and `OperatingSystem`), `limits.h` (maximums).
 
 Built today: `window.h` has `WindowDesc`, what `Window::Create`, defined by [the adapter](../build/layout.md#decision-the-runtime-and-games-call-only-the-engine-and-cmake-chooses-the-adapter), needs: the title, the size (1280 by 720), the frame rate (0, uncapped), `VSync` (on), `AntiAliasing` (4x MSAA, on) and `HighDpi` (on). The raylib adapter does not let the player shrink the window below half that size. Main thread only.
+
+Also built: `input.h`, `mainLoop.h` (Mac and web), `process.h`, `programFolder.h` and `childProcess.h`, which starts one program without a shell and reads its output.
 
 ## Adapters and platform folders
 

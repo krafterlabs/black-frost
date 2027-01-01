@@ -55,7 +55,7 @@
     },
     {
      "file": "source/runtime/src/runSettings.cpp",
-     "line": 41,
+     "line": 59,
      "call": "ReadWindow",
      "layer": "runtime",
      "what": "Turns settings into window size, frame cap and vsync.",
@@ -63,7 +63,7 @@
     },
     {
      "file": "source/adapters/raylib/src/window.cpp",
-     "line": 95,
+     "line": 124,
      "call": "platform::Window::Create",
      "layer": "adapter",
      "what": "Opens the window with raylib: anti-aliasing, vsync, resizable, no exit key.",
@@ -71,7 +71,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 352,
+     "line": 479,
      "call": "renderer::Renderer::Create",
      "layer": "adapter",
      "what": "Builds the renderer and its plain mesh shader.",
@@ -79,7 +79,7 @@
     },
     {
      "file": "source/adapters/raylib/src/audio.cpp",
-     "line": 169,
+     "line": 174,
      "call": "audio::Audio::Create",
      "layer": "adapter",
      "what": "Opens the sound device and sets the master volume. With no device it warns and stays silent.",
@@ -103,7 +103,7 @@
     },
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 9,
+     "line": 12,
      "call": "Application::Application",
      "layer": "application",
      "what": "Takes ownership of the services, gives the game's shaders and font to the renderer, then calls OnStart.",
@@ -111,7 +111,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 23,
+     "line": 28,
      "call": "RimeGame::OnStart",
      "layer": "game",
      "what": "Binds keys, builds land, water, jet and flame, makes sounds, gates and combat objects, opens the start screen. In a splash build it is called through Splash::OnStart.",
@@ -119,7 +119,7 @@
     },
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 73,
+     "line": 183,
      "call": "Application::Run",
      "layer": "application",
      "what": "Hands the Frame function to the platform main loop.",
@@ -174,7 +174,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 46,
+     "line": 87,
      "call": "RimeGame::Update",
      "layer": "game",
      "what": "Handles M for mute, then sends the frame to the start screen if that is the current mode.",
@@ -182,7 +182,7 @@
     },
     {
      "file": "games/jetFighter/src/game/menu.cpp",
-     "line": 51,
+     "line": 56,
      "call": "RimeGame::UpdateStartScreen",
      "layer": "game",
      "what": "Reads Confirm first, then up and down.",
@@ -198,7 +198,7 @@
     },
     {
      "file": "games/jetFighter/src/view/startScreen.cpp",
-     "line": 102,
+     "line": 113,
      "call": "DrawStartScreen",
      "layer": "game",
      "what": "Draws the title, the entries, the sliding amber highlight and the description. Gate Race also shows the best time of this run of the app.",
@@ -214,7 +214,7 @@
     },
     {
      "file": "games/jetFighter/src/game/menu.cpp",
-     "line": 88,
+     "line": 93,
      "call": "RimeGame::StartFlying",
      "layer": "game",
      "what": "Resets the jet, clock and effects. Gate Race shows the gates; Sortie starts a fight. Both start a 3 second countdown.",
@@ -222,7 +222,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/sortie.cpp",
-     "line": 151,
+     "line": 156,
      "call": "StartSortie",
      "layer": "game",
      "what": "For Sortie only: clears the fight and places the first wave ahead of you.",
@@ -230,7 +230,7 @@
     },
     {
      "file": "games/jetFighter/src/game/play.cpp",
-     "line": 92,
+     "line": 119,
      "call": "RimeGame::CountDown",
      "layer": "game",
      "what": "Counts 3, 2, 1, GO with a sound for each. The jet does not move yet.",
@@ -253,7 +253,7 @@
     },
     {
      "file": "source/adapters/raylib/src/window.cpp",
-     "line": 42,
+     "line": 49,
      "call": "RaylibWindow::IsDown",
      "layer": "adapter",
      "what": "Asks raylib whether the button or key is down.",
@@ -261,7 +261,7 @@
     },
     {
      "file": "games/jetFighter/src/game/play.cpp",
-     "line": 14,
+     "line": 21,
      "call": "RimeGame::Advance",
      "layer": "game",
      "what": "Moves the jet first, then runs the fight.",
@@ -277,7 +277,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/sortie.cpp",
-     "line": 157,
+     "line": 162,
      "call": "StepSortie",
      "layer": "game",
      "what": "Clears last frame's sound cues, then moves enemies, weapons, projectiles and waves in that order.",
@@ -285,7 +285,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/weapons.cpp",
-     "line": 141,
+     "line": 194,
      "call": "StepWeapons",
      "layer": "game",
      "what": "Fires if the gun has cooled down (0.08 s) and rounds are left.",
@@ -301,7 +301,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/weapons.cpp",
-     "line": 121,
+     "line": 160,
      "call": "Fire",
      "layer": "game",
      "what": "Puts the shot in a spare slot of 64.",
@@ -309,7 +309,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/projectiles.cpp",
-     "line": 30,
+     "line": 36,
      "call": "StepShot",
      "layer": "game",
      "what": "Moves the shot and tests the whole path it covered this frame against each enemy.",
@@ -317,7 +317,7 @@
     },
     {
      "file": "games/jetFighter/src/combat/sortie.cpp",
-     "line": 99,
+     "line": 104,
      "call": "DamageEnemy",
      "layer": "game",
      "what": "Takes 6 health. At zero it adds score, an explosion, the Blast cue and 'ENEMY DOWN'.",
@@ -341,7 +341,7 @@
     },
     {
      "file": "source/adapters/raylib/src/audio.cpp",
-     "line": 121,
+     "line": 126,
      "call": "RaylibAudio::Play",
      "layer": "adapter",
      "what": "Restarts that sound from the beginning.",
@@ -349,7 +349,7 @@
     },
     {
      "file": "source/adapters/raylib/src/audio.cpp",
-     "line": 145,
+     "line": 150,
      "call": "RaylibAudio::Update",
      "layer": "adapter",
      "what": "Each frame feeds the playing sounds to the sound device.",
@@ -357,7 +357,7 @@
     },
     {
      "file": "games/jetFighter/src/view/combatView.cpp",
-     "line": 150,
+     "line": 153,
      "call": "CombatView::ShowProjectiles",
      "layer": "game",
      "what": "Moves tracer and explosion objects to match the shots and blasts.",
@@ -372,7 +372,7 @@
    "steps": [
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 27,
+     "line": 48,
      "call": "Application::Frame",
      "layer": "application",
      "what": "Runs the whole frame in a fixed order.",
@@ -388,7 +388,7 @@
     },
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 34,
+     "line": 55,
      "call": "Window::Microseconds",
      "layer": "application",
      "what": "Measures time since the last frame, capped at 0.1 s by default.",
@@ -404,7 +404,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 39,
+     "line": 73,
      "call": "RimeGame::OnUpdate",
      "layer": "game",
      "what": "Runs the game rules, then places the cockpit and the ghost jet.",
@@ -412,7 +412,7 @@
     },
     {
      "file": "games/jetFighter/src/game/play.cpp",
-     "line": 14,
+     "line": 21,
      "call": "RimeGame::Advance",
      "layer": "game",
      "what": "While flying: flight, gates, fight, sound, jet pose, trail, camera, result.",
@@ -420,7 +420,7 @@
     },
     {
      "file": "games/jetFighter/src/flight/flight.cpp",
-     "line": 103,
+     "line": 204,
      "call": "Flight::Step",
      "layer": "game",
      "what": "Steers, sets speed, moves the jet and checks for the ground.",
@@ -428,7 +428,7 @@
     },
     {
      "file": "games/jetFighter/src/view/chaseCamera.cpp",
-     "line": 49,
+     "line": 56,
      "call": "ChaseCamera::Update",
      "layer": "game",
      "what": "Places the camera behind the jet or in the cockpit.",
@@ -444,7 +444,7 @@
     },
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 41,
+     "line": 66,
      "call": "Audio::Update",
      "layer": "application",
      "what": "Keeps sounds playing.",
@@ -460,7 +460,7 @@
     },
     {
      "file": "source/engine/application/src/application.cpp",
-     "line": 52,
+     "line": 162,
      "call": "Application::DrawWorld",
      "layer": "application",
      "what": "Walks every object with a position and a shape, and draws the visible ones.",
@@ -468,7 +468,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 207,
+     "line": 216,
      "call": "RaylibRenderer::DrawMesh",
      "layer": "adapter",
      "what": "Builds the object's matrix and draws the mesh with the surface shader.",
@@ -476,7 +476,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 220,
+     "line": 231,
      "call": "RaylibRenderer::EndWorld",
      "layer": "adapter",
      "what": "Ends 3D drawing.",
@@ -484,7 +484,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 89,
+     "line": 130,
      "call": "RimeGame::OnDrawHud",
      "layer": "game",
      "what": "Draws the start screen or the flight display.",
@@ -500,7 +500,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 260,
+     "line": 381,
      "call": "RaylibRenderer::EndFrame",
      "layer": "adapter",
      "what": "Shows the finished picture; raylib also waits and reads new input events here.",
@@ -515,15 +515,15 @@
    "steps": [
     {
      "file": "source/tooling/assets/cooker.cpp",
-     "line": 166,
-     "call": "CookMesh",
+     "line": 186,
+     "call": "CookModel",
      "layer": "tooling",
      "what": "At packaging time turns jet.glb into a list of coloured triangle corners, jet.mesh.",
      "why": "The game reads a ready format and never parses text (decision 107, 108)."
     },
     {
      "file": "source/tooling/assets/cooker.cpp",
-     "line": 273,
+     "line": 301,
      "call": "BuildPack",
      "layer": "tooling",
      "what": "Compresses and scrambles every file and writes one assets.pack. The font goes in as it is.",
@@ -531,7 +531,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 18,
+     "line": 23,
      "call": "RimeGame::Font",
      "layer": "game",
      "what": "Names the font Rajdhani-SemiBold.ttf.",
@@ -563,7 +563,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 165,
+     "line": 144,
      "call": "RaylibRenderer::SetFont",
      "layer": "adapter",
      "what": "Creates the font texture. If that fails the built-in font stays.",
@@ -595,7 +595,7 @@
     },
     {
      "file": "source/adapters/raylib/src/renderer.cpp",
-     "line": 99,
+     "line": 78,
      "call": "RaylibRenderer::AddMesh",
      "layer": "adapter",
      "what": "Uploads the mesh to the graphics chip and returns a number.",
@@ -603,7 +603,7 @@
     },
     {
      "file": "games/jetFighter/src/view/models.cpp",
-     "line": 51,
+     "line": 168,
      "call": "LandModel",
      "layer": "game",
      "what": "Land, water, gates and flame are not files: the game builds them in code and adds them through ModelLibrary::Add.",
@@ -634,7 +634,7 @@
     },
     {
      "file": "games/jetFighter/src/game/menu.cpp",
-     "line": 149,
+     "line": 156,
      "call": "RimeGame::ReadPauseAndMouse",
      "layer": "game",
      "what": "Toggles pause on the key. Losing focus also pauses. Pausing frees the mouse.",
@@ -642,7 +642,7 @@
     },
     {
      "file": "games/jetFighter/src/game/rimeGame.cpp",
-     "line": 70,
+     "line": 87,
      "call": "RimeGame::Update",
      "layer": "game",
      "what": "While paused nothing moves. C still switches the view. Engine, wind, music and warning go silent.",
@@ -650,7 +650,7 @@
     },
     {
      "file": "games/jetFighter/src/view/gameAudio.cpp",
-     "line": 42,
+     "line": 52,
      "call": "GameAudio::Flying",
      "layer": "game",
      "what": "With 'stopped' true, sets the looping sounds to zero volume.",
@@ -666,7 +666,7 @@
     },
     {
      "file": "games/jetFighter/src/game/menu.cpp",
-     "line": 127,
+     "line": 130,
      "call": "RimeGame::ReadCommands",
      "layer": "game",
      "what": "While paused, Enter goes back to the start screen and R restarts. P or Escape resumes.",
@@ -705,7 +705,7 @@
     },
     {
      "file": "tools/runner.py",
-     "line": 8,
+     "line": 30,
      "call": "runner.run",
      "layer": "tooling",
      "what": "Checks the game exists and that this is a Mac.",
@@ -737,7 +737,7 @@
     },
     {
      "file": "source/tooling/cli/main.cpp",
-     "line": 11,
+     "line": 13,
      "call": "main",
      "layer": "tooling",
      "what": "bfrostTool package reads the arguments and the game folder.",
@@ -745,7 +745,7 @@
     },
     {
      "file": "source/tooling/package/package.cpp",
-     "line": 168,
+     "line": 173,
      "call": "Package",
      "layer": "tooling",
      "what": "Compiles the game, stages the app, checks it and publishes it.",
@@ -801,7 +801,7 @@
     },
     {
      "file": "tools/runner.py",
-     "line": 19,
+     "line": 30,
      "call": "runner.run",
      "layer": "tooling",
      "what": "Opens the new app. The launch flow starts here.",

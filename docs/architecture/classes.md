@@ -1,7 +1,7 @@
 ---
 title: "Every class, struct and interface"
 description: "What each type and free function in source/ and games/ is for, and who uses it."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Every class, struct and interface

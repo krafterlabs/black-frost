@@ -1,7 +1,7 @@
 ---
 title: "Performance: budgets, measuring and growth"
 description: "The limits, how they are measured, how a regression is caught, and what grows later behind the same boundary."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # Performance: budgets, measuring and growth
@@ -70,6 +70,8 @@ Benchmark scenes live in `tests/perf`: a fixed seed, a scripted camera and no in
 | physics | 2,000 bodies |
 | load | cold load of one level |
 | churn | create and destroy every frame |
+
+Designed, not built: there is no `bench` target.
 
 ```bash
 cmake --build --preset bfrost-release --target bench

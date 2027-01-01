@@ -49,6 +49,9 @@ docs/
   coding-conventions.md      how code is written, why, and rule sources
   TODO.md                    open work
   editor-guide.md            using the editor
+  handover.md                state of the work for whoever continues it
+  architecture/              generated class list, how the parts connect, and their data
+  guide/                     text of the engineer's guide
   agent-guide.md             working with AI agents
   images/                    screenshots
   diagrams/                  SVGs and .drawio files generated from the code
@@ -61,13 +64,15 @@ docs/
       world.md               scene, physics, animation, audio
       app.md                 app, project, bindings, game UI, text
       services.md  debug.md
+      own-renderer.md        our window and renderer (not built)
+      game-tooling.md        bfrostTool: new, build and package a game
       editor.md              control, editor, agents
       editor-look.md         editor design and layout settings
       memory-and-limits.md   ownership and every maximum
     plan/                    build-plan  goals-and-graphics
     build/                   layout  engine-and-game  build-system  tooling  build-and-ship
                              safety-and-testing  performance
-    game/                    rime-run
+    game/                    rime-run  models
     research/                stack  research  web-trial  graphics-and-audio
     assets/                  logo, icons, splash, editor screens
 ```
