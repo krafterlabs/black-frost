@@ -64,7 +64,7 @@ namespace rimerun
         speaker.Loop(Locked, !isSilent && alerts.IsLocked ? 0.5F : 0.0F, 1.0F);
         speaker.Loop(FlightMusic, isStopped ? 0.0F : 0.35F, 1.0F);
         speaker.Loop(MenuMusic, 0.0F, 1.0F);
-        if (isStopped)
+        if (isSilent)
         {
             Combat.Silence(speaker);
         }
