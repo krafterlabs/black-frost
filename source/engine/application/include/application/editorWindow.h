@@ -26,6 +26,11 @@ namespace bfrost::application
             return elapsed;
         }
 
+        virtual EditorRequests TakeRequests()
+        {
+            return {};
+        }
+
         virtual bool Draw(world::World& world, const DebugReport& report, u32 picture, const DebugPointer& pointer,
                           renderer::Renderer& renderer) = 0;
     };

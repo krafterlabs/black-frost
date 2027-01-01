@@ -121,6 +121,36 @@ namespace
         CHECK_FALSE(scene.History.CanUndo());
     }
 
+    TEST_CASE("CommandsUndoAndRedoAnAddedComponent")
+    {
+        Scene scene;
+        scene.History.Post({.Entity = scene.Box, .Value = Shape{.IsHidden = true}, .IsAdding = true});
+        scene.History.Apply(scene.Entities);
+        const bool isAdded = scene.Entities.Find<Shape>(scene.Box) != nullptr;
+
+        scene.History.Undo(scene.Entities);
+        const bool isRemoved = scene.Entities.Find<Shape>(scene.Box) == nullptr;
+        scene.History.Redo(scene.Entities);
+
+        CHECK(isAdded);
+        CHECK(isRemoved);
+        REQUIRE(scene.Entities.Find<Shape>(scene.Box) != nullptr);
+        CHECK(scene.Entities.Find<Shape>(scene.Box)->IsHidden);
+    }
+
+    TEST_CASE("CommandsAddingAComponentThatIsThereChangesNothing")
+    {
+        Scene scene;
+        scene.Move(2.0F);
+        scene.History = Commands{};
+
+        scene.History.Post({.Entity = scene.Box, .Value = Transform{}, .IsAdding = true});
+        scene.History.Apply(scene.Entities);
+
+        CHECK(scene.Place() == 2.0F);
+        CHECK_FALSE(scene.History.CanUndo());
+    }
+
     TEST_CASE("CommandsIgnoreAStaleEntity")
     {
         Scene scene;

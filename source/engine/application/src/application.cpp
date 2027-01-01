@@ -79,7 +79,7 @@ namespace bfrost::application
         Game->OnDrawHud(Overlay);
         DrawEditor(picture, now, elapsed);
         Renderer->EndFrame();
-        return true;
+        return !IsQuitWanted;
     }
 
     void Application::DrawEditor(u32 picture, u64 frameStart, u64 elapsed)
@@ -98,9 +98,23 @@ namespace bfrost::application
                                  .Graphics = Renderer->Stats(),
                                  .Backend = Renderer->Backend(),
                                  .Screen = Renderer->ScreenSize(),
-                                 .Camera = Context.Camera.Position};
+                                 .Camera = Context.Camera.Position,
+                                 .CameraTarget = Context.Camera.Target,
+                                 .Models = &Models};
         IsPointerTaken = Editor->Draw(World, report, picture, ReadPointer(), *Renderer);
         IsKeyboardTaken = Editor->IsTyping();
+        const EditorRequests requests = Editor->TakeRequests();
+        if (!requests.Clipboard.empty())
+        {
+            Window->SetClipboard(requests.Clipboard);
+        }
+
+        if (requests.Volume)
+        {
+            Audio->SetVolume(*requests.Volume);
+        }
+
+        IsQuitWanted = requests.IsQuitting;
     }
 
     DebugPointer Application::ReadPointer() const

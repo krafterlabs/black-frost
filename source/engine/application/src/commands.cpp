@@ -38,6 +38,16 @@ namespace bfrost::application
         {
             std::visit([&](const auto& wanted) { world.Add(entity, wanted); }, value);
         }
+
+        void Remove(world::World& world, world::EntityId entity, const Component& like)
+        {
+            const auto remove = [&](const auto& wanted)
+            {
+                world.Remove<std::remove_cvref_t<decltype(wanted)>>(entity);
+            };
+
+            std::visit(remove, like);
+        }
     }  // namespace
 
     Commands::Commands(usize depth) : Depth(depth) {}
@@ -52,7 +62,8 @@ namespace bfrost::application
         for (const Edit& edit : Waiting)
         {
             std::optional<Component> before = Read(world, edit.Entity, edit.Value);
-            if (!before)
+            const bool isPossible = edit.IsAdding ? !before && world.IsAlive(edit.Entity) : before.has_value();
+            if (!isPossible)
             {
                 continue;
             }
@@ -68,7 +79,7 @@ namespace bfrost::application
             }
 
             Undone.clear();
-            Done.push_back({edit.Entity, std::move(*before), edit.Value});
+            Done.push_back({edit.Entity, std::move(before), edit.Value});
             if (Done.size() > Depth)
             {
                 Done.pop_front();
@@ -84,9 +95,17 @@ namespace bfrost::application
         {
             Change change = std::move(Done.back());
             Done.pop_back();
-            if (Read(world, change.Entity, change.Before))
+            if (Read(world, change.Entity, change.After))
             {
-                Write(world, change.Entity, change.Before);
+                if (change.Before)
+                {
+                    Write(world, change.Entity, *change.Before);
+                }
+                else
+                {
+                    Remove(world, change.Entity, change.After);
+                }
+
                 Undone.push_back(std::move(change));
                 return;
             }
@@ -99,7 +118,9 @@ namespace bfrost::application
         {
             Change change = std::move(Undone.back());
             Undone.pop_back();
-            if (Read(world, change.Entity, change.After))
+            const bool isPossible =
+                change.Before ? Read(world, change.Entity, change.After).has_value() : world.IsAlive(change.Entity);
+            if (isPossible)
             {
                 Write(world, change.Entity, change.After);
                 Done.push_back(std::move(change));

@@ -53,19 +53,19 @@ namespace bfrost::editor
             return pressed;
         }
 
-        Action ActionOf(std::string_view id)
+        Command CommandOf(std::string_view id)
         {
-            constexpr std::array<std::pair<std::string_view, Action>, 6> actions{{{"undo", Action::Undo},
-                                                                                  {"redo", Action::Redo},
-                                                                                  {"play", Action::Resume},
-                                                                                  {"pause", Action::Pause},
-                                                                                  {"step", Action::Step},
-                                                                                  {"layout", Action::ResetLayout}}};
-            const auto found = std::ranges::find(actions, id, &std::pair<std::string_view, Action>::first);
-            return found == actions.end() ? Action::None : found->second;
+            constexpr std::array<std::pair<std::string_view, Command>, 6> commands{{{"undo", Command::Undo},
+                                                                                    {"redo", Command::Redo},
+                                                                                    {"play", Command::Play},
+                                                                                    {"pause", Command::Pause},
+                                                                                    {"step", Command::Step},
+                                                                                    {"layout", Command::ResetLayout}}};
+            const auto found = std::ranges::find(commands, id, &std::pair<std::string_view, Command>::first);
+            return found == commands.end() ? Command::None : found->second;
         }
 
-        Action ShowGroups(const Look& look, ImVec2 from, f32 width, const BarState& state)
+        Command ShowGroups(const Look& look, ImVec2 from, f32 width, const MenuState& state)
         {
             const std::array<ButtonSpec, 3> file{{{.Id = "save", .Icon = icon::SAVE, .Label = "Save"},
                                                   {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
@@ -77,18 +77,17 @@ namespace bfrost::editor
                  {.Id = "scale", .Icon = icon::SCALE, .Key = "R"}}};
             const std::array<ButtonSpec, 2> space{{{.Id = "world", .Icon = icon::GLOBE, .Label = "World"},
                                                    {.Id = "snap", .Icon = icon::MAGNET, .Label = "Snap"}}};
-            const std::array<ButtonSpec, 4> play{
-                {{.Id = "play",
-                  .Icon = icon::PLAY,
-                  .Label = "Play",
-                  .State = When(state.IsPaused),
-                  .Fill = look.Colours.Play},
-                 {.Id = "pause", .Icon = icon::PAUSE, .State = When(!state.IsPaused)},
-                 {.Id = "step", .Icon = icon::STEP, .State = When(state.IsPaused)},
-                 {.Id = "stop", .Icon = icon::STOP}}};
+            const std::array<ButtonSpec, 4> play{{{.Id = "play",
+                                                   .Icon = icon::PLAY,
+                                                   .Label = "Play",
+                                                   .State = When(state.IsPaused),
+                                                   .Fill = look.Colours.Play},
+                                                  {.Id = "pause", .Icon = icon::PAUSE, .State = When(!state.IsPaused)},
+                                                  {.Id = "step", .Icon = icon::STEP, .State = When(state.IsPaused)},
+                                                  {.Id = "stop", .Icon = icon::STOP}}};
             const std::array<ButtonSpec, 2> view{
                 {{.Id = "camera", .Icon = icon::CAMERA, .Label = "Editor camera"},
-                 {.Id = "layout", .Icon = icon::SLIDERS, .Label = "Layout", .State = ButtonState::Ready}}};
+                 {.Id = "layout", .Icon = icon::SLIDERS, .Label = "Reset layout", .State = ButtonState::Ready}}};
 
             const f32 gap = 12.0F * look.Scale;
             const f32 top = Centred(look, from.y, look.Sizes.ToolbarHeight, 34.0F);
@@ -114,13 +113,13 @@ namespace bfrost::editor
             const f32 viewAt = std::max(playAt + GroupWidth(look, play) + gap,
                                         from.x + width - GroupWidth(look, view) - 8.0F * look.Scale);
             show({viewAt, top}, view);
-            return ActionOf(pressed);
+            return CommandOf(pressed);
         }
     }  // namespace
 
-    Action ShowToolbar(const Look& look, const BarState& state)
+    Command ShowToolbar(const Look& look, const MenuState& state)
     {
-        Action action = Action::None;
+        Command chosen = Command::None;
         const f32 height = look.Sizes.ToolbarHeight * look.Scale;
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0F, 0.0F});
         ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0F);
@@ -133,12 +132,12 @@ namespace bfrost::editor
             const ImU32 bottom = Paint(look.Colours.Header);
             list.AddRectFilledMultiColor(from, {from.x + width, from.y + height}, top, top, bottom, bottom);
             list.AddLine(from, {from.x + width, from.y}, Paint(look.Colours.Edge), look.Scale);
-            action = ShowGroups(look, from, width, state);
+            chosen = ShowGroups(look, from, width, state);
         }
 
         ImGui::End();
         ImGui::PopStyleVar(2);
-        return action;
+        return chosen;
     }
 
 }  // namespace bfrost::editor

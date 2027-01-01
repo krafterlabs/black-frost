@@ -111,8 +111,8 @@ namespace
 
         CHECK(size.Width > 960);
         CHECK(size.Width < 1010);
-        CHECK(size.Height > 350);
-        CHECK(size.Height < 390);
+        CHECK(size.Height > 320);
+        CHECK(size.Height < 360);
     }
 
     TEST_CASE("EditorWindowWithNoScreenStillAsksForAPicture")
@@ -329,8 +329,7 @@ namespace
 
     const DebugPointer PAUSE_KEYS{.IsAvailable = true, .IsCommandDown = true, .IsPauseDown = true};
     const DebugPointer UNDO_KEYS{.IsAvailable = true, .IsCommandDown = true, .IsUndoDown = true};
-    const DebugPointer REDO_KEYS{
-        .IsAvailable = true, .IsCommandDown = true, .IsShiftDown = true, .IsUndoDown = true};
+    const DebugPointer REDO_KEYS{.IsAvailable = true, .IsCommandDown = true, .IsShiftDown = true, .IsUndoDown = true};
 
     bool Updates(Editor& editor)
     {

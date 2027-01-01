@@ -33,9 +33,8 @@ namespace bfrost::editor
                 bool IsBuilt;
             };
 
-            for (const Shortcut shortcut :
-                 {Shortcut{"\u2318S", "save", false}, Shortcut{"\u2318Z", "undo", true},
-                  Shortcut{"\u2318.", "pause", true}})
+            for (const Shortcut shortcut : {Shortcut{"\u2318S", "save", false}, Shortcut{"\u2318Z", "undo", true},
+                                            Shortcut{"\u2318.", "pause", true}})
             {
                 const f32 words = TextWidth(look, shortcut.Text, look.Small);
                 right -= gap + words;
@@ -69,18 +68,17 @@ namespace bfrost::editor
             f32 left = from.x + 10.0F * look.Scale;
             ImGui::GetWindowDrawList()->AddCircleFilled({left + 3.0F * look.Scale, top + 6.0F * look.Scale},
                                                         3.0F * look.Scale, Paint(look.Colours.Running));
-            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running, isPaused ? "Paused" : "Running") + gap;
+            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running, isPaused ? "Paused" : "Running") +
+                   gap;
             if (!selected.empty())
             {
                 left = Words(look, left, top, look.Colours.Soft, "Selected: ");
                 left = Words(look, left, top, look.Colours.Text, selected.c_str()) + gap;
             }
 
-            if (!isPaused)
-            {
-                Words(look, left, top, look.Colours.Soft, "The running game may overwrite edits");
-            }
-
+            Words(look, left, top, look.Colours.Soft,
+                  isPaused ? "Edits change the running game only; nothing is saved"
+                           : "The running game may overwrite edits; nothing is saved");
             Shortcuts(look, from.x + width - 10.0F * look.Scale, top);
         }
 

@@ -12,7 +12,7 @@ namespace bfrost::editor
                                                                  "\uf1de  Properties###properties",
                                                                  "\uf0ac  Scene###scene",
                                                                  "\uf04b  Game###game",
-                                                                 "\uf07b  Content Browser###content",
+                                                                 "\uf07b  Content browser###content",
                                                                  "\uf05a  Console###console",
                                                                  "\uf201  Statistics###statistics"};
 
@@ -26,6 +26,8 @@ namespace bfrost::editor
     public:
         void Show(const Look& look);
         void Rebuild();
+        ImGuiID Centre() const;
+        LayoutSettings Measured(const LayoutSettings& usual) const;
 
         template <typename Content>
         static void Panel(const Look& look, const char* title, bool& isShown, Content&& content, bool isBuilt = true)

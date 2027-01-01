@@ -23,6 +23,8 @@ namespace bfrost::audio
         virtual void Play(u32 sound) = 0;
         virtual void Loop(u32 sound, f32 volume, f32 pitch) = 0;
         virtual void Update() = 0;
+
+        virtual void SetVolume(f32) {}
     };
 
 }  // namespace bfrost::audio

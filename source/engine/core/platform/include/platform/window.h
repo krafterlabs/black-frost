@@ -44,6 +44,8 @@ namespace bfrost::platform
             return {};
         }
 
+        virtual void SetClipboard(std::string_view) {}
+
         virtual void SetCursorCaptured(bool isCaptured) = 0;
         virtual u64 Microseconds() const = 0;
     };

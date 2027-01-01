@@ -1,7 +1,10 @@
 #pragma once
 
+#include <application/modelLibrary.h>
 #include <renderer/renderer.h>
 
+#include <optional>
+#include <string>
 #include <string_view>
 
 namespace bfrost::application
@@ -19,6 +22,8 @@ namespace bfrost::application
         std::string_view Backend{};
         Vec2 Screen{0.0F, 0.0F};
         Vec3 Camera{0.0F};
+        Vec3 CameraTarget{0.0F};
+        const ModelLibrary* Models = nullptr;
     };
 
     struct DebugPointer
@@ -34,6 +39,14 @@ namespace bfrost::application
         bool IsShiftDown = false;
         bool IsUndoDown = false;
         bool IsPauseDown = false;
+    };
+
+    struct EditorRequests
+    {
+    public:
+        bool IsQuitting = false;
+        std::string Clipboard{};
+        std::optional<f32> Volume{};
     };
 
 }  // namespace bfrost::application

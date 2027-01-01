@@ -1,11 +1,16 @@
 #include "properties.h"
 
+#include "entityEdit.h"
 #include "entityKind.h"
 #include "imgui/icons.h"
+#include "names.h"
 #include "outline.h"
+
+#include <imgui_internal.h>
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <format>
 #include <string>
 
@@ -47,59 +52,31 @@ namespace bfrost::editor
                     {from.x + width - look.Sizes.Padding * look.Scale, top + FIELD * look.Scale}};
         }
 
-        struct Touch
+        bool Number(const Look& look, const Box& box, const char* axis, u32 colour, f32& value, f32 speed)
         {
-        public:
-            u32 Changed = 0;
-            bool IsActive = false;
-        };
-
-        template <typename Widget>
-        void Over(const Look& look, const Box& box, Widget&& widget)
-        {
-            const ImVec2 after = ImGui::GetCursorScreenPos();
-            const f32 pad = std::max((box.To.y - box.From.y - ImGui::GetFontSize()) * 0.5F, 0.0F);
-            ImGui::SetCursorScreenPos(box.From);
-            ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4{});
-            ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4{});
-            ImGui::PushStyleColor(ImGuiCol_FrameBgActive, ImVec4{});
-            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {4.0F * look.Scale, pad});
-            ImGui::SetNextItemWidth(box.To.x - box.From.x);
-            widget();
-            ImGui::PopStyleVar();
-            ImGui::PopStyleColor(3);
-            ImGui::SetCursorScreenPos(after);
-            ImGui::Dummy({0.0F, 0.0F});
-        }
-
-        void Number(const Look& look, const Box& box, const char* axis, u32 colour, f32& value, f32 speed,
-                    Touch& touch)
-        {
-            Field(look, box);
             ImDrawList& list = *ImGui::GetWindowDrawList();
             const f32 tag = 17.0F * look.Scale;
             list.AddRectFilled(box.From, {box.From.x + tag, box.To.y}, Paint(colour), 4.0F * look.Scale,
                                ImDrawFlags_RoundLeft);
             Write(look, list,
-                  {box.From.x + (tag - TextWidth(look, axis, look.Tag)) * 0.5F, box.From.y + 5.0F * look.Scale},
-                  0xFFFFFF, axis, look.Tag);
-            Over(look, {{box.From.x + tag, box.From.y}, box.To},
-                 [&]
-                 {
-                     ImGui::PushID(axis);
-                     if (ImGui::DragFloat("##value", &value, speed, 0.0F, 0.0F, "%.2f"))
-                     {
-                         touch.Changed = ImGui::GetItemID();
-                     }
-
-                     touch.IsActive = touch.IsActive || ImGui::IsItemActive();
-                     ImGui::PopID();
-                 });
+                  {box.From.x + (tag - TextWidth(look, axis + 2, look.Tag)) * 0.5F, box.From.y + 5.0F * look.Scale},
+                  0xFFFFFF, axis + 2, look.Tag);
+            const f32 usual = value;
+            ImGui::SetCursorScreenPos({box.From.x + tag, box.From.y});
+            ImGui::SetNextItemWidth(box.To.x - box.From.x - tag);
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
+                                {4.0F * look.Scale, (box.To.y - box.From.y - ImGui::GetFontSize()) * 0.5F});
+            const bool isChanged =
+                ImGui::DragFloat(axis, &value, speed, -VALUE_LIMIT, VALUE_LIMIT, "%.2f", ImGuiSliderFlags_AlwaysClamp);
+            ImGui::PopStyleVar();
+            value = Sane(value, usual);
+            return isChanged;
         }
 
-        Touch Vector(const Look& look, const char* name, Vec3& value, f32 speed)
+        u32 Vector(const Look& look, const char* name, Vec3& value, f32 speed)
         {
             const Box room = Label(look, name);
+            const ImVec2 next = ImGui::GetCursorScreenPos();
             const f32 gap = 4.0F * look.Scale;
             const f32 part = (room.To.x - room.From.x - gap * 2.0F) / 3.0F;
             const auto at = [&](f32 index)
@@ -108,13 +85,23 @@ namespace bfrost::editor
                 return Box{{left, room.From.y}, {left + part, room.To.y}};
             };
 
-            Touch touch;
             ImGui::PushID(name);
-            Number(look, at(0.0F), "X", 0xB5403C, value.x, speed, touch);
-            Number(look, at(1.0F), "Y", 0x48792A, value.y, speed, touch);
-            Number(look, at(2.0F), "Z", 0x2F66AD, value.z, speed, touch);
+            u32 changed = 0;
+            const auto axis = [&](f32 index, const char* id, u32 colour, f32& part)
+            {
+                if (Number(look, at(index), id, colour, part, speed))
+                {
+                    changed = ImGui::GetItemID();
+                }
+            };
+
+            axis(0.0F, "##X", 0xB5403C, value.x);
+            axis(1.0F, "##Y", 0x48792A, value.y);
+            axis(2.0F, "##Z", 0x2F66AD, value.z);
             ImGui::PopID();
-            return touch;
+            ImGui::SetCursorScreenPos(next);
+            ImGui::Dummy({0.0F, 0.0F});
+            return changed;
         }
 
         void Value(const Look& look, const Box& box, const char* value, const char* glyph = "", u32 colour = 0)
@@ -164,9 +151,12 @@ namespace bfrost::editor
         {
             ImDrawList& list = *ImGui::GetWindowDrawList();
             const Box box{at, {at.x + 16.0F * look.Scale, at.y + 16.0F * look.Scale}};
+            ImGui::SetCursorScreenPos(at);
+            const bool isPressed = ImGui::InvisibleButton("visible", {62.0F * look.Scale, 16.0F * look.Scale});
+            Tooltip("Show or hide; not saved");
             if (isVisible)
             {
-                list.AddRectFilled(box.From, box.To, Paint(look.Colours.Accent, 0.55F), 4.0F * look.Scale);
+                list.AddRectFilled(box.From, box.To, Paint(look.Colours.Accent), 4.0F * look.Scale);
                 Write(look, list, {at.x + 3.0F * look.Scale, at.y + 2.5F * look.Scale}, look.Colours.OnAccent,
                       icon::CHECK, look.Tag);
             }
@@ -177,30 +167,62 @@ namespace bfrost::editor
 
             Write(look, list, {box.To.x + 6.0F * look.Scale, at.y + 2.0F * look.Scale}, look.Colours.Dim, "Visible",
                   look.Small);
-            ImGui::SetCursorScreenPos(at);
-            return ImGui::InvisibleButton("visible", {62.0F * look.Scale, 16.0F * look.Scale});
+            return isPressed;
         }
 
-        void AddComponent(const Look& look)
+        bool Tint(const Box& box, Color& colour)
+        {
+            std::array<f32, 4> parts{static_cast<f32>(colour.R) / 255.0F, static_cast<f32>(colour.G) / 255.0F,
+                                     static_cast<f32>(colour.B) / 255.0F, static_cast<f32>(colour.A) / 255.0F};
+            ImGui::SetCursorScreenPos(box.From);
+            if (!ImGui::ColorEdit4("##tint", parts.data(), ImGuiColorEditFlags_NoInputs))
+            {
+                return false;
+            }
+
+            const auto byte = [](f32 part)
+            {
+                return static_cast<u8>(std::lround(std::clamp(Sane(part, 0.0F), 0.0F, 1.0F) * 255.0F));
+            };
+
+            colour = {.R = byte(parts[0]), .G = byte(parts[1]), .B = byte(parts[2]), .A = byte(parts[3])};
+            return true;
+        }
+
+        void AddComponent(const Look& look, world::World& world, world::EntityId entity,
+                          application::Commands& commands)
         {
             const ImVec2 from = ImGui::GetCursorScreenPos();
             const f32 width = ImGui::GetContentRegionAvail().x;
-            const Box box{{from.x + 40.0F * look.Scale, from.y + 8.0F * look.Scale},
-                          {from.x + width - 40.0F * look.Scale, from.y + 34.0F * look.Scale}};
-            ImDrawList& list = *ImGui::GetWindowDrawList();
-            Fill(list, box, look.Colours.Header, 5.0F * look.Scale);
-            Edge(list, box, look.Colours.Edge, 5.0F * look.Scale);
-            const char* text = "+  Add component";
-            Write(look, list, {(box.From.x + box.To.x - TextWidth(look, text)) * 0.5F, box.From.y + 6.0F * look.Scale},
-                  look.Colours.Off, text);
-            ImGui::SetCursorScreenPos(box.From);
-            ImGui::InvisibleButton("add", {box.To.x - box.From.x, box.To.y - box.From.y});
-            NotBuiltTip();
+            const bool hasTransform = world.Find<Transform>(entity) != nullptr;
+            const bool hasShape = world.Find<world::Shape>(entity) != nullptr;
+            ImGui::SetCursorScreenPos({from.x + 40.0F * look.Scale, from.y + 8.0F * look.Scale});
+            ImGui::BeginDisabled(hasTransform && hasShape);
+            if (ImGui::Button("+  Add component", {width - 80.0F * look.Scale, 26.0F * look.Scale}))
+            {
+                ImGui::OpenPopup("components");
+            }
+
+            ImGui::EndDisabled();
+            if (ImGui::BeginPopup("components"))
+            {
+                if (ImGui::MenuItem("Transform", nullptr, false, !hasTransform))
+                {
+                    commands.Post({.Entity = entity, .Value = Transform{}, .IsAdding = true});
+                }
+
+                if (ImGui::MenuItem("Model", nullptr, false, !hasShape))
+                {
+                    commands.Post({.Entity = entity, .Value = world::Shape{}, .IsAdding = true});
+                }
+
+                ImGui::EndPopup();
+            }
         }
     }  // namespace
 
     void Properties::Show(const Look& look, world::World& world, world::EntityId entity,
-                          application::Commands& commands)
+                          const application::ModelLibrary* models, application::Commands& commands)
     {
         if (!world.IsAlive(entity))
         {
@@ -210,13 +232,6 @@ namespace bfrost::editor
             return;
         }
 
-        if (entity != Shown)
-        {
-            Shown = entity;
-            IsTurning = false;
-            IsNaming = false;
-        }
-
         if (!ImGui::IsAnyItemActive())
         {
             Dragged = 0;
@@ -224,7 +239,7 @@ namespace bfrost::editor
 
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0.0F, 0.0F});
         ImGui::PushID(static_cast<int>(entity.Index));
-        Head(look, world, entity, commands);
+        ShowHead(look, world, entity, commands);
         if (const Transform* transform = world.Find<Transform>(entity);
             transform && Section(look, "Transform", icon::AXES, look.Colours.Water))
         {
@@ -234,16 +249,16 @@ namespace bfrost::editor
         if (const world::Shape* shape = world.Find<world::Shape>(entity);
             shape && Section(look, "Model", icon::CUBE, look.Colours.Model))
         {
-            ShowShape(look, *shape, entity, commands);
+            ShowModel(look, *shape, entity, models, commands);
         }
 
-        AddComponent(look);
+        AddComponent(look, world, entity, commands);
         ImGui::PopID();
         ImGui::PopStyleVar();
     }
 
-    void Properties::Head(const Look& look, world::World& world, world::EntityId entity,
-                          application::Commands& commands)
+    void Properties::ShowHead(const Look& look, world::World& world, world::EntityId entity,
+                              application::Commands& commands)
     {
         const ImVec2 from = ImGui::GetCursorScreenPos();
         const f32 width = ImGui::GetContentRegionAvail().x;
@@ -254,31 +269,27 @@ namespace bfrost::editor
         const f32 tail = (shape != nullptr ? 100.0F : 36.0F) * look.Scale;
         const Box box{{from.x + 33.0F * look.Scale, from.y + 7.0F * look.Scale},
                       {from.x + width - tail, from.y + 29.0F * look.Scale}};
-        Field(look, box);
-        if (!IsNaming)
+
+        if (ImGui::GetActiveID() != ImGui::GetID("##name"))
         {
+            Typed = {};
             const world::Name* name = world.Find<world::Name>(entity);
-            Text = {};
             if (name != nullptr)
             {
-                name->Text.copy(Text.data(), Text.size() - 1);
+                name->Text.copy(Typed.data(), Typed.size() - 1);
             }
         }
 
-        Over(look, box,
-             [&]
-             {
-                 ImGui::InputTextWithHint("##name", NameOf(world, entity).c_str(), Text.data(), Text.size());
-                 IsNaming = ImGui::IsItemActive();
-                 if (ImGui::IsItemDeactivatedAfterEdit())
-                 {
-                     commands.Post({entity, world::Name{Text.data()}});
-                 }
-             });
+        ImGui::SetCursorScreenPos(box.From);
+        ImGui::SetNextItemWidth(box.To.x - box.From.x);
+        if (ImGui::InputTextWithHint("##name", NameOf(world, entity).c_str(), Typed.data(), Typed.size()))
+        {
+            commands.Post({entity, world::Name{Typed.data()}, IsContinuing(ImGui::GetItemID())});
+        }
 
         const Short index = Written("#{}", entity.Index);
-        Write(look, list, {box.To.x + 7.0F * look.Scale, from.y + 11.0F * look.Scale}, look.Colours.Dim,
-              index.data(), look.Small);
+        Write(look, list, {box.To.x + 7.0F * look.Scale, from.y + 11.0F * look.Scale}, look.Colours.Dim, index.data(),
+              look.Small);
         if (shape != nullptr &&
             Visible(look, {from.x + width - 64.0F * look.Scale, from.y + 10.0F * look.Scale}, !shape->IsHidden))
         {
@@ -295,73 +306,51 @@ namespace bfrost::editor
                                    application::Commands& commands)
     {
         Transform edited = transform;
-        if (!IsTurning)
+        if (const u32 field = Vector(look, "Position", edited.Position, 0.1F); field != 0)
         {
-            Angles = glm::degrees(glm::eulerAngles(transform.Rotation));
+            commands.Post({entity, edited, IsContinuing(field)});
         }
 
-        if (const Touch touch = Vector(look, "Position", edited.Position, 0.1F); touch.Changed != 0)
+        if (transform.Rotation != Turned)
         {
-            commands.Post({entity, edited, IsContinuing(touch.Changed)});
+            Turned = transform.Rotation;
+            Degrees = glm::degrees(glm::eulerAngles(Turned)) + Vec3{0.0F};
         }
 
-        const Touch turn = Vector(look, "Rotation", Angles, 0.5F);
-        IsTurning = turn.IsActive;
-        if (turn.Changed != 0)
+        if (const u32 field = Vector(look, "Rotation", Degrees, 0.5F); field != 0)
         {
-            edited.Rotation = Quat{glm::radians(Angles)};
-            commands.Post({entity, edited, IsContinuing(turn.Changed)});
+            Turned = Quat(glm::radians(Degrees));
+            edited.Rotation = Turned;
+            commands.Post({entity, edited, IsContinuing(field)});
         }
 
-        if (const Touch touch = Vector(look, "Scale", edited.Scale, 0.01F); touch.Changed != 0)
+        if (const u32 field = Vector(look, "Scale", edited.Scale, 0.01F); field != 0)
         {
-            commands.Post({entity, edited, IsContinuing(touch.Changed)});
+            commands.Post({entity, edited, IsContinuing(field)});
         }
     }
 
-    void Properties::ShowShape(const Look& look, const world::Shape& shape, world::EntityId entity,
-                               application::Commands& commands)
+    void Properties::ShowModel(const Look& look, const world::Shape& shape, world::EntityId entity,
+                               const application::ModelLibrary* models, application::Commands& commands)
     {
         const Box mesh = Label(look, "Mesh");
-        const Short model = shape.Model.Index == 0 ? Written("Box") : Written("Mesh {}", shape.Model.Index);
-        Value(look, mesh, model.data(), icon::CUBE, look.Colours.Model);
+        const std::string name =
+            MeshName(models != nullptr ? models->NameOf(shape.Model) : std::string_view{}, shape.Model);
+        Value(look, mesh, name.c_str(), icon::CUBE, look.Colours.Model);
 
-        Box tint = Label(look, "Tint");
-        const Color colour = shape.Tint;
-        const Box swatch{tint.From, {tint.From.x + FIELD * look.Scale, tint.To.y}};
-        tint.From.x += (FIELD + 4.0F) * look.Scale;
-        Value(look, tint, Written("{}, {}, {}, {}", colour.R, colour.G, colour.B, colour.A).data());
+        const Box tint = Label(look, "Tint");
+        const ImVec2 next = ImGui::GetCursorScreenPos();
         if (shape.Model.Index != 0)
         {
-            ImGui::GetWindowDrawList()->AddRectFilled(
-                swatch.From, swatch.To, IM_COL32(colour.R, colour.G, colour.B, colour.A), 4.0F * look.Scale);
-            return;
+            Value(look, tint, "Set by the mesh file");
+        }
+        else if (world::Shape edited = shape; Tint(tint, edited.Tint))
+        {
+            commands.Post({entity, edited, IsContinuing(ImGui::GetID("##tint"))});
         }
 
-        std::array<f32, 4> parts{static_cast<f32>(colour.R) / 255.0F, static_cast<f32>(colour.G) / 255.0F,
-                                 static_cast<f32>(colour.B) / 255.0F, static_cast<f32>(colour.A) / 255.0F};
-        const ImVec2 after = ImGui::GetCursorScreenPos();
-        ImGui::SetCursorScreenPos(swatch.From);
-        const f32 pad = std::max((swatch.To.y - swatch.From.y - ImGui::GetFontSize()) * 0.5F, 0.0F);
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {pad, pad});
-        const bool isChanged = ImGui::ColorEdit4("##tint", parts.data(), ImGuiColorEditFlags_NoInputs);
-        ImGui::PopStyleVar();
-        const u32 picker = ImGui::GetID("##tint");
-        ImGui::SetCursorScreenPos(after);
+        ImGui::SetCursorScreenPos(next);
         ImGui::Dummy({0.0F, 0.0F});
-        if (!isChanged)
-        {
-            return;
-        }
-
-        const auto byte = [](f32 part)
-        {
-            return static_cast<u8>(std::clamp(part, 0.0F, 1.0F) * 255.0F + 0.5F);
-        };
-
-        world::Shape edited = shape;
-        edited.Tint = {byte(parts[0]), byte(parts[1]), byte(parts[2]), byte(parts[3])};
-        commands.Post({entity, edited, IsContinuing(picker)});
     }
 
     bool Properties::IsContinuing(u32 field)

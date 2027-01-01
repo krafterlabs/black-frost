@@ -1,8 +1,8 @@
-#include <application/application.h>
-
 #include "fakeAudio.h"
 #include "fakeRenderer.h"
 #include "fakeWindow.h"
+
+#include <application/application.h>
 
 #include <doctest/doctest.h>
 

@@ -2,6 +2,7 @@
 
 #include "imgui/icons.h"
 
+#include <algorithm>
 #include <array>
 #include <format>
 #include <span>
@@ -11,7 +12,7 @@ namespace bfrost::editor
     namespace
     {
         constexpr f32 HEIGHT = 28.0F;
-        constexpr f32 MARGIN = 10.0F;
+        constexpr f32 MARGIN = 8.0F;
 
         struct Part
         {
@@ -38,13 +39,9 @@ namespace bfrost::editor
             return width;
         }
 
-        bool Strip(const Look& look, ImVec2 at, std::span<const Part> parts)
+        void Strip(const Look& look, ImVec2 at, std::span<const Part> parts)
         {
-            const Box box{at, {at.x + StripWidth(look, parts), at.y + HEIGHT * look.Scale}};
             ImDrawList& list = *ImGui::GetWindowDrawList();
-            Shadow(look, list, box, 6.0F * look.Scale);
-            list.AddRectFilled(box.From, box.To, Paint(look.Colours.TabStrip, 0.92F), 6.0F * look.Scale);
-            list.AddRect(box.From, box.To, Paint(look.Colours.Text, 0.08F), 6.0F * look.Scale);
             f32 left = at.x + 10.0F * look.Scale;
             for (const Part& part : parts)
             {
@@ -60,11 +57,19 @@ namespace bfrost::editor
 
                 left += PartWidth(look, part);
             }
-
-            return ImGui::IsMouseHoveringRect(box.From, box.To);
         }
 
-        bool ShowTools(const Look& look, ImVec2 at)
+        void NotBuiltStrip(const Look& look, ImVec2 at, std::span<const Part> parts)
+        {
+            Strip(look, at, parts);
+            const ImVec2 to{at.x + StripWidth(look, parts), at.y + HEIGHT * look.Scale};
+            if (ImGui::IsMouseHoveringRect(at, to))
+            {
+                ImGui::SetTooltip("not built yet");
+            }
+        }
+
+        f32 ShowTools(const Look& look, ImVec2 at)
         {
             const u32 off = look.Colours.Off;
             const std::array<Part, 7> parts{{{.Text = "Lit", .Colour = off},
@@ -74,16 +79,11 @@ namespace bfrost::editor
                                              {.Text = icon::CAMERA, .Colour = off},
                                              {.Text = "|", .Colour = look.Colours.Edge},
                                              {.Text = "Speed", .Colour = off}}};
-            const bool isOver = Strip(look, at, parts);
-            if (isOver)
-            {
-                ImGui::SetTooltip("not built yet");
-            }
-
-            return isOver;
+            NotBuiltStrip(look, at, parts);
+            return StripWidth(look, parts);
         }
 
-        bool ShowHints(const Look& look, ImVec2 at)
+        void ShowHints(const Look& look, ImVec2 at, f32 room)
         {
             const u32 off = look.Colours.Off;
             const std::array<Part, 6> parts{{{.Text = "Right drag", .IsKey = true},
@@ -92,16 +92,13 @@ namespace bfrost::editor
                                              {.Text = "fly", .Colour = off},
                                              {.Text = "F", .IsKey = true, .Gap = 12.0F},
                                              {.Text = "frame selection", .Colour = off}}};
-            const bool isOver = Strip(look, at, parts);
-            if (isOver)
+            if (StripWidth(look, parts) <= room)
             {
-                ImGui::SetTooltip("not built yet");
+                NotBuiltStrip(look, at, parts);
             }
-
-            return isOver;
         }
 
-        bool ShowFigures(const Look& look, ImVec2 corner, const FrameFigures& figures)
+        f32 ShowFigures(const Look& look, ImVec2 corner, const FrameFigures& figures)
         {
             std::array<std::array<char, 16>, 3> numbers{};
             std::format_to_n(numbers[0].data(), 15, "{:.0f}", figures.FramesPerSecond);
@@ -117,7 +114,9 @@ namespace bfrost::editor
                                              {.Text = "|", .Colour = look.Colours.Edge},
                                              {.Text = numbers[2].data(), .Colour = text},
                                              {.Text = "draws", .Colour = soft, .Gap = 5.0F}}};
-            return Strip(look, {corner.x - StripWidth(look, parts), corner.y}, parts);
+            const f32 width = StripWidth(look, parts);
+            Strip(look, {corner.x - width, corner.y}, parts);
+            return width;
         }
     }  // namespace
 
@@ -130,14 +129,17 @@ namespace bfrost::editor
             return false;
         }
 
-        ImGui::Image(static_cast<ImTextureID>(picture), room);
-        const bool isOverPicture = ImGui::IsItemHovered();
+        const f32 bar = VIEWPORT_BAR * look.Scale;
         const f32 margin = MARGIN * look.Scale;
-        const f32 bottom = from.y + room.y - margin - HEIGHT * look.Scale;
-        const bool isOverTools = ShowTools(look, {from.x + margin, from.y + margin});
-        const bool isOverHints = ShowHints(look, {from.x + margin, bottom});
-        const bool isOverFigures = ShowFigures(look, {from.x + room.x - margin, bottom}, figures);
-        return isOverPicture && !isOverTools && !isOverHints && !isOverFigures;
+        const f32 top = from.y + (bar - HEIGHT * look.Scale) * 0.5F;
+        Fill(*ImGui::GetWindowDrawList(), {from, {from.x + room.x, from.y + bar}}, look.Colours.TabStrip);
+        const f32 tools = ShowTools(look, {from.x + margin, top});
+        const f32 numbers = ShowFigures(look, {from.x + room.x - margin, top}, figures);
+        ShowHints(look, {from.x + margin + tools, top}, room.x - margin * 2.0F - tools - numbers);
+
+        ImGui::SetCursorScreenPos({from.x, from.y + bar});
+        ImGui::Image(static_cast<ImTextureID>(picture), {room.x, std::max(room.y - bar, 1.0F)});
+        return ImGui::IsItemHovered();
     }
 
 }  // namespace bfrost::editor

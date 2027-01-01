@@ -1,9 +1,12 @@
 #pragma once
 
+#include "problems.h"
+
 #include <base/config/config.h>
 #include <base/types.h>
 
 #include <array>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -78,8 +81,11 @@ namespace bfrost::editor
         u32 LogLines = 500;
         u32 UndoSteps = 256;
         f32 UiScale = 1.0F;
+        f32 Volume = 1.0F;
         Theme Colours = Theme::Dark;
         std::string Title = "Blackfrost";
+        std::filesystem::path Folder = "config";
+        CodeProgram Code{};
     };
 
     EditorSettings ReadEditorSettings(const Config& settings);

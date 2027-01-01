@@ -1,4 +1,7 @@
 #include "editorWindow.h"
+#include "hub/hubWindow.h"
+#include "hub/runHub.h"
+#include "settingsFile.h"
 
 #include <base/version.h>
 #include <runtime/run.h>
@@ -7,59 +10,78 @@
 
 #include <filesystem>
 #include <memory>
-#include <system_error>
 #include <utility>
 
-namespace bfrost::runtime
+namespace bfrost::editor
 {
     namespace
     {
-        editor::EditorSettings LoadEditorSettings()
+        class NoGame final : public application::Game
         {
-            Config settings;
-            if (!settings.Load("config/editor.ini"))
+        public:
+            void OnStart(application::GameContext&) override {}
+
+            void OnUpdate(application::GameContext&, f32) override {}
+        };
+
+        template <typename MakeWindow>
+        int Show(std::string_view title, const Config& settings, std::unique_ptr<application::Game> game, f32 volume,
+                 MakeWindow&& make)
+        {
+            const platform::WindowDesc desc = runtime::ReadWindow(settings, title);
+            application::Services services;
+            services.Window = platform::Window::Create(desc);
+            if (!services.Window)
             {
-                BFROST_LOG_WARN(Engine, "editor settings are missing or have a bad line");
+                BFROST_LOG_ERROR(Engine, "window not opened width={} height={}", desc.Size.Width, desc.Size.Height);
+                return 1;
             }
 
-            std::error_code unreadable;
-            if (std::filesystem::exists("config/editorUser.ini", unreadable) && !settings.Load("config/editorUser.ini"))
-            {
-                BFROST_LOG_WARN(Engine, "editor user settings have a bad line");
-            }
-
-            return editor::ReadEditorSettings(settings);
+            services.Renderer = renderer::Renderer::Create();
+            services.Audio = audio::Audio::Create(volume);
+            services.Assets = assets::AssetPack::LoadFromFile("assets.pack");
+            services.Editor = make();
+            const auto application = std::make_unique<application::Application>(std::move(services), std::move(game),
+                                                                                runtime::ReadMaxFrameSeconds(settings));
+            application->Run();
+            return 0;
         }
     }  // namespace
 
+    int RunHub()
+    {
+        Config settings;
+        LoadEngineSettings(settings);
+        const EditorSettings look = LoadEditorSettings("config");
+        Config project;
+        project.Load("config/editorProject.ini");
+        const std::filesystem::path root = project.Find("project", "root").value_or("");
+        if (!root.is_absolute())
+        {
+            BFROST_LOG_ERROR(Engine, "projects not found: open the hub with ./bfrost hub");
+            return 1;
+        }
+
+        return Show("Blackfrost projects", settings, std::make_unique<NoGame>(), 0.0F,
+                    [&] { return MakeHub(look, root); });
+    }
+
+}  // namespace bfrost::editor
+
+namespace bfrost::runtime
+{
     int Run(std::string_view title, std::unique_ptr<application::Game> game)
     {
         EnterResourceFolder();
         Config settings;
         LoadEngineSettings(settings);
-        editor::EditorSettings look = LoadEditorSettings();
+        editor::EditorSettings look = editor::LoadEditorSettings("config");
         look.Title = title;
+        look.Volume = settings.ReadF32("audio", "volume", 1.0F);
         Log::Instance().KeepLines(look.LogLines);
         BFROST_LOG_INFO(Engine, "blackfrost editor version={} commit={} build={} platform={}", VERSION, COMMIT,
                         BUILD_KIND, PLATFORM);
-        const platform::WindowDesc desc = ReadWindow(settings, title);
-        std::unique_ptr<platform::Window> window = platform::Window::Create(desc);
-        if (!window)
-        {
-            BFROST_LOG_ERROR(Engine, "window not opened width={} height={}", desc.Size.Width, desc.Size.Height);
-            return 1;
-        }
-
-        application::Services services{.Window = std::move(window),
-                                       .Renderer = renderer::Renderer::Create(),
-                                       .Audio = audio::Audio::Create(settings.ReadF32("audio", "volume", 1.0F)),
-                                       .Assets = assets::AssetPack::LoadFromFile("assets.pack"),
-                                       .Editor = editor::MakeEditor(look)};
-
-        const auto application = std::make_unique<application::Application>(std::move(services), std::move(game),
-                                                                            ReadMaxFrameSeconds(settings));
-        application->Run();
-        return 0;
+        return editor::Show(title, settings, std::move(game), look.Volume, [&] { return editor::MakeEditor(look); });
     }
 
 }  // namespace bfrost::runtime

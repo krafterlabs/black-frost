@@ -3,6 +3,8 @@
 #include "imgui/widgets.h"
 #include "outline.h"
 
+#include <application/commands.h>
+
 #include <array>
 #include <set>
 #include <string>
@@ -14,8 +16,11 @@ namespace bfrost::editor
     class Hierarchy
     {
     public:
-        void Show(const Look& look, world::World& world, f32 seconds);
+        void Show(const Look& look, world::World& world, f32 seconds, application::Commands& commands);
         world::EntityId Selected() const;
+        void Select(world::EntityId entity);
+        void SelectStep(world::World& world, i32 step);
+        void Find();
 
         void Invalidate()
         {
@@ -33,8 +38,10 @@ namespace bfrost::editor
 
         void Refresh(world::World& world, f32 seconds);
         void Flatten();
-        void ShowRows(const Look& look, world::World& world);
-        void ShowRow(const Look& look, world::World& world, const Line& line, int number);
+        void Reveal(const Look& look);
+        void ShowRows(const Look& look, world::World& world, application::Commands& commands);
+        void ShowRow(const Look& look, world::World& world, const Line& line, int number,
+                     application::Commands& commands);
 
     private:
         std::vector<OutlineRow> Rows;
@@ -46,6 +53,8 @@ namespace bfrost::editor
         u32 Entities = 0;
         f32 Age = 0.0F;
         bool IsStale = true;
+        bool IsFindWanted = false;
+        bool IsRevealWanted = false;
     };
 
 }  // namespace bfrost::editor

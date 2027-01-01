@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <format>
+#include <utility>
 
 namespace bfrost::editor
 {
@@ -23,6 +24,42 @@ namespace bfrost::editor
                   colour, glyph, look.Small);
         }
 
+        void Count(const Look& look, ImVec2 at, usize entries)
+        {
+            ImDrawList& list = *ImGui::GetWindowDrawList();
+            std::array<char, 16> count{};
+            std::format_to_n(count.data(), count.size() - 1, "{}", entries);
+            const f32 room = TextWidth(look, count.data(), look.Tag) + 12.0F * look.Scale;
+            const f32 pill = Centred(look, at.y, look.Sizes.RowHeight, 14.0F);
+            Fill(list, {{at.x, pill}, {at.x + room, pill + 14.0F * look.Scale}}, look.Colours.Hover, 7.0F * look.Scale);
+            Write(look, list, {at.x + 6.0F * look.Scale, Centred(look, at.y, look.Sizes.RowHeight, look.Tag)},
+                  look.Colours.Soft, count.data(), look.Tag);
+        }
+
+        struct RowState
+        {
+        public:
+            bool IsPicked = false;
+            bool IsHovered = false;
+            bool IsStriped = false;
+        };
+
+        void Back(const Look& look, ImDrawList& list, const Box& row, const RowState& state)
+        {
+            if (state.IsPicked)
+            {
+                Fill(list, row, look.Colours.Accent);
+            }
+            else if (state.IsHovered)
+            {
+                Fill(list, row, look.Colours.Hover);
+            }
+            else if (state.IsStriped)
+            {
+                list.AddRectFilled(row.From, row.To, Paint(look.Colours.Text, 0.02F));
+            }
+        }
+
         void ShowHead(const Look& look)
         {
             const ImVec2 from = ImGui::GetCursorScreenPos();
@@ -37,7 +74,7 @@ namespace bfrost::editor
             ImGui::Dummy({width, look.Sizes.RowHeight * look.Scale});
         }
 
-        void ShowSearch(const Look& look, u32 entities, std::span<char> search)
+        void ShowSearch(const Look& look, u32 entities, std::span<char> search, bool isFocusWanted)
         {
             std::array<char, 48> hint{};
             std::format_to_n(hint.data(), hint.size() - 1, "Search {} entities", entities);
@@ -46,24 +83,25 @@ namespace bfrost::editor
             const ImVec2 at{from.x + side, from.y + 5.0F * look.Scale};
             const f32 width = ImGui::GetContentRegionAvail().x - side * 2.0F;
             ImGui::SetCursorScreenPos(at);
+            if (isFocusWanted)
+            {
+                ImGui::SetKeyboardFocusHere();
+            }
+
             SearchField(look, hint.data(), search, width, 26.0F * look.Scale);
-            const std::array<char, 8> key{"\u2318F"};
-            Keycap(look, *ImGui::GetWindowDrawList(),
-                   {at.x + width - KeycapWidth(look, key.data()) - 6.0F * look.Scale, at.y + 5.0F * look.Scale},
-                   key.data());
             ImGui::SetCursorScreenPos({from.x, from.y + 36.0F * look.Scale});
         }
     }  // namespace
 
-    void Hierarchy::Show(const Look& look, world::World& world, f32 seconds)
+    void Hierarchy::Show(const Look& look, world::World& world, f32 seconds, application::Commands& commands)
     {
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0.0F, 0.0F});
-        ShowSearch(look, world.Size(), Search);
+        ShowSearch(look, world.Size(), Search, std::exchange(IsFindWanted, false));
         Refresh(world, seconds);
         ShowHead(look);
         if (ImGui::BeginChild("rows"))
         {
-            ShowRows(look, world);
+            ShowRows(look, world, commands);
         }
 
         ImGui::EndChild();
@@ -73,6 +111,38 @@ namespace bfrost::editor
     world::EntityId Hierarchy::Selected() const
     {
         return Picked;
+    }
+
+    void Hierarchy::Select(world::EntityId entity)
+    {
+        Picked = entity;
+        IsStale = true;
+        IsRevealWanted = true;
+    }
+
+    void Hierarchy::SelectStep(world::World& world, i32 step)
+    {
+        std::vector<OutlineEntry> all;
+        for (const OutlineRow& row : OutlineOf(world, Search.data()))
+        {
+            all.insert(all.end(), row.Entries.begin(), row.Entries.end());
+        }
+
+        if (all.empty())
+        {
+            return;
+        }
+
+        const auto count = static_cast<i32>(all.size());
+        const auto at = std::ranges::find(all, Picked, &OutlineEntry::Entity);
+        const i32 from = at == all.end() ? (step > 0 ? -1 : 0) : static_cast<i32>(at - all.begin());
+        Picked = all[static_cast<usize>((from + step + count) % count)].Entity;
+        IsRevealWanted = true;
+    }
+
+    void Hierarchy::Find()
+    {
+        IsFindWanted = true;
     }
 
     void Hierarchy::Refresh(world::World& world, f32 seconds)
@@ -115,21 +185,53 @@ namespace bfrost::editor
         }
     }
 
-    void Hierarchy::ShowRows(const Look& look, world::World& world)
+    void Hierarchy::Reveal(const Look& look)
+    {
+        for (const OutlineRow& row : Rows)
+        {
+            if (!row.Group.empty() &&
+                std::ranges::find(row.Entries, Picked, &OutlineEntry::Entity) != row.Entries.end())
+            {
+                Open.insert(row.Group);
+            }
+        }
+
+        Flatten();
+        const auto at = std::ranges::find_if(Lines, [this](const Line& line)
+                                             { return line.Group == nullptr && line.Entry->Entity == Picked; });
+        if (at != Lines.end())
+        {
+            const f32 row = look.Sizes.RowHeight * look.Scale;
+            const f32 top = static_cast<f32>(at - Lines.begin()) * row;
+            const f32 shown = ImGui::GetWindowHeight();
+            if (top < ImGui::GetScrollY() || top + row > ImGui::GetScrollY() + shown)
+            {
+                ImGui::SetScrollY(std::max(top - shown * 0.5F, 0.0F));
+            }
+        }
+    }
+
+    void Hierarchy::ShowRows(const Look& look, world::World& world, application::Commands& commands)
     {
         Flatten();
+        if (std::exchange(IsRevealWanted, false))
+        {
+            Reveal(look);
+        }
+
         ImGuiListClipper clipper;
         clipper.Begin(static_cast<int>(Lines.size()), look.Sizes.RowHeight * look.Scale);
         while (clipper.Step())
         {
             for (int at = clipper.DisplayStart; at < clipper.DisplayEnd; ++at)
             {
-                ShowRow(look, world, Lines[static_cast<usize>(at)], at);
+                ShowRow(look, world, Lines[static_cast<usize>(at)], at, commands);
             }
         }
     }
 
-    void Hierarchy::ShowRow(const Look& look, world::World& world, const Line& line, int number)
+    void Hierarchy::ShowRow(const Look& look, world::World& world, const Line& line, int number,
+                            application::Commands& commands)
     {
         const OutlineEntry& entry = line.Group != nullptr ? line.Group->Entries.front() : *line.Entry;
         const bool isPicked = line.Group == nullptr && entry.Entity == Picked;
@@ -141,25 +243,26 @@ namespace bfrost::editor
             ImGui::InvisibleButton("row", {width - EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
         const bool isHovered = ImGui::IsItemHovered();
         ImGui::SameLine();
-        ImGui::InvisibleButton("eye", {EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
-        NotBuiltTip();
+        const bool isEyePressed =
+            ImGui::InvisibleButton("eye", {EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
+        if (line.Group == nullptr)
+        {
+            Tooltip("Show or hide; not saved");
+        }
+
         ImGui::PopID();
 
         ImDrawList& list = *ImGui::GetWindowDrawList();
-        if (isPicked)
-        {
-            Fill(list, row, look.Colours.Accent);
-        }
-        else if (isHovered)
-        {
-            Fill(list, row, look.Colours.Hover);
-        }
-        else if (number % 2 == 0)
-        {
-            list.AddRectFilled(row.From, row.To, Paint(look.Colours.Text, 0.02F));
-        }
+        Back(look, list, row, {.IsPicked = isPicked, .IsHovered = isHovered, .IsStriped = number % 2 == 0});
 
         const world::Shape* shape = world.Find<world::Shape>(entry.Entity);
+        if (isEyePressed && line.Group == nullptr && shape != nullptr)
+        {
+            world::Shape edited = *shape;
+            edited.IsHidden = !edited.IsHidden;
+            commands.Post({entry.Entity, edited});
+        }
+
         const bool isHidden = line.Group == nullptr && shape != nullptr && shape->IsHidden;
         const EntityKind kind = KindOf(look, world, entry.Entity);
         const u32 text = isPicked ? look.Colours.OnAccent : isHidden ? look.Colours.Dim : look.Colours.Text;
@@ -179,14 +282,7 @@ namespace bfrost::editor
         Write(look, list, {left, top}, text, name);
         if (line.Group != nullptr)
         {
-            std::array<char, 16> count{};
-            std::format_to_n(count.data(), count.size() - 1, "{}", line.Group->Entries.size());
-            left += TextWidth(look, name) + 6.0F * look.Scale;
-            const f32 room = TextWidth(look, count.data(), look.Tag) + 12.0F * look.Scale;
-            const f32 pill = Centred(look, from.y, look.Sizes.RowHeight, 14.0F);
-            Fill(list, {{left, pill}, {left + room, pill + 14.0F * look.Scale}}, look.Colours.Hover, 7.0F * look.Scale);
-            Write(look, list, {left + 6.0F * look.Scale, Centred(look, from.y, look.Sizes.RowHeight, look.Tag)},
-                  look.Colours.Soft, count.data(), look.Tag);
+            Count(look, {left + TextWidth(look, name) + 6.0F * look.Scale, from.y}, line.Group->Entries.size());
         }
 
         list.PopClipRect();

@@ -1,7 +1,7 @@
 ---
 title: "editor: how it looks and how its layout is set"
 description: "The approved design picture, the review it answers, the colour and size rules, and what config/editor.ini controls."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # editor: how it looks and how its layout is set
@@ -44,7 +44,7 @@ Roboto Medium, 13 px (`fontSize`); small text is one and two pixels less. Icons 
 
 ## Layout
 
-[`config/editor.ini`](../../../config/editor.ini) sets the layout, and `config/editorUser.ini` overrides it. A value out of range is brought inside it with a warning, and an unknown panel name is skipped with a warning.
+[`config/editor.ini`](../../../config/editor.ini) sets the layout, and `config/editorUser.ini` overrides it, as does a layout saved from the editor's File menu (`config/editorLayout.ini` beside the app), which wins until it is forgotten. A value out of range is brought inside it with a warning, and an unknown panel name is skipped with a warning.
 
 | Section | Sets |
 |---|---|
@@ -56,4 +56,4 @@ Roboto Medium, 13 px (`fontSize`); small text is one and two pixels less. Icons 
 
 A panel named twice stays in the first area listed, so moving a panel in `editorUser.ini` means setting both areas.
 
-Fixed in code: the menu bar is always shown; the five areas and how they split; the toolbar's buttons and their order; the columns inside the hierarchy, properties and console rows; the content tile's picture and height; the viewport overlays; the shadow's size and strength; colours, apart from the two themes.
+Fixed in code: the menu bar is always shown; the five areas and how they split; the toolbar's buttons and their order; the columns inside the hierarchy, properties and console rows; the content tile's picture and height; the viewport bar above the game's picture; the shadow's size and strength; colours, apart from the two themes.

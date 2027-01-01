@@ -3,6 +3,7 @@
 #include <world/world.h>
 
 #include <deque>
+#include <optional>
 #include <variant>
 #include <vector>
 
@@ -17,6 +18,7 @@ namespace bfrost::application
         world::EntityId Entity;
         Component Value;
         bool IsContinuing = false;
+        bool IsAdding = false;
     };
 
     class Commands
@@ -38,7 +40,7 @@ namespace bfrost::application
         {
         public:
             world::EntityId Entity;
-            Component Before;
+            std::optional<Component> Before;
             Component After;
         };
 

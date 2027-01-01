@@ -1,5 +1,6 @@
 #pragma once
 
+#include "command.h"
 #include "imgui/widgets.h"
 
 #include <array>
@@ -10,27 +11,24 @@ namespace bfrost::editor
 
     using PanelSwitches = std::array<bool, PANEL_COUNT>;
 
-    enum class Action : u8
-    {
-        None,
-        Undo,
-        Redo,
-        Resume,
-        Pause,
-        Step,
-        ResetLayout
-    };
-
-    struct BarState
+    struct MenuState
     {
     public:
+        PanelSwitches& Shown;
+        LayoutSettings& Layout;
+        f32& Volume;
+        bool HasEntity = false;
+        bool HasTransform = false;
+        bool HasMesh = false;
+        bool IsMadeHere = false;
+        bool HasProject = false;
         bool IsPaused = false;
         bool CanUndo = false;
         bool CanRedo = false;
     };
 
-    Action ShowMenuBar(const Look& look, const std::string& title, PanelSwitches& shown, const BarState& state);
-    Action ShowToolbar(const Look& look, const BarState& state);
+    Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);
+    Command ShowToolbar(const Look& look, const MenuState& state);
     void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused);
 
 }  // namespace bfrost::editor

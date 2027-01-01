@@ -37,6 +37,26 @@ def edit(game):
     project.run(app / "Contents" / "MacOS" / f"{name}Editor")
 
 
+def hub():
+    builder.install()
+    resources = project.ROOT / "build" / "hub"
+    add_hub_files(resources)
+    project.run(project.ROOT / "build" / "sdk" / "debug" / "bin" / "bfrostHub", cwd=resources)
+
+
+def add_hub_files(resources):
+    add_editor_files(project.ROOT, resources)
+    shutil.copy2(project.ROOT / "config" / "engine.ini", resources / "config" / "engine.ini")
+    (resources / "config" / "editorProject.ini").write_text(f"[project]\nroot = {project.ROOT}\n", encoding="utf-8")
+
+
+def add_project_file(game, resources):
+    tool = project.ROOT / "build" / "sdk" / "bin" / "bfrostTool"
+    target = resources / "config" / "editorProject.ini"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(f"[project]\nfolder = {game}\ntool = {tool}\n", encoding="utf-8")
+
+
 def add_editor_files(game, resources):
     fonts = project.ROOT / "vendor" / "imgui"
     icons = project.ROOT / "source" / "editor" / "assets"
@@ -53,6 +73,7 @@ def add_editor_files(game, resources):
         if source.is_file():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
+    add_project_file(game, resources)
     shutil.rmtree(resources / "assetsSrc", ignore_errors=True)
     if (game / "assetsSrc").is_dir():
         shutil.copytree(game / "assetsSrc", resources / "assetsSrc")

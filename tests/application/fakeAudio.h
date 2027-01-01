@@ -15,6 +15,7 @@ struct FakeMixer
 
     bfrost::u32 Sounds = 0;
     bfrost::u32 Updates = 0;
+    bfrost::f32 Volume = 1.0F;
     std::vector<bfrost::u32> Played;
     std::map<bfrost::u32, Held> Looped;
 };
@@ -47,6 +48,11 @@ public:
     void Update() override
     {
         ++Mixer.Updates;
+    }
+
+    void SetVolume(bfrost::f32 volume) override
+    {
+        Mixer.Volume = volume;
     }
 
 private:
