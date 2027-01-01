@@ -69,6 +69,11 @@ namespace bfrost::editor
         return {.Words = {(root / "build" / "sdk" / "bin" / "bfrostTool").string(), "new", folder.string()}};
     }
 
+    std::vector<std::string> OpenCommand(const std::filesystem::path& root, const std::filesystem::path& folder)
+    {
+        return {(root / "bfrost").string(), "edit", folder.string()};
+    }
+
     std::string WhyNotTrash(const std::filesystem::path& root, const std::filesystem::path& folder,
                             std::string_view typed)
     {
