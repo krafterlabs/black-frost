@@ -1,12 +1,14 @@
 ---
 title: "Handover: brief for the orchestrator taking over Blackfrost"
 description: "What the engine is, why it is built this way, how the owner works, what is done, what is open and how to run the next agents."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Handover: brief for the orchestrator taking over Blackfrost
 
 > **Context**: You are the orchestrating AI that continues this project. Read this page first, then the files it names. Up: [start here](design/start-here.md).
+
+> **History.** Sections 9 to 12 describe 2026-12-30 and are out of date. For what is open now, read [Resume here](TODO.md#resume-here).
 
 ## 0. Your prompt
 
