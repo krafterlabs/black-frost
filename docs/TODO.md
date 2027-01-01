@@ -37,7 +37,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 58 |
+| [Done](#done) | 59 |
 
 ## P0
 
@@ -489,6 +489,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RR-36: the jet, shots and missiles hit the ground that is drawn, not the noise it is sampled from | 2027-01-01 | `TheGroundThatStopsTheJetIsTheGroundThatIsDrawn` was off by 34.9 m before the fix; the game tests then passed on Linux |
 | RR-35: a missile in flight no longer turns onto an enemy of the next wave | 2027-01-01 | `SortieAMissileInFlightDoesNotTurnOntoTheNextWave` failed before the fix; the game tests then passed on Linux |
 | RV-34: one command, `bfrostTool new`, makes a complete game project, and the Projects screen runs it | owner, 2027-01-01 | `bfrost_createTest` passes; on Linux a new folder outside the repository was tested, packaged and run, and the screen made a project |
 | RR-24: a flare draws away every enemy missile in flight, so the warning never asks for a flare that cannot work | [research](design/research/graphics-and-audio.md#rime-run-gaps) | `SortieFlareWorksAtTheFarthestEnemyLaunch` failed (health 70) before the fix; `./bfrost test` on Linux then passed, game tests included |

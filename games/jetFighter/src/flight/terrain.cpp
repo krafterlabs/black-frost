@@ -92,9 +92,27 @@ namespace rimerun
         return glm::mix(shelf, peaks, climb) + crags;
     }
 
+    f32 Terrain::Drawn(f32 x, f32 z) const
+    {
+        const f32 left = std::floor(x / GROUND_CELL) * GROUND_CELL;
+        const f32 back = std::floor(z / GROUND_CELL) * GROUND_CELL;
+        const f32 u = (x - left) / GROUND_CELL;
+        const f32 v = (z - back) / GROUND_CELL;
+        const f32 a = Height(left, back);
+        const f32 b = Height(left + GROUND_CELL, back);
+        const f32 c = Height(left + GROUND_CELL, back + GROUND_CELL);
+        const f32 d = Height(left, back + GROUND_CELL);
+        if (std::abs(a - c) < std::abs(b - d))
+        {
+            return u > v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
+        }
+
+        return u + v <= 1.0F ? a + (b - a) * u + (d - a) * v : c + (d - c) * (1.0F - u) + (b - c) * (1.0F - v);
+    }
+
     f32 Terrain::Surface(f32 x, f32 z) const
     {
-        return std::max(Height(x, z), SEA_LEVEL);
+        return std::max(Drawn(x, z), SEA_LEVEL);
     }
 
 }  // namespace rimerun
