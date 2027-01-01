@@ -1,0 +1,20 @@
+Blackfrost engine
+
+Install:   ./install.sh [folder]     (default ~/.local/share/blackfrost/<version>; never writes over a folder)
+Then add <folder>/bin to your PATH.
+
+Needed first:
+  macOS  Xcode command line tools, and: brew install cmake ninja glslang spirv-cross python
+  Linux  clang, cmake 3.28 or later, ninja, glslang, spirv-cross, python3, and the OpenGL and X11
+         development packages (Ubuntu: libgl1-mesa-dev libx11-dev libxcursor-dev libxi-dev
+         libxinerama-dev libxrandr-dev). Set CC=clang and CXX=clang++.
+The engine was built with the clang named in VERSION; use that version or a newer one.
+
+Use:
+  bfrostTool --version
+  bfrostTool new myGame
+  bfrostTool test myGame
+  bfrostTool package myGame
+  bfrostEdit myGame
+
+Third-party licences are in dist/licenses and share/editor/fonts. A game you package carries dist/licenses.

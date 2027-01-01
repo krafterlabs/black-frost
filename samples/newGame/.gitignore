@@ -1,0 +1,5 @@
+/build/
+/dist/
+/logs/
+/config/user.ini
+.DS_Store

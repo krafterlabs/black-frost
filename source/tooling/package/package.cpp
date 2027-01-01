@@ -153,6 +153,10 @@ namespace bfrost::tooling
                 return false;
             }
 
+#ifndef __APPLE__
+            BFROST_LOG_WARN(Base, "no zip outside macOS path={}", app.string());
+            return true;
+#else
             const std::vector<std::string> zip{"ditto",        "-c",         "-k",
                                                "--keepParent", app.string(), (dist / (name + "-mac.zip")).string()};
             if (!RunProgram(zip))
@@ -162,6 +166,7 @@ namespace bfrost::tooling
 
             BFROST_LOG_INFO(Base, "packaged path={}", app.string());
             return true;
+#endif
         }
     }  // namespace
 

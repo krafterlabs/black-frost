@@ -1,11 +1,7 @@
 #include "projects.h"
 
-#include <base/version.h>
-
 #include <algorithm>
 #include <cctype>
-#include <format>
-#include <fstream>
 #include <system_error>
 
 namespace bfrost::editor
@@ -13,7 +9,6 @@ namespace bfrost::editor
     namespace
     {
         constexpr usize NAME_LIMIT = 64;
-        constexpr const char* TEMPLATE_FOLDER = "samples/newGame";
 
         bool IsLetter(char letter)
         {
@@ -55,11 +50,11 @@ namespace bfrost::editor
         return projects;
     }
 
-    std::string NewProject(const std::filesystem::path& root, std::string_view name)
+    NewCommand NewProject(const std::filesystem::path& root, std::string_view name)
     {
         if (!IsName(name))
         {
-            return "Use letters and digits, starting with a letter.";
+            return {.Problem = "Use letters and digits, starting with a letter."};
         }
 
         std::string folderName(name);
@@ -68,23 +63,10 @@ namespace bfrost::editor
         std::error_code failed;
         if (std::filesystem::exists(std::filesystem::symlink_status(folder, failed)))
         {
-            return "A folder with that name is already there.";
+            return {.Problem = "A folder with that name is already there."};
         }
 
-        if (!std::filesystem::is_directory(root / TEMPLATE_FOLDER / "src", failed))
-        {
-            return "The new game template is missing.";
-        }
-
-        std::filesystem::create_directories(folder, failed);
-        if (!failed)
-        {
-            std::filesystem::copy(root / TEMPLATE_FOLDER, folder, std::filesystem::copy_options::recursive, failed);
-        }
-
-        std::ofstream manifest(folder / "game.json", std::ios::binary);
-        manifest << std::format("{{\n    \"name\": \"{}\",\n    \"engine\": \"{}\"\n}}\n", name, VERSION);
-        return failed || !manifest.flush() ? "The project could not be written." : "";
+        return {.Words = {(root / "build" / "sdk" / "bin" / "bfrostTool").string(), "new", folder.string()}};
     }
 
     std::string WhyNotTrash(const std::filesystem::path& root, const std::filesystem::path& folder,

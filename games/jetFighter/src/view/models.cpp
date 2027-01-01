@@ -20,7 +20,7 @@ namespace rimerun
 
     namespace
     {
-        constexpr f32 CELL = 16.0F;
+        constexpr f32 CELL = GROUND_CELL;
         constexpr int CELLS = static_cast<int>(MAP_HALF * 2.0F / CELL);
         constexpr int GROWTH = 2;
         constexpr f32 DROWNED = -2.0F;

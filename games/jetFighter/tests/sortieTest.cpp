@@ -71,6 +71,19 @@ namespace
         CHECK(sortie.Rounds < rimerun::FULL_ROUNDS);
     }
 
+    TEST_CASE("SortieAMissileInFlightDoesNotTurnOntoTheNextWave")
+    {
+        Sortie sortie = WithEnemyAt({0.0F, 0.0F, -200.0F});
+        sortie.Enemies[0].Health = 0.0F;
+        sortie.Missiles[0] = {.Position = PLAYER.Position, .Velocity = {0.0F, 0.0F, -260.0F}, .Life = 8.0F};
+        sortie.WavePause = rimerun::WAVE_PAUSE_SECONDS;
+
+        Run(sortie, {}, STEP * 2.0F);
+
+        CHECK(sortie.Wave == 2);
+        CHECK(sortie.Missiles[0].IsLost);
+    }
+
     TEST_CASE("SortieGunMissesTheEnemyBehind")
     {
         Sortie sortie = WithEnemyAt({0.0F, 0.0F, 400.0F});

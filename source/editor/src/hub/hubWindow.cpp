@@ -116,12 +116,20 @@ namespace bfrost::editor
                 ImGui::SetNextItemWidth(ImGui::GetFontSize() * 14.0F);
                 ImGui::InputTextWithHint("##name", "Name of a new game", Wanted.data(), Wanted.size());
                 ImGui::SameLine();
+                ImGui::BeginDisabled(Running.State() == JobState::Running);
                 if (ImGui::Button("New project"))
                 {
-                    Notice = NewProject(Root, Wanted.data());
-                    Wanted = Notice.empty() ? NameField{} : Wanted;
-                    Projects = ListProjects(Root);
+                    const NewCommand wanted = NewProject(Root, Wanted.data());
+                    Notice = wanted.Problem;
+                    if (Notice.empty())
+                    {
+                        Wanted = {};
+                        Running.Start(wanted.Words, Settings.LogLines);
+                        Failure = "The project was not made; see the log below.";
+                    }
                 }
+
+                ImGui::EndDisabled();
 
                 if (!Notice.empty())
                 {
@@ -152,7 +160,7 @@ namespace bfrost::editor
                 if (isAgreed)
                 {
                     Running.Start({"trash", Doomed.string()}, Settings.LogLines);
-                    IsTrashing = true;
+                    Failure = "The Trash refused it; nothing was removed by the hub.";
                 }
 
                 if (isAgreed || isCancelled)
@@ -163,12 +171,10 @@ namespace bfrost::editor
 
             void ShowLog()
             {
-                if (IsTrashing && Running.State() != JobState::Running)
+                if (!Failure.empty() && Running.State() != JobState::Running)
                 {
-                    IsTrashing = false;
-                    Notice = Running.State() == JobState::Done
-                                 ? ""
-                                 : "The Trash refused it; nothing was removed by the hub.";
+                    Notice = Running.State() == JobState::Done ? "" : Failure;
+                    Failure.clear();
                     Projects = ListProjects(Root);
                 }
 
@@ -194,9 +200,9 @@ namespace bfrost::editor
             application::EditorRequests Requests;
             std::filesystem::path Doomed;
             std::string Notice;
+            std::string Failure;
             NameField Wanted{};
             NameField Typed{};
-            bool IsTrashing = false;
         };
     }  // namespace
 

@@ -17,8 +17,15 @@ namespace bfrost::editor
         std::string Name{};
     };
 
+    struct NewCommand
+    {
+    public:
+        std::string Problem{};
+        std::vector<std::string> Words{};
+    };
+
     std::vector<ProjectEntry> ListProjects(const std::filesystem::path& root);
-    std::string NewProject(const std::filesystem::path& root, std::string_view name);
+    NewCommand NewProject(const std::filesystem::path& root, std::string_view name);
     std::string WhyNotTrash(const std::filesystem::path& root, const std::filesystem::path& folder,
                             std::string_view typed);
 

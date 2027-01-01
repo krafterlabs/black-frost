@@ -6,10 +6,11 @@ add_compile_options(
     -ffp-contract=off
     "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions;-fno-rtti>")
 
+if(BFROST_OPTIMIZED OR DEFINED ENV{BFROST_ARCHIVE})
+    add_compile_options("-ffile-prefix-map=${PROJECT_SOURCE_DIR}=.")
+endif()
 if(BFROST_OPTIMIZED)
-    add_compile_options(
-        -ftrivial-auto-var-init=zero
-        "-ffile-prefix-map=${PROJECT_SOURCE_DIR}=.")
+    add_compile_options(-ftrivial-auto-var-init=zero)
 else()
     add_compile_options(-ftrivial-auto-var-init=pattern)
 endif()

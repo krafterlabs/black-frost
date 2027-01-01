@@ -332,7 +332,7 @@ namespace
                 const f32 x = static_cast<f32>(column) * 200.0F;
                 const f32 z = static_cast<f32>(row) * 200.0F;
                 const f32 surface = terrain.Surface(x, z);
-                isAbove = isAbove && surface >= rimerun::SEA_LEVEL && surface >= terrain.Height(x, z);
+                isAbove = isAbove && surface >= rimerun::SEA_LEVEL && surface >= terrain.Drawn(x, z);
             }
         }
 

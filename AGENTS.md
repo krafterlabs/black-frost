@@ -22,13 +22,16 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 | `make check` | everything: rules, tool tests, format, lint, Debug, Release, Dist and both web builds with tests |
 | `make setup` (`FOR="build web check"`) | set up a clone and install what those jobs need |
 | `make build` (`CONFIG=debug\|release\|dist`, `PLATFORM=web`) | build and test one configuration; debug by default |
-| `make run GAME=<name>` (`CONFIG=debug\|release`) | install the engine, then package and open a game (Mac); `CONFIG` keeps the game's logs in the terminal |
-| `make edit GAME=<name>` | open a game inside the editor, debug build (Mac) |
+| `make run GAME=<name or folder>` (`CONFIG=debug\|release`) | install the engine, then package and open a game; `CONFIG` keeps the game's logs in the terminal |
+| `make edit GAME=<name or folder>` | open a game inside the editor, debug build |
+| `build/sdk/bin/bfrostTool new <folder>` | make a new game project from `samples/newGame/` (after `make install`) |
 | `./bfrost guide` | build the engineer's guide into `bin/guide/`; publish that folder to its page after docs change |
 | `./bfrost hub` | the projects screen: new, open in the editor, move to the Trash |
 | `make format`, `clean` | format C++, Python and shell, move outputs to the Trash |
 
-The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). Samples are not built.
+The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is made, built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). Samples are not built.
+
+The version is in the root `CMakeLists.txt` only. Change it with `./bfrost bump <major|minor|patch>`, which also updates `games/*/game.json` and `CHANGELOG.md`. A tag `v<version>` starts `.github/workflows/release.yml`, which runs `./bfrost archive` and `./bfrost smoke` and drafts a release ([decision 155](docs/design/build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x)).
 
 ## Where things go
 
@@ -41,6 +44,7 @@ The Makefile only calls `./bfrost`, which is only the command line. Setup, runni
 | the editor around a game | `source/editor/`; not in dist |
 | a game | `games/<name>/` ([folders and assets](docs/design/build/layout.md#the-first-games-folders)); built by `bfrostTool`, not by the engine's build |
 | a minimal example | `samples/<name>/`; not built today |
+| the project `bfrostTool new` writes, its README and `AGENTS.md` included | `samples/newGame/`; `New game` in it becomes the game's name |
 | a new module | one line in `cmake/engine.cmake` with its `DEPENDS`; its files are found by themselves |
 | compiler and platform flags | `cmake/settings.cmake`, `cmake/compiler/clang.cmake` |
 | a test | `tests/<module>/<name>Test.cpp`, found by itself; tooling tests in `tests/tooling/` |

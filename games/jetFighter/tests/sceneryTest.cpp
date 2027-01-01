@@ -188,6 +188,25 @@ namespace
         return kit;
     }
 
+    TEST_CASE("TheGroundThatStopsTheJetIsTheGroundThatIsDrawn")
+    {
+        const rimerun::Terrain terrain{1};
+        const rimerun::Model land = rimerun::LandModel(terrain, {}, false);
+
+        bfrost::f32 worst = 0.0F;
+        for (bfrost::usize first = 0; first + 2 < land.Corners.size(); first += 3)
+        {
+            const bfrost::Vec3 middle =
+                (land.Corners[first] + land.Corners[first + 1] + land.Corners[first + 2]) / 3.0F;
+            if (land.Tints[first].A == rimerun::TERRAIN_MARK && middle.y > rimerun::SEA_LEVEL)
+            {
+                worst = std::max(worst, std::abs(terrain.Surface(middle.x, middle.z) - middle.y));
+            }
+        }
+
+        CHECK(worst < 0.01F);
+    }
+
     TEST_CASE("LandModelStaysWithinItsTriangleBudget")
     {
         const Terrain terrain{1};

@@ -1,7 +1,7 @@
 ---
 title: "Game tooling: building and shipping a game"
 description: "How a game is made with the engine alone, and the tool that turns its folder into something to share."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Game tooling: building and shipping a game
@@ -19,6 +19,7 @@ A game is its own project, outside the engine's build. The engine ships one tool
 ```text
 myGame/
   game.json      {"name": "MyGame", "engine": "0.1.0"}
+  README.md      its commands; AGENTS.md and CLAUDE.md guide an agent
   src/           C++; mainModule.cpp holds main and creates the game
   assetsSrc/     source files; optional
   shaders/       *.hlsl pixel shaders, with shared *.hlsli in shaders/common/; optional
@@ -27,6 +28,8 @@ myGame/
   build/         generated; not in Git
   dist/          packages; not in Git
 ```
+
+`bfrostTool new <folder>` writes this folder, with a `.gitignore`, into a folder that is missing or empty; it refuses a link, a folder in use and a name that is not letters and digits. The files come from `samples/newGame/`, installed as `build/sdk/game/template/`. The folder's name, first letter raised, is the game's name. The Projects screen runs the same command.
 
 No engine file and no hand-written `CMakeLists.txt`, preset or web page. Sources and tests are found by their folder.
 
@@ -42,11 +45,13 @@ No engine file and no hand-written `CMakeLists.txt`, preset or web page. Sources
 
 ```bash
 make install
+build/sdk/bin/bfrostTool --version
+build/sdk/bin/bfrostTool new myGame
 build/sdk/bin/bfrostTool test myGame
 build/sdk/bin/bfrostTool package myGame
 ```
 
-`make run GAME=<name>` installs, packages and opens a game in one step (Mac); with `CONFIG=debug` or `release` it opens a copy of the app holding that build. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. The editor's Ship button, designed for later, calls the same library.
+`make run GAME=<name or folder>` installs, packages and opens a game in one step; with `CONFIG=debug` or `release` it opens a copy of the app holding that build. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. Outside macOS it leaves out the zip, for a local run only. The editor's Ship button, designed for later, calls the same library.
 
 The game maker needs that folder, Apple's C++ compiler, CMake, Ninja, `glslang` and `spirv-cross`.
 

@@ -20,28 +20,9 @@ namespace rimerun
         constexpr f32 FOOT = 50.0F;
         constexpr f32 STEP = 5.0F;
         constexpr f32 LIFT = 3.0F;
-        constexpr f32 MESH = 16.0F;
         constexpr usize STRIPS = 4;
         constexpr std::array<std::pair<f32, f32>, 6> PLACES{
             {{950.0F, 1.0F}, {420.0F, -1.0F}, {-260.0F, 1.0F}, {-760.0F, -1.0F}, {-1500.0F, -1.0F}, {1700.0F, 1.0F}}};
-
-        f32 Drawn(const Terrain& terrain, f32 x, f32 z)
-        {
-            const f32 left = std::floor(x / MESH) * MESH;
-            const f32 back = std::floor(z / MESH) * MESH;
-            const f32 u = (x - left) / MESH;
-            const f32 v = (z - back) / MESH;
-            const f32 a = terrain.Height(left, back);
-            const f32 b = terrain.Height(left + MESH, back);
-            const f32 c = terrain.Height(left + MESH, back + MESH);
-            const f32 d = terrain.Height(left, back + MESH);
-            if (std::abs(a - c) < std::abs(b - d))
-            {
-                return u > v ? a + (b - a) * u + (c - b) * v : a + (c - d) * u + (d - a) * v;
-            }
-
-            return u + v <= 1.0F ? a + (b - a) * u + (d - a) * v : c + (d - c) * (1.0F - u) + (b - c) * (1.0F - v);
-        }
 
         using Row = std::array<Vec3, STRIPS + 1>;
 
@@ -54,7 +35,7 @@ namespace rimerun
             for (usize at = 0; at <= STRIPS; ++at)
             {
                 const f32 over = along - half + 2.0F * half * static_cast<f32>(at) / static_cast<f32>(STRIPS);
-                row[at] = {x, std::max(Drawn(terrain, x, over), SEA_LEVEL) + LIFT, over};
+                row[at] = {x, terrain.Surface(x, over) + LIFT, over};
             }
 
             return row;

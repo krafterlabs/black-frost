@@ -90,6 +90,7 @@ NAMED_BY_TOOLS = {
     "AGENTS.md",
     "CONTRIBUTING.md",
     "SECURITY.md",
+    "CHANGELOG.md",
     "SKILL.md",
     "TODO.md",
     "CODEOWNERS",

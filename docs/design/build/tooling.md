@@ -1,7 +1,7 @@
 ---
 title: "Tooling: what is built, how, and with which tools"
 description: "What the repository builds, the path from make to CMake, what each tooling file does, every tool used and why, and what is not covered."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Tooling: what is built, how, and with which tools
@@ -40,7 +40,10 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, and CMake's files to `bin-i
 | `check --staged` | copy what is staged to `build/staged/`, then `check --quick` there |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
 | `format` | `lint.sh format` |
-| `edit` | package the game, build and test its debug kind, open `<name>Editor` in a copy of the app (Mac) |
+| `edit` | package the game, build and test its debug kind, open `<name>Editor` in a copy of the app; takes a game's name or folder |
+| `archive [--tag vX.Y.Z]` | install, stage the engine archive, strip, check, pack with a SHA-256 in `build/archive/` |
+| `smoke <archive>` | install it in a clean folder; make, test, package and build the editor for a new game |
+| `bump <part>` | raise the version, the games' `engine` and `CHANGELOG.md` |
 | `clean` | move `bin/`, `bin-int/` and `build/` to the Trash |
 
 `rules.py` fails when the [generated architecture pages](../../architecture/how-it-connects.md#how-these-pages-stay-current) are stale. `check --staged` redraws them and stops the commit until they are staged.

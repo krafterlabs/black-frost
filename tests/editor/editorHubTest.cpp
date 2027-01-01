@@ -2,19 +2,16 @@
 #include "hub/hubWindow.h"
 #include "hub/projects.h"
 
-#include <base/version.h>
-
 #include <doctest/doctest.h>
 
 #include <filesystem>
-#include <format>
 #include <fstream>
-#include <sstream>
 #include <string>
+#include <vector>
 
 namespace
 {
-    using bfrost::editor::ListProjects;
+    using bfrost::editor::NewCommand;
     using bfrost::editor::NewProject;
     using bfrost::editor::WhyNotTrash;
 
@@ -25,54 +22,49 @@ namespace
         {
             std::filesystem::remove_all(Path);
             std::filesystem::create_directories(Path / "games");
-            std::filesystem::create_directories(Path / "samples/newGame/src");
-            std::ofstream(Path / "samples/newGame/src/mainModule.cpp") << "int main() {}\n";
-            std::filesystem::create_directories(Path / "samples/newGame/tests");
-            std::ofstream(Path / "samples/newGame/tests/newGameTest.cpp") << "\n";
+        }
+
+        void Make(const char* folder) const
+        {
+            std::filesystem::create_directories(Path / "games" / folder / "src");
+            std::ofstream(Path / "games" / folder / "game.json") << "{}\n";
         }
 
         std::filesystem::path Path;
     };
 
-    TEST_CASE("NewProjectCopiesTheTemplateAndWritesItsManifest")
+    TEST_CASE("NewProjectAsksTheToolForAFolderInGames")
     {
         const Root root{"bfrostHubNew"};
 
-        const std::string problem = NewProject(root.Path, "SkyRace");
-        std::stringstream manifest;
-        manifest << std::ifstream(root.Path / "games/skyRace/game.json").rdbuf();
+        const NewCommand made = NewProject(root.Path, "SkyRace");
 
-        CHECK(problem.empty());
-        CHECK(manifest.str() ==
-              std::format("{{\n    \"name\": \"SkyRace\",\n    \"engine\": \"{}\"\n}}\n", bfrost::VERSION));
-        CHECK(std::filesystem::exists(root.Path / "games/skyRace/src/mainModule.cpp"));
-        CHECK(std::filesystem::exists(root.Path / "games/skyRace/tests/newGameTest.cpp"));
-        REQUIRE((ListProjects(root.Path).size() == 1));
-        CHECK(ListProjects(root.Path).front().Name == "skyRace");
+        CHECK(made.Problem.empty());
+        CHECK((made.Words == std::vector<std::string>{(root.Path / "build/sdk/bin/bfrostTool").string(), "new",
+                                                      (root.Path / "games/skyRace").string()}));
     }
 
-    TEST_CASE("NewProjectRefusesBadNamesAndNeverWritesIntoAFolderThatExists")
+    TEST_CASE("NewProjectRefusesBadNamesAndFoldersThatExist")
     {
         const Root root{"bfrostHubRefuse"};
         std::filesystem::create_directories(root.Path / "games/taken");
 
-        const std::string empty = NewProject(root.Path, "");
-        const std::string outside = NewProject(root.Path, "../x");
-        const std::string digit = NewProject(root.Path, "1st");
-        const std::string taken = NewProject(root.Path, "Taken");
+        const NewCommand empty = NewProject(root.Path, "");
+        const NewCommand outside = NewProject(root.Path, "../x");
+        const NewCommand digit = NewProject(root.Path, "1st");
+        const NewCommand taken = NewProject(root.Path, "Taken");
 
-        CHECK_FALSE(empty.empty());
-        CHECK_FALSE(outside.empty());
-        CHECK_FALSE(digit.empty());
-        CHECK_FALSE(taken.empty());
-        CHECK_FALSE(std::filesystem::exists(root.Path / "games/taken/game.json"));
-        CHECK_FALSE(std::filesystem::exists(root.Path / "x"));
+        CHECK(empty.Words.empty());
+        CHECK(outside.Words.empty());
+        CHECK(digit.Words.empty());
+        CHECK(taken.Words.empty());
+        CHECK_FALSE(taken.Problem.empty());
     }
 
     TEST_CASE("OnlyANamedProjectInsideGamesMayGoToTheTrash")
     {
         const Root root{"bfrostHubTrash"};
-        NewProject(root.Path, "Jet");
+        root.Make("jet");
         std::filesystem::create_directories(root.Path / "games/plain");
         std::filesystem::create_directory_symlink(root.Path / "games/jet", root.Path / "games/link");
         const std::filesystem::path jet = root.Path / "games/jet";
@@ -91,7 +83,7 @@ namespace
     TEST_CASE("HubDrawsItsProjects")
     {
         const Root root{"bfrostHubDraw"};
-        NewProject(root.Path, "Jet");
+        root.Make("jet");
         const auto hub = bfrost::editor::MakeHub({}, root.Path);
         FakeScreen screen;
         FakeRenderer renderer{screen};
