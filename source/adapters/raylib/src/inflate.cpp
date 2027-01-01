@@ -1,16 +1,15 @@
 #include <assets/assetPack.h>
 #include <raylib.h>
-
-// NOLINTNEXTLINE(readability-identifier-naming): the name is raylib's
-extern "C" int sinflate(void* out, int capacity, const void* in, int size);
+#include <stb_image.h>
 
 namespace bfrost::assets
 {
 
     bool Inflate(std::span<const unsigned char> packed, std::span<unsigned char> raw)
     {
-        const int size =
-            sinflate(raw.data(), static_cast<int>(raw.size()), packed.data(), static_cast<int>(packed.size()));
+        const int size = stbi_zlib_decode_noheader_buffer(
+            reinterpret_cast<char*>(raw.data()), static_cast<int>(raw.size()),
+            reinterpret_cast<const char*>(packed.data()), static_cast<int>(packed.size()));
         return size >= 0 && static_cast<std::span<unsigned char>::size_type>(size) == raw.size();
     }
 

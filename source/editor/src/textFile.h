@@ -9,7 +9,7 @@
 namespace bfrost::editor
 {
 
-    inline constexpr usize TEXT_LIMIT = 256U * 1024U;
+    inline constexpr usize TEXT_LIMIT = usize{256} * 1024;
 
     struct TextFile
     {

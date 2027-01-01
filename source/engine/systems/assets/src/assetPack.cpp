@@ -15,7 +15,6 @@ namespace bfrost::assets
     namespace
     {
         constexpr u64 MOST_PER_PACKED_BYTE = 1032;
-        constexpr usize INFLATE_SLACK = 8;
 
         u32 ReadU32(std::span<const unsigned char> bytes, usize at)
         {
@@ -90,10 +89,8 @@ namespace bfrost::assets
             const auto from = Bytes.begin() + static_cast<std::ptrdiff_t>(offset);
             std::vector<unsigned char> packed(from, from + static_cast<std::ptrdiff_t>(packedSize));
             Scramble(packed, wanted);
-            packed.resize(packed.size() + INFLATE_SLACK);
             std::vector<unsigned char> raw(static_cast<usize>(rawSize));
-            if (!Inflate(std::span{packed}.first(static_cast<usize>(packedSize)), raw) ||
-                Checksum(raw) != ReadU32(Bytes, entry + 20))
+            if (!Inflate(packed, raw) || Checksum(raw) != ReadU32(Bytes, entry + 20))
             {
                 break;
             }
