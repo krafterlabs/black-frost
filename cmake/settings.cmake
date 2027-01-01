@@ -39,9 +39,6 @@ add_compile_definitions(
 
 if(NOT BFROST_DEVELOPMENT)
     if(NOT DEFINED ENV{BFROST_ARCHIVE})
-        if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT CMAKE_CXX_COMPILER_AR)
-            message(FATAL_ERROR "A dist build needs llvm-ar: install the llvm package that matches clang")
-        endif()
         set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
     endif()
     set(CMAKE_C_VISIBILITY_PRESET hidden)
