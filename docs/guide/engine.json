@@ -729,9 +729,37 @@
    "does": "A briefing for whoever takes over the project: state, decisions and next steps.",
    "why": "Work can continue without the earlier conversations."
   },
-  "docs/images/jet-fighter.png": {
-   "does": "Screenshot of the jet game, Rime Run.",
-   "why": "Shows in the README what the engine makes."
+  "docs/images/jet-fighter.jpg": {
+   "does": "Screenshot of Rime Run in free flight.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/images/game-menu.jpg": {
+   "does": "Screenshot of the Rime Run start screen.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/images/editor.png": {
+   "does": "Screenshot of the editor.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/images/editor-settings.png": {
+   "does": "Screenshot of the editor settings screen.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/images/editor-build.png": {
+   "does": "Screenshot of the build and package screen.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/images/projects.png": {
+   "does": "Screenshot of the projects screen.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/editor-guide.md": {
+   "does": "How to use the editor.",
+   "why": "Shows or explains the engine to a reader."
+  },
+  "docs/agent-guide.md": {
+   "does": "How an AI agent works with the engine and a game.",
+   "why": "Shows or explains the engine to a reader."
   },
   "docs/images/splash.png": {
    "does": "Picture of the Blackfrost splash screen.",

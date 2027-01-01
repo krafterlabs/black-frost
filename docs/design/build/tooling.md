@@ -10,7 +10,7 @@ updatedAt: 2027-01-01
 
 ## The short answer
 
-`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Tried on macOS only, for macOS and web builds. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md). `make run GAME=jetFighter` does the steps to play a game on a Mac: `install`, `bfrostTool package`, then open a new copy of the app.
+`make` calls `./bfrost`, which only reads the command line. The logic is in `tools/`. It runs CMake to compile and CTest to test. Builds are made on a Mac; the native build, tests and editor also work on Linux (tried on 2027-01-01), as do the web builds and tests, whose lint still fails there. Games and samples are not part of this repository's build ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)), and there is no `ship` command. `install` packages the engine and `bfrostTool`, which builds games: [game tooling](../modules/game-tooling.md). `make run GAME=jetFighter` does the steps to play a game: `install`, `bfrostTool package`, then start it.
 
 ## What is built
 
@@ -108,10 +108,10 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 
 ## What is not covered
 
-- Windows and Linux: never built.
+- Windows: never built. Linux: not a supported platform; `setup` installs no tools there, and `package` makes no zip.
 - Building and packaging games is `bfrostTool`'s job, not this tool's ([game tooling](../modules/game-tooling.md)). Nothing runs a game.
 - Cooking assets.
-- CI: the workflow exists and has never run.
+- CI runs only the debug tests, on Linux.
 - Tool versions are warned about, not enforced; LLVM is Clang 20 on Linux and newer on the Mac, and SPIRV-Cross cannot report its version.
 - CMake files have no formatter.
 - Nothing runs a web build in a browser.

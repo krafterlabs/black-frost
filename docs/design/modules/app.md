@@ -20,7 +20,7 @@ The engine core is what every game stands on: a window, a loop, input, drawing a
 |---|---|---|---|
 | Engine, `source/engine/` | the loop, world, input actions, window and renderer interfaces | a settings file name, a window size, anything one game needs | built |
 | Runtime, `source/runtime/` | the program around a game: reads settings, opens the window and renderer, runs | game rules | built: `runtime::Run` |
-| Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | read-only; editing not built |
+| Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | built: changes the running game, saves nothing ([editor](editor.md#the-editor)) |
 | Game, `games/jetFighter` | rules, its own components, which keys mean what | library calls | a box jet |
 
 ### The contract

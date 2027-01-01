@@ -1,7 +1,7 @@
 ---
 title: "Start here: what Blackfrost is and what to read"
 description: "The goal, the state, the reading order, where each note is and what is not possible yet."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Start here: what Blackfrost is and what to read
@@ -12,7 +12,7 @@ The first game is [Rime Run](game/rime-run.md).
 
 ## The short answer
 
-Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: a small jet game runs on a log, settings, vector math, a window, input, entities, meshes, a sky and flat drawing, and a read-only editor opens it ([what exists](build/layout.md#what-exists-today)). Next is [our own renderer](modules/own-renderer.md) on GLFW and OpenGL, not built.
+Blackfrost is a game engine of your own, written in C++20. Most of it is designed and not built: a small jet game runs on a log, settings, vector math, a window, input, entities, meshes, a sky and flat drawing, and an editor opens it, which can change the running game but saves nothing ([what exists](build/layout.md#what-exists-today)). Next is [our own renderer](modules/own-renderer.md) on GLFW and OpenGL, not built.
 
 The first job is a small engine for a [2.5D jet fighter game](#decision-a-jet-fighter-game-first-with-3d-meshes) on the web and the Mac. The [build plan](plan/build-plan.md) gets there in steps, and each step must pass its checks before the next begins. A [web trial](research/web-trial.md) was built earlier, and the engine does not reuse it.
 
@@ -48,6 +48,9 @@ docs/
   architecture.md            the whole engine on one page
   coding-conventions.md      how code is written, why, and rule sources
   TODO.md                    open work
+  editor-guide.md            using the editor
+  agent-guide.md             working with AI agents
+  images/                    screenshots
   diagrams/                  SVGs and .drawio files generated from the code
   design/
     start-here.md            this page
@@ -73,7 +76,7 @@ You have reviewed the decisions, the goal and most of the architecture page. The
 
 ## What you cannot do yet
 
-- No Windows or Linux machine, so those builds stay unproven.
+- Windows is never built. Linux builds, tests and runs on a virtual display, but is not a supported platform.
 - No automated check opens the web build in a browser.
 
 Take one step at a time, with checks that can fail. Ask when a rule and a design note disagree.

@@ -10,7 +10,7 @@ updatedAt: 2027-01-01
 
 ## The short answer
 
-The engine, the runtime and the tests build for Mac and web (`make check`). Games and samples are not built, and neither is shipping them ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)). Signing and releases are designed, not built.
+The engine, the runtime and the tests build for Mac and web (`make check`). The engine's build does not build games or samples ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)); `bfrostTool` builds and packages a game ([game tooling](../modules/game-tooling.md)). Signing is designed, not built.
 
 The engine is built with CMake presets and CTest, driven by `./bfrost` ([tooling](tooling.md)). Mac and web come first, then Windows and Linux. Never give players a `debug` build.
 
@@ -131,7 +131,7 @@ The game build makes a program; a shared library, which Android needs, is not bu
 | Web | early | the browser's WebGPU | static files; long cache for hashed files, the two isolation headers for threads | any static host | packaging not built |
 | macOS | early | Dawn on Metal | `.app`, signed and [notarised](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution) | Apple developer account | unsigned `.app` built; signing not built |
 | Windows | early, must build and run | Dawn on Direct3D 12 | zip, installer or Steam | build in CI, test on hardware | never built |
-| Linux | early, must build and run | Dawn on Vulkan | zip, installer or Steam | build in CI, test on hardware | never built |
+| Linux | early, must build and run | Dawn on Vulkan | zip, installer or Steam | build in CI, test on hardware | builds and tests in CI; unsupported |
 | iOS | later | Dawn on Metal, iOS 14 or later, "best effort" | `.ipa` through Xcode | account; [review rules](https://developer.apple.com/app-store/review/guidelines/) | never built |
 | Android | later | Dawn calls it work in progress; Android 8 or later | `.aab` through Gradle | NDK; [16 KB pages](https://developer.android.com/guide/practices/page-sizes), [target level](https://developer.android.com/google/play/requirements/target-sdk) | never built |
 
@@ -153,7 +153,7 @@ Emscripten has [`emcmake`](https://emscripten.org/docs/compiling/Building-Projec
 > [!IMPORTANT]
 > The real risk is native Android graphics, not the build tool. Draw one triangle on an Android phone before promising that target.
 
-Windows and Linux need: the `clang-cl` spelling of the compiler flags, window surface code for each, a Dawn build for each, and packaging in `tools/`. Only a Mac is available here, so they need CI machines.
+Windows and Linux need: the `clang-cl` spelling of the compiler flags, window surface code for each, a Dawn build for each, and packaging in `tools/`. Only a Mac is available here, so they need CI machines. Linux already builds and tests in CI and in a container; it is not a supported platform.
 
 Windows builds with `clang-cl`, not tried yet. Both wait for [step 11 of the build plan](../plan/build-plan.md#steps-2-to-11), which needs a machine or CI, so `gpu` and `platform` stay open to change until then. Link Dawn's Debug archive into debug builds, because mixed C++ runtimes fail to link.
 
@@ -202,7 +202,7 @@ Design one ad interface with an adapter per route and a silent one for developme
 
 ### Packaging
 
-Not built: there is no packaging today ([decision 110](build-system.md#decision-cmake-builds-the-engine-and-the-runtime-only)). [The old ship command](build-system.md#decision-one-ship-command-by-game-platform-and-release-type) is history. Also not built: cooking, compressing and packing assets ([formats](../modules/formats.md#packing-and-delivery)), audio and names by content hash. Deferred: signing and notarising (first Mac release outside your machine), Windows and Linux (step 11), stores for phones.
+Built: `bfrostTool` cooks assets and packages a game as a Mac app ([game tooling](../modules/game-tooling.md)), and `./bfrost archive` packs the engine. [The old ship command](build-system.md#decision-one-ship-command-by-game-platform-and-release-type) is history. Not built: web packaging and names by content hash. Deferred: signing and notarising (first Mac release outside your machine), Windows and Linux (step 11), stores for phones.
 
 ## Decision: CMake with a Python front script
 

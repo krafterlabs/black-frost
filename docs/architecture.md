@@ -1,14 +1,14 @@
 ---
 title: "Architecture: the whole engine on one page"
 description: "The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Architecture: the whole engine on one page
 
 > **Context**: The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks. Up: [start here](design/start-here.md).
 
-**Six parts: a game, the runtime around it, the engine (application, systems and core layers), the raylib adapter, a read-only editor that alone uses Dear ImGui, and `bfrostTool`.**
+**Six parts: a game, the runtime around it, the engine (application, systems and core layers), the raylib adapter, an editor that alone uses Dear ImGui (it changes the running game and saves nothing), and `bfrostTool`.**
 
 Read in this order:
 
@@ -22,6 +22,8 @@ Read in this order:
 ```text
 docs/
   architecture.md        this page: what is built, then the design
+  editor-guide.md        agent-guide.md: how to use the editor and AI agents
+  images/                screenshots used by the README and guides
   architecture/          how the parts connect, the class list, notes.json, pictures.json
   diagrams/              generated .svg and .drawio, never edited by hand
   guide/                 the engineer's guide: its page and explanations, built by ./bfrost guide

@@ -1,0 +1,93 @@
+---
+title: "Editor guide: using the Blackfrost editor"
+description: "How to open a game in the editor, what every panel and screen does, and what is not built."
+updatedAt: 2027-01-01
+---
+
+# Editor guide
+
+The editor runs your game inside a window and lets you look at it and change it while it runs. **Changes are not saved**, and a running game may overwrite what it moves itself, so pause first.
+
+## Open it
+
+| You have | Command |
+|---|---|
+| a clone | `./bfrost edit jetFighter`, `./bfrost edit ../mygame` or `make edit GAME=<name or folder>` |
+| an installed engine | `bfrostEdit ../mygame` |
+
+The command installs the engine, packages and tests the game, then opens it. The first start takes a few minutes.
+
+![The editor with an entity selected](images/editor.png)
+
+## Panels
+
+| Panel | What you can do |
+|---|---|
+| Hierarchy | search; click an entity to select it; click the eye to hide or show it; click a group to open it |
+| Properties | rename; change position, rotation, scale, visibility and a box's tint; add a missing `Transform` or `Shape`. Drag a number, or double-click to type |
+| Game | watch the game with frames a second, entities and draws. The `Scene` tab is not built |
+| Content browser | browse `assetsSrc/` and `config/`; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
+| Console | filter by level or text; clear |
+| Statistics | frame time and graph, what a frame drew, memory, uptime, version |
+
+Drag a tab to move a panel and an edge to resize it. Close a panel with its cross and reopen it from **View**.
+
+## Menus
+
+| Menu | Works today |
+|---|---|
+| File | reload editor settings, save or forget the layout, copy the assets path, open the project in your code editor, quit |
+| Edit | undo, redo, settings, copy entity name, transform or mesh name |
+| View | show or hide panels, toolbar and status bar |
+| Entity | find, select next or previous, create a box, duplicate, show or hide, delete (only entities you made here) |
+| Run | pause, play, step, build screen, build and test, package, run the packaged game, stop the build, game volume, log levels |
+| Window | statistics, all panels, reset layout |
+| Help | controls, about |
+
+Not built, and greyed: open and save scene, stop, frame selection, the in-editor guide.
+
+## Pause, step and undo
+
+| Do | Key (`Ctrl` works wherever `Cmd` is shown) | Toolbar or menu |
+|---|---|---|
+| Pause or play | `Cmd` + `.` | Pause, Play; Run menu |
+| Run one update of 1/60 s while paused | none | Step |
+| Undo | `Cmd` + `Z` | Undo; Edit menu |
+| Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
+
+These are the only keyboard shortcuts. On Linux the `Cmd` symbol in the status bar shows as a missing character. The toolbar also shows Save, Q, W, E, R (select, move, rotate, scale), World, Snap, Stop and Editor camera, the status bar shows `Cmd` + `S`, and the Game view shows WASD and F: none of these work. In the toolbar, Undo, Redo, Play, Pause, Step and Reset layout work.
+
+- A paused game is drawn but not updated; looping sounds keep playing. The game gets no keys while `Cmd` or `Ctrl` is held.
+- Undo takes back changes to name, transform, visibility, box tint and added components; one drag is one step. It does not take back create, duplicate or delete.
+- `undoSteps` in `config/editor.ini` sets how many steps are kept (256); a change needs a restart.
+
+## Settings
+
+**Edit, Settings** has two tabs: the engine's values and the editor's.
+
+![Settings screen](images/editor-settings.png)
+
+- Only values that differ are written, to `config/user.ini` and `config/editorChosen.ini` beside the editor, not into your project.
+- Editor values apply when you save. Engine values apply at the next start.
+- Layout presets: Default, Wide view, Save current. The Code preset is not built.
+- To open build errors in your code editor, set its program here. It is never read from the project.
+
+To change the layout for every start, copy lines from [`config/editor.ini`](../config/editor.ini) into `config/editorUser.ini` ([every setting](design/modules/editor-look.md#layout)).
+
+## Build, test, package and run
+
+**Run, Build and package screen.** Choose `debug` or `release`, then **Build and test**. The log fills as it runs; **Stop** cancels and **Copy log** copies it. Errors and warnings are listed with file and line, and a double-click opens your code editor.
+
+![Build and package screen running the tests](images/editor-build.png)
+
+**Package for Mac** makes the app with `bfrostTool`, and **Run packaged game** starts it. Packaging for the web is not built.
+
+## Projects screen
+
+```bash
+./bfrost hub
+```
+
+![Projects screen](images/projects.png)
+
+It lists the projects in `games/`. **Open** starts the editor, **New project** runs `bfrostTool new`, and **Delete** moves the folder to the Trash after you type its name (it needs the `trash` command). It never deletes files itself. Closing this window also closes an editor it opened. Recent projects, templates and a folder picker are not built.
