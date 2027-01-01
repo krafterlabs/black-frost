@@ -396,7 +396,9 @@ Each command has a name, typed arguments and an access level, read or mutate.
 
 ## Decision: the editor edits the world directly until control is built
 
-Confirm: the owner has not agreed this. Component changes are replaced by [an edit is a component's new value](#decision-an-edit-is-a-components-new-value); creating, duplicating and deleting still follow this.
+> Replaced by [decision 154](#decision-an-edit-is-a-components-new-value): component edits go through `application::Commands` with undo.
+
+Confirm: the owner has not agreed this.
 
 - **What:** the properties, hierarchy and Entity menu write into the `World` between frames. Nothing is saved or undone.
 - **Why:** the owner asked for what the engine already supports to be usable in the editor, and `control` is not built. Rejected: deleting the game's entities or removing components, which leaves a game reading a null component.
@@ -490,9 +492,9 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 
 ## Decision: an edit is a component's new value
 
-**Taken for you, not confirmed.** Built.
+**Taken for you, not confirmed.** Built. Replaces [the editor edits the world directly](#decision-the-editor-edits-the-world-directly-until-control-is-built).
 
-- **What:** `application::Commands` takes an `Edit` (an entity and a new `Transform`, `Shape` or `Name`), applies the queued edits between frames and keeps the value from before for undo. Undoing an added component removes it. Edits of one drag are one undo step. `editor.ini` sets how many steps are kept.
-- **Why:** undo needs only the old value, so no class for each command. Rejected for now: the `Command` class with tickets in [Commands](#commands), which nothing needs until a command takes more than one frame.
-- **How:** the editor owns one `Commands` and applies it after drawing its panels; no panel writes the world. The Entity menu's create, duplicate and delete still write it directly.
-- **Impact:** creating, deleting and game components need more kinds of edit, and agents need the queue moved out of the editor.
+- **What:** a change to a `Transform`, `Shape` or `Name` from the properties, hierarchy or Entity menu is an `Edit` posted to `application::Commands`, which applies the queue between frames and keeps the value from before for undo. Undoing an added component removes it. Edits of one drag are one undo step, and `editor.ini` sets how many steps are kept. The Entity menu's create, duplicate and delete still write the `World` directly and cannot be undone. Nothing is saved.
+- **Why:** undo needs only the old value, so no class for each command. Rejected for now: the `Command` class with tickets in [Commands](#commands), which nothing needs until a command takes more than one frame. Also rejected: deleting the game's entities or removing its components, which leaves a game reading a null component.
+- **How:** the editor owns one `Commands` and applies it in `EditorWindow::Draw`, after its panels and outside any world loop; no panel writes the world. The queue moves out of the editor when `control` is built, as [commands and type descriptions sit below the editor](#decision-commands-and-type-descriptions-sit-below-the-editor) says.
+- **Impact:** a running game may overwrite an edit on its next update. Undo for create, duplicate and delete, and editing game components, need more kinds of edit.

@@ -176,7 +176,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 150 | [The editor owns Dear ImGui](modules/editor.md#decision-the-editor-owns-dear-imgui) | Accepted | 2026-12-31 |
 | 151 | [The debug window moves into the editor](modules/editor.md#decision-the-debug-window-moves-into-the-editor) | Accepted | 2026-12-31 |
 | 152 | [The editor's layout is set in editor.ini](modules/editor.md#decision-the-editors-layout-is-set-in-editorini) | Accepted | 2026-12-31 |
-| 153 | [The editor edits the world directly until control is built](modules/editor.md#decision-the-editor-edits-the-world-directly-until-control-is-built) | While away; built | 2026-12-31 |
+| 153 | [The editor edits the world directly until control is built](modules/editor.md#decision-the-editor-edits-the-world-directly-until-control-is-built) | Superseded by 154 | 2026-12-31 |
 | 154 | [An edit is a component's new value](modules/editor.md#decision-an-edit-is-a-components-new-value) | Proposed | 2026-12-31 |
 | 152 | [Drawing logic in the engine over a small graphics device](modules/own-renderer.md#decision-drawing-logic-in-the-engine-over-a-small-graphics-device) | While away; not built | 2026-12-31 |
 
