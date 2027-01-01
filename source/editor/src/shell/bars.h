@@ -22,10 +22,13 @@ namespace bfrost::editor
         bool HasMesh = false;
         bool IsMadeHere = false;
         bool HasProject = false;
+        bool IsPaused = false;
+        bool CanUndo = false;
+        bool CanRedo = false;
     };
 
     Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);
-    bool ShowToolbar(const Look& look);
-    void ShowStatusBar(const Look& look, const std::string& selected);
+    Command ShowToolbar(const Look& look, const MenuState& state);
+    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused);
 
 }  // namespace bfrost::editor

@@ -8,6 +8,7 @@
 
 #include <imgui_internal.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <format>
@@ -17,15 +18,15 @@ namespace bfrost::editor
 {
     namespace
     {
-        using Text = std::array<char, 32>;
+        using Short = std::array<char, 32>;
 
         constexpr f32 FIELD = 22.0F;
         constexpr f32 VALUE_AT = 79.0F;
 
         template <typename... Values>
-        Text Written(std::format_string<Values...> pattern, Values&&... values)
+        Short Written(std::format_string<Values...> pattern, Values&&... values)
         {
-            Text text{};
+            Short text{};
             std::format_to_n(text.data(), text.size() - 1, pattern, std::forward<Values>(values)...);
             return text;
         }
@@ -72,7 +73,7 @@ namespace bfrost::editor
             return isChanged;
         }
 
-        bool Vector(const Look& look, const char* name, Vec3& value, f32 speed)
+        u32 Vector(const Look& look, const char* name, Vec3& value, f32 speed)
         {
             const Box room = Label(look, name);
             const ImVec2 next = ImGui::GetCursorScreenPos();
@@ -85,13 +86,22 @@ namespace bfrost::editor
             };
 
             ImGui::PushID(name);
-            bool isChanged = Number(look, at(0.0F), "##X", 0xB5403C, value.x, speed);
-            isChanged = Number(look, at(1.0F), "##Y", 0x48792A, value.y, speed) || isChanged;
-            isChanged = Number(look, at(2.0F), "##Z", 0x2F66AD, value.z, speed) || isChanged;
+            u32 changed = 0;
+            const auto axis = [&](f32 index, const char* id, u32 colour, f32& part)
+            {
+                if (Number(look, at(index), id, colour, part, speed))
+                {
+                    changed = ImGui::GetItemID();
+                }
+            };
+
+            axis(0.0F, "##X", 0xB5403C, value.x);
+            axis(1.0F, "##Y", 0x48792A, value.y);
+            axis(2.0F, "##Z", 0x2F66AD, value.z);
             ImGui::PopID();
             ImGui::SetCursorScreenPos(next);
             ImGui::Dummy({0.0F, 0.0F});
-            return isChanged;
+            return changed;
         }
 
         void Value(const Look& look, const Box& box, const char* value, const char* glyph = "", u32 colour = 0)
@@ -137,18 +147,14 @@ namespace bfrost::editor
             return isOpen;
         }
 
-        void Visible(const Look& look, ImVec2 at, world::Shape& shape)
+        bool Visible(const Look& look, ImVec2 at, bool isVisible)
         {
             ImDrawList& list = *ImGui::GetWindowDrawList();
             const Box box{at, {at.x + 16.0F * look.Scale, at.y + 16.0F * look.Scale}};
             ImGui::SetCursorScreenPos(at);
-            if (ImGui::InvisibleButton("visible", {62.0F * look.Scale, 16.0F * look.Scale}))
-            {
-                shape.IsHidden = !shape.IsHidden;
-            }
-
+            const bool isPressed = ImGui::InvisibleButton("visible", {62.0F * look.Scale, 16.0F * look.Scale});
             Tooltip("Show or hide; not saved");
-            if (!shape.IsHidden)
+            if (isVisible)
             {
                 list.AddRectFilled(box.From, box.To, Paint(look.Colours.Accent), 4.0F * look.Scale);
                 Write(look, list, {at.x + 3.0F * look.Scale, at.y + 2.5F * look.Scale}, look.Colours.OnAccent,
@@ -161,46 +167,30 @@ namespace bfrost::editor
 
             Write(look, list, {box.To.x + 6.0F * look.Scale, at.y + 2.0F * look.Scale}, look.Colours.Dim, "Visible",
                   look.Small);
+            return isPressed;
         }
 
-        void Tint(const Look& look, const Box& box, world::Shape& shape)
+        bool Tint(const Box& box, Color& colour)
         {
-            if (shape.Model.Index != 0)
-            {
-                Value(look, box, "Set by the mesh file");
-                return;
-            }
-
-            const Color colour = shape.Tint;
-            std::array<f32, 3> parts{static_cast<f32>(colour.R) / 255.0F, static_cast<f32>(colour.G) / 255.0F,
-                                     static_cast<f32>(colour.B) / 255.0F};
+            std::array<f32, 4> parts{static_cast<f32>(colour.R) / 255.0F, static_cast<f32>(colour.G) / 255.0F,
+                                     static_cast<f32>(colour.B) / 255.0F, static_cast<f32>(colour.A) / 255.0F};
             ImGui::SetCursorScreenPos(box.From);
-            if (ImGui::ColorEdit3("##tint", parts.data(), ImGuiColorEditFlags_NoInputs))
+            if (!ImGui::ColorEdit4("##tint", parts.data(), ImGuiColorEditFlags_NoInputs))
             {
-                const auto byte = [](f32 part)
-                {
-                    return static_cast<u8>(std::lround(Sane(part, 0.0F) * 255.0F));
-                };
-
-                shape.Tint = {.R = byte(parts[0]), .G = byte(parts[1]), .B = byte(parts[2]), .A = colour.A};
+                return false;
             }
+
+            const auto byte = [](f32 part)
+            {
+                return static_cast<u8>(std::lround(std::clamp(Sane(part, 0.0F), 0.0F, 1.0F) * 255.0F));
+            };
+
+            colour = {.R = byte(parts[0]), .G = byte(parts[1]), .B = byte(parts[2]), .A = byte(parts[3])};
+            return true;
         }
 
-        void Model(const Look& look, world::Shape& shape, const application::ModelLibrary* models)
-        {
-            const Box mesh = Label(look, "Mesh");
-            const std::string name =
-                MeshName(models != nullptr ? models->NameOf(shape.Model) : std::string_view{}, shape.Model);
-            Value(look, mesh, name.c_str(), icon::CUBE, look.Colours.Model);
-
-            const Box tint = Label(look, "Tint");
-            const ImVec2 next = ImGui::GetCursorScreenPos();
-            Tint(look, tint, shape);
-            ImGui::SetCursorScreenPos(next);
-            ImGui::Dummy({0.0F, 0.0F});
-        }
-
-        void AddComponent(const Look& look, world::World& world, world::EntityId entity)
+        void AddComponent(const Look& look, world::World& world, world::EntityId entity,
+                          application::Commands& commands)
         {
             const ImVec2 from = ImGui::GetCursorScreenPos();
             const f32 width = ImGui::GetContentRegionAvail().x;
@@ -218,12 +208,12 @@ namespace bfrost::editor
             {
                 if (ImGui::MenuItem("Transform", nullptr, false, !hasTransform))
                 {
-                    world.Add<Transform>(entity, {});
+                    commands.Post({.Entity = entity, .Value = Transform{}, .IsAdding = true});
                 }
 
                 if (ImGui::MenuItem("Model", nullptr, false, !hasShape))
                 {
-                    world.Add<world::Shape>(entity, {});
+                    commands.Post({.Entity = entity, .Value = world::Shape{}, .IsAdding = true});
                 }
 
                 ImGui::EndPopup();
@@ -232,7 +222,7 @@ namespace bfrost::editor
     }  // namespace
 
     void Properties::Show(const Look& look, world::World& world, world::EntityId entity,
-                          const application::ModelLibrary* models)
+                          const application::ModelLibrary* models, application::Commands& commands)
     {
         if (!world.IsAlive(entity))
         {
@@ -242,34 +232,40 @@ namespace bfrost::editor
             return;
         }
 
+        if (!ImGui::IsAnyItemActive())
+        {
+            Dragged = 0;
+        }
+
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0.0F, 0.0F});
         ImGui::PushID(static_cast<int>(entity.Index));
-        ShowHead(look, world, entity);
-        if (Transform* transform = world.Find<Transform>(entity);
+        ShowHead(look, world, entity, commands);
+        if (const Transform* transform = world.Find<Transform>(entity);
             transform && Section(look, "Transform", icon::AXES, look.Colours.Water))
         {
-            ShowTransform(look, *transform);
+            ShowTransform(look, *transform, entity, commands);
         }
 
-        if (world::Shape* shape = world.Find<world::Shape>(entity);
+        if (const world::Shape* shape = world.Find<world::Shape>(entity);
             shape && Section(look, "Model", icon::CUBE, look.Colours.Model))
         {
-            Model(look, *shape, models);
+            ShowModel(look, *shape, entity, models, commands);
         }
 
-        AddComponent(look, world, entity);
+        AddComponent(look, world, entity, commands);
         ImGui::PopID();
         ImGui::PopStyleVar();
     }
 
-    void Properties::ShowHead(const Look& look, world::World& world, world::EntityId entity)
+    void Properties::ShowHead(const Look& look, world::World& world, world::EntityId entity,
+                              application::Commands& commands)
     {
         const ImVec2 from = ImGui::GetCursorScreenPos();
         const f32 width = ImGui::GetContentRegionAvail().x;
         const EntityKind kind = KindOf(look, world, entity);
         ImDrawList& list = *ImGui::GetWindowDrawList();
         Write(look, list, {from.x + 9.0F * look.Scale, from.y + 9.0F * look.Scale}, kind.Colour, kind.Icon, 18.0F);
-        world::Shape* shape = world.Find<world::Shape>(entity);
+        const world::Shape* shape = world.Find<world::Shape>(entity);
         const f32 tail = (shape != nullptr ? 100.0F : 36.0F) * look.Scale;
         const Box box{{from.x + 33.0F * look.Scale, from.y + 7.0F * look.Scale},
                       {from.x + width - tail, from.y + 29.0F * look.Scale}};
@@ -288,37 +284,80 @@ namespace bfrost::editor
         ImGui::SetNextItemWidth(box.To.x - box.From.x);
         if (ImGui::InputTextWithHint("##name", NameOf(world, entity).c_str(), Typed.data(), Typed.size()))
         {
-            world.Add<world::Name>(entity, {Typed.data()});
+            commands.Post({entity, world::Name{Typed.data()}, IsContinuing(ImGui::GetItemID())});
         }
 
-        const Text index = Written("#{}", entity.Index);
+        const Short index = Written("#{}", entity.Index);
         Write(look, list, {box.To.x + 7.0F * look.Scale, from.y + 11.0F * look.Scale}, look.Colours.Dim, index.data(),
               look.Small);
-        if (shape != nullptr)
+        if (shape != nullptr &&
+            Visible(look, {from.x + width - 64.0F * look.Scale, from.y + 10.0F * look.Scale}, !shape->IsHidden))
         {
-            Visible(look, {from.x + width - 64.0F * look.Scale, from.y + 10.0F * look.Scale}, *shape);
+            world::Shape edited = *shape;
+            edited.IsHidden = !edited.IsHidden;
+            commands.Post({entity, edited});
         }
 
         ImGui::SetCursorScreenPos(from);
         ImGui::Dummy({width, 36.0F * look.Scale});
     }
 
-    void Properties::ShowTransform(const Look& look, Transform& transform)
+    void Properties::ShowTransform(const Look& look, const Transform& transform, world::EntityId entity,
+                                   application::Commands& commands)
     {
-        Vector(look, "Position", transform.Position, 0.1F);
+        Transform edited = transform;
+        if (const u32 field = Vector(look, "Position", edited.Position, 0.1F); field != 0)
+        {
+            commands.Post({entity, edited, IsContinuing(field)});
+        }
+
         if (transform.Rotation != Turned)
         {
             Turned = transform.Rotation;
             Degrees = glm::degrees(glm::eulerAngles(Turned)) + Vec3{0.0F};
         }
 
-        if (Vector(look, "Rotation", Degrees, 0.5F))
+        if (const u32 field = Vector(look, "Rotation", Degrees, 0.5F); field != 0)
         {
             Turned = Quat(glm::radians(Degrees));
-            transform.Rotation = Turned;
+            edited.Rotation = Turned;
+            commands.Post({entity, edited, IsContinuing(field)});
         }
 
-        Vector(look, "Scale", transform.Scale, 0.01F);
+        if (const u32 field = Vector(look, "Scale", edited.Scale, 0.01F); field != 0)
+        {
+            commands.Post({entity, edited, IsContinuing(field)});
+        }
+    }
+
+    void Properties::ShowModel(const Look& look, const world::Shape& shape, world::EntityId entity,
+                               const application::ModelLibrary* models, application::Commands& commands)
+    {
+        const Box mesh = Label(look, "Mesh");
+        const std::string name =
+            MeshName(models != nullptr ? models->NameOf(shape.Model) : std::string_view{}, shape.Model);
+        Value(look, mesh, name.c_str(), icon::CUBE, look.Colours.Model);
+
+        const Box tint = Label(look, "Tint");
+        const ImVec2 next = ImGui::GetCursorScreenPos();
+        if (shape.Model.Index != 0)
+        {
+            Value(look, tint, "Set by the mesh file");
+        }
+        else if (world::Shape edited = shape; Tint(tint, edited.Tint))
+        {
+            commands.Post({entity, edited, IsContinuing(ImGui::GetID("##tint"))});
+        }
+
+        ImGui::SetCursorScreenPos(next);
+        ImGui::Dummy({0.0F, 0.0F});
+    }
+
+    bool Properties::IsContinuing(u32 field)
+    {
+        const bool isSame = Dragged == field;
+        Dragged = field;
+        return isSame;
     }
 
 }  // namespace bfrost::editor

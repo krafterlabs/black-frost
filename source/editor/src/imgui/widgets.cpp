@@ -196,21 +196,22 @@ namespace bfrost::editor
         const ImVec2 from = ImGui::GetCursorScreenPos();
         const Box box{from, {from.x + size.x, from.y + size.y}};
         const bool isNotBuilt = spec.State == ButtonState::NotBuilt;
-        const bool isPressed = ImGui::InvisibleButton(spec.Id, size) && !isNotBuilt;
+        const bool isOff = isNotBuilt || spec.State == ButtonState::Off;
+        const bool isPressed = ImGui::InvisibleButton(spec.Id, size) && !isOff;
         ImDrawList& list = *ImGui::GetWindowDrawList();
         if (spec.Fill != 0)
         {
-            list.AddRectFilled(box.From, box.To, Paint(spec.Fill, isNotBuilt ? 0.45F : 1.0F), 5.0F * look.Scale);
+            list.AddRectFilled(box.From, box.To, Paint(spec.Fill, isOff ? 0.45F : 1.0F), 5.0F * look.Scale);
         }
-        else if (!isNotBuilt && ImGui::IsItemHovered())
+        else if (!isOff && ImGui::IsItemHovered())
         {
             Fill(list, box, look.Colours.Hover, 5.0F * look.Scale);
         }
 
-        u32 colour = isNotBuilt ? look.Colours.Off : look.Colours.Soft;
+        u32 colour = isOff ? look.Colours.Off : look.Colours.Soft;
         if (spec.Fill != 0)
         {
-            colour = spec.State == ButtonState::Chosen || !isNotBuilt ? look.Colours.OnAccent : look.Colours.Soft;
+            colour = spec.State == ButtonState::Chosen || !isOff ? look.Colours.OnAccent : look.Colours.Soft;
         }
 
         DrawParts(look, spec, {from.x + (size.x - PartsWidth(look, spec)) * 0.5F, from.y}, colour);

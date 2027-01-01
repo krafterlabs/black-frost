@@ -21,7 +21,7 @@ namespace bfrost::editor
                 "Drag a tab to move a panel, or an edge to resize it.",
                 "Click a console level to show or hide it.",
                 "Type in a search box to filter; Backspace erases.",
-                "Keyboard shortcuts are not built yet."};
+                "Cmd+Z undoes, Shift+Cmd+Z redoes, Cmd+. pauses and plays."};
 
             for (const char* line : lines)
             {

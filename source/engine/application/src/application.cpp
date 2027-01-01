@@ -58,8 +58,17 @@ namespace bfrost::application
 
         Input.Read(*Window, IsPointerTaken, IsKeyboardTaken);
         Trace->Frame(Traced(now), static_cast<u64>(MaxFrameSeconds * 1'000'000.0F));
-        Game->OnUpdate(Context, std::min(static_cast<f32>(elapsed) / 1'000'000.0F, MaxFrameSeconds));
-        World.ApplyDeferred();
+        const f32 seconds = std::min(static_cast<f32>(elapsed) / 1'000'000.0F, MaxFrameSeconds);
+        if (const std::optional<f32> step = Editor ? Editor->UpdateSeconds(seconds) : std::optional<f32>{seconds})
+        {
+            Game->OnUpdate(Context, *step);
+            World.ApplyDeferred();
+        }
+        else
+        {
+            Input.SetCursorCaptured(false);
+        }
+
         Audio->Update();
 
         const u32 picture = Editor ? Renderer->SetPicture(Editor->PictureSize(Renderer->ScreenSize())) : 0;
@@ -110,12 +119,23 @@ namespace bfrost::application
 
     DebugPointer Application::ReadPointer() const
     {
+        using platform::Button;
+        const auto either = [this](Button left, Button right)
+        {
+            return Window->IsDown(left) || Window->IsDown(right);
+        };
+
         return {.At = Window->MousePosition(),
                 .Wheel = Window->MouseWheel(),
                 .IsDown = Window->IsDown(platform::Button::MouseLeft),
                 .IsAvailable = Window->IsFocused() && !Input.IsCursorCaptured(),
                 .Typed = Window->Typed(),
-                .IsErasing = Window->IsDown(platform::Button::Backspace)};
+                .IsErasing = Window->IsDown(Button::Backspace),
+                .IsCommandDown =
+                    either(Button::LeftSuper, Button::RightSuper) || either(Button::LeftControl, Button::RightControl),
+                .IsShiftDown = either(Button::LeftShift, Button::RightShift),
+                .IsUndoDown = Window->IsDown(Button::Z),
+                .IsPauseDown = Window->IsDown(Button::Period)};
     }
 
     void Application::DrawWorld()

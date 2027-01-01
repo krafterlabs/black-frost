@@ -30,19 +30,20 @@ namespace bfrost::editor
             public:
                 const char* Key;
                 const char* Text;
+                bool IsBuilt;
             };
 
-            for (const Shortcut shortcut :
-                 {Shortcut{"\u2318K", "all commands"}, Shortcut{"\u2318S", "save"}, Shortcut{"\u2318P", "play"}})
+            for (const Shortcut shortcut : {Shortcut{"\u2318S", "save", false}, Shortcut{"\u2318Z", "undo", true},
+                                            Shortcut{"\u2318.", "pause", true}})
             {
                 const f32 words = TextWidth(look, shortcut.Text, look.Small);
                 right -= gap + words;
-                Words(look, right, top, look.Colours.Off, shortcut.Text);
+                Words(look, right, top, shortcut.IsBuilt ? look.Colours.Soft : look.Colours.Off, shortcut.Text);
                 right -= KeycapWidth(look, shortcut.Key) + 5.0F * look.Scale;
                 Keycap(look, *ImGui::GetWindowDrawList(), {right, top - 2.0F * look.Scale}, shortcut.Key);
                 const ImVec2 to{right + words + KeycapWidth(look, shortcut.Key) + 5.0F * look.Scale,
                                 top + 14.0F * look.Scale};
-                if (ImGui::IsMouseHoveringRect({right, top - 2.0F * look.Scale}, to))
+                if (!shortcut.IsBuilt && ImGui::IsMouseHoveringRect({right, top - 2.0F * look.Scale}, to))
                 {
                     ImGui::SetTooltip("not built yet");
                 }
@@ -50,7 +51,7 @@ namespace bfrost::editor
         }
     }  // namespace
 
-    void ShowStatusBar(const Look& look, const std::string& selected)
+    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused)
     {
         const f32 height = look.Sizes.StatusHeight * look.Scale;
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0F, 0.0F});
@@ -67,14 +68,17 @@ namespace bfrost::editor
             f32 left = from.x + 10.0F * look.Scale;
             ImGui::GetWindowDrawList()->AddCircleFilled({left + 3.0F * look.Scale, top + 6.0F * look.Scale},
                                                         3.0F * look.Scale, Paint(look.Colours.Running));
-            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running, "Running") + gap;
+            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running, isPaused ? "Paused" : "Running") +
+                   gap;
             if (!selected.empty())
             {
                 left = Words(look, left, top, look.Colours.Soft, "Selected: ");
                 left = Words(look, left, top, look.Colours.Text, selected.c_str()) + gap;
             }
 
-            Words(look, left, top, look.Colours.Soft, "Edits change the running game only; nothing is saved");
+            Words(look, left, top, look.Colours.Soft,
+                  isPaused ? "Edits change the running game only; nothing is saved"
+                           : "The running game may overwrite edits; nothing is saved");
             Shortcuts(look, from.x + width - 10.0F * look.Scale, top);
         }
 

@@ -93,7 +93,7 @@ namespace bfrost::editor
         }
     }  // namespace
 
-    void Hierarchy::Show(const Look& look, world::World& world, f32 seconds)
+    void Hierarchy::Show(const Look& look, world::World& world, f32 seconds, application::Commands& commands)
     {
         ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {0.0F, 0.0F});
         ShowSearch(look, world.Size(), Search, std::exchange(IsFindWanted, false));
@@ -101,7 +101,7 @@ namespace bfrost::editor
         ShowHead(look);
         if (ImGui::BeginChild("rows"))
         {
-            ShowRows(look, world);
+            ShowRows(look, world, commands);
         }
 
         ImGui::EndChild();
@@ -211,7 +211,7 @@ namespace bfrost::editor
         }
     }
 
-    void Hierarchy::ShowRows(const Look& look, world::World& world)
+    void Hierarchy::ShowRows(const Look& look, world::World& world, application::Commands& commands)
     {
         Flatten();
         if (std::exchange(IsRevealWanted, false))
@@ -225,12 +225,13 @@ namespace bfrost::editor
         {
             for (int at = clipper.DisplayStart; at < clipper.DisplayEnd; ++at)
             {
-                ShowRow(look, world, Lines[static_cast<usize>(at)], at);
+                ShowRow(look, world, Lines[static_cast<usize>(at)], at, commands);
             }
         }
     }
 
-    void Hierarchy::ShowRow(const Look& look, world::World& world, const Line& line, int number)
+    void Hierarchy::ShowRow(const Look& look, world::World& world, const Line& line, int number,
+                            application::Commands& commands)
     {
         const OutlineEntry& entry = line.Group != nullptr ? line.Group->Entries.front() : *line.Entry;
         const bool isPicked = line.Group == nullptr && entry.Entity == Picked;
@@ -254,10 +255,12 @@ namespace bfrost::editor
         ImDrawList& list = *ImGui::GetWindowDrawList();
         Back(look, list, row, {.IsPicked = isPicked, .IsHovered = isHovered, .IsStriped = number % 2 == 0});
 
-        world::Shape* shape = world.Find<world::Shape>(entry.Entity);
+        const world::Shape* shape = world.Find<world::Shape>(entry.Entity);
         if (isEyePressed && line.Group == nullptr && shape != nullptr)
         {
-            shape->IsHidden = !shape->IsHidden;
+            world::Shape edited = *shape;
+            edited.IsHidden = !edited.IsHidden;
+            commands.Post({entry.Entity, edited});
         }
 
         const bool isHidden = line.Group == nullptr && shape != nullptr && shape->IsHidden;
