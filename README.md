@@ -36,7 +36,7 @@ Python 3.9 or later, Git, Make and a network connection for the first setup.
 - **Linux (unsupported):** install the tools yourself, then set `CC=clang` and `CXX=clang++`. On Ubuntu 24.04:
 
 ```bash
-sudo apt-get install clang cmake ninja-build glslang-tools spirv-cross python3 git make \
+sudo apt-get install clang llvm cmake ninja-build glslang-tools spirv-cross python3 git make \
   libgl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev
 export CC=clang CXX=clang++
 ```
