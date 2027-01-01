@@ -24,6 +24,11 @@ namespace rimerun
             const Vec3 forward = Forward(player.Attitude);
             const Vec3 ahead = glm::normalize(Vec3{forward.x, 0.0F, forward.z});
             const Vec3 across{-ahead.z, 0.0F, ahead.x};
+            for (Missile& missile : sortie.Missiles)
+            {
+                missile.IsLost = missile.IsLost || !missile.IsHostile;
+            }
+
             const usize size = WAVE_SIZES[sortie.Wave - 1];
             for (usize at = 0; at < size; ++at)
             {
