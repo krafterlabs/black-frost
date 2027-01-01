@@ -46,6 +46,13 @@ namespace rimerun
         camera.FieldOfView = VIEW_DEGREES;
     }
 
+    void ShakeView(bfrost::renderer::Camera& camera, f32 amount, f32 time)
+    {
+        const Vec3 jolt{std::sin(time * 71.0F), std::sin(time * 89.0F + 1.0F), std::sin(time * 63.0F + 2.0F)};
+        camera.Position += jolt * (amount * 0.6F);
+        camera.Target += Vec3{jolt.y, jolt.z, jolt.x} * (amount * 0.9F);
+    }
+
     void ChaseCamera::Update(bfrost::renderer::Camera& camera, const Flight& jet, const Terrain& land, f32 seconds)
     {
         const Vec3 at = jet.Now().Position;
@@ -72,7 +79,8 @@ namespace rimerun
 
         const f32 ease = seconds > 0.0F ? 1.0F - std::exp(-seconds * TURN_EASE) : 1.0F;
         Behind = glm::normalize(glm::mix(Behind, ahead, ease));
-        const Vec3 lean = glm::normalize(glm::mix(SKYWARD, up, LEAN));
+        const bool isOverTheTop = jet.Doing() == Manoeuvre::Loop || jet.Doing() == Manoeuvre::Reversal;
+        const Vec3 lean = isOverTheTop ? up : glm::normalize(glm::mix(SKYWARD, up, LEAN));
         camera.Position = at - Behind * DISTANCE + lean * HEIGHT;
         camera.Position.y =
             std::max(camera.Position.y, land.Surface(camera.Position.x, camera.Position.z) + GROUND_CLEARANCE);

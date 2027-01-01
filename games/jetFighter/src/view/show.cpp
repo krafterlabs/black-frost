@@ -39,6 +39,7 @@ namespace rimerun
         Go = std::max(Go - seconds, 0.0F);
         Pop = std::max(Pop - seconds, 0.0F);
         Flash = std::max(Flash - seconds, 0.0F);
+        Shake = Shake < 0.01F ? 0.0F : Shake * std::exp(-seconds * 5.0F);
         const f32 wanted = static_cast<f32>(score);
         Score += (wanted - Score) * std::min(seconds * SCORE_EASE, 1.0F);
         Score = std::abs(wanted - Score) < 1.0F ? wanted : Score;

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "flight/obstacles.h"
 #include "flight/terrain.h"
 
 #include <math/types/types.h>
@@ -12,6 +13,9 @@ namespace rimerun
     constexpr bfrost::f32 CRUISE_SPEED = 95.0F;
     constexpr bfrost::f32 BOOST_SPEED = 170.0F;
     constexpr bfrost::f32 BRAKE_SPEED = 55.0F;
+    constexpr bfrost::f32 SLOW_SPEED = 65.0F;
+    constexpr bfrost::f32 FAST_SPEED = 130.0F;
+    constexpr bfrost::f32 STALL_SPEED = 45.0F;
     constexpr bfrost::f32 LOW_HEIGHT = 60.0F;
     constexpr bfrost::f32 RESPAWN_SECONDS = 2.0F;
 
@@ -36,6 +40,18 @@ namespace rimerun
         bfrost::Vec2 Aim{0.0F, 0.0F};
         bool IsBoosting = false;
         bool IsBraking = false;
+        bfrost::f32 Throttle = 0.0F;
+        bool IsRolling = false;
+        bool IsLooping = false;
+        bool IsReversing = false;
+    };
+
+    enum class Manoeuvre : bfrost::u8
+    {
+        None,
+        BarrelRoll,
+        Loop,
+        Reversal
     };
 
     struct Pose
@@ -59,7 +75,8 @@ namespace rimerun
             Reset(Start);
         }
 
-        void Step(const Controls& controls, const Terrain& terrain, bfrost::f32 seconds);
+        void Step(const Controls& controls, const Terrain& terrain, bfrost::f32 seconds,
+                  const Obstacles* obstacles = nullptr);
 
         const Pose& Now() const [[clang::lifetimebound]]
         {
@@ -88,6 +105,21 @@ namespace rimerun
             return IsAfterburning;
         }
 
+        bfrost::f32 Throttle() const
+        {
+            return Power;
+        }
+
+        Manoeuvre Doing() const
+        {
+            return Acting;
+        }
+
+        bool IsBraking() const
+        {
+            return IsAirbraking;
+        }
+
         bool IsCrashed() const
         {
             return CrashTime > Ticks::zero();
@@ -96,7 +128,9 @@ namespace rimerun
     private:
         void Reset(const Pose& pose);
         void Steer(const Controls& controls, bfrost::f32 seconds);
-        void Throttle(const Controls& controls, bfrost::f32 height, bfrost::f32 seconds);
+        void Burn(const Controls& controls, bfrost::f32 height, bfrost::f32 seconds);
+        void Begin(const Controls& controls);
+        void Perform(bfrost::f32 seconds);
 
     private:
         Pose Start;
@@ -110,8 +144,16 @@ namespace rimerun
         Ticks CrashTime{0};
         Ticks SinceSafe{0};
         bool IsAfterburning = false;
+        bool IsAirbraking = false;
+        Manoeuvre Acting = Manoeuvre::None;
+        bfrost::f32 Done = 0.0F;
+        bfrost::f32 Spin = 0.0F;
+        bfrost::f32 Side = 1.0F;
+        bfrost::f32 EntryPitch = 0.0F;
+        bfrost::f32 Power = 0.5F;
     };
 
+    bool IsHeadingForImpact(const Flight& jet, const Terrain& terrain);
     bfrost::Vec3 Forward(const bfrost::Quat& attitude);
     bfrost::f32 HeadingTo(const bfrost::Vec3& direction);
     bfrost::f32 PitchTo(const bfrost::Vec3& direction);

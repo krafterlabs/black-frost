@@ -40,4 +40,25 @@ namespace rimerun
         return Render(0.5F, [](f32 seconds, f32) { return seconds < 0.25F ? 0.35F * Tone(seconds, 980.0F) : 0.0F; });
     }
 
+    std::vector<f32> PullUpSamples()
+    {
+        return Render(0.6F, [](f32 seconds, f32)
+                      { return seconds < 0.4F ? 0.4F * Tone(seconds, seconds < 0.2F ? 520.0F : 390.0F) : 0.0F; });
+    }
+
+    std::vector<f32> HullSamples()
+    {
+        return Render(1.2F, [](f32 seconds, f32) { return seconds < 0.15F ? 0.3F * Tone(seconds, 440.0F) : 0.0F; });
+    }
+
+    std::vector<f32> TrackingSamples()
+    {
+        return Render(0.25F, [](f32 seconds, f32) { return seconds < 0.07F ? 0.25F * Tone(seconds, 760.0F) : 0.0F; });
+    }
+
+    std::vector<f32> LockedSamples()
+    {
+        return Render(0.5F, [](f32 seconds, f32) { return 0.18F * Tone(seconds, 1180.0F); });
+    }
+
 }  // namespace rimerun

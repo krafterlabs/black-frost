@@ -20,6 +20,11 @@ namespace rimerun
         Restart = input.AddButton({Button::R});
         Pause = input.AddButton({Button::P, Button::Escape});
         GrabMouse = input.AddButton({Button::MouseLeft});
+        Throttle = input.AddAxis({{Button::Z, Button::X}});
+        BarrelRoll = input.AddButton({Button::V});
+        Loop = input.AddButton({Button::G});
+        Reverse = input.AddButton({Button::B});
+        NextTarget = input.AddButton({Button::T});
     }
 
     Controls Bindings::Read(const bfrost::application::InputActions& input) const
@@ -30,7 +35,11 @@ namespace rimerun
                 .Roll = input.Axis(Roll),
                 .Aim = isMouseFlying ? input.MouseDelta() : bfrost::Vec2{0.0F, 0.0F},
                 .IsBoosting = input.IsDown(Boost),
-                .IsBraking = input.IsDown(Brake)};
+                .IsBraking = input.IsDown(Brake),
+                .Throttle = input.Axis(Throttle),
+                .IsRolling = input.WasPressed(BarrelRoll),
+                .IsLooping = input.WasPressed(Loop),
+                .IsReversing = input.WasPressed(Reverse)};
     }
 
 }  // namespace rimerun
