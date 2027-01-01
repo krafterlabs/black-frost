@@ -92,7 +92,7 @@ namespace bfrost::editor
                     ImGui::BeginDisabled(Running.State() == JobState::Running);
                     if (ImGui::Button("Open"))
                     {
-                        Running.Start({(Root / "bfrost").string(), "edit", project.Name}, Settings.LogLines);
+                        Running.Start(OpenCommand(Root, project.Folder), Settings.LogLines);
                     }
 
                     ImGui::SameLine();

@@ -3,6 +3,8 @@
 #include <assets/assetPack.h>
 #include <doctest/doctest.h>
 
+#include <algorithm>
+
 namespace
 {
     using bfrost::assets::AssetPack;
@@ -62,5 +64,25 @@ namespace
         CHECK(pack.Count() == 0);
         CHECK(AssetPack::LoadFromMemory({}).Count() == 0);
         CHECK(AssetPack::LoadFromMemory({'B', 'F', 'P'}).Count() == 0);
+    }
+
+    TEST_CASE("InflateNeverWritesPastTheRoomItWasGiven")
+    {
+        std::vector<unsigned char> noise(4096);
+        for (bfrost::usize at = 0; at < noise.size(); ++at)
+        {
+            noise[at] = static_cast<unsigned char>((at * 2654435761U) >> 13U);
+        }
+
+        for (const std::vector<unsigned char>& raw : {std::vector<unsigned char>(4096, 7), noise})
+        {
+            const std::vector<unsigned char> packed = bfrost::assets::Deflate(raw);
+            std::vector<unsigned char> room(8192, 1);
+
+            const bool isRead = bfrost::assets::Inflate(packed, std::span{room}.first(16));
+
+            CHECK_FALSE(isRead);
+            CHECK(std::ranges::count(std::span{room}.subspan(16), 1) == 8176);
+        }
     }
 }  // namespace

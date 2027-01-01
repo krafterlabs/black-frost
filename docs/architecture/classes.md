@@ -238,7 +238,7 @@ Looks inside a running game, and alone knows Dear ImGui
 | [`editorWindow.h`](../../source/editor/src/editorWindow.h) | `MakeEditor` | Make the editor |
 | [`entityEdit.h`](../../source/editor/src/entityEdit.h) | `Sane`, `CreateEntity`, `DuplicateEntity` | Create and duplicate entities and keep typed numbers sane |
 | [`hubWindow.h`](../../source/editor/src/hub/hubWindow.h) | `MakeHub` | Make the projects screen |
-| [`projects.h`](../../source/editor/src/hub/projects.h) | `ListProjects`, `NewProject`, `WhyNotTrash` | List, make and check the removal of projects |
+| [`projects.h`](../../source/editor/src/hub/projects.h) | `ListProjects`, `NewProject`, `OpenCommand`, `WhyNotTrash` | List, make and check the removal of projects |
 | [`runHub.h`](../../source/editor/src/hub/runHub.h) | `RunHub` | Run the projects screen |
 | [`fonts.h`](../../source/editor/src/imgui/fonts.h) | `LoadFonts` | Load the editor's fonts |
 | [`theme.h`](../../source/editor/src/imgui/theme.h) | `ApplyTheme` | Set every colour and size of the tool screens |

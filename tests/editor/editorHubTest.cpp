@@ -13,6 +13,7 @@ namespace
 {
     using bfrost::editor::NewCommand;
     using bfrost::editor::NewProject;
+    using bfrost::editor::OpenCommand;
     using bfrost::editor::WhyNotTrash;
 
     struct Root
@@ -42,6 +43,17 @@ namespace
         CHECK(made.Problem.empty());
         CHECK((made.Words == std::vector<std::string>{(root.Path / "build/sdk/bin/bfrostTool").string(), "new",
                                                       (root.Path / "games/skyRace").string()}));
+    }
+
+    TEST_CASE("OpenCommandGivesTheFolderSoANameIsNeverReadAsAnOption")
+    {
+        const Root root{"bfrostHubOpen"};
+        root.Make("--help");
+
+        const std::vector<std::string> words = OpenCommand(root.Path, root.Path / "games/--help");
+
+        CHECK((words == std::vector<std::string>{(root.Path / "bfrost").string(), "edit",
+                                                 (root.Path / "games/--help").string()}));
     }
 
     TEST_CASE("NewProjectRefusesBadNamesAndFoldersThatExist")
