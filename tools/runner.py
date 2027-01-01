@@ -1,19 +1,24 @@
 import json
 import shutil
 import sys
+from pathlib import Path
 
 import builder
 import project
 
 
-def packaged(game):
+def game_folder(game):
     games = project.ROOT / "games"
     names = sorted(found.parent.name for found in games.glob("*/game.json"))
-    if game not in names:
-        project.fail(f"no game called '{game}', there is: {' '.join(names)}")
-    if sys.platform != "darwin":
-        project.fail("this opens a Mac app, so it needs a Mac")
-    folder = games / game
+    if game in names:
+        return games / game
+    if (Path(game) / "game.json").is_file():
+        return Path(game).resolve()
+    project.fail(f"no game called '{game}', there is: {' '.join(names)}; or give a folder with a game.json")
+
+
+def packaged(game):
+    folder = game_folder(game)
     builder.install()
     tool = project.ROOT / "build" / "sdk" / "bin" / "bfrostTool"
     project.run(tool, "package", folder)
@@ -23,10 +28,11 @@ def packaged(game):
 
 def run(game, config):
     tool, folder, app, name = packaged(game)
-    if config == "dist":
+    if config != "dist":
+        app = with_program(tool, folder, app, name, config)
+    elif sys.platform == "darwin":
         project.run("open", "-n", app)
         return
-    app = with_program(tool, folder, app, name, config)
     project.run(app / "Contents" / "MacOS" / name)
 
 

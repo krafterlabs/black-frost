@@ -40,10 +40,10 @@ def parse(arguments):
     check.add_argument("--staged", action="store_true", help="the quick check on what is staged: what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
-    add("run", "package and open a game: GAME=<name>, CONFIG=debug|release adds the debug window (Mac)").add_argument(
-        "game"
-    )
-    add("edit", "open a game in the editor: GAME=<name>, debug build (Mac)").add_argument("game")
+    add(
+        "run", "package and open a game: GAME=<name or folder>, CONFIG=debug|release adds the debug window"
+    ).add_argument("game")
+    add("edit", "open a game in the editor: GAME=<name or folder>, debug build").add_argument("game")
     add("hub", "open the projects screen: new, open in the editor, move to the Trash")
     add("guide", "build the engineer's guide into bin/guide/")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")

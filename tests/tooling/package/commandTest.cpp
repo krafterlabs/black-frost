@@ -27,6 +27,16 @@ namespace
         CHECK(command.Kind == "debug");
     }
 
+    TEST_CASE("CommandNewTakesAFolder")
+    {
+        const std::initializer_list<std::string_view> words{"new", "myGame"};
+
+        const Command command = Parse(words).value_or(Command{});
+
+        CHECK(command.Wanted == Action::New);
+        CHECK(command.Game == "myGame");
+    }
+
     TEST_CASE("CommandTestTakesAConfig")
     {
         const std::initializer_list<std::string_view> words{"test", "myGame", "--config", "dist"};
@@ -52,6 +62,7 @@ namespace
             {},
             {"test"},
             {"build", "myGame"},
+            {"new", "myGame", "--config", "dist"},
             {"test", "myGame", "--config"},
             {"test", "myGame", "--config", "fast"},
             {"test", "myGame", "--platform", "mac"},

@@ -28,6 +28,7 @@ install(FILES
     ${BFROST_SOURCE}/cmake/game/CMakeLists.txt
     ${BFROST_SOURCE}/docs/design/assets/appIcons/macos/blackfrost.icns
     DESTINATION game)
+install(DIRECTORY ${BFROST_SOURCE}/samples/newGame/ DESTINATION game/template)
 
 enable_testing()
 file(GLOB BFROST_TOOLING_TESTS CONFIGURE_DEPENDS ${BFROST_SOURCE}/tests/tooling/*/*Test.cpp)

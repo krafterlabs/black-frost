@@ -79,6 +79,10 @@ def test():
     shutil.rmtree(game, ignore_errors=True)
     shutil.copytree(project.ROOT / "games" / "jetFighter", game, ignore=shutil.ignore_patterns("build", "dist"))
     project.run(sdk / "bin" / "bfrostTool", "test", game)
+    made = project.ROOT / "bin-int" / "tooling" / "newGame"
+    shutil.rmtree(made, ignore_errors=True)
+    project.run(sdk / "bin" / "bfrostTool", "new", made)
+    project.run(sdk / "bin" / "bfrostTool", "test", made)
 
 
 def check(quick):

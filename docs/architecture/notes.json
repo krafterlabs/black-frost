@@ -821,6 +821,10 @@
     "Compilers mark errors and warnings in the line",
     "One marker and whether it is an error"
    ],
+   "NewCommand": [
+    "The hub must make a project exactly as the tool does",
+    "A problem to show, or the command to run"
+   ],
    "ProjectEntry": [
     "The projects screen lists games",
     "One project folder and its name"
@@ -1062,6 +1066,7 @@
   "source/tooling/assets/readFile.h": "Read a whole file",
   "source/tooling/package/check.h": "Refuse a package with private files, home paths, missing licences or no stamp",
   "source/tooling/package/command.h": "Parse the words given to bfrostTool",
+  "source/tooling/package/create.h": "Write a new game project from the installed template",
   "source/tooling/package/package.h": "Build, stage, check and zip the Mac app",
   "source/tooling/package/process.h": "Run another program",
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",

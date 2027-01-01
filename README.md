@@ -22,18 +22,25 @@ Our own C++20 game engine for Mac and web, built to make small 2.5D games, start
 | engine builds and tests for Mac and web | packaging a web game |
 | `bfrostTool` tests and packages a game as a Mac app | samples |
 
-## Run it
+## Quick start: your own game
 
 You need a Mac with the Xcode command line tools, Python 3.9 or later, [Homebrew](https://brew.sh) and a network connection for the first setup.
 
 ```bash
+git clone https://github.com/krafterlabs/black-frost
+cd black-frost
 make setup
 make install
-build/sdk/bin/bfrostTool test games/jetFighter
-build/sdk/bin/bfrostTool package games/jetFighter
+build/sdk/bin/bfrostTool new ../mygame
+build/sdk/bin/bfrostTool test ../mygame
+build/sdk/bin/bfrostTool package ../mygame
+open ../mygame/dist/Mygame.app
+./bfrost edit ../mygame
 ```
 
-The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev container](.devcontainer/devcontainer.json) reads, formats and builds the native engine only ([decision 130](docs/design/build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only)).
+`new` makes a whole project in an empty or new folder: code, a test, `assetsSrc/`, `config/engine.ini`, `.gitignore`, a README with its commands and an `AGENTS.md` that tells an AI agent the layout, the engine API and the rules. The game's name is the folder's, in letters and digits. `./bfrost hub` makes the same project inside `games/`, opens it and moves it to the Trash. `edit` takes a game's name or folder.
+
+`make run GAME=jetFighter` plays Rime Run. Linux is not a supported platform: the engine and a game build and run there, but `package` makes no zip and you install the tools yourself. In a codespace, the [dev container](.devcontainer/devcontainer.json) reads, formats and builds the native engine only ([decision 130](docs/design/build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only)).
 
 ## Commands
 
@@ -44,8 +51,8 @@ The app is `games/jetFighter/dist/RimeRun.app`. In a codespace, the [dev contain
 | `make setup FOR="build web check"` | install everything the Git hooks need, before a first commit |
 | `make all` | set up, format, then run every check |
 | `make check`, `format` | every check; format C++, Python and shell |
-| `make run GAME=jetFighter` | install the engine, package the game and open it (Mac); add `CONFIG=release` for the logs in the terminal |
-| `make edit GAME=jetFighter` | open the game inside the editor (Mac, debug build) |
+| `make run GAME=jetFighter` | install the engine, package the game and open it; add `CONFIG=release` for the logs in the terminal |
+| `make edit GAME=jetFighter` | open the game inside the editor (debug build) |
 | `make install`, `clean` | write the engine and `bfrostTool` to `build/sdk/`; move outputs to the Trash |
 
 ## Read next
