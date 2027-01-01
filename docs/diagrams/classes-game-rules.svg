@@ -278,15 +278,16 @@
 <rect x="20" y="3759" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="64.4" y="3778" text-anchor="middle" font-weight="bold">game play</text>
 <text x="64.4" y="3794" text-anchor="middle">module</text>
-<rect x="243.2" y="3711" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="374" y="3730" text-anchor="middle" font-weight="bold">RimeGame</text>
-<text x="374" y="3746" text-anchor="middle">This is the game the engine calls</text>
-<text x="374" y="3762" text-anchor="middle">——————————</text>
-<text x="374" y="3778" text-anchor="middle">Shaders()</text>
-<text x="374" y="3794" text-anchor="middle">Font()</text>
-<text x="374" y="3810" text-anchor="middle">OnStart()</text>
-<text x="374" y="3826" text-anchor="middle">OnUpdate()</text>
-<text x="374" y="3842" text-anchor="middle">OnDrawHud()</text>
+<rect x="243.2" y="3703" width="261.6" height="158" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="374" y="3722" text-anchor="middle" font-weight="bold">RimeGame</text>
+<text x="374" y="3738" text-anchor="middle">This is the game the engine calls</text>
+<text x="374" y="3754" text-anchor="middle">——————————</text>
+<text x="374" y="3770" text-anchor="middle">Shaders()</text>
+<text x="374" y="3786" text-anchor="middle">Font()</text>
+<text x="374" y="3802" text-anchor="middle">OnStart()</text>
+<text x="374" y="3818" text-anchor="middle">OnUpdate()</text>
+<text x="374" y="3834" text-anchor="middle">OnStop()</text>
+<text x="374" y="3850" text-anchor="middle">OnDrawHud()</text>
 <rect x="632" y="3151" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="680" y="3170" text-anchor="middle" font-weight="bold">Camera</text>
 <text x="680" y="3186" text-anchor="middle">(renderer)</text>

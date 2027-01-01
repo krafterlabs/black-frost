@@ -29,6 +29,7 @@ namespace bfrost::editor
         ImGuiID Centre() const;
         bool IsSettled(const Look& look) const;
         LayoutSettings Measured(const LayoutSettings& usual) const;
+        void Save(const EditorSettings& settings, const std::array<bool, PANEL_COUNT>& shown) const;
 
         template <typename Content>
         static void Panel(const Look& look, const char* title, bool& isShown, Content&& content, bool isBuilt = true)

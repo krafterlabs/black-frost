@@ -29,6 +29,8 @@ namespace
         bool HasOwnView = false;
         u32 Overlays = 0;
         bfrost::Vec3 Camera{0.0F};
+        bool IsStopAsked = false;
+        u32 Stops = 0;
     };
 
     class CountingGame final : public bfrost::application::Game
@@ -44,6 +46,11 @@ namespace
         void OnUpdate(bfrost::application::GameContext&, f32) override
         {
             ++Record.Updates;
+        }
+
+        void OnStop(bfrost::application::GameContext&) override
+        {
+            ++Record.Stops;
         }
 
         void OnDrawOverlay(bfrost::application::GameContext&) override
@@ -85,6 +92,11 @@ namespace
             return bfrost::renderer::Camera{.Position = {1.0F, 2.0F, 3.0F}, .Clear = {}};
         }
 
+        bfrost::application::EditorRequests TakeRequests() override
+        {
+            return {.IsStopping = std::exchange(Record.IsStopAsked, false)};
+        }
+
         bool Draw(bfrost::world::World&, const bfrost::application::DebugReport& report, u32,
                   const bfrost::application::DebugPointer& pointer, bfrost::renderer::Renderer&) override
         {
@@ -110,6 +122,17 @@ namespace
         {
             application.Frame();
         }
+    }
+
+    TEST_CASE("ApplicationTellsTheGameWhenTheEditorStops")
+    {
+        Seen seen;
+        seen.IsStopAsked = true;
+        seen.Frames = 3;
+
+        RunFrames(seen);
+
+        CHECK(seen.Stops == 1);
     }
 
     TEST_CASE("ApplicationWithAPausedEditorDrawsButDoesNotUpdateTheGame")

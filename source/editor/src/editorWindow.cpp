@@ -17,6 +17,7 @@
 #include "panels/textViewer.h"
 #include "panels/viewport.h"
 #include "playback.h"
+#include "sceneDocument.h"
 #include "sceneEdits.h"
 #include "settingsFile.h"
 #include "shell/bars.h"
@@ -135,6 +136,7 @@ namespace bfrost::editor
 
                 Execute(std::exchange(Waiting, Command::None), world, report);
                 Edits.Apply(world, Entities);
+                Document.Follow(Running.IsStopped(), Access(world, report));
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
                 const bool isOverEditor = Layer.End(renderer) && (!IsOverPicture || isDragging);
@@ -177,6 +179,7 @@ namespace bfrost::editor
                                       .HasProject = Builder.HasProject(),
                                       .IsBuilding = Builder.IsBusy(),
                                       .IsPaused = Running.IsPaused(),
+                                      .IsStopped = Running.IsStopped(),
                                       .CanUndo = Edits.Queue().CanUndo(),
                                       .CanRedo = Edits.Queue().CanRedo(),
                                       .IsSceneShown = IsSceneShown,
@@ -194,7 +197,8 @@ namespace bfrost::editor
 
                 if (Settings.Layout.HasStatusBar)
                 {
-                    ShowStatusBar(Style, isAlive ? NameOf(world, picked) : std::string(), Running.IsPaused());
+                    ShowStatusBar(Style, isAlive ? NameOf(world, picked) : std::string(), Running.IsPaused(),
+                                  Running.IsStopped());
                 }
             }
 
@@ -211,7 +215,7 @@ namespace bfrost::editor
                 switch (command)
                 {
                 case Command::SaveLayout:
-                    SaveShownLayout();
+                    Docks.Save(Settings, Shown);
                     break;
                 case Command::ForgetLayout:
                     ForgetLayout(Settings.Folder);
@@ -272,16 +276,8 @@ namespace bfrost::editor
                 case Command::StopBuild:
                     Builder.Run(command, Settings.LogLines);
                     break;
-                case Command::ToolSelect:
-                case Command::ToolMove:
-                case Command::ToolRotate:
-                case Command::ToolScale:
-                case Command::ToggleSpace:
-                case Command::ToggleSnap:
-                case Command::Play:
-                case Command::Pause:
-                case Command::Step:
-                case Command::None:
+                default:
+                    Document.Run(command, Access(world, report));
                     Running.Run(command);
                     Mover.Run(command);
                     break;
@@ -310,19 +306,9 @@ namespace bfrost::editor
                 }
             }
 
-            void SaveShownLayout()
+            SceneAccess Access(world::World& world, const application::DebugReport& report)
             {
-                LayoutSettings layout = Docks.Measured(Settings.Layout);
-                layout.Hidden.clear();
-                for (usize panel = 0; panel < PANEL_COUNT; ++panel)
-                {
-                    if (!Shown[panel])
-                    {
-                        layout.Hidden.push_back(static_cast<PanelId>(panel));
-                    }
-                }
-
-                SaveLayout(Settings.Folder, layout);
+                return {world, report.Models, Edits, Entities, Builder.ProjectFolder(), Requests};
             }
 
             void ShowBuild()
@@ -349,7 +335,7 @@ namespace bfrost::editor
                     Shown[static_cast<usize>(panel)] = false;
                 }
 
-                SaveShownLayout();
+                Docks.Save(Settings, Shown);
             }
 
             void Reveal(PanelId panel)
@@ -467,6 +453,7 @@ namespace bfrost::editor
             Hierarchy Entities;
             Properties Inspector;
             SceneEdits Edits;
+            SceneDocument Document;
             SceneView Scene;
             Gizmo Mover;
             Playback Running;

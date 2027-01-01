@@ -1,5 +1,7 @@
 #include "session.h"
 
+#include <testing/fakeRenderer.h>
+
 namespace
 {
     using namespace rimerun::testing;
@@ -132,5 +134,36 @@ namespace
 
         CHECK(session.Shows("00:00"));
         CHECK(session.JetPosition().z > start.z - 10.0F);
+    }
+
+    TEST_CASE("GameStoppedByTheEditorGoesBackToItsStartScreen")
+    {
+        FakeScreen screen;
+        FakeRenderer renderer{screen};
+        FakeMixer mixer;
+        FakeAudio audio{mixer};
+        FakeWindowState state;
+        FakeWindow window{state};
+        const bfrost::assets::AssetPack pack = bfrost::assets::AssetPack::LoadFromMemory(JetAndFontPack());
+        bfrost::world::World world;
+        bfrost::application::InputActions input;
+        bfrost::application::ModelLibrary models{renderer, pack};
+        bfrost::application::GameContext context{world, input, renderer, audio, pack, {}, models};
+        const std::unique_ptr<bfrost::application::Game> game = rimerun::CreateJetFighter();
+        bfrost::application::Hud hud{renderer};
+        game->OnStart(context);
+        for (int frame = 0; frame <= rimerun::LOADING_FRAMES; ++frame)
+        {
+            game->OnUpdate(context, 0.016F);
+        }
+
+        state.Down.insert(Button::Enter);
+        input.Read(window, false, false);
+        game->OnUpdate(context, 0.016F);
+
+        game->OnStop(context);
+        game->OnDrawHud(hud);
+
+        CHECK(std::ranges::find(screen.Texts, "RIME RUN") != screen.Texts.end());
     }
 }  // namespace

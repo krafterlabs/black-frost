@@ -47,6 +47,8 @@ namespace bfrost::application
         virtual void OnStart(GameContext& context) = 0;
         virtual void OnUpdate(GameContext& context, f32 seconds) = 0;
 
+        virtual void OnStop(GameContext&) {}
+
         virtual void OnDrawOverlay(GameContext&) {}
 
         virtual void OnDrawHud(Hud&) {}
