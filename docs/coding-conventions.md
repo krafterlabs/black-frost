@@ -1,7 +1,7 @@
 ---
 title: "Coding conventions: how code is written, and why"
 description: "One page a developer signs off, the reasons behind the C++ rules, and the source of each rule."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Coding conventions: how code is written, and why
@@ -26,7 +26,7 @@ How code is shaped, made explicit and laid out in folders is in [C++](../.claude
 
 | Question | Proposed default |
 |---|---|
-| How HLSL `space` maps to a WebGPU bind group | settle with the first compiled shader |
+| How HLSL `space` maps to a WebGPU bind group | open only if WebGPU returns: [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) uses OpenGL |
 | Spelling of warnings for `clang-cl` on Windows | settle when a Windows machine exists |
 
 A large C++ engine written in another common style would differ from ours in these ways. Ours stay unless you say otherwise.

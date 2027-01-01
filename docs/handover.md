@@ -1,12 +1,14 @@
 ---
 title: "Handover: brief for the orchestrator taking over Blackfrost"
 description: "What the engine is, why it is built this way, how the owner works, what is done, what is open and how to run the next agents."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Handover: brief for the orchestrator taking over Blackfrost
 
 > **Context**: You are the orchestrating AI that continues this project. Read this page first, then the files it names. Up: [start here](design/start-here.md).
+
+> **History.** Sections 9 to 12 describe 2026-12-30 and are out of date. For what is open now, read [Resume here](TODO.md#resume-here).
 
 ## 0. Your prompt
 
@@ -88,7 +90,7 @@ The engine declares `platform::Window::Create`, `renderer::Renderer::Create`, `a
 
 1. `games/jetFighter/src/mainModule.cpp` calls `bfrost::runtime::Run("Rime Run", CreateJetFighter())`.
 2. `source/runtime/src/run.cpp` reads `config/engine.ini` then `config/user.ini`, opens the window, builds the `Services` (window, renderer, audio, asset pack `assets.pack`).
-3. In `release` and `dist` the runtime wraps the game in a `Splash` (a `Game` that draws 5 seconds of animation, then forwards every call). `debug` skips it.
+3. In `release` and `dist` the runtime wraps the game in a `Splash` (a `Game` that shows one picture with a sound for 2.5 seconds, then forwards every call). `debug` skips it.
 4. `application::Application::Run` owns the loop: poll input, `OnUpdate(context, seconds)` once per drawn frame (longest step `time.maxFrameSeconds`), draw the world, `OnDrawOverlay`, `OnDrawHud`.
 
 The loop stays in the engine; the runtime is **thin** (owner: "Yes, keep thin").

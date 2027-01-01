@@ -1,7 +1,7 @@
 ---
 title: "Goals and graphics: how quality is measured"
 description: "The six goals with their targets, and how the first game gets its picture: textures, lighting, anti-aliasing, effects and quality tiers."
-updatedAt: 2026-12-28
+updatedAt: 2027-01-01
 ---
 
 # Goals and graphics: how quality is measured
@@ -10,7 +10,7 @@ updatedAt: 2026-12-28
 
 ## The short answer
 
-The [first game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) draws lit 3D meshes, then sprites, at 60 frames a second, with three quality tiers for weak, middle and strong devices. Nothing is built. **Proposed** marks a target or choice that no other note states and that you have not accepted.
+The [first game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-meshes) draws lit 3D meshes, then sprites, at 60 frames a second, with three quality tiers for weak, middle and strong devices. Meshes, a sky and a game's own shaders are built; the quality tiers and physically based lighting are not. **Proposed** marks a target or choice that no other note states and that you have not accepted.
 
 Proposed targets and tier values are the working default. **Default, not yet confirmed by the owner** ([defaults](../decisions.md#defaults-for-open-technical-choices)). A measured number replaces a proposed one. A tier changes settings only, so a game never needs different code for it.
 

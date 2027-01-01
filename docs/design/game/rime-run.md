@@ -67,7 +67,7 @@ Our own style: flat colours and hard-edged light under a low sun, haze with dist
 | destroy and remove, ids that go stale, loops over any set of components | built | our `world` |
 | meshes, a terrain mesh, water, sky, particles, text and lines on screen | meshes, sky, water, haze, text and rectangles; particles are the game's own small meshes; no lines | raylib behind `renderer` |
 | mouse, more keys, Escape for the game | built | raylib behind `platform` |
-| sound | engine, wind, music, weapons, warnings and menu sounds, all made in code; no master volume call | raylib behind `audio` |
+| sound | engine, wind, music, weapons, warnings and menu sounds, all made in code; a master volume (`[audio] volume`, and the editor can change it) | raylib behind `audio` |
 | pause, restart, menu | pause, restart and a keyboard start screen; no quit call, mouse position or text measuring | the game |
 | hit tests and ground height | ground height and crash test in the game; no hit tests | the game first; the engine when a second game needs them |
 | best time kept | settings files | `base` config |
@@ -82,11 +82,11 @@ Not built; the game does not work around them.
 | see-through and additive particles | a blend mode on `Shape` or a particle call that takes positions, sizes and colours in one draw |
 | low-resolution picture | a render scale setting on the world texture above |
 | one draw call per object (R-17) | instanced `DrawMesh` |
-| master volume, volume and place of a one-shot sound | `Audio::SetVolume` and `Play(sound, volume, pan)` |
+| volume and place of a one-shot sound | `Play(sound, volume, pan)` |
 | remove a mesh, so a second map can load | `ModelLibrary::Remove` |
 | save the best time and settings | a small key and value store on `GameContext` |
 | screen size and text width for layout | `Hud::Width()` and `Hud::Measure(text, size)` |
-| GPU frame time | a timer query in the debug window |
+| GPU frame time | a timer query shown in the editor's Statistics panel |
 
 ## Build order
 

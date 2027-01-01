@@ -70,7 +70,7 @@ An editor that pauses, steps, stops and changes the running game is built. It sa
 | Toolbar | the design's tools; undo, redo, the four tools, World or Local, Snap, save, play, pause, step, stop, Editor camera and Reset layout work | |
 | Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden, which a click on the eye changes; search; eight or more `<stem> <number>` names fold into one group; a child sits under its parent, set by dragging a row ([decision](#decision-a-parent-is-a-component-the-editor-follows)) | changes |
 | Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape`; all of these can be undone | game components (they need `reflect`), removing a component |
-| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; the selected entity's move gizmo is drawn over the game ([decision](#decision-the-move-gizmo-is-imguizmo-over-the-game-view)) | |
+| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; the selected entity's move, rotate or scale gizmo is drawn over the game ([decision](#decision-the-move-gizmo-is-imguizmo-over-the-game-view)) | |
 | Scene | the world through the editor's own camera: look, fly, frame the selection, click to select, the gizmos ([decision](#decision-the-scene-tab-draws-the-world-with-the-editors-own-camera)) | grid, Lit and wireframe, drawing the game's camera and lights |
 | Content browser | the game's `assetsSrc/` and `config/`: folder tree, breadcrumbs, back and forward, search, tiles named by file, read again every two seconds | thumbnails, import, drag into the scene |
 | Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
@@ -88,11 +88,13 @@ Saving the layout writes `config/editorLayout.ini` beside the editor, read after
 
 The design and every layout setting are in [how it looks](editor-look.md). Panels dock and resize; a drag lasts until the editor closes. The layout comes from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0) with Font Awesome Free icons (SIL OFL 1.1), copied beside the editor, not shipped in a game.
 
-`Cmd` (or `Ctrl`) with `.` pauses and resumes, with `Z` undoes, with `Shift` and `Z` redoes; the game gets no keys while the command key is held. A paused game is drawn but not updated, and Step runs one update of 1/60 s; its sounds are held until it runs again. A running game may overwrite an edit on its next update. `Cmd` with `S` saves the scene, and Stop starts the game again.
+`Q`, `W`, `E` and `R` choose select, move, rotate and scale, and `F` frames the selection ([decision](#decision-q-w-e-and-r-choose-the-tool-and-a-drag-writes-only-what-its-tool-changes)). `Cmd` (or `Ctrl`) with `.` pauses and resumes, with `Z` undoes, with `Shift` and `Z` redoes; the game gets no keys while the command key is held. A paused game is drawn but not updated, and Step runs one update of 1/60 s; its sounds are held until it runs again. A running game may overwrite an edit on its next update. `Cmd` with `S` saves the scene, and Stop starts the game again.
 
 While a search box has focus the game gets no keys. The game still reads the mouse position of the whole window, not of its picture. All of its code is in `source/editor/`, the only code that includes Dear ImGui ([decision 150](#decision-the-editor-owns-dear-imgui)).
 
 Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game-ui), never ImGui.
+
+**Designed, not built, from here to [How the editor looks](#how-the-editor-looks)**, except the choice of UI library and the theme file. Keys such as `Cmd+S`, play and stop, save, `control`, the camera tools and the panel code paths below do not exist yet.
 
 ### Screens
 

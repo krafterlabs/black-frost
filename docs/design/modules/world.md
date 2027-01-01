@@ -1,14 +1,14 @@
 ---
 title: "world: scene, physics, animation and audio"
 description: "Entities and scene files, movement and collision, sprite clips, sound, and the camera and tiles built on them."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # world: scene, physics, animation and audio
 
 > **Context**: Entities and scene files, movement and collision, sprite clips, sound, and the camera and tiles built on them. Up: [start here](../start-here.md).
 
-Designed, not built. What each module may use is in [layout](../build/layout.md#who-may-depend-on-whom); shared limits are in [memory and limits](memory-and-limits.md).
+Built today: `world::World` with create, destroy (now or at the end of the frame), add, remove, find and loops over components, and the `Transform`, `Shape` and `Name` components. It has no parent, scene files or type descriptions. The rest of this page is designed, not built, unless a section says "Built today". What each module may use is in [layout](../build/layout.md#who-may-depend-on-whom); shared limits are in [memory and limits](memory-and-limits.md).
 
 ## scene: entities, components and scene files
 

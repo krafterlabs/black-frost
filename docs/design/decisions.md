@@ -18,7 +18,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | Proposed | recommended, and waits for you |
 | While away | taken for you; you can undo it |
 
-1 to 35 were accepted on 2026-12-27; 11, 12 and 30 are superseded, and any other can be. 36 to 87 were recorded on 2026-12-28, and most are Proposed. 88 to 106 were chosen on 2026-12-29.
+1 to 35 were accepted on 2026-12-27; 11, 12 and 30 are superseded, and any other can be. 36 to 87 were recorded on 2026-12-28, and most are Proposed. 88 to 106 were chosen on 2026-12-29. Later ones carry their date in the table.
 
 ## Records
 
@@ -178,14 +178,14 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 152 | [The editor's layout is set in editor.ini](modules/editor.md#decision-the-editors-layout-is-set-in-editorini) | Accepted | 2026-12-31 |
 | 153 | [The editor edits the world directly until control is built](modules/editor.md#decision-the-editor-edits-the-world-directly-until-control-is-built) | Superseded by 154 | 2026-12-31 |
 | 154 | [An edit is a component's new value](modules/editor.md#decision-an-edit-is-a-components-new-value) | Proposed | 2026-12-31 |
-| 152 | [Drawing logic in the engine over a small graphics device](modules/own-renderer.md#decision-drawing-logic-in-the-engine-over-a-small-graphics-device) | While away; not built | 2026-12-31 |
 | 155 | [One version in CMakeLists.txt, semantic from 0.x](build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x) | Accepted | 2027-01-01 |
 | 156 | [An engine release is an archive drafted by a tag](build/build-and-ship.md#decision-an-engine-release-is-an-archive-drafted-by-a-tag) | Accepted | 2027-01-01 |
 | 157 | [The move gizmo is ImGuizmo over the Game view](modules/editor.md#decision-the-move-gizmo-is-imguizmo-over-the-game-view) | Accepted | 2027-01-01 |
 | 158 | [The Scene tab draws the world with the editor's own camera](modules/editor.md#decision-the-scene-tab-draws-the-world-with-the-editors-own-camera) | While away | 2027-01-01 |
 | 159 | [Q, W, E and R choose the tool, and a drag writes only what its tool changes](modules/editor.md#decision-q-w-e-and-r-choose-the-tool-and-a-drag-writes-only-what-its-tool-changes) | While away | 2027-01-01 |
-| 160 | [The editor saves what it made, and Stop starts the game again](modules/editor.md#decision-the-editor-saves-what-it-made-and-stop-starts-the-game-again) | While away | 2027-01-01 |
-| 161 | [A parent is a component the editor follows](modules/editor.md#decision-a-parent-is-a-component-the-editor-follows) | While away | 2027-01-01 |
+| 160 | [Drawing logic in the engine over a small graphics device](modules/own-renderer.md#decision-drawing-logic-in-the-engine-over-a-small-graphics-device) | While away; not built | 2026-12-31 |
+| 161 | [The editor saves what it made, and Stop starts the game again](modules/editor.md#decision-the-editor-saves-what-it-made-and-stop-starts-the-game-again) | While away | 2027-01-01 |
+| 162 | [A parent is a component the editor follows](modules/editor.md#decision-a-parent-is-a-component-the-editor-follows) | While away | 2027-01-01 |
 
 ## Choices you still have to make
 
@@ -196,6 +196,9 @@ The design works with the default until you choose.
 | Single player or multiplayer | single player | before `world` |
 | Analytics and crash reports | none sent | before the first public release |
 | Languages the game ships in | English | before the first game UI |
+| Scene file format: JSON as designed, or the plain text built in draft pull request 165 | nothing is merged | before saving reaches `master` ([TODO](../TODO.md)) |
+| Which renderer gets bloom and shadows: raylib now or our own first | neither is built | before bloom or shadows ([TODO](../TODO.md)) |
+| The repository licence | none, so no reuse right is granted | before outside use or contributions ([TODO](../TODO.md)) |
 
 Your weekly hours are also unknown, so no step has a date.
 

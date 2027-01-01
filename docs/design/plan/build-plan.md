@@ -1,7 +1,7 @@
 ---
 title: "Build plan: the steps and what each must pass"
 description: "The scope of the minimal engine, the order to build it in, how each step is accepted, and where every topic is settled."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Build plan: the steps and what each must pass
@@ -41,6 +41,8 @@ The [first game](../start-here.md#decision-a-jet-fighter-game-first-with-3d-mesh
 
 The engine holds how; a game holds what and when, its content and its numbers ([engine and game](../build/engine-and-game.md)). The same note has the [order for moving game code into the engine](../build/engine-and-game.md#order-of-the-moves).
 
+> The owner has since asked for the editor now: panels, gizmos and undo of edits are built ([editor](../modules/editor.md#the-editor)), ahead of this plan.
+
 ## Step 0: skeleton and checks
 
 Build the rules before there is anything to break them. Built on 2026-12-28, with CMake and CTest instead of the planned `bfrost.py`:
@@ -76,7 +78,7 @@ The [check rules](../build/safety-and-testing.md#what-is-read) say what each rul
 
 ## Own renderer
 
-Since 2026-12-31 our own window and renderer on GLFW and OpenGL replace raylib's, in the six steps of [own renderer](../modules/own-renderer.md#steps). It replaces the `gpu` and `platform` work of steps 2 to 4 below. Not built.
+Since 2026-12-31 our own window and renderer on GLFW and OpenGL replace raylib's, in the eight steps of [own renderer](../modules/own-renderer.md#steps). It replaces the `gpu` and `platform` work of steps 2 to 4 below. Not built.
 
 ## Order of work: the jet game first
 
