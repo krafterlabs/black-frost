@@ -27,7 +27,7 @@ namespace bfrost::application
         f32 FieldOfView = 45.0F;
         f32 Near = 0.5F;
         f32 Far = 8000.0F;
-        const ModelLibrary* Models = nullptr;
+        ModelLibrary* Models = nullptr;
     };
 
     struct DebugPointer
@@ -46,6 +46,7 @@ namespace bfrost::application
         bool IsLookDown = false;
         Vec3 Fly{0.0F};
         bool IsFrameDown = false;
+        bool IsSaveDown = false;
     };
 
     struct EditorRequests
@@ -54,6 +55,7 @@ namespace bfrost::application
         bool IsQuitting = false;
         std::string Clipboard{};
         std::optional<f32> Volume{};
+        bool IsStopping = false;
     };
 
 }  // namespace bfrost::application

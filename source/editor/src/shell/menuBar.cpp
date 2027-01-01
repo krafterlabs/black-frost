@@ -73,7 +73,9 @@ namespace bfrost::editor
             Item("Copy assets folder path", Command::CopyAssetsPath, chosen);
             Item("Open project in my code editor", Command::OpenProjectCode, chosen, state.HasProject);
             ImGui::Separator();
-            NotBuiltItems({"Open scene", "Save scene"});
+            Item("Open scene", Command::OpenScene, chosen, state.HasProject);
+            Tooltip("Reads scenes/main.scene again: what is not saved is lost");
+            Item("Save scene", Command::SaveScene, chosen, state.HasProject, "Cmd+S");
             ImGui::Separator();
             Item("Quit", Command::Quit, chosen);
         }
@@ -161,7 +163,7 @@ namespace bfrost::editor
             Item("Play", Command::Play, chosen, state.IsPaused, "Cmd+.");
             Item("Pause", Command::Pause, chosen, !state.IsPaused, "Cmd+.");
             Item("Step", Command::Step, chosen, state.IsPaused);
-            NotBuiltItems({"Stop"});
+            Item("Stop", Command::Stop, chosen, !state.IsStopped);
             ImGui::Separator();
             BuildItems(state, chosen);
             ImGui::Separator();

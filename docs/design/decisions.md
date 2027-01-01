@@ -184,6 +184,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 157 | [The move gizmo is ImGuizmo over the Game view](modules/editor.md#decision-the-move-gizmo-is-imguizmo-over-the-game-view) | Accepted | 2027-01-01 |
 | 158 | [The Scene tab draws the world with the editor's own camera](modules/editor.md#decision-the-scene-tab-draws-the-world-with-the-editors-own-camera) | While away | 2027-01-01 |
 | 159 | [Q, W, E and R choose the tool, and a drag writes only what its tool changes](modules/editor.md#decision-q-w-e-and-r-choose-the-tool-and-a-drag-writes-only-what-its-tool-changes) | While away | 2027-01-01 |
+| 160 | [The editor saves what it made, and Stop starts the game again](modules/editor.md#decision-the-editor-saves-what-it-made-and-stop-starts-the-game-again) | While away | 2027-01-01 |
 
 ## Choices you still have to make
 

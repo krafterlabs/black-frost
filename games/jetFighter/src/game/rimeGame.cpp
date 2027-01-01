@@ -15,6 +15,11 @@ namespace rimerun
     using bfrost::world::EntityId;
     using bfrost::world::Name;
 
+    namespace
+    {
+        constexpr f32 STARTED_SECONDS = 2.0F;
+    }  // namespace
+
     bfrost::renderer::GameShaders RimeGame::Shaders() const
     {
         return DawnShaders();
@@ -124,6 +129,15 @@ namespace rimerun
         else
         {
             Advance(context, seconds);
+        }
+    }
+
+    void RimeGame::OnStop(GameContext& context)
+    {
+        if (Frames >= LOADING_FRAMES)
+        {
+            OpenStartScreen(context);
+            Fx.Advance(STARTED_SECONDS, static_cast<f32>(Choice), 0);
         }
     }
 

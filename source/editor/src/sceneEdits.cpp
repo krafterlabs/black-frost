@@ -3,6 +3,7 @@
 #include "entityEdit.h"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace bfrost::editor
@@ -72,6 +73,58 @@ namespace bfrost::editor
     bool SceneEdits::IsMade(world::EntityId entity) const
     {
         return std::ranges::find(Made, entity) != Made.end();
+    }
+
+    std::vector<SceneEntity> SceneEdits::Kept(world::World& world) const
+    {
+        std::vector<SceneEntity> kept;
+        for (const world::EntityId entity : Made)
+        {
+            if (world.IsAlive(entity))
+            {
+                kept.push_back(ReadEntity(world, entity));
+            }
+        }
+
+        return kept;
+    }
+
+    void SceneEdits::Replace(world::World& world, Hierarchy& entities, std::span<const SceneEntity> scene)
+    {
+        std::optional<usize> picked;
+        usize at = 0;
+        for (const world::EntityId entity : Made)
+        {
+            if (world.IsAlive(entity))
+            {
+                if (entity == entities.Selected())
+                {
+                    picked = at;
+                }
+
+                ++at;
+                world.Destroy(entity);
+            }
+        }
+
+        world.EachAlive([this](world::EntityId entity) { History.Forget(entity); });
+        for (const world::EntityId entity : Made)
+        {
+            History.Forget(entity);
+        }
+
+        Made.clear();
+        for (const SceneEntity& entity : scene)
+        {
+            Made.push_back(SpawnEntity(world, entity));
+        }
+
+        if (picked)
+        {
+            entities.Select(*picked < Made.size() ? Made[*picked] : world::EntityId{});
+        }
+
+        entities.Invalidate();
     }
 
     void SceneEdits::Keep(world::EntityId entity, Hierarchy& entities)

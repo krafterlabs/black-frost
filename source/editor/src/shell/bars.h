@@ -25,6 +25,7 @@ namespace bfrost::editor
         bool HasProject = false;
         bool IsBuilding = false;
         bool IsPaused = false;
+        bool IsStopped = false;
         bool CanUndo = false;
         bool CanRedo = false;
         bool IsSceneShown = false;
@@ -33,6 +34,6 @@ namespace bfrost::editor
 
     Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);
     Command ShowToolbar(const Look& look, const MenuState& state);
-    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused);
+    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused, bool isStopped);
 
 }  // namespace bfrost::editor

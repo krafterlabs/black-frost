@@ -16,12 +16,12 @@ The picture is a mockup: its scene, numbers, log lines, folders and the `Flight`
 
 | Finding in the first read-only editor | Answer |
 |---|---|
-| properties looked editable and were not | name, transform, visibility and box tint edit in place, with undo; nothing is saved |
+| properties looked editable and were not | name, transform, visibility and box tint edit in place, with undo |
 | the game picture left dead space | the picture takes the panel's size |
 | the log had no filter, search or clear | console level chips with counts, a filter and a clear button |
 | the content browser was a wall of boxes | folder tree, breadcrumbs, type icons, two-line names, one case rule for every search |
 | panels barely separated; dim text too weak | gap, border, soft shadow; `#8B94A1` for the third text level |
-| select in view, gizmos, undo, scene save | selecting in the Scene tab, the move, rotate and scale gizmos and undo are built; the rest each need an engine change or a new feature ([TODO](../../TODO.md)) |
+| select in view, gizmos, undo, scene save | selecting in the Scene tab, the move, rotate and scale gizmos undo and saving the editor's entities are built; the rest each need an engine change or a new feature ([TODO](../../TODO.md)) |
 
 ## Colours
 

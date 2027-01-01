@@ -13,14 +13,23 @@ namespace bfrost::editor
     {
         const bool isUndo = pointer.IsCommandDown && pointer.IsUndoDown;
         const bool isPause = pointer.IsCommandDown && pointer.IsPauseDown;
+        const bool isSave = pointer.IsCommandDown && pointer.IsSaveDown;
+        const bool isSavePressed = isSave && !WasSave;
+        WasSave = isSave;
         const bool isUndoPressed = isUndo && !WasUndo && !isTyping;
         WasUndo = isUndo;
         if (isPause && !WasPause)
         {
             Paused = !Paused;
+            Stopped = Stopped && Paused;
         }
 
         WasPause = isPause;
+        if (isSavePressed)
+        {
+            return Command::SaveScene;
+        }
+
         if (!isUndoPressed)
         {
             return Command::None;
@@ -34,10 +43,18 @@ namespace bfrost::editor
         if (command == Command::Play || command == Command::Pause)
         {
             Paused = command == Command::Pause;
+            Stopped = Stopped && Paused;
         }
         else if (command == Command::Step)
         {
             IsStepAsked = true;
+            Stopped = false;
+        }
+        else if (command == Command::Stop && !Stopped)
+        {
+            Paused = true;
+            IsStepAsked = true;
+            Stopped = true;
         }
     }
 
@@ -54,6 +71,11 @@ namespace bfrost::editor
         }
 
         return STEP_SECONDS;
+    }
+
+    bool Playback::IsStopped() const
+    {
+        return Stopped;
     }
 
     bool Playback::IsPaused() const

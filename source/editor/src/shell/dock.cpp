@@ -1,6 +1,7 @@
 #include "dock.h"
 
 #include "imgui/icons.h"
+#include "settingsFile.h"
 
 #include <imgui_internal.h>
 
@@ -42,6 +43,21 @@ namespace bfrost::editor
     ImGuiID Dock::Centre() const
     {
         return Nodes[static_cast<usize>(Area::Centre)];
+    }
+
+    void Dock::Save(const EditorSettings& settings, const std::array<bool, PANEL_COUNT>& shown) const
+    {
+        LayoutSettings layout = Measured(settings.Layout);
+        layout.Hidden.clear();
+        for (usize panel = 0; panel < PANEL_COUNT; ++panel)
+        {
+            if (!shown[panel])
+            {
+                layout.Hidden.push_back(static_cast<PanelId>(panel));
+            }
+        }
+
+        SaveLayout(settings.Folder, layout);
     }
 
     LayoutSettings Dock::Measured(const LayoutSettings& usual) const
