@@ -32,6 +32,23 @@ namespace
         CHECK(library.Screen.Uploads == 1);
     }
 
+    TEST_CASE("ModelLibraryNamesOnlyWhatItFoundByName")
+    {
+        Library library;
+        const std::array<bfrost::Vec3, 3> corners{};
+        const std::array<bfrost::Color, 3> tints{};
+        const bfrost::world::ModelId jet = library.Models.Find("jet");
+        const bfrost::world::ModelId built = library.Models.Add(corners, tints);
+
+        const std::string_view found = library.Models.NameOf(jet);
+        const std::string_view unnamed = library.Models.NameOf(built);
+        const std::string_view none = library.Models.NameOf({});
+
+        CHECK(found == "jet");
+        CHECK(unnamed.empty());
+        CHECK(none.empty());
+    }
+
     TEST_CASE("ModelLibraryAddUploadsTheShape")
     {
         Library library;

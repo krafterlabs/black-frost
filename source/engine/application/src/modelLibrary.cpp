@@ -31,6 +31,19 @@ namespace bfrost::application
         return model;
     }
 
+    std::string_view ModelLibrary::NameOf(world::ModelId model) const
+    {
+        for (const auto& [name, found] : Found)
+        {
+            if (model.Index != 0 && found.Index == model.Index)
+            {
+                return name;
+            }
+        }
+
+        return {};
+    }
+
     world::ModelId ModelLibrary::Add(std::span<const Vec3> corners, std::span<const Color> tints)
     {
         world::ModelId model;

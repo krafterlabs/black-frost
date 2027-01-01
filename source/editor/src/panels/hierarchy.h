@@ -16,6 +16,9 @@ namespace bfrost::editor
     public:
         void Show(const Look& look, world::World& world, f32 seconds);
         world::EntityId Selected() const;
+        void Select(world::EntityId entity);
+        void SelectStep(world::World& world, i32 step);
+        void Find();
 
     private:
         struct Line
@@ -28,6 +31,7 @@ namespace bfrost::editor
 
         void Refresh(world::World& world, f32 seconds);
         void Flatten();
+        void Reveal(const Look& look);
         void ShowRows(const Look& look, world::World& world);
         void ShowRow(const Look& look, world::World& world, const Line& line, int number);
 
@@ -41,6 +45,8 @@ namespace bfrost::editor
         u32 Entities = 0;
         f32 Age = 0.0F;
         bool IsStale = true;
+        bool IsFindWanted = false;
+        bool IsRevealWanted = false;
     };
 
 }  // namespace bfrost::editor

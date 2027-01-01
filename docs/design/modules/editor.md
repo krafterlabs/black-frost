@@ -62,19 +62,24 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-A read-only editor is built, and editing is not. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
+An editor that changes the running game is built; nothing it changes is saved, and undo, `control` and scene files are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
 
 | Part | Shows | Not built yet |
 |---|---|---|
-| Menu bar | the game's name, panel switches, reset the layout | file, edit, entity, run and help items |
-| Toolbar | the design's tools; only Layout works | save, undo, gizmos, play |
-| Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
-| Properties | the name, then `Transform` and the model and tint in closing sections, read only | game components (they need `reflect`), editing, mesh file names |
-| Game | the game, drawn into a texture at the panel's size, with frames a second, entities and draws | Scene view, gizmos, picking |
-| Content Browser | the game's `assetsSrc/`: folder tree, breadcrumbs, back and forward, search, tiles | thumbnails, import, drag into the scene |
+| Menu bar | File (reload editor settings, save the layout to `config/editorLayout.ini`, forget it, copy the assets folder path, quit), Edit (copy entity name, transform, mesh name), View (panels, toolbar, status bar), Run (game volume, log level for each channel), Entity (find, select next and previous, create a box, duplicate, show or hide, delete), Window (statistics, all panels, reset layout), Help (controls, about) | scenes, undo, play, frame selection, the guide: greyed |
+| Toolbar | the design's tools; only Reset layout works | save, undo, gizmos, play |
+| Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden, which a click on the eye changes; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
+| Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape` | game components (they need `reflect`), removing a component |
+| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; nothing is drawn over the game | Scene view, gizmos, picking |
+| Content browser | the game's `assetsSrc/` and `config/`: folder tree, breadcrumbs, back and forward, search, tiles named by file | thumbnails, import, drag into the scene |
+| Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
 | Console | the newest lines with time, source and level; level filters with counts, search, clear | commands |
 | Statistics | frame time and its graph, what a frame drew, peak memory, uptime and version | GPU time |
-| Status bar | running, the selection | shortcuts, command search |
+| Status bar | running, the selection, that edits are not saved | shortcuts, command search |
+
+Edits go straight into the `World` and are not saved; the game overwrites what it moves every frame, such as the jet. Only an entity made in the editor can be deleted, and no component can be removed: a game keeps the ids of its own entities and reads their components without checking.
+
+Saving the layout writes `config/editorLayout.ini` beside the editor, read after `editor.ini` and `editorUser.ini`. It is a file of its own so that the next `edit`, which copies the repository's settings over the app's, keeps it. Forget saved layout removes it. Copy, Quit and the volume reach the engine as `application::EditorRequests`, because the engine owns the window and the sound device.
 
 The design and every layout setting are in [how it looks](editor-look.md). Panels dock and resize; a drag lasts until the editor closes. The layout comes from [`config/editor.ini`](../../../config/editor.ini), with personal lines in `config/editorUser.ini` ([decision](#decision-editor-settings-have-their-own-file)). The font is Roboto Medium from Dear ImGui's repository (Apache License 2.0) with Font Awesome Free icons (SIL OFL 1.1), copied beside the editor, not shipped in a game.
 
@@ -382,6 +387,15 @@ AI-native: an agent can do and check everything ([list](#agents-and-mcp)). MCP i
 | Turning it on for a game | `"remote": "develop"` in `game.json`, plus an allow-list in `application/remote` |
 
 Each command has a name, typed arguments and an access level, read or mutate.
+
+## Decision: the editor edits the world directly until control is built
+
+Confirm: the owner has not agreed this.
+
+- **What:** the properties, hierarchy and Entity menu write into the `World` between frames. Nothing is saved or undone.
+- **Why:** the owner asked for what the engine already supports to be usable in the editor, and `control` is not built. Rejected: deleting the game's entities or removing components, which leaves a game reading a null component.
+- **How:** edits happen in `EditorWindow::Draw`, outside any world loop. They move to commands when `control` is built, as [commands and type descriptions sit below the editor](#decision-commands-and-type-descriptions-sit-below-the-editor) says.
+- **Impact:** a game may overwrite an edit on its next update.
 
 ## Decision: the editor runs the game in its own process
 

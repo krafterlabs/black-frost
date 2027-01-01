@@ -1,5 +1,6 @@
 #pragma once
 
+#include "command.h"
 #include "settings.h"
 
 #include <application/editorWindow.h>
@@ -13,6 +14,7 @@ namespace bfrost::editor
     {
     public:
         virtual world::EntityId Selected() const = 0;
+        virtual void Run(Command command) = 0;
     };
 
     std::unique_ptr<Editor> MakeEditor(const EditorSettings& settings = {});

@@ -66,6 +66,7 @@ namespace bfrost::application
         f32 MaxFrameSeconds;
         bool IsPointerTaken = false;
         bool IsKeyboardTaken = false;
+        bool IsQuitWanted = false;
     };
 
 }  // namespace bfrost::application

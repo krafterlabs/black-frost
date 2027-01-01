@@ -4,6 +4,8 @@
 
 #include <imgui_internal.h>
 
+#include <algorithm>
+
 namespace bfrost::editor
 {
     namespace
@@ -35,6 +37,57 @@ namespace bfrost::editor
     void Dock::Rebuild()
     {
         IsBuilt = false;
+    }
+
+    ImGuiID Dock::Centre() const
+    {
+        return Nodes[static_cast<usize>(Area::Centre)];
+    }
+
+    LayoutSettings Dock::Measured(const LayoutSettings& usual) const
+    {
+        LayoutSettings layout = usual;
+        const auto size = [this](Area area)
+        {
+            const ImGuiID id = Nodes[static_cast<usize>(area)];
+            const ImGuiDockNode* node = id != 0 ? ImGui::DockBuilderGetNode(id) : nullptr;
+            return node != nullptr && node->IsVisible ? node->Size : ImVec2{};
+        };
+
+        const auto share = [](f32 part, f32 other, f32 fallback)
+        {
+            return part > 0.0F && other > 0.0F ? part / (part + other) : fallback;
+        };
+
+        const ImVec2 top = size(Area::LeftTop);
+        const ImVec2 under = size(Area::LeftBottom);
+        const ImVec2 centre = size(Area::Centre);
+        const ImVec2 bottom = size(Area::BottomLeft);
+        const ImVec2 corner = size(Area::BottomRight);
+        const f32 left = std::max(top.x, under.x);
+        layout.LeftWidth = share(left, std::max(centre.x, bottom.x + corner.x), usual.LeftWidth);
+        layout.HierarchyHeight = share(top.y, under.y, usual.HierarchyHeight);
+        layout.BottomHeight = share(std::max(bottom.y, corner.y), centre.y, usual.BottomHeight);
+        layout.ConsoleWidth = share(corner.x, bottom.x, usual.ConsoleWidth);
+
+        std::array<std::vector<PanelId>, AREA_COUNT> areas{};
+        for (usize from = 0; from < AREA_COUNT; ++from)
+        {
+            for (const PanelId panel : usual.Areas[from])
+            {
+                const ImGuiWindow* window = ImGui::FindWindowByName(TitleOf(panel));
+                usize to = from;
+                for (usize area = 0; window != nullptr && area < AREA_COUNT; ++area)
+                {
+                    to = Nodes[area] != 0 && window->DockId == Nodes[area] ? area : to;
+                }
+
+                areas[to].push_back(panel);
+            }
+        }
+
+        layout.Areas = std::move(areas);
+        return layout;
     }
 
     void Dock::Show(const Look& look)
@@ -153,9 +206,9 @@ namespace bfrost::editor
         {
             for (const PanelId panel : look.Sizes.Areas[area])
             {
-                if (panel == PanelId::Hierarchy || panel == PanelId::Scene)
+                if (panel == PanelId::Scene)
                 {
-                    TabButton(look, Nodes[area], panel == PanelId::Hierarchy ? icon::PLUS : icon::MORE);
+                    TabButton(look, Nodes[area], icon::MORE);
                 }
             }
         }
