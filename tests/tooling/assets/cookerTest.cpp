@@ -188,4 +188,14 @@ namespace
 
         CHECK_FALSE(isCooked);
     }
+
+    TEST_CASE("CookerRefusesAMaterialFileThatIsAFolder")
+    {
+        const Folder folder{"materialFolder"};
+        folder.Write("square.obj", "mtllib ..\nv 0 0 0\nv 1 0 0\nv 1 1 0\nf 1 2 3\n");
+
+        const bool isCooked = folder.Cook();
+
+        CHECK_FALSE(isCooked);
+    }
 }  // namespace
