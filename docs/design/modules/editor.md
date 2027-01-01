@@ -62,7 +62,7 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
 
-An editor that pauses, steps and changes the running game is built; nothing it changes is saved, and `control` and scene files are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it:
+An editor that pauses, steps and changes the running game is built; nothing it changes is saved, and `control` and scene files are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it (also tried on Linux on 2027-01-01). For how to use it, see the [editor guide](../../editor-guide.md).
 
 | Part | Shows | Not built yet |
 |---|---|---|
@@ -95,7 +95,7 @@ Keep the player interface (menus, health bar) apart: it is [game UI](app.md#game
 
 ### Screens
 
-Design mockups, not screenshots: they are not what is built. Panels, sizes, colours and controls are in the [UI spec](#how-the-editor-looks).
+**Old design mockups, kept as history. They are not screenshots and not what is built.** For the editor as it is, see the [editor guide](../../editor-guide.md). Panels, sizes, colours and controls are in the [UI spec](#how-the-editor-looks).
 
 **Edit.**
 
@@ -235,7 +235,7 @@ Each phase is useful alone, and none starts before hand-editing scenes slows you
 
 ## How the editor looks
 
-An earlier design, replaced by [the current one](editor-look.md). Approved on 2026-12-27. The layout, colours and sizes below are replaced by [docked panels](#decision-the-editor-docks-its-panels); what that decision does not cover is not built.
+**Stale: an earlier design, replaced by [the current one](editor-look.md).** Approved on 2026-12-27. The layout, colours and sizes below are replaced by [docked panels](#decision-the-editor-docks-its-panels); what that decision does not cover is not built.
 
 One window: hierarchy left, viewport centre, inspector right, assets and console below. Each panel is a compact rounded tile, the dark theme is **Graphite**, and colour is only for the game, Play, Stop and the axes. Open [editor-screens.html](../assets/editor/editor-screens.html) to drag the gaps and press Play. It has only today's features. An AI UI/UX reviewer saw the earlier square version, not this one.
 

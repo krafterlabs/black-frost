@@ -1,6 +1,6 @@
 # Contributing
 
-Private project. Until it has a remote, commit on `master`. After that: open an issue, branch from the default branch, open a pull request. Issues use [the task template](.github/ISSUE_TEMPLATE/task.md). Draft pull requests are not checked. See [git rules](.claude/rules/git.md).
+The repository is public. Nobody pushes to `master`: open an issue, branch from `master`, open a pull request. Issues use [the task template](.github/ISSUE_TEMPLATE/task.md). Draft pull requests are not checked. See [git rules](.claude/rules/git.md).
 
 ## Set up once
 
@@ -9,6 +9,8 @@ make setup FOR="build web check"
 ```
 
 It fetches the libraries, installs the tools and turns on the [Git hooks](docs/design/build/tooling.md#git-hooks). Commands are in the [README](README.md#commands); troubleshooting is in [tooling](docs/design/build/tooling.md#troubleshooting).
+
+On Linux, install the tools yourself as the [README](README.md#what-you-need) says; `make check` also needs the web tools.
 
 ## Checks
 
@@ -24,7 +26,7 @@ make check
 | no obvious secrets; code rules; submodules | `tools/rules.py` |
 | the Python tool | `tests/tooling/` |
 | C++, Python and shell layout; shell and workflow lint; static analysis | `tools/lint.sh`, in `make check` and the pre-commit hook |
-| pull request title, branch and headings | [workflow](.github/workflows/checks.yml), never run yet |
+| pull request title, branch and headings | [workflow](.github/workflows/checks.yml) |
 
 How the tooling is put together: [tooling](docs/design/build/tooling.md).
 

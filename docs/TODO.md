@@ -12,7 +12,7 @@ Next: milestone 2, the gate run, continuing at RR-11 in [Rime Run](design/game/r
 
 Waiting on the owner: the go-ahead for the first of the [moves into the engine](design/build/engine-and-game.md#order-of-the-moves), its scope, and a licence.
 
-The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
+The editor can change the running game, but saves nothing ([editor guide](editor-guide.md)). The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
 
 ## How to use this list
 
@@ -34,10 +34,10 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | Priority | Open rows |
 |---|---|
 | [P0](#p0) | 2 |
-| [P1](#p1) | 102 |
+| [P1](#p1) | 105 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 61 |
+| [Done](#done) | 64 |
 
 ## P0
 
@@ -47,14 +47,19 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 |---|---|---|---|---|
 | RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Open: a Mac package without the splash is refused (RV-31); it is one image now; not watched on screen, web not built | it is seen on Mac and web, shows with an empty game pack, and packaging fails without it |
 
+### P0: Games call only what app lists
+
+| ID | Task | From | State | Done when |
+|---|---|---|---|---|
+| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
+
 ## P1
 
 ### P1: Games and their tooling
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac (`CI=1 make check`); T5 web and T6 editor not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
-| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
+| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 built for Mac, T6 is the editor's build screen; T5 web not built; CI runs the jet game's debug tests on Linux | T1 to T6 are built, T5 web and T6 editor included, and `make check` passes |
 
 ### P1: Own renderer
 
@@ -97,7 +102,6 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | 2026-12-28 session | Open | the workflow has Mac and Windows jobs, and both pass |
 | R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | 2026-12-28 session | Open | `make check` fails on an unformatted CMake file |
 | R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | 2026-12-28 session | Needs you: which LLVM version (Linux uses 20, the Mac a newer one); the other tools are warned about, SPIRV-Cross cannot report its version | `clang-format` and `clang-tidy` have one stated version, and setup and check warn about another |
-| RV-11 ([#40](https://github.com/krafterlabs/black-frost/issues/40)) | Trim `tools/`: delete the unused `packer.py` and its test, merge `shell.py` and `format.sh` into neighbours, shrink `rules.py` and `diagrams.py` | 2026-12-30 review | Done: `shell.py` and `format.sh` are merged, `rules.py` is shorter and `diagrams.py` is replaced (decision 137) | `diagrams.py` is shorter, draws the same pictures, and `make check` passes |
 | RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | 2026-12-30 review | Open | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
 | REP-01 ([#72](https://github.com/krafterlabs/black-frost/issues/72)) | Add a private Git remote, so that CI can run | [build and ship](design/build/build-and-ship.md), [workflow](../.github/workflows/checks.yml) | Needs you: the remote exists and CI runs, but the repository is public | the repository is private |
 | REP-02 ([#73](https://github.com/krafterlabs/black-frost/issues/73)) | Move this list to issues once the remote exists | [doc rules](../.claude/rules/documentation.md) | Open: the rows of steps 2 to 11 share one issue for each step, and many rows have none | each open row has an issue, and this page links to them |
@@ -137,7 +141,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
 | RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | [Rime Run](design/game/rime-run.md) | Open: colour grade built in the game's shaders; the low-resolution picture needs a render target in the engine | you accept the screenshot |
-| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | [Rime Run](design/game/rime-run.md) | Open | 60 frames a second on this Mac |
+| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | [Rime Run](design/game/rime-run.md) | Built: trees and landmarks, solid; frame rate not measured on a Mac | 60 frames a second on this Mac |
 | RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | [Rime Run](design/game/rime-run.md) | Blocked: a game cannot remove meshes, so another map cannot load from the menu | each is picked from the menu |
 
 ### P1: Rime Run milestone 5: finish
@@ -146,7 +150,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 |---|---|---|---|---|
 | RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Built; not heard by ear; a web game cannot be built yet | heard on both targets after the first key press |
 | RR-21 ([#70](https://github.com/krafterlabs/black-frost/issues/70)) | Menu, pause and mute | [Rime Run](design/game/rime-run.md) | Built; tests start each mode from the menu; not played on a Mac | each mode starts from the menu |
-| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Open | played through from the cockpit |
+| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Built; tests; not played through by hand | played through from the cockpit |
 
 ### P1: Your decisions
 
@@ -363,7 +367,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | 2026-12-28 session | Open | `make check` passes on Linux |
+| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | 2026-12-28 session | Open: build, tests, install, a new game and the editor run on Linux (2027-01-01); `make check` in full not run | `make check` passes on Linux |
 | R-09 | Build Dawn from source as a submodule, before the renderer step | 2026-12-28 session | Deferred | Dawn builds from its source in `vendor/` |
 | R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | 2026-12-28 session | Deferred | the packaged app writes its log in the user's folder |
 | R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | 2026-12-28 session | Deferred | `ToSrgb` is gone and the picture looks the same |
@@ -436,15 +440,14 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 |---|---|---|---|---|
 | - | Parked, desktop first: touch controls, so the web build plays on a phone | 2026-12-29 review | Open | the jet can be flown on an iPhone in Safari |
 | - | Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | 2026-12-29 review | Open | a game with a texture and a sound loads them from a pack |
-| - | Draw the graphs on request, not on every dev build, and stop naming classes in `diagrams.py` | 2026-12-29 review | Done: decision 137 removed `diagrams.py` | a rename cannot fail `make check` |
 | - | Table test for the key and button mapping in `platform` | 2026-12-29 review | Open | a wrong mapping fails a test |
 
 ### No priority yet: Deferred until something asks for it
 
 | ID | Task | From | State | Done when |
 |---|---|---|---|---|
-| LAT-01 | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo and editing of name, transform, visibility and a box tint are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: started 2026-12-31; left: the rest of the phases, undo of create, duplicate and delete, keyboard input, mouse position inside the game picture | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
-| LAT-08 | Editor controls drawn dimmed: stop, gizmos, Scene view, save, add component; mesh file names, `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: each needs an engine change or a new feature | the control works and is no longer dimmed |
+| LAT-01 | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo, editing of name, transform, visibility and box tint, settings, build and projects screens are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: started 2026-12-31; left: the rest of the phases, undo of create, duplicate and delete, other keyboard shortcuts, mouse position inside the game picture | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
+| LAT-35 | Editor controls drawn dimmed: stop, gizmos, Scene view, save; `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: each needs an engine change or a new feature | the control works and is no longer dimmed |
 | LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
 | LAT-03 | Remote control for agents, undo and the command schema | [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed) | Deferred: an agent or the editor needs them | every editor action can be scripted, and release holds none of it |
 | LAT-04 | Luau scripts | [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown) | Deferred: C++ builds slow game making | the `longjmp` build works on the web first |
@@ -489,6 +492,8 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| Diagrams drawn by a script that names no classes | 2026-12-29 review | decision 137 removed `diagrams.py` |
+| RV-11 ([#40](https://github.com/krafterlabs/black-frost/issues/40)): `tools/` trimmed: `shell.py` and `format.sh` merged, `rules.py` shorter, `diagrams.py` replaced | 2026-12-30 review | [decision 137](design/modules/app.md#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere); the issue is still open |
 | RV-36: one version (semantic, from 0.x), an installable engine archive with checksum and a release workflow | owner, 2027-01-01 | `test_release.py` passes; `./bfrost archive` and `./bfrost smoke` on Linux; the workflow and macOS not run |
 | RV-35 ([#137](https://github.com/krafterlabs/black-frost/issues/137)): generated shaders are byte arrays, not one text longer than a compiler must accept | 2027-01-01 | a Linux package of Rime Run printed no `-Woverlength-strings` and drew its menu |
 | RR-36: the jet, shots and missiles hit the ground that is drawn, not the noise it is sampled from | 2027-01-01 | `TheGroundThatStopsTheJetIsTheGroundThatIsDrawn` was off by 34.9 m before the fix; the game tests then passed on Linux |

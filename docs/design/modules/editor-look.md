@@ -10,18 +10,18 @@ updatedAt: 2027-01-01
 
 ![The approved editor design](../assets/editor/editor-design.png)
 
-The picture is a mockup: its scene, numbers, log lines, folders and the `Flight` section are sample data. The editor draws what exists. A control whose feature does not exist is drawn dimmed with the tooltip "not built yet".
+The picture is a mockup: its scene, numbers, log lines, folders and the `Flight` section are sample data. It was made before menus and editing were built. The editor as it is today is shown in the [editor guide](../../editor-guide.md). The editor draws what exists. A control whose feature does not exist is drawn dimmed with the tooltip "not built yet".
 
 ## Review it answers
 
 | Finding in the first read-only editor | Answer |
 |---|---|
-| properties looked editable and were not | name, transform, visibility and box tint edit in place, with undo |
+| properties looked editable and were not | name, transform, visibility and box tint edit in place, with undo; nothing is saved |
 | the game picture left dead space | the picture takes the panel's size |
 | the log had no filter, search or clear | console level chips with counts, a filter and a clear button |
 | the content browser was a wall of boxes | folder tree, breadcrumbs, type icons, two-line names, one case rule for every search |
 | panels barely separated; dim text too weak | gap, border, soft shadow; `#8B94A1` for the third text level |
-| select in view, gizmos, undo, save | undo is built; the rest each need an engine change or a new feature ([TODO](../../TODO.md)) |
+| select in view, gizmos, undo, scene save | undo is built; the rest each need an engine change or a new feature ([TODO](../../TODO.md)) |
 
 ## Colours
 

@@ -6,7 +6,7 @@ updatedAt: 2027-01-01
 
 # Game tooling: building and shipping a game
 
-> **Built for Mac: T1 to T4. Not built: web (T5) and the editor button (T6).** Up: [start here](../start-here.md).
+> **Built for Mac: T1 to T4 and T6, the editor's build screen. Not built: web (T5).** Up: [start here](../start-here.md).
 
 ## The short answer
 
@@ -51,7 +51,7 @@ build/sdk/bin/bfrostTool test myGame
 build/sdk/bin/bfrostTool package myGame
 ```
 
-`make run GAME=<name or folder>` installs, packages and opens a game in one step; with `CONFIG=debug` or `release` it opens a copy of the app holding that build. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. Outside macOS it leaves out the zip, for a local run only. The editor's Ship button, designed for later, calls the same library.
+`make run GAME=<name or folder>` installs, packages and opens a game in one step; with `CONFIG=debug` or `release` it opens a copy of the app holding that build. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. Outside macOS it leaves out the zip, for a local run only. The editor's [build screen](../../editor-guide.md#build-test-package-and-run) runs the same `bfrostTool` as a separate process.
 
 The game maker needs that folder, Apple's C++ compiler, CMake, Ninja, `glslang` and `spirv-cross`.
 
@@ -148,8 +148,8 @@ Replaces the last sentence of the Impact of the first decision above.
 | T3 | Pack format in one header; C++ cooker | a test packs a model and the engine reads it back | P0 | Built; `tools/packer.py` is removed |
 | T4 | Stage, check, package for Mac | the refusal tests pass and the app opens | P0 | Built; started from a terminal, not watched on screen |
 | T5 | The same for web | the folder plays in a browser from a static server | P1 | Not built: no `--platform web`, no `.data` |
-| T6 | Editor Ship button | the button makes the same package | P2 | Not built: waits for the editor |
+| T6 | Editor build screen | the button makes the same package | P2 | Built: Run, Build and package screen; package not clicked on a Mac |
 
 ## Open questions
 
-1. **Does CI build the test game?** Recommended: yes, in a separate job after `make check`. No such job exists, so the test game can rot unseen.
+None. CI builds and tests the test game: `./bfrost test` includes it.

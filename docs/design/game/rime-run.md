@@ -1,7 +1,7 @@
 ---
 title: "Rime Run: the first game"
 description: "Our jet game: what it plays like, its controls, what the engine still needs, and the order to build it."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Rime Run: the first game
@@ -22,7 +22,7 @@ The owner pointed to [Low Sun](https://github.com/Tanveer-rajpurohit/low-sun) as
 
 The camera sits behind the jet, with a cockpit view as a second choice. Hitting land or water ends the run; restart is one key. Today a crash puts the jet back at its last safe point after 2 seconds.
 
-The game opens on a start screen (after the splash in Release and Dist) with "New game", which is the gate run, "Free flight" and "Sortie", over a camera drifting down the valley. The gate run and the sortie begin with a 3-2-1-GO countdown. There is no "Quit": the engine gives a game no call to close itself, so close the window.
+The game opens on a start screen (after the splash in Release and Dist) with "Gate race" (the gate run), "Sortie", "Free flight" and "Controls", over a camera drifting down the valley. The gate run and the sortie begin with a 3-2-1-GO countdown. There is no "Quit": the engine gives a game no call to close itself, so close the window.
 
 Built in the gate run: ten gates along the valley, passed only in order and from the front, a clock, a gate count, an orange ring with a pointer on the next gate and its direction and distance on screen, and a finish screen with the time and the best time of this session. A crash keeps the clock running. Not built: keeping the best time and its ghost after the game closes.
 

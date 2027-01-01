@@ -1,7 +1,7 @@
 ---
 title: "Layout: every folder and what it may depend on"
 description: "Every folder of the engine and of a game, what it holds, and which module may use which."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Layout: every folder and what it may depend on
@@ -19,7 +19,7 @@ A module keeps public headers in `include/<module>/` and the rest in `src/`; the
 ```text
 source/engine/core/base/          types  assert  log  config  engineSettings
 source/engine/core/math/          types  transform
-source/engine/core/platform/      window  input  mainLoop
+source/engine/core/platform/      window  input  mainLoop  process  childProcess  programFolder
   desktop/  web/                  mainLoop
 source/engine/systems/renderer/   renderer (headers only)
 source/engine/systems/world/      world
@@ -28,7 +28,7 @@ source/engine/systems/assets/     assetPack
 source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
 source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
   desktop/  web/                  pacing
-source/editor/                    run  editorWindow  outline  settings  panelPlaces  textSearch  imgui/  panels/  shell/  assets/
+source/editor/                    run  editorWindow  outline  settings  panelPlaces  textSearch  imgui/  panels/  shell/  hub/  assets/
 source/runtime/                   run  runSettings  splash
 source/shaders/                   mesh.hlsl  common/
 source/tooling/                   bfrostTool: assets  package  cli
@@ -42,6 +42,7 @@ games/jetFighter/                 built by bfrostTool, not by this repository's 
     view/                         what the player sees and hears
   tests/
 samples/minimal/src/              main (not built)
+samples/newGame/                  the template bfrostTool new copies
 tests/                            application/ assets/ base/ editor/ math/ raylib/ runtime/
                                   world/ tooling/
   tooling/                        Python tests of tools/, and assets/ package/ for bfrostTool
