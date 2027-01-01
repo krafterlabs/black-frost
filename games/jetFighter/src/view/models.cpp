@@ -137,7 +137,7 @@ namespace rimerun
         }
 
         void AddGrowth(Model& model, const Terrain& terrain, const Kit& kit, std::span<const Vec3> clearings,
-                       const HeightGrid& grid)
+                       const HeightGrid& grid, std::vector<Obstacle>* solids)
         {
             constexpr f32 SIZE = CELL * static_cast<f32>(GROWTH);
             for (int row = 0; row < CELLS; row += GROWTH)
@@ -158,13 +158,14 @@ namespace rimerun
                           .Row = row / GROWTH,
                           .Corner = grid.At(column, row),
                           .Size = SIZE,
-                          .Slope = (high - low) / SIZE});
+                          .Slope = (high - low) / SIZE},
+                         solids);
                 }
             }
         }
     }  // namespace
 
-    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed)
+    Model LandModel(const Terrain& terrain, const Kit& kit, bool isDetailed, std::vector<Obstacle>* solids)
     {
         Model model;
         const std::vector<Placement> village = Village(terrain);
@@ -182,12 +183,13 @@ namespace rimerun
         const HeightGrid grid{terrain};
         AddGround(model, grid);
         const Kit simple{};
-        AddGrowth(model, terrain, isDetailed ? kit : simple, clearings, grid);
+        AddGrowth(model, terrain, isDetailed ? kit : simple, clearings, grid, solids);
 
-        AddLandmarks(model, terrain, kit);
+        AddLandmarks(model, terrain, kit, solids);
         for (const Placement& placed : village)
         {
             Stamp(model, kit, placed);
+            Solidify(solids, kit, placed);
         }
 
         return model;

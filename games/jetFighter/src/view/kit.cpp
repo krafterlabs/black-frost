@@ -70,4 +70,24 @@ namespace rimerun
         return true;
     }
 
+    void Solidify(std::vector<Obstacle>* solids, const Kit& kit, const Placement& placement)
+    {
+        constexpr f32 SOLID_PART = 0.75F;
+        const Model& prop = kit.Of(placement.Of);
+        if (solids == nullptr || prop.Corners.empty())
+        {
+            return;
+        }
+
+        f32 radius = 0.0F;
+        f32 height = 0.0F;
+        for (const Vec3& corner : prop.Corners)
+        {
+            radius = std::max(radius, std::hypot(corner.x, corner.z));
+            height = std::max(height, corner.y);
+        }
+
+        solids->push_back({placement.Foot, radius * placement.Scale * SOLID_PART, height * placement.Scale});
+    }
+
 }  // namespace rimerun

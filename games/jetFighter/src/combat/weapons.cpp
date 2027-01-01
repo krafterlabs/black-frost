@@ -15,7 +15,9 @@ namespace rimerun
         constexpr f32 AIM_CONE = 0.07F;
         constexpr f32 ENEMY_SPEED = 75.0F;
         constexpr f32 LOCK_CONE = 0.35F;
+        constexpr f32 KEEP_CONE = 0.55F;
         constexpr f32 LOCK_RANGE = 900.0F;
+        constexpr int SIGHT_STEPS = 12;
         constexpr f32 MISSILE_SPEED = 260.0F;
         constexpr f32 MISSILE_LIFE = 8.0F;
         constexpr f32 FLARE_LIFE = 3.0F;
@@ -46,23 +48,61 @@ namespace rimerun
             Raise(sortie, Cue::Gun);
         }
 
-        void Track(Sortie& sortie, const Aircraft& player, f32 seconds)
+        bool IsTrackable(const Enemy& enemy, const Aircraft& player, const Terrain& terrain, f32 cone)
+        {
+            return IsInReach(enemy, player, cone) && HasSight(terrain, player.Position, enemy.Position);
+        }
+
+        usize NearestTheNose(const Sortie& sortie, const Aircraft& player, const Terrain& terrain, usize skipped)
+        {
+            usize nearest = ENEMY_COUNT;
+            f32 best = LOCK_CONE;
+            for (usize at = 0; at < ENEMY_COUNT; ++at)
+            {
+                const Enemy& enemy = sortie.Enemies[at];
+                if (at == skipped || !IsTrackable(enemy, player, terrain, LOCK_CONE))
+                {
+                    continue;
+                }
+
+                const f32 angle = AngleBetween(Forward(player.Attitude), enemy.Position - player.Position);
+                if (angle < best)
+                {
+                    best = angle;
+                    nearest = at;
+                }
+            }
+
+            return nearest;
+        }
+
+        void Track(Sortie& sortie, const Aircraft& player, const Terrain& terrain, bool isSwitching, f32 seconds)
         {
             const bool wasLocked = IsLocked(sortie);
-            if (IsInReach(sortie.Enemies[sortie.LockTarget], player, LOCK_CONE))
+            const usize other = isSwitching ? NearestTheNose(sortie, player, terrain, sortie.LockTarget) : ENEMY_COUNT;
+            const f32 cone = wasLocked ? KEEP_CONE : LOCK_CONE;
+            if (other < ENEMY_COUNT)
+            {
+                sortie.LockTarget = other;
+                sortie.LockedFor = seconds;
+            }
+            else if (sortie.LockedFor > 0.0F && IsTrackable(sortie.Enemies[sortie.LockTarget], player, terrain, cone))
             {
                 sortie.LockedFor += seconds;
             }
             else
             {
+                const usize nearest = NearestTheNose(sortie, player, terrain, ENEMY_COUNT);
                 sortie.LockedFor = 0.0F;
-                for (usize at = 0; at < ENEMY_COUNT; ++at)
+                if (nearest < ENEMY_COUNT)
                 {
-                    if (IsInReach(sortie.Enemies[at], player, LOCK_CONE))
-                    {
-                        sortie.LockTarget = at;
-                        break;
-                    }
+                    sortie.LockTarget = nearest;
+                    sortie.LockedFor = seconds;
+                }
+
+                if (wasLocked)
+                {
+                    Say(sortie, "LOCK LOST");
                 }
             }
 
@@ -133,11 +173,26 @@ namespace rimerun
                         .Velocity = glm::normalize(player.Position - from) * MISSILE_SPEED * 0.75F,
                         .Life = MISSILE_LIFE,
                         .IsHostile = true};
-            Say(sortie, "MISSILE! PRESS F");
+            Say(sortie, "MISSILE! F FLARE, V ROLL");
         }
     }
 
-    void StepWeapons(Sortie& sortie, const Aircraft& player, const Triggers& triggers, f32 seconds)
+    bool HasSight(const Terrain& terrain, Vec3 from, Vec3 to)
+    {
+        for (int step = 1; step < SIGHT_STEPS; ++step)
+        {
+            const Vec3 at = glm::mix(from, to, static_cast<f32>(step) / static_cast<f32>(SIGHT_STEPS));
+            if (at.y < terrain.Surface(at.x, at.z))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    void StepWeapons(Sortie& sortie, const Aircraft& player, const Triggers& triggers, const Terrain& terrain,
+                     f32 seconds)
     {
         sortie.GunCooldown -= seconds;
         if (triggers.IsFiring && sortie.GunCooldown <= 0.0F && sortie.Rounds > 0)
@@ -145,7 +200,7 @@ namespace rimerun
             Shoot(sortie, player);
         }
 
-        Track(sortie, player, seconds);
+        Track(sortie, player, terrain, triggers.IsSwitching, seconds);
         if (triggers.IsLaunching)
         {
             Launch(sortie, player);

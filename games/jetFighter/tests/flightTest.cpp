@@ -268,4 +268,111 @@ namespace
 
         CHECK(isWater);
     }
+
+    TEST_CASE("FlightThrottleUpCruisesFasterAndStaysThere")
+    {
+        Flight flight{HIGH};
+        Fly(flight, {.Throttle = 1.0F}, 2.0F);
+
+        Fly(flight, {}, 3.0F);
+
+        CHECK(flight.Speed() == doctest::Approx(rimerun::FAST_SPEED).epsilon(0.02));
+    }
+
+    TEST_CASE("FlightThrottleDownCruisesSlower")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.Throttle = -1.0F}, 4.0F);
+
+        CHECK(flight.Speed() == doctest::Approx(rimerun::SLOW_SPEED).epsilon(0.02));
+    }
+
+    TEST_CASE("FlightClimbingLosesSpeed")
+    {
+        Flight flight{HIGH};
+
+        Fly(flight, {.Climb = 1.0F}, 2.0F);
+
+        CHECK(flight.Speed() < rimerun::CRUISE_SPEED - 20.0F);
+    }
+
+    TEST_CASE("FlightAirbrakeTurnsTighter")
+    {
+        Flight open{HIGH};
+        Flight braked{HIGH};
+        Fly(open, {.Turn = 1.0F}, 1.0F);
+
+        Fly(braked, {.Turn = 1.0F, .IsBraking = true}, 1.0F);
+
+        CHECK(braked.Now().Heading > open.Now().Heading + 0.2F);
+    }
+
+    TEST_CASE("FlightBarrelRollSlidesSidewaysAndEndsLevel")
+    {
+        Flight flight{HIGH};
+        flight.Step({.IsRolling = true}, Terrain{1}, STEP);
+
+        Fly(flight, {}, 1.5F);
+
+        CHECK(flight.Doing() == rimerun::Manoeuvre::None);
+        CHECK(flight.Now().Position.x > 15.0F);
+        CHECK((flight.Attitude() * bfrost::Vec3{0.0F, 1.0F, 0.0F}).y > 0.99F);
+    }
+
+    TEST_CASE("FlightLoopGoesOverTheTopAndLeavesTheSameHeading")
+    {
+        Flight flight{HIGH};
+        flight.Step({.IsLooping = true}, Terrain{1}, STEP);
+
+        Fly(flight, {}, 2.2F);
+        const float top = flight.Now().Position.y;
+        Fly(flight, {}, 3.0F);
+
+        CHECK(top > 700.0F);
+        CHECK(flight.Doing() == rimerun::Manoeuvre::None);
+        CHECK(flight.Now().Heading == doctest::Approx(0.0F).epsilon(0.01));
+        CHECK(flight.Now().Pitch == doctest::Approx(0.0F).epsilon(0.01));
+    }
+
+    TEST_CASE("FlightReversalEndsHigherFlyingTheOtherWay")
+    {
+        Flight flight{HIGH};
+        flight.Step({.IsReversing = true}, Terrain{1}, STEP);
+
+        Fly(flight, {}, 4.0F);
+
+        CHECK(std::abs(flight.Now().Heading) > 3.1F);
+        CHECK(flight.Now().Position.y > 700.0F);
+        CHECK((flight.Attitude() * bfrost::Vec3{0.0F, 1.0F, 0.0F}).y > 0.95F);
+    }
+
+    TEST_CASE("FlightIntoAnObstacleCrashes")
+    {
+        Flight flight{HIGH};
+        rimerun::Obstacles obstacles;
+        obstacles.Add({{0.0F, 560.0F, -50.0F}, 5.0F, 60.0F});
+        const Terrain terrain{1};
+
+        for (int frame = 0; frame < 60; ++frame)
+        {
+            flight.Step({}, terrain, STEP, &obstacles);
+        }
+
+        CHECK(flight.IsCrashed());
+        CHECK(flight.Now().Position.z > -55.0F);
+    }
+
+    TEST_CASE("ObstaclesAreMissedAboveAndBeside")
+    {
+        rimerun::Obstacles obstacles;
+        obstacles.Add({{100.0F, 0.0F, 100.0F}, 5.0F, 20.0F});
+
+        const bool isAbove = obstacles.Hits({100.0F, 30.0F, 100.0F}, 3.0F);
+
+        CHECK_FALSE(isAbove);
+        CHECK_FALSE(obstacles.Hits({120.0F, 10.0F, 100.0F}, 3.0F));
+        CHECK(obstacles.Hits({106.0F, 10.0F, 100.0F}, 3.0F));
+        CHECK(obstacles.Count() == 1);
+    }
 }  // namespace

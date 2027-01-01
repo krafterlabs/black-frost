@@ -20,6 +20,10 @@ namespace rimerun
         constexpr Color CORE{255, 224, 120, 100};
         constexpr Color LOCKING{255, 190, 60, 100};
 
+        constexpr Color SOOT{96, 84, 88, 100};
+        constexpr Color SCRAP{38, 36, 40, 255};
+        constexpr Color SPRAY{214, 232, 244, 100};
+
         Model Spiked(const Vec3& half, Color tint)
         {
             Model model;
@@ -55,13 +59,33 @@ namespace rimerun
         return Spiked({2.0F, 2.0F, 2.0F}, FLARE);
     }
 
-    Model BlastModel()
+    Model SparkModel(Spark kind)
     {
-        Model model = Spiked({1.6F, 0.5F, 0.5F}, FIRE);
-        Spike(model, {0.5F, 1.6F, 0.5F}, FIRE);
-        Spike(model, {0.5F, 0.5F, 1.6F}, FIRE);
-        Spike(model, {0.9F, 0.9F, 0.9F}, CORE);
-        return model;
+        switch (kind)
+        {
+        case Spark::Fire:
+        {
+            Model model = Spiked({1.0F, 0.55F, 0.55F}, FIRE);
+            Spike(model, {0.55F, 1.0F, 0.55F}, FIRE);
+            Spike(model, {0.55F, 0.55F, 1.0F}, CORE);
+            return model;
+        }
+
+        case Spark::Glow:
+            return Spiked({1.0F, 1.0F, 1.0F}, CORE);
+        case Spark::Smoke:
+        {
+            Model model = Spiked({1.0F, 0.7F, 0.7F}, SOOT);
+            Spike(model, {0.7F, 1.0F, 0.7F}, SOOT);
+            Spike(model, {0.7F, 0.7F, 1.0F}, SOOT);
+            return model;
+        }
+
+        case Spark::Spray:
+            return Spiked({0.5F, 1.0F, 0.5F}, SPRAY);
+        default:
+            return Spiked({1.0F, 0.3F, 1.8F}, SCRAP);
+        }
     }
 
     Model MarkerModel()

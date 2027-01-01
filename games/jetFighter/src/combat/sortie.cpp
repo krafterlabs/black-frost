@@ -166,8 +166,8 @@ namespace rimerun
         sortie.MessageSeconds = std::max(sortie.MessageSeconds - seconds, 0.0F);
         AgeBlasts(sortie, seconds);
         StepEnemies(sortie, player, terrain, seconds);
-        StepWeapons(sortie, player, triggers, seconds);
-        StepProjectiles(sortie, player, seconds);
+        StepWeapons(sortie, player, triggers, terrain, seconds);
+        StepProjectiles(sortie, player, terrain, seconds);
         if (sortie.Result == Outcome::Flying)
         {
             StepWaves(sortie, player, seconds);

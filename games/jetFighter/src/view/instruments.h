@@ -2,7 +2,10 @@
 
 #include "combat/sortie.h"
 
+#include <renderer/renderer.h>
+
 #include <array>
+#include <optional>
 
 namespace rimerun
 {
@@ -24,5 +27,6 @@ namespace rimerun
     bfrost::u32 ClockPosition(bfrost::Vec3 own, bfrost::f32 heading, bfrost::Vec3 target);
     bfrost::u32 HullSegments(bfrost::f32 health);
     char RankOf(const Sortie& sortie);
+    std::optional<bfrost::Vec2> RowsFromCentre(const bfrost::renderer::Camera& camera, bfrost::Vec3 point);
 
 }  // namespace rimerun

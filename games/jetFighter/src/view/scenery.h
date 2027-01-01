@@ -35,6 +35,6 @@ namespace rimerun
     bfrost::Color TerrainTint(const bfrost::Vec3& place, const bfrost::Vec3& normal);
     Plant ChoosePlant(const Site& site);
     void Grow(Model& model, const Terrain& terrain, const Kit& kit, std::span<const bfrost::Vec3> clearings,
-              const Cell& cell);
+              const Cell& cell, std::vector<Obstacle>* solids = nullptr);
 
 }  // namespace rimerun

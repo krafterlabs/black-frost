@@ -1,47 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1254" height="4083" viewBox="0 0 1254 4083" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="1254" height="4699" viewBox="0 0 1254 4699" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="1254" height="4083" fill="#ffffff"/>
+<rect width="1254" height="4699" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Game rules</text>
 <polyline points="483.2,150 526,150 526,150 632,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <polyline points="87.2,150 137.2,150 137.2,150 243.2,150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,524 137.2,524 137.2,356 243.2,356" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="483.2,540 526,540 526,540 632,540" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,524 137.2,524 137.2,540 243.2,540" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,524 137.2,524 137.2,708 243.2,708" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,866 243.2,866" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,994 243.2,994" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1138 243.2,1138" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1314 243.2,1314" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1458 243.2,1458" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1594 243.2,1594" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1746 243.2,1746" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,1874 243.2,1874" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,2002 243.2,2002" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="476,2170 526,2170 526,2170 632,2170" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="123.2,1534 137.2,1534 137.2,2170 243.2,2170" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="108.8,2504 137.2,2504 137.2,2352 243.2,2352" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="886.4,2480 907.6,2480 907.6,2480 1013.6,2480" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="483.2,2480 526,2480 526,2480 632,2480" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="108.8,2504 137.2,2504 137.2,2480 243.2,2480" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="108.8,2504 137.2,2504 137.2,2632 243.2,2632" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,2766 632,2766" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,2822 632,2822" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,2878 632,2878" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,2934 632,2934" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,2990 632,2990" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3094 632,3094" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3198 632,3198" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3254 632,3254" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3310 632,3310" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3366 632,3366" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3422 632,3422" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3478 632,3478" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3534 632,3534" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3590 632,3590" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3646 632,3646" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3702 632,3702" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="504.8,3262 526,3262 526,3758 632,3758" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="108.8,3262 137.2,3262 137.2,3262 243.2,3262" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,696 137.2,696 137.2,364 243.2,364" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,592 526,592 526,532 632,532" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,592 526,592 526,660 632,660" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,696 137.2,696 137.2,592 243.2,592" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,696 137.2,696 137.2,780 243.2,780" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="490.4,908 526,908 526,908 632,908" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,696 137.2,696 137.2,908 243.2,908" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,696 137.2,696 137.2,1052 243.2,1052" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1218 243.2,1218" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1354 243.2,1354" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1498 243.2,1498" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1674 243.2,1674" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1818 243.2,1818" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,1962 243.2,1962" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,2122 243.2,2122" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,2258 243.2,2258" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,2394 243.2,2394" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="476,2562 526,2562 526,2562 632,2562" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="123.2,1902 137.2,1902 137.2,2562 243.2,2562" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="108.8,2896 137.2,2896 137.2,2744 243.2,2744" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="886.4,2872 907.6,2872 907.6,2872 1013.6,2872" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="483.2,2872 526,2872 526,2872 632,2872" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="108.8,2896 137.2,2896 137.2,2872 243.2,2872" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="108.8,2896 137.2,2896 137.2,3024 243.2,3024" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3158 632,3158" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3214 632,3214" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3270 632,3270" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3326 632,3326" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3382 632,3382" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3438 632,3438" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3494 632,3494" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3598 632,3598" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3702 632,3702" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3758 632,3758" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3814 632,3814" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3870 632,3870" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3926 632,3926" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,3982 632,3982" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4038 632,4038" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4094 632,4094" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4150 632,4150" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4206 632,4206" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4262 632,4262" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4318 632,4318" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="504.8,3766 526,3766 526,4374 632,4374" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="108.8,3766 137.2,3766 137.2,3766 243.2,3766" fill="none" stroke="#333" marker-end="url(#arrow)"/>
 <rect x="20" y="127" width="67.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="53.6" y="146" text-anchor="middle" font-weight="bold">game</text>
 <text x="53.6" y="162" text-anchor="middle">module</text>
@@ -56,14 +64,14 @@
 <text x="363.2" y="186" text-anchor="middle">Fire</text>
 <text x="363.2" y="202" text-anchor="middle">Launch</text>
 <text x="363.2" y="218" text-anchor="middle">Flare</text>
-<text x="363.2" y="234" text-anchor="middle">and 10 more</text>
+<text x="363.2" y="234" text-anchor="middle">and 15 more</text>
 <rect x="632" y="127" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="690.8" y="146" text-anchor="middle" font-weight="bold">ActionId</text>
 <text x="690.8" y="162" text-anchor="middle">(application)</text>
-<rect x="20" y="501" width="103.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="71.6" y="520" text-anchor="middle" font-weight="bold">game flight</text>
-<text x="71.6" y="536" text-anchor="middle">module</text>
-<rect x="243.2" y="269" width="268.8" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<rect x="20" y="673" width="103.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="71.6" y="692" text-anchor="middle" font-weight="bold">game flight</text>
+<text x="71.6" y="708" text-anchor="middle">module</text>
+<rect x="243.2" y="269" width="268.8" height="190" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="377.6" y="288" text-anchor="middle" font-weight="bold">Controls</text>
 <text x="377.6" y="304" text-anchor="middle">The flight model needs intent, not</text>
 <text x="377.6" y="320" text-anchor="middle">keys</text>
@@ -74,284 +82,332 @@
 <text x="377.6" y="400" text-anchor="middle">Aim</text>
 <text x="377.6" y="416" text-anchor="middle">IsBoosting</text>
 <text x="377.6" y="432" text-anchor="middle">IsBraking</text>
-<rect x="243.2" y="453" width="240" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="363.2" y="472" text-anchor="middle" font-weight="bold">Flight</text>
-<text x="363.2" y="488" text-anchor="middle">The rules of how the jet flies</text>
-<text x="363.2" y="504" text-anchor="middle">——————————</text>
-<text x="363.2" y="520" text-anchor="middle">Restart()</text>
-<text x="363.2" y="536" text-anchor="middle">Step()</text>
-<text x="363.2" y="552" text-anchor="middle">Now()</text>
-<text x="363.2" y="568" text-anchor="middle">SafePoint()</text>
-<text x="363.2" y="584" text-anchor="middle">Attitude()</text>
-<text x="363.2" y="600" text-anchor="middle">Speed()</text>
-<text x="363.2" y="616" text-anchor="middle">and 3 more</text>
-<rect x="632" y="485" width="254.4" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="759.2" y="504" text-anchor="middle" font-weight="bold">Pose</text>
-<text x="759.2" y="520" text-anchor="middle">Where the jet starts and returns</text>
-<text x="759.2" y="536" text-anchor="middle">——————————</text>
-<text x="759.2" y="552" text-anchor="middle">Position</text>
-<text x="759.2" y="568" text-anchor="middle">Heading</text>
-<text x="759.2" y="584" text-anchor="middle">Pitch</text>
-<rect x="243.2" y="637" width="268.8" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="377.6" y="656" text-anchor="middle" font-weight="bold">Terrain</text>
-<text x="377.6" y="672" text-anchor="middle">Flight, combat and view must agree</text>
-<text x="377.6" y="688" text-anchor="middle">on the ground</text>
-<text x="377.6" y="704" text-anchor="middle">——————————</text>
-<text x="377.6" y="720" text-anchor="middle">Height()</text>
-<text x="377.6" y="736" text-anchor="middle">Surface()</text>
-<text x="377.6" y="752" text-anchor="middle">ChannelCentre()</text>
-<text x="377.6" y="768" text-anchor="middle">TrailOffset()</text>
-<rect x="20" y="1511" width="103.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="71.6" y="1530" text-anchor="middle" font-weight="bold">game combat</text>
-<text x="71.6" y="1546" text-anchor="middle">module</text>
-<rect x="243.2" y="803" width="247.2" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="366.8" y="822" text-anchor="middle" font-weight="bold">Aircraft</text>
-<text x="366.8" y="838" text-anchor="middle">Combat needs the player without</text>
-<text x="366.8" y="854" text-anchor="middle">the whole flight model</text>
-<text x="366.8" y="870" text-anchor="middle">——————————</text>
-<text x="366.8" y="886" text-anchor="middle">Position</text>
-<text x="366.8" y="902" text-anchor="middle">Attitude</text>
-<text x="366.8" y="918" text-anchor="middle">Speed</text>
-<rect x="243.2" y="939" width="196.8" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="341.6" y="958" text-anchor="middle" font-weight="bold">Blast</text>
-<text x="341.6" y="974" text-anchor="middle">Explosions last a moment</text>
-<text x="341.6" y="990" text-anchor="middle">——————————</text>
-<text x="341.6" y="1006" text-anchor="middle">Position</text>
-<text x="341.6" y="1022" text-anchor="middle">Life</text>
-<text x="341.6" y="1038" text-anchor="middle">Size</text>
-<rect x="243.2" y="1059" width="268.8" height="158" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="377.6" y="1078" text-anchor="middle" font-weight="bold">Cue</text>
-<text x="377.6" y="1094" text-anchor="middle">Rules must ask for a sound without</text>
-<text x="377.6" y="1110" text-anchor="middle">playing one</text>
-<text x="377.6" y="1126" text-anchor="middle">——————————</text>
-<text x="377.6" y="1142" text-anchor="middle">Gun</text>
-<text x="377.6" y="1158" text-anchor="middle">Launch</text>
-<text x="377.6" y="1174" text-anchor="middle">Blast</text>
-<text x="377.6" y="1190" text-anchor="middle">Damage</text>
-<text x="377.6" y="1206" text-anchor="middle">Lock</text>
-<rect x="243.2" y="1227" width="211.2" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="348.8" y="1246" text-anchor="middle" font-weight="bold">Enemy</text>
-<text x="348.8" y="1262" text-anchor="middle">A sortie has jets to fight</text>
-<text x="348.8" y="1278" text-anchor="middle">——————————</text>
-<text x="348.8" y="1294" text-anchor="middle">Position</text>
-<text x="348.8" y="1310" text-anchor="middle">Heading</text>
-<text x="348.8" y="1326" text-anchor="middle">Pitch</text>
-<text x="348.8" y="1342" text-anchor="middle">Health</text>
-<text x="348.8" y="1358" text-anchor="middle">GunWait</text>
-<text x="348.8" y="1374" text-anchor="middle">MissileWait</text>
-<text x="348.8" y="1390" text-anchor="middle">and 4 more</text>
-<rect x="243.2" y="1411" width="160.8" height="94" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="323.6" y="1430" text-anchor="middle" font-weight="bold">Flare</text>
-<text x="323.6" y="1446" text-anchor="middle">Draws missiles away</text>
-<text x="323.6" y="1462" text-anchor="middle">——————————</text>
-<text x="323.6" y="1478" text-anchor="middle">Position</text>
-<text x="323.6" y="1494" text-anchor="middle">Life</text>
-<rect x="243.2" y="1515" width="254.4" height="158" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="370.4" y="1534" text-anchor="middle" font-weight="bold">Missile</text>
-<text x="370.4" y="1550" text-anchor="middle">Missiles home and can be decoyed</text>
-<text x="370.4" y="1566" text-anchor="middle">——————————</text>
-<text x="370.4" y="1582" text-anchor="middle">Position</text>
-<text x="370.4" y="1598" text-anchor="middle">Velocity</text>
-<text x="370.4" y="1614" text-anchor="middle">Life</text>
-<text x="370.4" y="1630" text-anchor="middle">Target</text>
-<text x="370.4" y="1646" text-anchor="middle">IsHostile</text>
-<text x="370.4" y="1662" text-anchor="middle">IsDecoyed</text>
-<rect x="243.2" y="1683" width="218.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="352.4" y="1702" text-anchor="middle" font-weight="bold">Shot</text>
-<text x="352.4" y="1718" text-anchor="middle">Gun rounds fly on their own</text>
-<text x="352.4" y="1734" text-anchor="middle">——————————</text>
-<text x="352.4" y="1750" text-anchor="middle">Position</text>
-<text x="352.4" y="1766" text-anchor="middle">Velocity</text>
-<text x="352.4" y="1782" text-anchor="middle">Life</text>
-<text x="352.4" y="1798" text-anchor="middle">IsHostile</text>
-<rect x="243.2" y="1819" width="240" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="363.2" y="1838" text-anchor="middle" font-weight="bold">Triggers</text>
-<text x="363.2" y="1854" text-anchor="middle">Combat needs buttons, not keys</text>
-<text x="363.2" y="1870" text-anchor="middle">——————————</text>
-<text x="363.2" y="1886" text-anchor="middle">IsFiring</text>
-<text x="363.2" y="1902" text-anchor="middle">IsLaunching</text>
-<text x="363.2" y="1918" text-anchor="middle">IsFlaring</text>
-<rect x="243.2" y="1939" width="254.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="370.4" y="1958" text-anchor="middle" font-weight="bold">Outcome</text>
-<text x="370.4" y="1974" text-anchor="middle">The game must know when a sortie</text>
-<text x="370.4" y="1990" text-anchor="middle">ends</text>
-<text x="370.4" y="2006" text-anchor="middle">——————————</text>
-<text x="370.4" y="2022" text-anchor="middle">Flying</text>
-<text x="370.4" y="2038" text-anchor="middle">Won</text>
-<text x="370.4" y="2054" text-anchor="middle">Lost</text>
-<rect x="243.2" y="2075" width="232.8" height="190" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="359.6" y="2094" text-anchor="middle" font-weight="bold">Sortie</text>
-<text x="359.6" y="2110" text-anchor="middle">All combat state in one plain</text>
-<text x="359.6" y="2126" text-anchor="middle">value, so tests can drive it</text>
-<text x="359.6" y="2142" text-anchor="middle">——————————</text>
-<text x="359.6" y="2158" text-anchor="middle">Enemies</text>
-<text x="359.6" y="2174" text-anchor="middle">Shots</text>
-<text x="359.6" y="2190" text-anchor="middle">Missiles</text>
-<text x="359.6" y="2206" text-anchor="middle">Flares</text>
-<text x="359.6" y="2222" text-anchor="middle">Blasts</text>
-<text x="359.6" y="2238" text-anchor="middle">Message</text>
-<text x="359.6" y="2254" text-anchor="middle">and 14 more</text>
-<rect x="632" y="2147" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2166" text-anchor="middle" font-weight="bold">Outcome</text>
-<text x="690.8" y="2182" text-anchor="middle">(see its box)</text>
-<rect x="20" y="2481" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="64.4" y="2500" text-anchor="middle" font-weight="bold">game race</text>
-<text x="64.4" y="2516" text-anchor="middle">module</text>
-<rect x="243.2" y="2289" width="218.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="352.4" y="2308" text-anchor="middle" font-weight="bold">Gate</text>
-<text x="352.4" y="2324" text-anchor="middle">The course is made of rings</text>
-<text x="352.4" y="2340" text-anchor="middle">——————————</text>
-<text x="352.4" y="2356" text-anchor="middle">Centre</text>
-<text x="352.4" y="2372" text-anchor="middle">Heading</text>
-<text x="352.4" y="2388" text-anchor="middle">Forward()</text>
-<text x="352.4" y="2404" text-anchor="middle">Attitude()</text>
-<rect x="243.2" y="2425" width="240" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="363.2" y="2444" text-anchor="middle" font-weight="bold">Ghost</text>
-<text x="363.2" y="2460" text-anchor="middle">Show the player their best run</text>
-<text x="363.2" y="2476" text-anchor="middle">——————————</text>
-<text x="363.2" y="2492" text-anchor="middle">Record()</text>
-<text x="363.2" y="2508" text-anchor="middle">Finish()</text>
-<text x="363.2" y="2524" text-anchor="middle">At()</text>
-<rect x="632" y="2425" width="254.4" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="759.2" y="2444" text-anchor="middle" font-weight="bold">Ghost::Sample</text>
-<text x="759.2" y="2460" text-anchor="middle">A recording needs a time on each</text>
-<text x="759.2" y="2476" text-anchor="middle">pose</text>
-<text x="759.2" y="2492" text-anchor="middle">——————————</text>
-<text x="759.2" y="2508" text-anchor="middle">Seconds</text>
-<text x="759.2" y="2524" text-anchor="middle">Pose</text>
-<rect x="1013.6" y="2433" width="211.2" height="94" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="1119.2" y="2452" text-anchor="middle" font-weight="bold">GhostPose</text>
-<text x="1119.2" y="2468" text-anchor="middle">A recorded moment of a run</text>
-<text x="1119.2" y="2484" text-anchor="middle">——————————</text>
-<text x="1119.2" y="2500" text-anchor="middle">Position</text>
-<text x="1119.2" y="2516" text-anchor="middle">Attitude</text>
-<rect x="243.2" y="2545" width="204" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="345.2" y="2564" text-anchor="middle" font-weight="bold">Race</text>
-<text x="345.2" y="2580" text-anchor="middle">The rules of the gate run</text>
-<text x="345.2" y="2596" text-anchor="middle">——————————</text>
-<text x="345.2" y="2612" text-anchor="middle">Restart()</text>
-<text x="345.2" y="2628" text-anchor="middle">Step()</text>
-<text x="345.2" y="2644" text-anchor="middle">Gates()</text>
-<text x="345.2" y="2660" text-anchor="middle">Passed()</text>
-<text x="345.2" y="2676" text-anchor="middle">IsFinished()</text>
-<text x="345.2" y="2692" text-anchor="middle">Seconds()</text>
-<text x="345.2" y="2708" text-anchor="middle">and 1 more</text>
-<rect x="20" y="3239" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="64.4" y="3258" text-anchor="middle" font-weight="bold">game play</text>
-<text x="64.4" y="3274" text-anchor="middle">module</text>
-<rect x="243.2" y="3191" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="374" y="3210" text-anchor="middle" font-weight="bold">RimeGame</text>
-<text x="374" y="3226" text-anchor="middle">This is the game the engine calls</text>
-<text x="374" y="3242" text-anchor="middle">——————————</text>
-<text x="374" y="3258" text-anchor="middle">Shaders()</text>
-<text x="374" y="3274" text-anchor="middle">Font()</text>
-<text x="374" y="3290" text-anchor="middle">OnStart()</text>
-<text x="374" y="3306" text-anchor="middle">OnUpdate()</text>
-<text x="374" y="3322" text-anchor="middle">OnDrawHud()</text>
-<rect x="632" y="2743" width="81.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="672.8" y="2762" text-anchor="middle" font-weight="bold">EntityId</text>
-<text x="672.8" y="2778" text-anchor="middle">(world)</text>
-<rect x="632" y="2799" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2818" text-anchor="middle" font-weight="bold">Bindings</text>
-<text x="690.8" y="2834" text-anchor="middle">(see its box)</text>
-<rect x="632" y="2855" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2874" text-anchor="middle" font-weight="bold">Sortie</text>
-<text x="690.8" y="2890" text-anchor="middle">(see its box)</text>
-<rect x="632" y="2911" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2930" text-anchor="middle" font-weight="bold">Flight</text>
-<text x="690.8" y="2946" text-anchor="middle">(see its box)</text>
-<rect x="632" y="2967" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="2986" text-anchor="middle" font-weight="bold">Terrain</text>
-<text x="690.8" y="3002" text-anchor="middle">(see its box)</text>
-<rect x="632" y="3023" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="762.8" y="3042" text-anchor="middle" font-weight="bold">Mode</text>
-<text x="762.8" y="3058" text-anchor="middle">One program holds several ways to</text>
-<text x="762.8" y="3074" text-anchor="middle">play</text>
-<text x="762.8" y="3090" text-anchor="middle">——————————</text>
-<text x="762.8" y="3106" text-anchor="middle">StartScreen</text>
-<text x="762.8" y="3122" text-anchor="middle">GateRun</text>
-<text x="762.8" y="3138" text-anchor="middle">FreeFlight</text>
-<text x="762.8" y="3154" text-anchor="middle">Sortie</text>
-<rect x="632" y="3175" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="690.8" y="3194" text-anchor="middle" font-weight="bold">Race</text>
-<text x="690.8" y="3210" text-anchor="middle">(see its box)</text>
-<rect x="632" y="3231" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3250" text-anchor="middle" font-weight="bold">ChaseCamera</text>
-<text x="683.6" y="3266" text-anchor="middle">(game view)</text>
-<rect x="632" y="3287" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3306" text-anchor="middle" font-weight="bold">CockpitView</text>
-<text x="683.6" y="3322" text-anchor="middle">(game view)</text>
-<rect x="632" y="3343" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3362" text-anchor="middle" font-weight="bold">CombatView</text>
-<text x="683.6" y="3378" text-anchor="middle">(game view)</text>
-<rect x="632" y="3399" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3418" text-anchor="middle" font-weight="bold">GameAudio</text>
-<text x="683.6" y="3434" text-anchor="middle">(game view)</text>
-<rect x="632" y="3455" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3474" text-anchor="middle" font-weight="bold">GateMarkers</text>
-<text x="683.6" y="3490" text-anchor="middle">(game view)</text>
-<rect x="632" y="3511" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3530" text-anchor="middle" font-weight="bold">GhostView</text>
-<text x="683.6" y="3546" text-anchor="middle">(game view)</text>
-<rect x="632" y="3567" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3586" text-anchor="middle" font-weight="bold">LandTiles</text>
-<text x="683.6" y="3602" text-anchor="middle">(game view)</text>
-<rect x="632" y="3623" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3642" text-anchor="middle" font-weight="bold">Show</text>
-<text x="683.6" y="3658" text-anchor="middle">(game view)</text>
-<rect x="632" y="3679" width="132" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="698" y="3698" text-anchor="middle" font-weight="bold">ControlSurfaces</text>
-<text x="698" y="3714" text-anchor="middle">(game view)</text>
+<text x="377.6" y="448" text-anchor="middle">and 4 more</text>
+<rect x="243.2" y="505" width="240" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="363.2" y="524" text-anchor="middle" font-weight="bold">Flight</text>
+<text x="363.2" y="540" text-anchor="middle">The rules of how the jet flies</text>
+<text x="363.2" y="556" text-anchor="middle">——————————</text>
+<text x="363.2" y="572" text-anchor="middle">Restart()</text>
+<text x="363.2" y="588" text-anchor="middle">Step()</text>
+<text x="363.2" y="604" text-anchor="middle">Now()</text>
+<text x="363.2" y="620" text-anchor="middle">SafePoint()</text>
+<text x="363.2" y="636" text-anchor="middle">Attitude()</text>
+<text x="363.2" y="652" text-anchor="middle">Speed()</text>
+<text x="363.2" y="668" text-anchor="middle">and 6 more</text>
+<rect x="632" y="469" width="218.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="741.2" y="488" text-anchor="middle" font-weight="bold">Manoeuvre</text>
+<text x="741.2" y="504" text-anchor="middle">Aerobatics need a name each</text>
+<text x="741.2" y="520" text-anchor="middle">——————————</text>
+<text x="741.2" y="536" text-anchor="middle">None</text>
+<text x="741.2" y="552" text-anchor="middle">BarrelRoll</text>
+<text x="741.2" y="568" text-anchor="middle">Loop</text>
+<text x="741.2" y="584" text-anchor="middle">Reversal</text>
+<rect x="632" y="605" width="254.4" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="759.2" y="624" text-anchor="middle" font-weight="bold">Pose</text>
+<text x="759.2" y="640" text-anchor="middle">Where the jet starts and returns</text>
+<text x="759.2" y="656" text-anchor="middle">——————————</text>
+<text x="759.2" y="672" text-anchor="middle">Position</text>
+<text x="759.2" y="688" text-anchor="middle">Heading</text>
+<text x="759.2" y="704" text-anchor="middle">Pitch</text>
+<rect x="243.2" y="725" width="240" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="363.2" y="744" text-anchor="middle" font-weight="bold">Obstacle</text>
+<text x="363.2" y="760" text-anchor="middle">Houses and trees must be solid</text>
+<text x="363.2" y="776" text-anchor="middle">——————————</text>
+<text x="363.2" y="792" text-anchor="middle">Foot</text>
+<text x="363.2" y="808" text-anchor="middle">Radius</text>
+<text x="363.2" y="824" text-anchor="middle">Height</text>
+<rect x="243.2" y="845" width="247.2" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="366.8" y="864" text-anchor="middle" font-weight="bold">Obstacles</text>
+<text x="366.8" y="880" text-anchor="middle">Crash tests must not walk every</text>
+<text x="366.8" y="896" text-anchor="middle">tree</text>
+<text x="366.8" y="912" text-anchor="middle">——————————</text>
+<text x="366.8" y="928" text-anchor="middle">Add()</text>
+<text x="366.8" y="944" text-anchor="middle">Hits()</text>
+<text x="366.8" y="960" text-anchor="middle">Count()</text>
+<rect x="632" y="885" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="904" text-anchor="middle" font-weight="bold">Obstacle</text>
+<text x="690.8" y="920" text-anchor="middle">(see its box)</text>
+<rect x="243.2" y="981" width="268.8" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="377.6" y="1000" text-anchor="middle" font-weight="bold">Terrain</text>
+<text x="377.6" y="1016" text-anchor="middle">Flight, combat and view must agree</text>
+<text x="377.6" y="1032" text-anchor="middle">on the ground</text>
+<text x="377.6" y="1048" text-anchor="middle">——————————</text>
+<text x="377.6" y="1064" text-anchor="middle">Height()</text>
+<text x="377.6" y="1080" text-anchor="middle">Surface()</text>
+<text x="377.6" y="1096" text-anchor="middle">ChannelCentre()</text>
+<text x="377.6" y="1112" text-anchor="middle">TrailOffset()</text>
+<rect x="20" y="1879" width="103.2" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="71.6" y="1898" text-anchor="middle" font-weight="bold">game combat</text>
+<text x="71.6" y="1914" text-anchor="middle">module</text>
+<rect x="243.2" y="1147" width="247.2" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="366.8" y="1166" text-anchor="middle" font-weight="bold">Aircraft</text>
+<text x="366.8" y="1182" text-anchor="middle">Combat needs the player without</text>
+<text x="366.8" y="1198" text-anchor="middle">the whole flight model</text>
+<text x="366.8" y="1214" text-anchor="middle">——————————</text>
+<text x="366.8" y="1230" text-anchor="middle">Position</text>
+<text x="366.8" y="1246" text-anchor="middle">Attitude</text>
+<text x="366.8" y="1262" text-anchor="middle">Speed</text>
+<text x="366.8" y="1278" text-anchor="middle">IsDodging</text>
+<rect x="243.2" y="1299" width="196.8" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="341.6" y="1318" text-anchor="middle" font-weight="bold">Blast</text>
+<text x="341.6" y="1334" text-anchor="middle">Explosions last a moment</text>
+<text x="341.6" y="1350" text-anchor="middle">——————————</text>
+<text x="341.6" y="1366" text-anchor="middle">Position</text>
+<text x="341.6" y="1382" text-anchor="middle">Life</text>
+<text x="341.6" y="1398" text-anchor="middle">Size</text>
+<rect x="243.2" y="1419" width="268.8" height="158" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="377.6" y="1438" text-anchor="middle" font-weight="bold">Cue</text>
+<text x="377.6" y="1454" text-anchor="middle">Rules must ask for a sound without</text>
+<text x="377.6" y="1470" text-anchor="middle">playing one</text>
+<text x="377.6" y="1486" text-anchor="middle">——————————</text>
+<text x="377.6" y="1502" text-anchor="middle">Gun</text>
+<text x="377.6" y="1518" text-anchor="middle">Launch</text>
+<text x="377.6" y="1534" text-anchor="middle">Blast</text>
+<text x="377.6" y="1550" text-anchor="middle">Damage</text>
+<text x="377.6" y="1566" text-anchor="middle">Lock</text>
+<rect x="243.2" y="1587" width="211.2" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="348.8" y="1606" text-anchor="middle" font-weight="bold">Enemy</text>
+<text x="348.8" y="1622" text-anchor="middle">A sortie has jets to fight</text>
+<text x="348.8" y="1638" text-anchor="middle">——————————</text>
+<text x="348.8" y="1654" text-anchor="middle">Position</text>
+<text x="348.8" y="1670" text-anchor="middle">Heading</text>
+<text x="348.8" y="1686" text-anchor="middle">Pitch</text>
+<text x="348.8" y="1702" text-anchor="middle">Health</text>
+<text x="348.8" y="1718" text-anchor="middle">GunWait</text>
+<text x="348.8" y="1734" text-anchor="middle">MissileWait</text>
+<text x="348.8" y="1750" text-anchor="middle">and 4 more</text>
+<rect x="243.2" y="1771" width="160.8" height="94" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="323.6" y="1790" text-anchor="middle" font-weight="bold">Flare</text>
+<text x="323.6" y="1806" text-anchor="middle">Draws missiles away</text>
+<text x="323.6" y="1822" text-anchor="middle">——————————</text>
+<text x="323.6" y="1838" text-anchor="middle">Position</text>
+<text x="323.6" y="1854" text-anchor="middle">Life</text>
+<rect x="243.2" y="1875" width="254.4" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="370.4" y="1894" text-anchor="middle" font-weight="bold">Missile</text>
+<text x="370.4" y="1910" text-anchor="middle">Missiles home and can be decoyed</text>
+<text x="370.4" y="1926" text-anchor="middle">——————————</text>
+<text x="370.4" y="1942" text-anchor="middle">Position</text>
+<text x="370.4" y="1958" text-anchor="middle">Velocity</text>
+<text x="370.4" y="1974" text-anchor="middle">Life</text>
+<text x="370.4" y="1990" text-anchor="middle">Target</text>
+<text x="370.4" y="2006" text-anchor="middle">IsHostile</text>
+<text x="370.4" y="2022" text-anchor="middle">IsDecoyed</text>
+<text x="370.4" y="2038" text-anchor="middle">and 1 more</text>
+<rect x="243.2" y="2059" width="218.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="352.4" y="2078" text-anchor="middle" font-weight="bold">Shot</text>
+<text x="352.4" y="2094" text-anchor="middle">Gun rounds fly on their own</text>
+<text x="352.4" y="2110" text-anchor="middle">——————————</text>
+<text x="352.4" y="2126" text-anchor="middle">Position</text>
+<text x="352.4" y="2142" text-anchor="middle">Velocity</text>
+<text x="352.4" y="2158" text-anchor="middle">Life</text>
+<text x="352.4" y="2174" text-anchor="middle">IsHostile</text>
+<rect x="243.2" y="2195" width="240" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="363.2" y="2214" text-anchor="middle" font-weight="bold">Triggers</text>
+<text x="363.2" y="2230" text-anchor="middle">Combat needs buttons, not keys</text>
+<text x="363.2" y="2246" text-anchor="middle">——————————</text>
+<text x="363.2" y="2262" text-anchor="middle">IsFiring</text>
+<text x="363.2" y="2278" text-anchor="middle">IsLaunching</text>
+<text x="363.2" y="2294" text-anchor="middle">IsFlaring</text>
+<text x="363.2" y="2310" text-anchor="middle">IsSwitching</text>
+<rect x="243.2" y="2331" width="254.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="370.4" y="2350" text-anchor="middle" font-weight="bold">Outcome</text>
+<text x="370.4" y="2366" text-anchor="middle">The game must know when a sortie</text>
+<text x="370.4" y="2382" text-anchor="middle">ends</text>
+<text x="370.4" y="2398" text-anchor="middle">——————————</text>
+<text x="370.4" y="2414" text-anchor="middle">Flying</text>
+<text x="370.4" y="2430" text-anchor="middle">Won</text>
+<text x="370.4" y="2446" text-anchor="middle">Lost</text>
+<rect x="243.2" y="2467" width="232.8" height="190" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="359.6" y="2486" text-anchor="middle" font-weight="bold">Sortie</text>
+<text x="359.6" y="2502" text-anchor="middle">All combat state in one plain</text>
+<text x="359.6" y="2518" text-anchor="middle">value, so tests can drive it</text>
+<text x="359.6" y="2534" text-anchor="middle">——————————</text>
+<text x="359.6" y="2550" text-anchor="middle">Enemies</text>
+<text x="359.6" y="2566" text-anchor="middle">Shots</text>
+<text x="359.6" y="2582" text-anchor="middle">Missiles</text>
+<text x="359.6" y="2598" text-anchor="middle">Flares</text>
+<text x="359.6" y="2614" text-anchor="middle">Blasts</text>
+<text x="359.6" y="2630" text-anchor="middle">Message</text>
+<text x="359.6" y="2646" text-anchor="middle">and 14 more</text>
+<rect x="632" y="2539" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="2558" text-anchor="middle" font-weight="bold">Outcome</text>
+<text x="690.8" y="2574" text-anchor="middle">(see its box)</text>
+<rect x="20" y="2873" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="64.4" y="2892" text-anchor="middle" font-weight="bold">game race</text>
+<text x="64.4" y="2908" text-anchor="middle">module</text>
+<rect x="243.2" y="2681" width="218.4" height="126" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="352.4" y="2700" text-anchor="middle" font-weight="bold">Gate</text>
+<text x="352.4" y="2716" text-anchor="middle">The course is made of rings</text>
+<text x="352.4" y="2732" text-anchor="middle">——————————</text>
+<text x="352.4" y="2748" text-anchor="middle">Centre</text>
+<text x="352.4" y="2764" text-anchor="middle">Heading</text>
+<text x="352.4" y="2780" text-anchor="middle">Forward()</text>
+<text x="352.4" y="2796" text-anchor="middle">Attitude()</text>
+<rect x="243.2" y="2817" width="240" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="363.2" y="2836" text-anchor="middle" font-weight="bold">Ghost</text>
+<text x="363.2" y="2852" text-anchor="middle">Show the player their best run</text>
+<text x="363.2" y="2868" text-anchor="middle">——————————</text>
+<text x="363.2" y="2884" text-anchor="middle">Record()</text>
+<text x="363.2" y="2900" text-anchor="middle">Finish()</text>
+<text x="363.2" y="2916" text-anchor="middle">At()</text>
+<rect x="632" y="2817" width="254.4" height="110" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="759.2" y="2836" text-anchor="middle" font-weight="bold">Ghost::Sample</text>
+<text x="759.2" y="2852" text-anchor="middle">A recording needs a time on each</text>
+<text x="759.2" y="2868" text-anchor="middle">pose</text>
+<text x="759.2" y="2884" text-anchor="middle">——————————</text>
+<text x="759.2" y="2900" text-anchor="middle">Seconds</text>
+<text x="759.2" y="2916" text-anchor="middle">Pose</text>
+<rect x="1013.6" y="2825" width="211.2" height="94" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="1119.2" y="2844" text-anchor="middle" font-weight="bold">GhostPose</text>
+<text x="1119.2" y="2860" text-anchor="middle">A recorded moment of a run</text>
+<text x="1119.2" y="2876" text-anchor="middle">——————————</text>
+<text x="1119.2" y="2892" text-anchor="middle">Position</text>
+<text x="1119.2" y="2908" text-anchor="middle">Attitude</text>
+<rect x="243.2" y="2937" width="204" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="345.2" y="2956" text-anchor="middle" font-weight="bold">Race</text>
+<text x="345.2" y="2972" text-anchor="middle">The rules of the gate run</text>
+<text x="345.2" y="2988" text-anchor="middle">——————————</text>
+<text x="345.2" y="3004" text-anchor="middle">Restart()</text>
+<text x="345.2" y="3020" text-anchor="middle">Step()</text>
+<text x="345.2" y="3036" text-anchor="middle">Gates()</text>
+<text x="345.2" y="3052" text-anchor="middle">Passed()</text>
+<text x="345.2" y="3068" text-anchor="middle">IsFinished()</text>
+<text x="345.2" y="3084" text-anchor="middle">Seconds()</text>
+<text x="345.2" y="3100" text-anchor="middle">and 1 more</text>
+<rect x="20" y="3743" width="88.8" height="46" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="64.4" y="3762" text-anchor="middle" font-weight="bold">game play</text>
+<text x="64.4" y="3778" text-anchor="middle">module</text>
+<rect x="243.2" y="3695" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="374" y="3714" text-anchor="middle" font-weight="bold">RimeGame</text>
+<text x="374" y="3730" text-anchor="middle">This is the game the engine calls</text>
+<text x="374" y="3746" text-anchor="middle">——————————</text>
+<text x="374" y="3762" text-anchor="middle">Shaders()</text>
+<text x="374" y="3778" text-anchor="middle">Font()</text>
+<text x="374" y="3794" text-anchor="middle">OnStart()</text>
+<text x="374" y="3810" text-anchor="middle">OnUpdate()</text>
+<text x="374" y="3826" text-anchor="middle">OnDrawHud()</text>
+<rect x="632" y="3135" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="680" y="3154" text-anchor="middle" font-weight="bold">Camera</text>
+<text x="680" y="3170" text-anchor="middle">(renderer)</text>
+<rect x="632" y="3191" width="81.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="672.8" y="3210" text-anchor="middle" font-weight="bold">EntityId</text>
+<text x="672.8" y="3226" text-anchor="middle">(world)</text>
+<rect x="632" y="3247" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3266" text-anchor="middle" font-weight="bold">Bindings</text>
+<text x="690.8" y="3282" text-anchor="middle">(see its box)</text>
+<rect x="632" y="3303" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3322" text-anchor="middle" font-weight="bold">Sortie</text>
+<text x="690.8" y="3338" text-anchor="middle">(see its box)</text>
+<rect x="632" y="3359" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3378" text-anchor="middle" font-weight="bold">Flight</text>
+<text x="690.8" y="3394" text-anchor="middle">(see its box)</text>
+<rect x="632" y="3415" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3434" text-anchor="middle" font-weight="bold">Obstacles</text>
+<text x="690.8" y="3450" text-anchor="middle">(see its box)</text>
+<rect x="632" y="3471" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3490" text-anchor="middle" font-weight="bold">Terrain</text>
+<text x="690.8" y="3506" text-anchor="middle">(see its box)</text>
+<rect x="632" y="3527" width="261.6" height="142" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="762.8" y="3546" text-anchor="middle" font-weight="bold">Mode</text>
+<text x="762.8" y="3562" text-anchor="middle">One program holds several ways to</text>
+<text x="762.8" y="3578" text-anchor="middle">play</text>
+<text x="762.8" y="3594" text-anchor="middle">——————————</text>
+<text x="762.8" y="3610" text-anchor="middle">StartScreen</text>
+<text x="762.8" y="3626" text-anchor="middle">GateRun</text>
+<text x="762.8" y="3642" text-anchor="middle">FreeFlight</text>
+<text x="762.8" y="3658" text-anchor="middle">Sortie</text>
+<rect x="632" y="3679" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="690.8" y="3698" text-anchor="middle" font-weight="bold">Race</text>
+<text x="690.8" y="3714" text-anchor="middle">(see its box)</text>
 <rect x="632" y="3735" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="683.6" y="3754" text-anchor="middle" font-weight="bold">VapourTrail</text>
+<text x="683.6" y="3754" text-anchor="middle" font-weight="bold">ChaseCamera</text>
 <text x="683.6" y="3770" text-anchor="middle">(game view)</text>
-<rect x="20" y="3823" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="3837" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3849" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="3863" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3875" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="3889" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3901" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="3915" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3927" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="3941" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3953" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="3967" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="3979" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="3993" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="4005" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="4019" text-anchor="middle" font-weight="bold"></text>
+<rect x="632" y="3791" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="3810" text-anchor="middle" font-weight="bold">CockpitView</text>
+<text x="683.6" y="3826" text-anchor="middle">(game view)</text>
+<rect x="632" y="3847" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="3866" text-anchor="middle" font-weight="bold">CombatView</text>
+<text x="683.6" y="3882" text-anchor="middle">(game view)</text>
+<rect x="632" y="3903" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="3922" text-anchor="middle" font-weight="bold">Effects</text>
+<text x="683.6" y="3938" text-anchor="middle">(game view)</text>
+<rect x="632" y="3959" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="3978" text-anchor="middle" font-weight="bold">GameAudio</text>
+<text x="683.6" y="3994" text-anchor="middle">(game view)</text>
+<rect x="632" y="4015" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4034" text-anchor="middle" font-weight="bold">GateMarkers</text>
+<text x="683.6" y="4050" text-anchor="middle">(game view)</text>
+<rect x="632" y="4071" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4090" text-anchor="middle" font-weight="bold">GhostView</text>
+<text x="683.6" y="4106" text-anchor="middle">(game view)</text>
+<rect x="632" y="4127" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4146" text-anchor="middle" font-weight="bold">Kit</text>
+<text x="683.6" y="4162" text-anchor="middle">(game view)</text>
+<rect x="632" y="4183" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4202" text-anchor="middle" font-weight="bold">LandTiles</text>
+<text x="683.6" y="4218" text-anchor="middle">(game view)</text>
+<rect x="632" y="4239" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4258" text-anchor="middle" font-weight="bold">Show</text>
+<text x="683.6" y="4274" text-anchor="middle">(game view)</text>
+<rect x="632" y="4295" width="132" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="698" y="4314" text-anchor="middle" font-weight="bold">ControlSurfaces</text>
+<text x="698" y="4330" text-anchor="middle">(game view)</text>
+<rect x="632" y="4351" width="103.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="683.6" y="4370" text-anchor="middle" font-weight="bold">VapourTrail</text>
+<text x="683.6" y="4386" text-anchor="middle">(game view)</text>
+<rect x="20" y="4439" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="4453" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4465" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="4479" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4491" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="4505" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4517" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="4531" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4543" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="4557" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4569" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="4583" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4595" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="4609" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="4621" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="4635" text-anchor="middle" font-weight="bold"></text>
 <text x="532" y="145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="535" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2165" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="913.6" y="2475" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2475" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
-<text x="532" y="2761" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2817" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2873" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2929" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="2985" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3089" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3193" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3249" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3305" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3361" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3417" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3473" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3529" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3585" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="532" y="3641" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="527" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="655" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="903" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2557" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="913.6" y="2867" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="2867" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares</text>
+<text x="532" y="3153" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3209" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3265" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3321" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3377" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3433" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3489" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3593" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="3697" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
 <text x="532" y="3753" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="3811" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="3837" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="3863" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="3889" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="3915" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="3941" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="3967" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="3993" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="4019" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="4041" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="4063" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="532" y="3809" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3865" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3921" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="3977" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4033" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4089" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4145" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4201" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4257" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4313" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="532" y="4369" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="4427" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="4453" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="4479" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="4505" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="4531" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="4557" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="4583" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="4609" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="4635" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="4657" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="4679" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

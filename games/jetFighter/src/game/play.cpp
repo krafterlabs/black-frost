@@ -13,6 +13,11 @@ namespace rimerun
     using bfrost::Vec3;
     using bfrost::application::GameContext;
 
+    namespace
+    {
+        constexpr f32 HULL_ALARM = 35.0F;
+    }  // namespace
+
     void RimeGame::Advance(GameContext& context, f32 seconds)
     {
         const bool wasCrashed = Jet.IsCrashed();
@@ -30,6 +35,8 @@ namespace rimerun
                             Jet.Now().Position.z);
             Sounds.Crashed(Sound(context));
             Fx.Flash = Show::FLASH_SECONDS;
+            Fx.Shake = 1.8F;
+            Blow.Crash(Land, Jet.Now().Position);
         }
 
         if (Playing == Mode::Sortie)
@@ -37,18 +44,30 @@ namespace rimerun
             Fight(context, hasJustCrashed, seconds);
         }
 
-        Sounds.Flying(Sound(context), Jet, IsFinished());
+        Sounds.Flying(Sound(context), Jet, IsFinished(), Warnings());
+        Blow.Update(context.World, Land, seconds);
         ShowJet(context);
         Trail.Update(context.World, Jet, seconds);
-        if (!Jet.IsCrashed())
-        {
-            ChaseCamera.Update(context.Camera, Jet, Land, seconds);
-        }
+        ChaseCamera.Update(context.Camera, Jet, Land, seconds);
+        ShakeView(context.Camera, Fx.Shake, ToSeconds(Elapsed));
 
         if (IsFinished())
         {
             Finish(context);
         }
+    }
+
+    Alerts RimeGame::Warnings() const
+    {
+        Alerts alerts{.IsGroundClose = IsHeadingForImpact(Jet, Land)};
+        if (Playing == Mode::Sortie)
+        {
+            alerts.IsHullLow = Combat.Health <= HULL_ALARM;
+            alerts.IsLocked = IsLocked(Combat);
+            alerts.Tracking = std::min(Combat.LockedFor / LOCK_SECONDS, 1.0F);
+        }
+
+        return alerts;
     }
 
     void RimeGame::PassGates(GameContext& context, Vec3 from, f32 seconds)
@@ -88,8 +107,10 @@ namespace rimerun
     void RimeGame::Linger(GameContext& context, f32 seconds)
     {
         Sounds.Flying(Sound(context), Jet, true);
+        Blow.Update(context.World, Land, seconds);
         if (Playing == Mode::Sortie)
         {
+            Blow.Watch(Combat, Player(), seconds);
             AgeBlasts(Combat, seconds);
             Battle.Show(context.World, Combat, Player());
         }

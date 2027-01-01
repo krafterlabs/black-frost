@@ -18,6 +18,12 @@ namespace rimerun
         constexpr f32 FUSE_RADIUS = 14.0F;
         constexpr f32 MISSILE_TURN = 2.5F;
         constexpr f32 FLARE_FALL = 20.0F;
+        constexpr f32 DODGE_REACH = 160.0F;
+
+        bool IsBuried(const Terrain& terrain, Vec3 at)
+        {
+            return at.y < terrain.Surface(at.x, at.z);
+        }
 
         bool Passes(Vec3 from, Vec3 to, Vec3 centre, f32 radius)
         {
@@ -27,11 +33,17 @@ namespace rimerun
             return glm::length(from + path * along - centre) <= radius;
         }
 
-        void StepShot(Sortie& sortie, Shot& shot, const Aircraft& player, f32 seconds)
+        void StepShot(Sortie& sortie, Shot& shot, const Aircraft& player, const Terrain& terrain, f32 seconds)
         {
             const Vec3 from = shot.Position;
             shot.Position += shot.Velocity * seconds;
             shot.Life -= seconds;
+            if (IsBuried(terrain, shot.Position))
+            {
+                shot.Life = 0.0F;
+                return;
+            }
+
             if (shot.IsHostile)
             {
                 if (Passes(from, shot.Position, player.Position, PLAYER_RADIUS))
@@ -84,20 +96,33 @@ namespace rimerun
             }
         }
 
-        void StepMissile(Sortie& sortie, Missile& missile, const Aircraft& player, f32 seconds)
+        void StepMissile(Sortie& sortie, Missile& missile, const Aircraft& player, const Terrain& terrain, f32 seconds)
         {
             const Vec3 goal = Goal(sortie, missile, player);
             const f32 speed = glm::length(missile.Velocity);
             const Vec3 ahead = missile.Velocity / speed;
             const Vec3 wanted = glm::normalize(goal - missile.Position);
             const f32 angle = AngleBetween(ahead, wanted);
-            const f32 part = angle > 0.0F ? std::min(MISSILE_TURN * seconds / angle, 1.0F) : 1.0F;
+            if (player.IsDodging && missile.IsHostile && !missile.IsDecoyed && !missile.IsLost &&
+                glm::length(player.Position - missile.Position) < DODGE_REACH)
+            {
+                missile.IsLost = true;
+                Say(sortie, "MISSILE EVADED");
+            }
+
+            const f32 turn = missile.IsLost ? 0.0F : MISSILE_TURN * seconds;
+            const f32 part = angle > 0.0F ? std::min(turn / angle, 1.0F) : 0.0F;
             missile.Velocity = glm::normalize(glm::mix(ahead, wanted, part)) * speed;
 
             const Vec3 from = missile.Position;
             missile.Position += missile.Velocity * seconds;
             missile.Life -= seconds;
-            if (Passes(from, missile.Position, goal, FUSE_RADIUS))
+            if (IsBuried(terrain, missile.Position))
+            {
+                missile.Life = 0.0F;
+                Explode(sortie, missile.Position, 0.5F);
+            }
+            else if (!missile.IsLost && Passes(from, missile.Position, goal, FUSE_RADIUS))
             {
                 Arrive(sortie, missile);
             }
@@ -106,11 +131,12 @@ namespace rimerun
 
     bool IsUnderAttack(const Sortie& sortie)
     {
-        return std::ranges::any_of(sortie.Missiles, [](const Missile& missile)
-                                   { return missile.Life > 0.0F && missile.IsHostile && !missile.IsDecoyed; });
+        return std::ranges::any_of(
+            sortie.Missiles, [](const Missile& missile)
+            { return missile.Life > 0.0F && missile.IsHostile && !missile.IsDecoyed && !missile.IsLost; });
     }
 
-    void StepProjectiles(Sortie& sortie, const Aircraft& player, f32 seconds)
+    void StepProjectiles(Sortie& sortie, const Aircraft& player, const Terrain& terrain, f32 seconds)
     {
         for (Flare& flare : sortie.Flares)
         {
@@ -122,7 +148,7 @@ namespace rimerun
         {
             if (shot.Life > 0.0F)
             {
-                StepShot(sortie, shot, player, seconds);
+                StepShot(sortie, shot, player, terrain, seconds);
             }
         }
 
@@ -130,7 +156,7 @@ namespace rimerun
         {
             if (missile.Life > 0.0F)
             {
-                StepMissile(sortie, missile, player, seconds);
+                StepMissile(sortie, missile, player, terrain, seconds);
             }
         }
     }

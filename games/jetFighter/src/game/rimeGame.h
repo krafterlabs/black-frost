@@ -7,9 +7,11 @@
 #include "view/chaseCamera.h"
 #include "view/cockpitView.h"
 #include "view/combatView.h"
+#include "view/effects.h"
 #include "view/gameAudio.h"
 #include "view/gateMarkers.h"
 #include "view/ghostView.h"
+#include "view/kit.h"
 #include "view/landTiles.h"
 #include "view/models.h"
 #include "view/show.h"
@@ -19,6 +21,7 @@
 #include <engine.h>
 
 #include <array>
+#include <optional>
 
 namespace rimerun
 {
@@ -32,6 +35,8 @@ namespace rimerun
     };
 
     const Pose START_POSE{{Terrain::ChannelCentre(1200.0F), 70.0F, 1200.0F}, 0.0F, 0.0F};
+
+    constexpr int LOADING_FRAMES = 3;
 
     class RimeGame final : public bfrost::application::Game
     {
@@ -49,6 +54,8 @@ namespace rimerun
         static bfrost::world::EntityId AddModel(bfrost::application::GameContext& context, const Model& model);
         static bfrost::world::EntityId AddShape(bfrost::application::GameContext& context,
                                                 bfrost::world::ModelId model);
+        void Load(bfrost::application::GameContext& context);
+        Alerts Warnings() const;
         void OpenStartScreen(bfrost::application::GameContext& context);
         void UpdateStartScreen(bfrost::application::GameContext& context, bfrost::f32 seconds);
         void StartFlying(bfrost::application::GameContext& context, Mode mode);
@@ -72,6 +79,9 @@ namespace rimerun
         GateMarkers Markers;
         rimerun::Sortie Combat;
         CombatView Battle;
+        Effects Blow;
+        Obstacles Solids;
+        std::optional<Kit> Parts;
         GameAudio Sounds;
         Show Fx;
         Bindings Keys;
@@ -83,6 +93,8 @@ namespace rimerun
         GhostView Rival;
         bfrost::world::EntityId Body;
         bfrost::world::EntityId Flame;
+        const bfrost::renderer::Camera* View = nullptr;
+        int Frames = 0;
         Ticks Elapsed{0};
         bfrost::f32 Drifted = 0.0F;
         bfrost::u32 Choice = 0;

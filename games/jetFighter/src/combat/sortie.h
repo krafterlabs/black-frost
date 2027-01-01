@@ -48,6 +48,7 @@ namespace rimerun
         bfrost::Vec3 Position{0.0F};
         bfrost::Quat Attitude{1.0F, 0.0F, 0.0F, 0.0F};
         bfrost::f32 Speed = 0.0F;
+        bool IsDodging = false;
     };
 
     struct Triggers
@@ -56,6 +57,7 @@ namespace rimerun
         bool IsFiring = false;
         bool IsLaunching = false;
         bool IsFlaring = false;
+        bool IsSwitching = false;
     };
 
     struct Enemy
@@ -96,6 +98,7 @@ namespace rimerun
         bfrost::usize Target = 0;
         bool IsHostile = false;
         bool IsDecoyed = false;
+        bool IsLost = false;
     };
 
     struct Flare
@@ -148,6 +151,7 @@ namespace rimerun
     bfrost::u32 EnemiesLeft(const Sortie& sortie);
     bool IsLocked(const Sortie& sortie);
     bool IsUnderAttack(const Sortie& sortie);
+    bool HasSight(const Terrain& terrain, bfrost::Vec3 from, bfrost::Vec3 to);
     bool Has(const Sortie& sortie, Cue cue);
 
 }  // namespace rimerun

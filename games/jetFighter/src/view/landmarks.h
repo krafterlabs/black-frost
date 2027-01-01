@@ -3,6 +3,7 @@
 #include "view/models.h"
 
 #include <array>
+#include <vector>
 
 namespace rimerun
 {
@@ -22,8 +23,9 @@ namespace rimerun
     };
 
     struct Kit;
+    struct Obstacle;
 
     std::array<Landmark, 3> Landmarks(const Terrain& terrain);
-    void AddLandmarks(Model& model, const Terrain& terrain, const Kit& kit);
+    void AddLandmarks(Model& model, const Terrain& terrain, const Kit& kit, std::vector<Obstacle>* solids = nullptr);
 
 }  // namespace rimerun
