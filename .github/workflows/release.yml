@@ -27,7 +27,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-20 cmake ninja-build glslang-tools spirv-cross \
+          sudo apt-get install -y --no-install-recommends clang-20 llvm-20 cmake ninja-build glslang-tools spirv-cross \
             libgl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev
           echo "CC=clang-20" >>"$GITHUB_ENV"
           echo "CXX=clang++-20" >>"$GITHUB_ENV"
