@@ -111,8 +111,8 @@ namespace
 
         CHECK(size.Width > 960);
         CHECK(size.Width < 1010);
-        CHECK(size.Height > 350);
-        CHECK(size.Height < 390);
+        CHECK(size.Height > 320);
+        CHECK(size.Height < 360);
     }
 
     TEST_CASE("EditorWindowWithNoScreenStillAsksForAPicture")

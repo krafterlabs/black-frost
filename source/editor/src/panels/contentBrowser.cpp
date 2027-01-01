@@ -1,6 +1,7 @@
 #include "contentBrowser.h"
 
 #include "imgui/icons.h"
+#include "textFile.h"
 #include "textSearch.h"
 
 #include <algorithm>
@@ -14,6 +15,7 @@ namespace bfrost::editor
     namespace
     {
         constexpr const char* CONTENT_FOLDER = "assetsSrc";
+        constexpr const char* SETTINGS_FOLDER = "config";
         constexpr f32 BAR = 34.0F;
         constexpr f32 TILE_HEIGHT = 96.0F;
 
@@ -48,7 +50,8 @@ namespace bfrost::editor
                 return {.Icon = icon::SOUND, .Colour = look.Colours.Gate, .Tag = "WAV"};
             }
 
-            return {.Icon = icon::FILE, .Colour = look.Colours.Off, .Tag = extension == ".txt" ? "TXT" : ""};
+            const char* tag = extension == ".txt" ? "TXT" : extension == ".ini" ? "INI" : "";
+            return {.Icon = icon::FILE, .Colour = look.Colours.Off, .Tag = tag};
         }
 
         usize FittingPart(const Look& look, const std::string& name, f32 width)
@@ -59,7 +62,8 @@ namespace bfrost::editor
             }
 
             usize cut = 0;
-            for (usize at = name.find_first_of("-_ "); at != std::string::npos; at = name.find_first_of("-_ ", at + 1))
+            for (usize at = name.find_first_of("-_ ."); at != std::string::npos;
+                 at = name.find_first_of("-_ .", at + 1))
             {
                 if (TextWidth(look, name.substr(0, at + 1).c_str(), look.Tag) <= width)
                 {
@@ -162,23 +166,28 @@ namespace bfrost::editor
         }
 
         std::ranges::sort(Items, {}, [](const Item& item) { return std::tuple{!item.IsFolder, item.Name}; });
-        Tree.assign(1, {.Folder = CONTENT_FOLDER});
-        std::error_code unwalkable;
-        for (std::filesystem::recursive_directory_iterator entry(CONTENT_FOLDER, unwalkable);
-             !unwalkable && entry != std::filesystem::recursive_directory_iterator{}; entry.increment(unwalkable))
+        Tree.clear();
+        for (const char* root : {CONTENT_FOLDER, SETTINGS_FOLDER})
         {
-            std::error_code unknown;
-            if (entry->is_directory(unknown))
+            Tree.push_back({.Folder = root});
+            std::error_code unwalkable;
+            for (std::filesystem::recursive_directory_iterator entry(root, unwalkable);
+                 !unwalkable && entry != std::filesystem::recursive_directory_iterator{}; entry.increment(unwalkable))
             {
-                Tree.push_back({.Folder = entry->path(), .Depth = static_cast<u32>(entry.depth()) + 1});
+                std::error_code unknown;
+                if (entry->is_directory(unknown))
+                {
+                    Tree.push_back({.Folder = entry->path(), .Depth = static_cast<u32>(entry.depth()) + 1});
+                }
             }
         }
 
         std::ranges::sort(Tree, {}, &Branch::Folder);
     }
 
-    void ContentBrowser::Show(const Look& look, const std::string& project)
+    std::filesystem::path ContentBrowser::Show(const Look& look, const std::string& project)
     {
+        std::filesystem::path opened;
         if (Loaded != History.Current())
         {
             Load();
@@ -199,11 +208,12 @@ namespace bfrost::editor
         ImGui::SetCursorScreenPos({edge.x + 4.0F * look.Scale, edge.y});
         if (ImGui::BeginChild("tiles"))
         {
-            ShowTiles(look);
+            opened = ShowTiles(look);
         }
 
         ImGui::EndChild();
         ImGui::PopStyleVar();
+        return opened;
     }
 
     void ContentBrowser::ShowBar(const Look& look, const std::string& project)
@@ -281,8 +291,9 @@ namespace bfrost::editor
         }
     }
 
-    void ContentBrowser::ShowTiles(const Look& look)
+    std::filesystem::path ContentBrowser::ShowTiles(const Look& look)
     {
+        std::filesystem::path opened;
         ImGui::Dummy({0.0F, 4.0F * look.Scale});
         if (Items.empty())
         {
@@ -305,13 +316,20 @@ namespace bfrost::editor
                 ImGui::SameLine(0.0F, 3.0F * look.Scale);
             }
 
-            ShowTile(look, item, width);
+            if (ShowTile(look, item, width))
+            {
+                opened = Loaded / item.Name;
+            }
+
             ++shown;
         }
+
+        return opened;
     }
 
-    void ContentBrowser::ShowTile(const Look& look, const Item& item, f32 width)
+    bool ContentBrowser::ShowTile(const Look& look, const Item& item, f32 width)
     {
+        bool isOpened = false;
         const ImVec2 from = ImGui::GetCursorScreenPos();
         const Box tile{from, {from.x + width, from.y + TILE_HEIGHT * look.Scale}};
         ImGui::PushID(item.Name.c_str());
@@ -335,17 +353,24 @@ namespace bfrost::editor
 
         if (ImGui::IsItemHovered())
         {
-            ImGui::SetTooltip("%s", item.Name.c_str());
-            if (item.IsFolder && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+            const bool isText = !item.IsFolder && IsTextFile(item.Name);
+            ImGui::SetTooltip("%s%s", item.Name.c_str(), isText ? "\nDouble-click to view" : "");
+            if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
             {
-                History.Visit(Loaded / item.Name);
+                if (item.IsFolder)
+                {
+                    History.Visit(Loaded / item.Name);
+                }
+
+                isOpened = isText;
             }
         }
 
         const f32 left = from.x + (width - 78.0F * look.Scale) * 0.5F;
         const Box thumb{{left, from.y + 4.0F * look.Scale}, {left + 78.0F * look.Scale, from.y + 62.0F * look.Scale}};
         Picture(look, thumb, KindOfFile(look, item.Name), item.IsFolder);
-        Name(look, tile, item.IsFolder ? item.Name : std::filesystem::path(item.Name).stem().string());
+        Name(look, tile, item.Name);
+        return isOpened;
     }
 
 }  // namespace bfrost::editor

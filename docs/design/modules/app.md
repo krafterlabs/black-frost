@@ -28,10 +28,11 @@ The engine core is what every game stands on: a window, a loop, input, drawing a
 | Header | What a game or an adapter relies on |
 |---|---|
 | `application/game.h` | `Game` (`Shaders`, `OnStart`, `OnUpdate`, `OnDrawOverlay`, `OnDrawHud`) and `GameContext` |
-| `application/hud.h`, `modelLibrary.h` | `Hud` widgets; `ModelLibrary`, models by name |
+| `application/hud.h`, `modelLibrary.h` | `Hud` widgets; `ModelLibrary`, models by name and the name of a found model |
+| `application/editorWindow.h`, `debugReport.h` | `EditorWindow`, the editor's hook; `DebugReport`, `DebugPointer` and `EditorRequests` (quit, text to copy, volume) |
 | `application/inputActions.h` | named axes: an axis is a list of `ButtonPair`s, one key or mouse button per direction |
 | `application/application.h` | `Application::Frame`, one turn of the loop |
-| `platform/window.h`, `input.h` | the window interface; our own key and mouse button names |
+| `platform/window.h`, `input.h` | the window interface, which can also set the clipboard; our own key and mouse button names |
 | `platform/mainLoop.h` | the only thing that differs between Mac and web |
 | `renderer/renderer.h` | boxes, meshes, images, text, rectangles, a game's shaders and the camera |
 | `runtime/run.h` | `Run`; `ReadWindow` and `ReadMaxFrameSeconds`, which turn settings into a `platform::WindowDesc` and the longest frame step |

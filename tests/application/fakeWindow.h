@@ -16,6 +16,7 @@ struct FakeWindowState
     bfrost::Vec2 Pointer{0.0F, 0.0F};
     bfrost::f32 Wheel = 0.0F;
     std::u32string Typed;
+    std::string Clipboard;
 };
 
 class FakeWindow final : public bfrost::platform::Window
@@ -56,6 +57,11 @@ public:
     std::u32string_view Typed() const override
     {
         return WindowState.Typed;
+    }
+
+    void SetClipboard(std::string_view text) override
+    {
+        WindowState.Clipboard = text;
     }
 
     void SetCursorCaptured(bool isCaptured) override

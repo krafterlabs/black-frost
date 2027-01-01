@@ -16,7 +16,7 @@ namespace bfrost::editor
     public:
         ContentBrowser();
 
-        void Show(const Look& look, const std::string& project);
+        std::filesystem::path Show(const Look& look, const std::string& project);
 
     private:
         struct Item
@@ -36,8 +36,8 @@ namespace bfrost::editor
         void Load();
         void ShowBar(const Look& look, const std::string& project);
         void ShowTree(const Look& look);
-        void ShowTiles(const Look& look);
-        void ShowTile(const Look& look, const Item& item, f32 width);
+        std::filesystem::path ShowTiles(const Look& look);
+        bool ShowTile(const Look& look, const Item& item, f32 width);
 
     private:
         FolderHistory History;

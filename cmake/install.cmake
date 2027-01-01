@@ -34,6 +34,9 @@ install(TARGETS ${BFROST_EXPORTED}
     EXPORT bfrostTargets
     ARCHIVE DESTINATION lib
     FILE_SET HEADERS DESTINATION include)
+if(TARGET bfrostHub)
+    install(TARGETS bfrostHub RUNTIME DESTINATION bin)
+endif()
 install(EXPORT bfrostTargets NAMESPACE bfrost:: DESTINATION ${BFROST_PACKAGE})
 
 file(CONFIGURE OUTPUT bfrostConfig.cmake CONTENT [[include(CMakeFindDependencyMacro)

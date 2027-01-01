@@ -1,21 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="945" height="1555" viewBox="0 0 945 1555" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<svg xmlns="http://www.w3.org/2000/svg" data-generator="tools/architecture.py" width="945" height="1571" viewBox="0 0 945 1571" font-family="Helvetica, Arial, sans-serif" font-size="12">
 <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="4" orient="auto"><path d="M0,0 L9,4 L0,8" fill="none" stroke="#333"/></marker></defs>
-<rect width="945" height="1555" fill="#ffffff"/>
+<rect width="945" height="1571" fill="#ffffff"/>
 <text x="20" y="28" font-size="17" font-weight="bold">Classes: Adapters</text>
-<polyline points="144.8,654 158.8,654 158.8,110 264.8,110" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="526.4,246 540.4,246 540.4,246 646.4,246" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,246 264.8,246" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="512,434 540.4,434 540.4,406 646.4,406" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="512,434 540.4,434 540.4,518 646.4,518" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,434 264.8,434" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,646 264.8,646" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,822 264.8,822" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,958 264.8,958" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,1086 264.8,1086" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<polyline points="144.8,654 158.8,654 158.8,1206 264.8,1206" fill="none" stroke="#333" marker-end="url(#arrow)"/>
-<rect x="20" y="631" width="124.8" height="46" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="82.4" y="650" text-anchor="middle" font-weight="bold">raylib adapter</text>
-<text x="82.4" y="666" text-anchor="middle">module</text>
+<polyline points="144.8,662 158.8,662 158.8,110 264.8,110" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="526.4,254 540.4,254 540.4,254 646.4,254" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,254 264.8,254" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="512,450 540.4,450 540.4,422 646.4,422" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="512,450 540.4,450 540.4,534 646.4,534" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,450 264.8,450" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,662 264.8,662" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,838 264.8,838" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,974 264.8,974" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,1102 264.8,1102" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<polyline points="144.8,662 158.8,662 158.8,1222 264.8,1222" fill="none" stroke="#333" marker-end="url(#arrow)"/>
+<rect x="20" y="639" width="124.8" height="46" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="82.4" y="658" text-anchor="middle" font-weight="bold">raylib adapter</text>
+<text x="82.4" y="674" text-anchor="middle">module</text>
 <rect x="264.8" y="55" width="254.4" height="110" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="392" y="74" text-anchor="middle" font-weight="bold">DrawConstants</text>
 <text x="392" y="90" text-anchor="middle">The mesh shader needs values per</text>
@@ -23,117 +23,118 @@
 <text x="392" y="122" text-anchor="middle">——————————</text>
 <text x="392" y="138" text-anchor="middle">Mvp</text>
 <text x="392" y="154" text-anchor="middle">Model</text>
-<rect x="264.8" y="175" width="261.6" height="142" rx="6" fill="#d6e8fa" stroke="#555"/>
+<rect x="264.8" y="175" width="261.6" height="158" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="395.6" y="194" text-anchor="middle" font-weight="bold">RaylibAudio</text>
 <text x="395.6" y="210" text-anchor="middle">audio::Audio needs a sound device</text>
 <text x="395.6" y="226" text-anchor="middle">——————————</text>
-<text x="395.6" y="242" text-anchor="middle">Add()</text>
-<text x="395.6" y="258" text-anchor="middle">AddWave()</text>
-<text x="395.6" y="274" text-anchor="middle">Play()</text>
-<text x="395.6" y="290" text-anchor="middle">Loop()</text>
-<text x="395.6" y="306" text-anchor="middle">Update()</text>
-<rect x="646.4" y="191" width="268.8" height="110" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="780.8" y="210" text-anchor="middle" font-weight="bold">Sound</text>
-<text x="780.8" y="226" text-anchor="middle">A looping stream reads from memory</text>
-<text x="780.8" y="242" text-anchor="middle">that must stay alive</text>
-<text x="780.8" y="258" text-anchor="middle">——————————</text>
-<text x="780.8" y="274" text-anchor="middle">Bytes</text>
-<text x="780.8" y="290" text-anchor="middle">Stream</text>
-<rect x="264.8" y="339" width="247.2" height="190" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="388.4" y="358" text-anchor="middle" font-weight="bold">RaylibRenderer</text>
-<text x="388.4" y="374" text-anchor="middle">renderer::Renderer needs a real</text>
-<text x="388.4" y="390" text-anchor="middle">renderer</text>
-<text x="388.4" y="406" text-anchor="middle">——————————</text>
-<text x="388.4" y="422" text-anchor="middle">AddMesh()</text>
-<text x="388.4" y="438" text-anchor="middle">AddImage()</text>
-<text x="388.4" y="454" text-anchor="middle">SetShaders()</text>
-<text x="388.4" y="470" text-anchor="middle">SetFont()</text>
-<text x="388.4" y="486" text-anchor="middle">SetPicture()</text>
-<text x="388.4" y="502" text-anchor="middle">EndPicture()</text>
-<text x="388.4" y="518" text-anchor="middle">and 13 more</text>
-<rect x="646.4" y="327" width="254.4" height="158" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="773.6" y="346" text-anchor="middle" font-weight="bold">Picture</text>
-<text x="773.6" y="362" text-anchor="middle">The editor shows the game inside</text>
-<text x="773.6" y="378" text-anchor="middle">its own window</text>
-<text x="773.6" y="394" text-anchor="middle">——————————</text>
-<text x="773.6" y="410" text-anchor="middle">Open()</text>
-<text x="773.6" y="426" text-anchor="middle">Close()</text>
-<text x="773.6" y="442" text-anchor="middle">Texture()</text>
-<text x="773.6" y="458" text-anchor="middle">Frame()</text>
-<text x="773.6" y="474" text-anchor="middle">IsOpen()</text>
-<rect x="646.4" y="495" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="694.4" y="514" text-anchor="middle" font-weight="bold">FrameStats</text>
-<text x="694.4" y="530" text-anchor="middle">(renderer)</text>
-<rect x="264.8" y="551" width="232.8" height="190" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="381.2" y="570" text-anchor="middle" font-weight="bold">RaylibWindow</text>
-<text x="381.2" y="586" text-anchor="middle">platform::Window needs a real</text>
-<text x="381.2" y="602" text-anchor="middle">window</text>
-<text x="381.2" y="618" text-anchor="middle">——————————</text>
-<text x="381.2" y="634" text-anchor="middle">PumpEvents()</text>
-<text x="381.2" y="650" text-anchor="middle">IsFocused()</text>
-<text x="381.2" y="666" text-anchor="middle">IsDown()</text>
-<text x="381.2" y="682" text-anchor="middle">MouseDelta()</text>
-<text x="381.2" y="698" text-anchor="middle">MousePosition()</text>
-<text x="381.2" y="714" text-anchor="middle">MouseWheel()</text>
-<text x="381.2" y="730" text-anchor="middle">and 3 more</text>
-<rect x="264.8" y="751" width="247.2" height="142" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="388.4" y="770" text-anchor="middle" font-weight="bold">ScreenConstants</text>
-<text x="388.4" y="786" text-anchor="middle">The background shader needs the</text>
-<text x="388.4" y="802" text-anchor="middle">view directions</text>
-<text x="388.4" y="818" text-anchor="middle">——————————</text>
-<text x="388.4" y="834" text-anchor="middle">Forward</text>
-<text x="388.4" y="850" text-anchor="middle">Right</text>
-<text x="388.4" y="866" text-anchor="middle">Up</text>
-<text x="388.4" y="882" text-anchor="middle">Resolution</text>
-<rect x="264.8" y="903" width="196.8" height="110" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="363.2" y="922" text-anchor="middle" font-weight="bold">Vertices</text>
-<text x="363.2" y="938" text-anchor="middle">raylib wants flat arrays</text>
-<text x="363.2" y="954" text-anchor="middle">——————————</text>
-<text x="363.2" y="970" text-anchor="middle">Positions</text>
-<text x="363.2" y="986" text-anchor="middle">Normals</text>
-<text x="363.2" y="1002" text-anchor="middle">Colours</text>
-<rect x="264.8" y="1023" width="247.2" height="126" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="388.4" y="1042" text-anchor="middle" font-weight="bold">ViewBasis</text>
-<text x="388.4" y="1058" text-anchor="middle">The sky shader needs the camera</text>
-<text x="388.4" y="1074" text-anchor="middle">directions</text>
-<text x="388.4" y="1090" text-anchor="middle">——————————</text>
-<text x="388.4" y="1106" text-anchor="middle">Forward</text>
-<text x="388.4" y="1122" text-anchor="middle">Right</text>
-<text x="388.4" y="1138" text-anchor="middle">Up</text>
-<rect x="264.8" y="1159" width="254.4" height="94" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="392" y="1178" text-anchor="middle" font-weight="bold">ViewConstants</text>
-<text x="392" y="1194" text-anchor="middle">The surface shader needs the eye</text>
-<text x="392" y="1210" text-anchor="middle">position</text>
-<text x="392" y="1226" text-anchor="middle">——————————</text>
-<text x="392" y="1242" text-anchor="middle">Eye</text>
-<rect x="20" y="1295" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
-<text x="37" y="1309" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1321" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="37" y="1335" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1347" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
-<text x="37" y="1361" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1373" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
-<text x="37" y="1387" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1399" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="37" y="1413" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1425" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
-<text x="37" y="1439" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1451" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
-<text x="37" y="1465" text-anchor="middle" font-weight="bold"></text>
-<rect x="20" y="1477" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
-<text x="37" y="1491" text-anchor="middle" font-weight="bold"></text>
-<text x="546.4" y="241" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="546.4" y="401" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="546.4" y="513" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
-<text x="20" y="1283" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
-<text x="64" y="1309" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
-<text x="64" y="1335" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
-<text x="64" y="1361" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
-<text x="64" y="1387" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
-<text x="64" y="1413" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
-<text x="64" y="1439" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
-<text x="64" y="1465" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
-<text x="64" y="1491" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
-<text x="20" y="1513" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
-<text x="20" y="1535" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
+<text x="395.6" y="242" text-anchor="middle">SetVolume()</text>
+<text x="395.6" y="258" text-anchor="middle">Add()</text>
+<text x="395.6" y="274" text-anchor="middle">AddWave()</text>
+<text x="395.6" y="290" text-anchor="middle">Play()</text>
+<text x="395.6" y="306" text-anchor="middle">Loop()</text>
+<text x="395.6" y="322" text-anchor="middle">Update()</text>
+<rect x="646.4" y="199" width="268.8" height="110" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="780.8" y="218" text-anchor="middle" font-weight="bold">Sound</text>
+<text x="780.8" y="234" text-anchor="middle">A looping stream reads from memory</text>
+<text x="780.8" y="250" text-anchor="middle">that must stay alive</text>
+<text x="780.8" y="266" text-anchor="middle">——————————</text>
+<text x="780.8" y="282" text-anchor="middle">Bytes</text>
+<text x="780.8" y="298" text-anchor="middle">Stream</text>
+<rect x="264.8" y="355" width="247.2" height="190" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="388.4" y="374" text-anchor="middle" font-weight="bold">RaylibRenderer</text>
+<text x="388.4" y="390" text-anchor="middle">renderer::Renderer needs a real</text>
+<text x="388.4" y="406" text-anchor="middle">renderer</text>
+<text x="388.4" y="422" text-anchor="middle">——————————</text>
+<text x="388.4" y="438" text-anchor="middle">AddMesh()</text>
+<text x="388.4" y="454" text-anchor="middle">AddImage()</text>
+<text x="388.4" y="470" text-anchor="middle">SetShaders()</text>
+<text x="388.4" y="486" text-anchor="middle">SetFont()</text>
+<text x="388.4" y="502" text-anchor="middle">SetPicture()</text>
+<text x="388.4" y="518" text-anchor="middle">EndPicture()</text>
+<text x="388.4" y="534" text-anchor="middle">and 13 more</text>
+<rect x="646.4" y="343" width="254.4" height="158" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="773.6" y="362" text-anchor="middle" font-weight="bold">Picture</text>
+<text x="773.6" y="378" text-anchor="middle">The editor shows the game inside</text>
+<text x="773.6" y="394" text-anchor="middle">its own window</text>
+<text x="773.6" y="410" text-anchor="middle">——————————</text>
+<text x="773.6" y="426" text-anchor="middle">Open()</text>
+<text x="773.6" y="442" text-anchor="middle">Close()</text>
+<text x="773.6" y="458" text-anchor="middle">Texture()</text>
+<text x="773.6" y="474" text-anchor="middle">Frame()</text>
+<text x="773.6" y="490" text-anchor="middle">IsOpen()</text>
+<rect x="646.4" y="511" width="96" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="694.4" y="530" text-anchor="middle" font-weight="bold">FrameStats</text>
+<text x="694.4" y="546" text-anchor="middle">(renderer)</text>
+<rect x="264.8" y="567" width="232.8" height="190" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="381.2" y="586" text-anchor="middle" font-weight="bold">RaylibWindow</text>
+<text x="381.2" y="602" text-anchor="middle">platform::Window needs a real</text>
+<text x="381.2" y="618" text-anchor="middle">window</text>
+<text x="381.2" y="634" text-anchor="middle">——————————</text>
+<text x="381.2" y="650" text-anchor="middle">PumpEvents()</text>
+<text x="381.2" y="666" text-anchor="middle">IsFocused()</text>
+<text x="381.2" y="682" text-anchor="middle">IsDown()</text>
+<text x="381.2" y="698" text-anchor="middle">MouseDelta()</text>
+<text x="381.2" y="714" text-anchor="middle">MousePosition()</text>
+<text x="381.2" y="730" text-anchor="middle">MouseWheel()</text>
+<text x="381.2" y="746" text-anchor="middle">and 4 more</text>
+<rect x="264.8" y="767" width="247.2" height="142" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="388.4" y="786" text-anchor="middle" font-weight="bold">ScreenConstants</text>
+<text x="388.4" y="802" text-anchor="middle">The background shader needs the</text>
+<text x="388.4" y="818" text-anchor="middle">view directions</text>
+<text x="388.4" y="834" text-anchor="middle">——————————</text>
+<text x="388.4" y="850" text-anchor="middle">Forward</text>
+<text x="388.4" y="866" text-anchor="middle">Right</text>
+<text x="388.4" y="882" text-anchor="middle">Up</text>
+<text x="388.4" y="898" text-anchor="middle">Resolution</text>
+<rect x="264.8" y="919" width="196.8" height="110" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="363.2" y="938" text-anchor="middle" font-weight="bold">Vertices</text>
+<text x="363.2" y="954" text-anchor="middle">raylib wants flat arrays</text>
+<text x="363.2" y="970" text-anchor="middle">——————————</text>
+<text x="363.2" y="986" text-anchor="middle">Positions</text>
+<text x="363.2" y="1002" text-anchor="middle">Normals</text>
+<text x="363.2" y="1018" text-anchor="middle">Colours</text>
+<rect x="264.8" y="1039" width="247.2" height="126" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="388.4" y="1058" text-anchor="middle" font-weight="bold">ViewBasis</text>
+<text x="388.4" y="1074" text-anchor="middle">The sky shader needs the camera</text>
+<text x="388.4" y="1090" text-anchor="middle">directions</text>
+<text x="388.4" y="1106" text-anchor="middle">——————————</text>
+<text x="388.4" y="1122" text-anchor="middle">Forward</text>
+<text x="388.4" y="1138" text-anchor="middle">Right</text>
+<text x="388.4" y="1154" text-anchor="middle">Up</text>
+<rect x="264.8" y="1175" width="254.4" height="94" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="392" y="1194" text-anchor="middle" font-weight="bold">ViewConstants</text>
+<text x="392" y="1210" text-anchor="middle">The surface shader needs the eye</text>
+<text x="392" y="1226" text-anchor="middle">position</text>
+<text x="392" y="1242" text-anchor="middle">——————————</text>
+<text x="392" y="1258" text-anchor="middle">Eye</text>
+<rect x="20" y="1311" width="34" height="20" rx="6" fill="#ffe0c2" stroke="#555"/>
+<text x="37" y="1325" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1337" width="34" height="20" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="37" y="1351" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1363" width="34" height="20" rx="6" fill="#d8efd3" stroke="#555"/>
+<text x="37" y="1377" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1389" width="34" height="20" rx="6" fill="#fff3b0" stroke="#555"/>
+<text x="37" y="1403" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1415" width="34" height="20" rx="6" fill="#d6e8fa" stroke="#555"/>
+<text x="37" y="1429" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1441" width="34" height="20" rx="6" fill="#e3e3e3" stroke="#555"/>
+<text x="37" y="1455" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1467" width="34" height="20" rx="6" fill="#ffd9df" stroke="#555"/>
+<text x="37" y="1481" text-anchor="middle" font-weight="bold"></text>
+<rect x="20" y="1493" width="34" height="20" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
+<text x="37" y="1507" text-anchor="middle" font-weight="bold"></text>
+<text x="546.4" y="249" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="546.4" y="417" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="546.4" y="529" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">holds</text>
+<text x="20" y="1299" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Legend</text>
+<text x="64" y="1325" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">core</text>
+<text x="64" y="1351" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">systems</text>
+<text x="64" y="1377" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">application</text>
+<text x="64" y="1403" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">runtime</text>
+<text x="64" y="1429" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">adapter</text>
+<text x="64" y="1455" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">tooling</text>
+<text x="64" y="1481" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">game</text>
+<text x="64" y="1507" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">dashed: drawn elsewhere, or not built</text>
+<text x="20" y="1529" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">implemented by: a class derives from the one on the left. holds: a member of that type.</text>
+<text x="20" y="1551" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">declares: a type written inside another. Members listed are the public ones.</text>
 </svg>

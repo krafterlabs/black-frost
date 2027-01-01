@@ -167,6 +167,7 @@
    "why": "Looks inside a running game, and alone knows Dear ImGui",
    "provides": [
     "read-only panels",
+    "menus and a text viewer",
     "editor settings",
     "theme and layout"
    ]
@@ -238,6 +239,10 @@
    ]
   },
   "platform": {
+   "ChildProcess": [
+    "A tool must run without a shell and without blocking",
+    "One started program and its output"
+   ],
    "Button": [
     "Games must not use a library's key numbers",
     "Every key and mouse button by our own name"
@@ -379,6 +384,10 @@
    "DebugReport": [
     "A tool needs figures without reaching into the engine",
     "The frame, graphics and process figures of one frame"
+   ],
+   "EditorRequests": [
+    "Only the engine's window can quit or set the clipboard",
+    "What the editor asks the application to do after a frame"
    ],
    "DebugPointer": [
     "A tool needs the mouse without a platform dependency",
@@ -744,6 +753,106 @@
    ]
   },
   "editor": {
+   "Field": [
+    "The screen needs each setting's key, range and default in one table",
+    "One setting of the settings screen"
+   ],
+   "FieldKind": [
+    "Each kind is edited and checked its own way",
+    "Toggle, whole, number, choice or text"
+   ],
+   "FormKind": [
+    "The engine and the editor have their own files",
+    "Which pair of files a form reads and writes"
+   ],
+   "Form": [
+    "Saving must write only what differs from the project",
+    "The project values, the shown values and the saved ones"
+   ],
+   "IniValue": [
+    "A save must not drop lines it does not know",
+    "One key to set, or to remove"
+   ],
+   "SettingsWindow": [
+    "Settings were text files edited by hand",
+    "The settings screen"
+   ],
+   "Project": [
+    "The editor must know what to build",
+    "The game folder and the tool"
+   ],
+   "Action": [
+    "Each build button runs one command",
+    "Test, package or run"
+   ],
+   "JobState": [
+    "The screen says how a command went",
+    "Idle, running, done or failed"
+   ],
+   "Job": [
+    "A build must not stop the frame",
+    "One running command and its newest lines"
+   ],
+   "BuildWindow": [
+    "Building needed the command line",
+    "The build and package screen"
+   ],
+   "Problem": [
+    "An error must lead to its line",
+    "File, line and message of a compiler line"
+   ],
+   "CodeProgram": [
+    "People keep their own code editor",
+    "The program and arguments that open a file"
+   ],
+   "Kind": [
+    "Compilers mark errors and warnings in the line",
+    "One marker and whether it is an error"
+   ],
+   "ProjectEntry": [
+    "The projects screen lists games",
+    "One project folder and its name"
+   ],
+   "Hub": [
+    "A project is chosen before any game is loaded",
+    "The projects screen"
+   ],
+   "NoGame": [
+    "The engine runs a game, and the hub has none",
+    "A game that does nothing"
+   ],
+   "Command": [
+    "Menus must say what they want without doing it",
+    "One value for each menu item that acts"
+   ],
+   "TextFile": [
+    "A project file is untrusted input",
+    "The bounded lines of a text file, or why it cannot be shown"
+   ],
+   "TextViewer": [
+    "Settings and text assets must be readable in the editor",
+    "A read-only panel for one text file"
+   ],
+   "HelpPage": [
+    "Two help windows share one place",
+    "Which help window is open"
+   ],
+   "MenuState": [
+    "The menu bar needs to know what can act",
+    "Panel switches, layout switches and what the selection has"
+   ],
+   "Properties": [
+    "Editing needs state between frames",
+    "The selected entity's name, components and their values"
+   ],
+   "RowState": [
+    "A row's background depends on three switches",
+    "Whether a hierarchy row is picked, hovered or striped"
+   ],
+   "IniEntry": [
+    "A saved layout is written key by key",
+    "One section, key and value to write"
+   ],
    "EditorSettings": [
     "The editor's look and layout must come from a file",
     "Panel sizes, font, scale, theme and log lines"
@@ -937,7 +1046,6 @@
   "source/tooling/package/process.h": "Run another program",
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",
   "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
-  "source/editor/src/panels/properties.h": "Draw the components of the selected entity",
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",
@@ -946,7 +1054,20 @@
   "source/editor/src/panelPlaces.h": "Read which area each panel is in",
   "source/editor/src/panels/entityKind.h": "Pick an entity's icon",
   "source/editor/src/panels/logLines.h": "Split, filter and count log lines",
-  "source/editor/src/panels/viewport.h": "Draw the game picture and the strips over it",
+  "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
+  "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
+  "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
+  "source/editor/src/job.h": "Know the project and run one command with a bounded log",
+  "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
+  "source/editor/src/hub/projects.h": "List, make and check the removal of projects",
+  "source/editor/src/hub/hubWindow.h": "Make the projects screen",
+  "source/editor/src/hub/runHub.h": "Run the projects screen",
+  "source/editor/src/imgui/fonts.h": "Load the editor's fonts",
+  "source/editor/src/problems.h": "Read compiler errors and build the command that opens a file",
+  "source/editor/src/settingsForm.h": "Load and save the settings screen values",
+  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
+  "source/editor/src/textFile.h": "Read a text file within a limit",
+  "source/editor/src/shell/helpWindow.h": "Show the controls and about windows",
   "source/editor/src/shell/bars.h": "Draw the menu bar, toolbar and status bar",
   "source/editor/src/shell/dock.h": "Place and frame the panels",
   "source/editor/src/textSearch.h": "Match a search whatever its case"
