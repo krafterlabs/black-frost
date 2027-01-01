@@ -117,7 +117,7 @@ namespace bfrost::editor
             Item("Delete", Command::DeleteEntity, chosen, state.IsMadeHere);
             Tooltip("Only an entity made in the editor can be deleted: the game keeps its own");
             ImGui::Separator();
-            NotBuiltItems({"Frame selection"});
+            Item("Frame selection", Command::FrameSelection, chosen, state.HasTransform, "F");
         }
 
         void LogLevelItems()

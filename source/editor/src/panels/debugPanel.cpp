@@ -58,7 +58,19 @@ namespace bfrost::editor
         Next = (Next + 1) % HISTORY;
     }
 
-    void DebugPanel::Show(const application::DebugReport& report) const
+    void DebugPanel::Show(const application::DebugReport& report, f32 scale) const
+    {
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {10.0F * scale, 6.0F * scale});
+        if (ImGui::BeginChild("figures", {0.0F, 0.0F}, ImGuiChildFlags_AlwaysUseWindowPadding))
+        {
+            ShowFigures(report);
+        }
+
+        ImGui::EndChild();
+        ImGui::PopStyleVar();
+    }
+
+    void DebugPanel::ShowFigures(const application::DebugReport& report) const
     {
         ShowPerformance(report);
         ShowGraphics(report);

@@ -40,7 +40,9 @@ namespace bfrost::editor
         Package,
         RunPackaged,
         StopBuild,
-        OpenProjectCode
+        OpenProjectCode,
+        FrameSelection,
+        ToggleEditorCamera
     };
 
 }  // namespace bfrost::editor

@@ -1,5 +1,6 @@
 #include "editorWindow.h"
 
+#include "entityEdit.h"
 #include "imgui/fonts.h"
 #include "imgui/host.h"
 #include "imgui/icons.h"
@@ -12,6 +13,7 @@
 #include "panels/logPanel.h"
 #include "panels/moveGizmo.h"
 #include "panels/properties.h"
+#include "panels/sceneView.h"
 #include "panels/textViewer.h"
 #include "panels/viewport.h"
 #include "playback.h"
@@ -38,13 +40,20 @@ namespace bfrost::editor
 {
     namespace
     {
+        std::string AssetsPath()
+        {
+            std::error_code unknown;
+            return std::filesystem::absolute("assetsSrc", unknown).string();
+        }
+
         class ImguiEditor final : public Editor
         {
         public:
             explicit ImguiEditor(const EditorSettings& settings)
                 : Settings(settings),
                   Style(ApplyTheme(ImGui::GetStyle(), Settings)),
-                  Edits(settings.UndoSteps)
+                  Edits(settings.UndoSteps),
+                  Scene(settings.Camera)
             {
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 LoadFonts();
@@ -68,7 +77,7 @@ namespace bfrost::editor
 
             bool IsTyping() const override
             {
-                return IsTextWanted || IsCommandHeld;
+                return IsTextWanted || IsCommandHeld || IsSceneShown;
             }
 
             std::optional<f32> UpdateSeconds(f32 elapsed) override
@@ -79,6 +88,17 @@ namespace bfrost::editor
             void Run(Command command) override
             {
                 Waiting = command;
+            }
+
+            std::optional<renderer::Camera> ViewCamera(const renderer::Camera& game) override
+            {
+                if (!IsSceneShown)
+                {
+                    return std::nullopt;
+                }
+
+                Scene.Camera().Follow(game);
+                return Scene.Camera().View();
             }
 
             application::EditorRequests TakeRequests() override
@@ -96,7 +116,9 @@ namespace bfrost::editor
                 Docks.Show(Style);
                 IsOverPicture = false;
                 IsOnGizmo = false;
-                ShowPanels(world, report, picture);
+                const bool wasSceneDrawn = IsSceneShown;
+                IsSceneShown = false;
+                ShowPanels(world, report, pointer, picture, wasSceneDrawn);
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
                 ShowBuild();
@@ -145,7 +167,8 @@ namespace bfrost::editor
                                       .IsBuilding = Builder.IsBusy(),
                                       .IsPaused = Running.IsPaused(),
                                       .CanUndo = Edits.Queue().CanUndo(),
-                                      .CanRedo = Edits.Queue().CanRedo()};
+                                      .CanRedo = Edits.Queue().CanRedo(),
+                                      .IsSceneShown = IsSceneShown};
                 Choose(ShowMenuBar(Style, Settings.Title, state));
                 if (volume != Settings.Volume)
                 {
@@ -186,19 +209,20 @@ namespace bfrost::editor
                     Reload();
                     break;
                 case Command::CopyAssetsPath:
-                {
-                    std::error_code unknown;
-                    Requests.Clipboard = std::filesystem::absolute("assetsSrc", unknown).string();
+                    Requests.Clipboard = AssetsPath();
                     break;
-                }
-
                 case Command::Quit:
                     Requests.IsQuitting = true;
                     break;
                 case Command::CopyEntityName:
                 case Command::CopyTransform:
                 case Command::CopyMeshName:
-                    Copy(command, world, report);
+                    if (std::string text = CopiedText(command, world, report.Models, Entities.Selected());
+                        !text.empty())
+                    {
+                        Requests.Clipboard = std::move(text);
+                    }
+
                     break;
                 case Command::ResetLayout:
                     Reset();
@@ -207,11 +231,10 @@ namespace bfrost::editor
                     Shown.fill(true);
                     break;
                 case Command::ShowStatistics:
-                    Reveal(PanelId::Statistics);
-                    break;
                 case Command::FindEntity:
-                    Reveal(PanelId::Hierarchy);
-                    Entities.Find();
+                case Command::FrameSelection:
+                case Command::ToggleEditorCamera:
+                    GoTo(command, world, report);
                     break;
                 case Command::Undo:
                 case Command::Redo:
@@ -250,6 +273,28 @@ namespace bfrost::editor
                 case Command::None:
                     Running.Run(command);
                     break;
+                }
+            }
+
+            void GoTo(Command command, world::World& world, const application::DebugReport& report)
+            {
+                if (command == Command::ShowStatistics)
+                {
+                    Reveal(PanelId::Statistics);
+                }
+                else if (command == Command::FindEntity)
+                {
+                    Reveal(PanelId::Hierarchy);
+                    Entities.Find();
+                }
+                else if (command == Command::FrameSelection)
+                {
+                    Reveal(PanelId::Scene);
+                    Scene.Frame(world, report.Models, Entities.Selected());
+                }
+                else
+                {
+                    Reveal(IsSceneShown ? PanelId::Game : PanelId::Scene);
                 }
             }
 
@@ -309,32 +354,6 @@ namespace bfrost::editor
                 SaveShownLayout();
             }
 
-            void Copy(Command command, world::World& world, const application::DebugReport& report)
-            {
-                const world::EntityId picked = Entities.Selected();
-                if (!world.IsAlive(picked))
-                {
-                    return;
-                }
-
-                if (command == Command::CopyEntityName)
-                {
-                    Requests.Clipboard = NameOf(world, picked);
-                }
-                else if (const Transform* transform = world.Find<Transform>(picked);
-                         transform != nullptr && command == Command::CopyTransform)
-                {
-                    Requests.Clipboard = TransformText(*transform);
-                }
-                else if (const world::Shape* shape = world.Find<world::Shape>(picked);
-                         shape != nullptr && command == Command::CopyMeshName)
-                {
-                    Requests.Clipboard =
-                        MeshName(report.Models != nullptr ? report.Models->NameOf(shape->Model) : std::string_view{},
-                                 shape->Model);
-                }
-            }
-
             void Reveal(PanelId panel)
             {
                 Shown[static_cast<usize>(panel)] = true;
@@ -352,6 +371,7 @@ namespace bfrost::editor
                 Style = ApplyTheme(ImGui::GetStyle(), Settings);
                 Log::Instance().KeepLines(Settings.LogLines);
                 Edits.Queue().Limit(Settings.UndoSteps);
+                Scene.Camera().Set(Settings.Camera);
                 Reset();
                 BFROST_LOG_INFO(Engine, "editor settings reloaded");
             }
@@ -370,13 +390,25 @@ namespace bfrost::editor
                             isBuilt);
             }
 
-            void ShowPanels(world::World& world, const application::DebugReport& report, u32 picture)
+            void ShowPanels(world::World& world, const application::DebugReport& report,
+                            const application::DebugPointer& pointer, u32 picture, bool wasSceneDrawn)
             {
                 Panel(PanelId::Hierarchy, [&] { Entities.Show(Style, world, report.FrameSeconds, Edits.Queue()); });
                 Panel(PanelId::Properties,
                       [&] { Inspector.Show(Style, world, Entities.Selected(), report.Models, Edits.Queue()); });
-                Panel(PanelId::Scene, [] { ImGui::TextDisabled("  The Scene view is not built yet."); }, false);
-                Panel(PanelId::Game, [&] { ShowGame(world, report, picture); });
+                Panel(PanelId::Scene, [&] { ShowScene(world, report, pointer, picture, wasSceneDrawn); });
+                Panel(PanelId::Game,
+                      [&]
+                      {
+                          if (IsSceneShown || wasSceneDrawn)
+                          {
+                              ImGui::TextDisabled("  The picture is in the Scene tab: show this tab alone to play.");
+                              return;
+                          }
+
+                          ShowGame(world, report, picture);
+                      });
+
                 Panel(PanelId::Content,
                       [&]
                       {
@@ -388,33 +420,43 @@ namespace bfrost::editor
                       });
 
                 Panel(PanelId::Console, [&] { Messages.Show(Style); });
-                Panel(PanelId::Statistics, [&] { ShowStatistics(report); });
+                Panel(PanelId::Statistics, [&] { Statistics.Show(report, Style.Scale); });
+            }
+
+            FrameFigures Reserve(const world::World& world, const application::DebugReport& report)
+            {
+                const ImVec2 room = ImGui::GetContentRegionAvail();
+                Room = {room.x, room.y - VIEWPORT_BAR * Style.Scale};
+                return {.FramesPerSecond = ImGui::GetIO().Framerate,
+                        .Entities = world.Size(),
+                        .Draws = report.Graphics.Meshes + report.Graphics.Boxes};
+            }
+
+            void ShowScene(world::World& world, const application::DebugReport& report,
+                           const application::DebugPointer& pointer, u32 picture, bool wasSceneDrawn)
+            {
+                IsSceneShown = Docks.IsSettled(Style);
+                if (wasSceneDrawn && picture != 0)
+                {
+                    IsOnGizmo = Scene.Show(Style,
+                                           {.World = world,
+                                            .Report = report,
+                                            .Pointer = pointer,
+                                            .Entities = Entities,
+                                            .Mover = Mover,
+                                            .Commands = Edits.Queue(),
+                                            .IsTyping = IsTextWanted},
+                                           picture, Reserve(world, report));
+                }
             }
 
             void ShowGame(world::World& world, const application::DebugReport& report, u32 picture)
             {
-                const ImVec2 room = ImGui::GetContentRegionAvail();
-                Room = {room.x, room.y - VIEWPORT_BAR * Style.Scale};
-                const FrameFigures figures{.FramesPerSecond = ImGui::GetIO().Framerate,
-                                           .Entities = world.Size(),
-                                           .Draws = report.Graphics.Meshes + report.Graphics.Boxes};
-                IsOverPicture = ShowViewport(Style, picture, figures);
+                IsOverPicture = ShowViewport(Style, picture, Reserve(world, report));
                 if (picture != 0)
                 {
                     IsOnGizmo = Mover.Show(report, world, Entities.Selected(), Edits.Queue());
                 }
-            }
-
-            void ShowStatistics(const application::DebugReport& report) const
-            {
-                ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {10.0F * Style.Scale, 6.0F * Style.Scale});
-                if (ImGui::BeginChild("figures", {0.0F, 0.0F}, ImGuiChildFlags_AlwaysUseWindowPadding))
-                {
-                    Statistics.Show(report);
-                }
-
-                ImGui::EndChild();
-                ImGui::PopStyleVar();
             }
 
         private:
@@ -427,6 +469,7 @@ namespace bfrost::editor
             Properties Inspector;
             SceneEdits Edits;
             MoveGizmo Mover;
+            SceneView Scene;
             Playback Running;
             ContentBrowser Browser;
             LogPanel Messages;
@@ -442,6 +485,7 @@ namespace bfrost::editor
             bool IsOnGizmo = false;
             bool IsTextWanted = false;
             bool IsCommandHeld = false;
+            bool IsSceneShown = false;
         };
     }  // namespace
 

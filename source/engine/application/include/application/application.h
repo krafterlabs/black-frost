@@ -45,7 +45,7 @@ namespace bfrost::application
 
         TracedState Traced(u64 now) const;
         void DrawWorld();
-        void DrawEditor(u32 picture, u64 frameStart, u64 elapsed);
+        void DrawEditor(const renderer::Camera& camera, u32 picture, u64 frameStart, u64 elapsed);
         DebugPointer ReadPointer() const;
 
     private:
@@ -58,7 +58,7 @@ namespace bfrost::application
         std::unique_ptr<RunTrace> Trace;
         world::World World;
         InputActions Input;
-        ModelLibrary Models{*Renderer, Assets};
+        ModelLibrary Models{*Renderer, Assets, Editor != nullptr};
         Hud Overlay{*Renderer};
         GameContext Context{World, Input, *Renderer, *Audio, Assets, {}, Models};
         u64 LastMicroseconds = 0;

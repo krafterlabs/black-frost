@@ -31,6 +31,11 @@ namespace bfrost::application
             return {};
         }
 
+        virtual std::optional<renderer::Camera> ViewCamera(const renderer::Camera&)
+        {
+            return std::nullopt;
+        }
+
         virtual bool Draw(world::World& world, const DebugReport& report, u32 picture, const DebugPointer& pointer,
                           renderer::Renderer& renderer) = 0;
     };

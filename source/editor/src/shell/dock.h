@@ -27,6 +27,7 @@ namespace bfrost::editor
         void Show(const Look& look);
         void Rebuild();
         ImGuiID Centre() const;
+        bool IsSettled(const Look& look) const;
         LayoutSettings Measured(const LayoutSettings& usual) const;
 
         template <typename Content>

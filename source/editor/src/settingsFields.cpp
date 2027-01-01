@@ -59,7 +59,9 @@ namespace bfrost::editor
                                     Number("sizes", "panelGap", "Panel gap", "4", 0.0F, 16.0F),
                                     Number("sizes", "panelRounding", "Panel rounding", "7", 0.0F, 16.0F),
                                     Number("sizes", "padding", "Padding", "8", 0.0F, 24.0F),
-                                    Number("sizes", "tileWidth", "Asset tile width", "94", 86.0F, 200.0F)};
+                                    Number("sizes", "tileWidth", "Asset tile width", "94", 86.0F, 200.0F),
+                                    Number("camera", "flySpeed", "Camera fly speed", "30", 0.1F, 1000.0F),
+                                    Number("camera", "lookSpeed", "Camera look speed", "0.2", 0.01F, 2.0F)};
     }  // namespace
 
     std::span<const Field> FieldsOf(FormKind kind)

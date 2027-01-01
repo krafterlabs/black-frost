@@ -89,6 +89,8 @@ namespace bfrost::editor
         LayoutSettings layout = ReadSizes(settings);
         ReadPanelPlaces(settings, layout);
         return {.Layout = std::move(layout),
+                .Camera = {.FlySpeed = read("camera", "flySpeed", fallback.Camera.FlySpeed, 0.1F, 1000.0F),
+                           .LookSpeed = read("camera", "lookSpeed", fallback.Camera.LookSpeed, 0.01F, 2.0F)},
                 .FontSize = read("text", "fontSize", fallback.FontSize, 8.0F, 32.0F),
                 .LogLines = Within(settings.ReadU32("log", "lines", fallback.LogLines), 1U, 10'000U, "lines"),
                 .UndoSteps =

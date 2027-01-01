@@ -1,5 +1,8 @@
 #include "entityEdit.h"
 
+#include "names.h"
+#include "outline.h"
+
 #include <math/types/transform.h>
 
 #include <algorithm>
@@ -51,6 +54,34 @@ namespace bfrost::editor
         }
 
         return copy;
+    }
+
+    std::string CopiedText(Command command, world::World& world, const application::ModelLibrary* models,
+                           world::EntityId entity)
+    {
+        if (!world.IsAlive(entity))
+        {
+            return {};
+        }
+
+        if (command == Command::CopyEntityName)
+        {
+            return NameOf(world, entity);
+        }
+
+        if (const Transform* transform = world.Find<Transform>(entity);
+            transform != nullptr && command == Command::CopyTransform)
+        {
+            return TransformText(*transform);
+        }
+
+        if (const world::Shape* shape = world.Find<world::Shape>(entity);
+            shape != nullptr && command == Command::CopyMeshName)
+        {
+            return MeshName(models != nullptr ? models->NameOf(shape->Model) : std::string_view{}, shape->Model);
+        }
+
+        return {};
     }
 
 }  // namespace bfrost::editor

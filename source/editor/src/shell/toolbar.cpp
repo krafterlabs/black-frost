@@ -55,12 +55,14 @@ namespace bfrost::editor
 
         Command CommandOf(std::string_view id)
         {
-            constexpr std::array<std::pair<std::string_view, Command>, 6> commands{{{"undo", Command::Undo},
-                                                                                    {"redo", Command::Redo},
-                                                                                    {"play", Command::Play},
-                                                                                    {"pause", Command::Pause},
-                                                                                    {"step", Command::Step},
-                                                                                    {"layout", Command::ResetLayout}}};
+            constexpr std::array<std::pair<std::string_view, Command>, 7> commands{
+                {{"camera", Command::ToggleEditorCamera},
+                 {"undo", Command::Undo},
+                 {"redo", Command::Redo},
+                 {"play", Command::Play},
+                 {"pause", Command::Pause},
+                 {"step", Command::Step},
+                 {"layout", Command::ResetLayout}}};
             const auto found = std::ranges::find(commands, id, &std::pair<std::string_view, Command>::first);
             return found == commands.end() ? Command::None : found->second;
         }
@@ -89,7 +91,11 @@ namespace bfrost::editor
                                                   {.Id = "step", .Icon = icon::STEP, .State = When(state.IsPaused)},
                                                   {.Id = "stop", .Icon = icon::STOP}}};
             const std::array<ButtonSpec, 2> view{
-                {{.Id = "camera", .Icon = icon::CAMERA, .Label = "Editor camera"},
+                {{.Id = "camera",
+                  .Icon = icon::CAMERA,
+                  .Label = "Editor camera",
+                  .State = state.IsSceneShown ? ButtonState::Chosen : ButtonState::Ready,
+                  .Fill = state.IsSceneShown ? look.Colours.Accent : 0},
                  {.Id = "layout", .Icon = icon::SLIDERS, .Label = "Reset layout", .State = ButtonState::Ready}}};
 
             const f32 gap = 12.0F * look.Scale;
