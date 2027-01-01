@@ -59,6 +59,11 @@ public:
         return WindowState.Typed;
     }
 
+    std::string Clipboard() const override
+    {
+        return WindowState.Clipboard;
+    }
+
     void SetClipboard(std::string_view text) override
     {
         WindowState.Clipboard = text;

@@ -129,6 +129,7 @@ namespace bfrost::editor
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
                 ShowBuild();
+                SetClipboard(Layer.TakeCopied());
                 if (const Command chosen = Preferences.Show(Style); chosen != Command::None)
                 {
                     Waiting = chosen;
@@ -176,6 +177,8 @@ namespace bfrost::editor
                                       .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
                                       .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
                                       .IsMadeHere = isAlive && Edits.IsMade(picked),
+                                      .HasParent = isAlive && world.Find<world::Parent>(picked) != nullptr &&
+                                                   world.IsAlive(world.Find<world::Parent>(picked)->Of),
                                       .HasProject = Builder.HasProject(),
                                       .IsBuilding = Builder.IsBusy(),
                                       .IsPaused = Running.IsPaused(),
@@ -254,6 +257,7 @@ namespace bfrost::editor
                 case Command::DuplicateEntity:
                 case Command::DeleteEntity:
                 case Command::ToggleVisibility:
+                case Command::Unparent:
                     Edits.Change(command, world, Entities, report.CameraTarget);
                     break;
                 case Command::ShowControls:

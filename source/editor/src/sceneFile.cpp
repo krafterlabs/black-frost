@@ -50,6 +50,33 @@ namespace bfrost::editor
             return *at == '\0' ? std::optional{numbers} : std::nullopt;
         }
 
+        std::optional<usize> Count(const std::string& text)
+        {
+            usize count = 0;
+            const char* end = text.data() + text.size();
+            const auto [stop, failed] = std::from_chars(text.data(), end, count);
+            return failed == std::errc{} && stop == end ? std::optional{count} : std::nullopt;
+        }
+
+        bool IsLooped(const std::vector<SceneEntity>& entities)
+        {
+            for (usize start = 0; start < entities.size(); ++start)
+            {
+                std::optional<usize> above = entities[start].ParentAt;
+                for (usize step = 0; above; ++step)
+                {
+                    if (*above >= entities.size() || step >= entities.size())
+                    {
+                        return true;
+                    }
+
+                    above = entities[*above].ParentAt;
+                }
+            }
+
+            return false;
+        }
+
         bool ReadPlace(const Config& file, const std::string& section, SceneEntity& entity)
         {
             const std::optional<std::string> position = file.Find(section, "position");
@@ -143,6 +170,17 @@ namespace bfrost::editor
                 entity.Label = world::Name{*name};
             }
 
+            if (const std::optional<std::string> parent = file.Find(section, "parent"))
+            {
+                const std::optional<usize> number = Count(*parent);
+                if (!number || *number == 0)
+                {
+                    return std::nullopt;
+                }
+
+                entity.ParentAt = *number - 1;
+            }
+
             if (!ReadPlace(file, section, entity) || !ReadLook(file, section, entity, models))
             {
                 return std::nullopt;
@@ -206,6 +244,11 @@ namespace bfrost::editor
                 text += std::format("name = {}\n", Written(entity.Label->Text));
             }
 
+            if (entity.ParentAt)
+            {
+                text += std::format("parent = {}\n", *entity.ParentAt + 1);
+            }
+
             if (const std::optional<Transform>& place = entity.Place)
             {
                 text +=
@@ -242,17 +285,14 @@ namespace bfrost::editor
             return {.Problem = "the file is not a version 1 scene"};
         }
 
-        const std::string listed = file.Find("scene", "entities").value_or("");
-        usize count = 0;
-        const char* end = listed.data() + listed.size();
-        const auto [stop, failed] = std::from_chars(listed.data(), end, count);
-        if (failed != std::errc{} || stop != end || count > text.size())
+        const std::optional<usize> count = Count(file.Find("scene", "entities").value_or(""));
+        if (!count || *count > text.size())
         {
             return {.Problem = "the entity count is not usable"};
         }
 
         Scene scene;
-        for (usize at = 1; at <= count; ++at)
+        for (usize at = 1; at <= *count; ++at)
         {
             std::optional<SceneEntity> entity = ReadSection(file, std::format("entity{}", at), models);
             if (!entity)
@@ -261,6 +301,11 @@ namespace bfrost::editor
             }
 
             scene.Entities.push_back(std::move(*entity));
+        }
+
+        if (IsLooped(scene.Entities))
+        {
+            return {.Problem = "a parent is missing or a loop"};
         }
 
         return scene;

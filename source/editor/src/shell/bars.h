@@ -22,6 +22,7 @@ namespace bfrost::editor
         bool HasTransform = false;
         bool HasMesh = false;
         bool IsMadeHere = false;
+        bool HasParent = false;
         bool HasProject = false;
         bool IsBuilding = false;
         bool IsPaused = false;

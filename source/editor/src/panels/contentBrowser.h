@@ -42,6 +42,7 @@ namespace bfrost::editor
     private:
         FolderHistory History;
         std::filesystem::path Loaded;
+        f64 LoadedAt = 0.0;
         std::vector<Item> Items;
         std::vector<Branch> Tree;
         std::string Picked;

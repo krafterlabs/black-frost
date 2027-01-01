@@ -14,6 +14,7 @@ namespace bfrost::editor
     public:
         world::EntityId Entity;
         std::string Name;
+        u32 Depth = 0;
     };
 
     struct OutlineRow

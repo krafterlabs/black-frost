@@ -9,6 +9,7 @@ namespace
     using bfrost::application::Commands;
     using bfrost::world::EntityId;
     using bfrost::world::Name;
+    using bfrost::world::Parent;
     using bfrost::world::Shape;
     using bfrost::world::World;
 
@@ -190,5 +191,52 @@ namespace
 
         CHECK_FALSE(scene.History.CanUndo());
         CHECK_FALSE(scene.History.CanRedo());
+    }
+
+    TEST_CASE("CommandsUndoAndRedoOfACreatedEntityRemoveItAndBringItBack")
+    {
+        Scene scene;
+        const EntityId made = scene.Entities.Create();
+        scene.Entities.Add<Name>(made, {"Crate"});
+        scene.History.Created(scene.Entities, made);
+
+        scene.History.Undo(scene.Entities);
+        const bool isGone = !scene.Entities.IsAlive(made);
+        scene.History.Redo(scene.Entities);
+        const auto revived = scene.History.TakeRevived();
+
+        CHECK(isGone);
+        REQUIRE(revived.size() == 1);
+        CHECK(revived[0].Old == made);
+        CHECK(scene.Entities.Find<Name>(revived[0].New)->Text == "Crate");
+    }
+
+    TEST_CASE("CommandsUndoOfADeleteKeepsTheOlderEditsAndTheChildrensParent")
+    {
+        Scene scene;
+        const EntityId child = scene.Entities.Create();
+        scene.Entities.Add<Parent>(child, {scene.Box});
+        scene.Move(5.0F);
+        scene.History.Destroy(scene.Entities, scene.Box);
+
+        scene.History.Undo(scene.Entities);
+        const EntityId back = scene.History.TakeRevived().at(0).New;
+        const float restored = scene.Entities.Find<Transform>(back)->Position.x;
+        scene.History.Undo(scene.Entities);
+
+        CHECK(restored == 5.0F);
+        CHECK(scene.Entities.Find<Transform>(back)->Position.x == 0.0F);
+        CHECK(scene.Entities.Find<Parent>(child)->Of == back);
+    }
+
+    TEST_CASE("CommandsDestroyAndCreatedOfAStaleEntityRecordNothing")
+    {
+        Scene scene;
+        scene.Entities.Destroy(scene.Box);
+
+        scene.History.Destroy(scene.Entities, scene.Box);
+        scene.History.Created(scene.Entities, scene.Box);
+
+        CHECK_FALSE(scene.History.CanUndo());
     }
 }  // namespace

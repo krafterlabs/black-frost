@@ -48,6 +48,11 @@ namespace bfrost::editor
             world.Add<world::Shape>(copy, world::Shape{*shape});
         }
 
+        if (const world::Parent* parent = world.Find<world::Parent>(entity))
+        {
+            world.Add<world::Parent>(copy, world::Parent{*parent});
+        }
+
         if (const world::Name* name = world.Find<world::Name>(entity))
         {
             world.Add<world::Name>(copy, {name->Text + " copy"});

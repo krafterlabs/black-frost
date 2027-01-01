@@ -2,6 +2,7 @@
 
 #include "command.h"
 #include "panels/hierarchy.h"
+#include "parenting.h"
 #include "sceneFile.h"
 
 #include <application/commands.h>
@@ -21,15 +22,17 @@ namespace bfrost::editor
         void Apply(world::World& world, Hierarchy& entities);
         application::Commands& Queue() [[clang::lifetimebound]];
         bool IsMade(world::EntityId entity) const;
+        void Adopt(world::World& world, world::EntityId child, world::EntityId parent);
         std::vector<SceneEntity> Kept(world::World& world) const;
         void Replace(world::World& world, Hierarchy& entities, std::span<const SceneEntity> scene);
 
     private:
-        void Keep(world::EntityId entity, Hierarchy& entities);
+        void Keep(world::World& world, world::EntityId entity, Hierarchy& entities);
 
     private:
         application::Commands History;
         std::vector<world::EntityId> Made;
+        Parenting Family;
         Command Asked = Command::None;
     };
 

@@ -27,7 +27,7 @@ The command installs the engine, packages and tests the game, then opens it. The
 | Properties | rename; change position, rotation, scale, visibility and a box's tint; add a missing `Transform` or `Shape`. Drag a number, or double-click to type |
 | Scene | look at the world from your own camera ([below](#the-scene-tab)); click to select; drag the selected entity by its [gizmo](#move-turn-and-scale) |
 | Game | watch the game as the player sees it, with frames a second, entities and draws; drag the selected entity by its [gizmo](#move-turn-and-scale) |
-| Content browser | browse `assetsSrc/` and `config/`; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
+| Content browser | browse `assetsSrc/` and `config/` beside the editor, read again every two seconds; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
 | Console | filter by level or text; clear |
 | Statistics | frame time and graph, what a frame drew, memory, uptime, version |
 
@@ -97,6 +97,12 @@ Not built, and greyed: the in-editor guide.
 - **Snap** moves, turns and scales in steps: `moveStep` (1), `turnStep` (15 degrees) and `scaleStep` (0.1 of the size at the start of the drag), in `config/editor.ini` or the Settings screen.
 - One drag is one undo step.
 
+## Parents
+
+![A box under another in the Hierarchy](images/editor-parent.jpg)
+
+Drag a row onto another in the Hierarchy to make it a child; **Entity, Unparent** lets it go. A child moves, turns and grows with its parent, and can still be moved by itself. Only entities you made here can be parents or children. Deleting a parent leaves its children where they are, and Undo joins them again. A search lists every entity on its own line.
+
 ## Pause, step and undo
 
 | Do | Key (`Ctrl` works wherever `Cmd` is shown) | Toolbar or menu |
@@ -105,12 +111,13 @@ Not built, and greyed: the in-editor guide.
 | Run one update of 1/60 s while paused | none | Step |
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
+| Edit text in a field | arrows, `Home`, `End`, `Delete`, `Enter`, `Escape`, `Tab`; `Cmd` + `A`, `C`, `X`, `V`, `Z` | |
 | Save the scene | `Cmd` + `S` | Save; File menu |
 
 Besides these, the [tool keys](#move-turn-and-scale) and the Scene tab's keys, there are no other keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Lit, Wireframe and the grid above the picture; and the camera icon and Speed above the Game view. Every button in the toolbar works.
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
-- Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of a gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
+- Undo takes back create, duplicate, delete, parenting and changes to name, transform, visibility, box tint and added components; one drag, of a number or of a gizmo, is one step. Stop and Open scene clear it.
 - `undoSteps` in `config/editor.ini` sets how many steps are kept (256); File, Reload editor settings applies a change.
 
 ## Settings

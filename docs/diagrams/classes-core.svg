@@ -160,7 +160,7 @@
 <text x="341.6" y="2078" text-anchor="middle">IsDown()</text>
 <text x="341.6" y="2094" text-anchor="middle">MouseDelta()</text>
 <text x="341.6" y="2110" text-anchor="middle">MousePosition()</text>
-<text x="341.6" y="2126" text-anchor="middle">and 5 more</text>
+<text x="341.6" y="2126" text-anchor="middle">and 6 more</text>
 <rect x="610.4" y="2019" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="680" y="2038" text-anchor="middle" font-weight="bold">RaylibWindow</text>
 <text x="680" y="2054" text-anchor="middle">(raylib adapter)</text>

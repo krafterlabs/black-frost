@@ -8,6 +8,7 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 
 namespace
@@ -31,6 +32,7 @@ namespace
         bfrost::Vec3 Camera{0.0F};
         bool IsStopAsked = false;
         u32 Stops = 0;
+        std::string Pasted;
     };
 
     class CountingGame final : public bfrost::application::Game
@@ -102,6 +104,7 @@ namespace
         {
             ++Record.Draws;
             Record.Pointer = pointer;
+            Record.Pasted = pointer.Pasted;
             Record.Camera = report.Camera;
             return false;
         }
@@ -218,5 +221,25 @@ namespace
         CHECK(seen.Pointer.IsLookDown);
         CHECK(seen.Pointer.IsFrameDown);
         CHECK(seen.Pointer.Fly == bfrost::Vec3{1.0F, -1.0F, 1.0F});
+    }
+
+    TEST_CASE("ApplicationHandsTheEditorTheTextKeysAndThePasteOnlyWhenAsked")
+    {
+        using bfrost::application::BitOf;
+        using bfrost::application::TextKey;
+        Seen seen;
+        seen.WindowState.Clipboard = "pasted";
+        seen.WindowState.Down.insert(bfrost::platform::Button::Left);
+        RunFrames(seen);
+        const bfrost::u32 keys = seen.Pointer.TextKeys;
+        const std::string unasked = seen.Pasted;
+
+        seen.WindowState.Down.insert(bfrost::platform::Button::LeftControl);
+        seen.WindowState.Down.insert(bfrost::platform::Button::V);
+        RunFrames(seen);
+
+        CHECK(keys == BitOf(TextKey::Left));
+        CHECK(unasked.empty());
+        CHECK(seen.Pasted == "pasted");
     }
 }  // namespace

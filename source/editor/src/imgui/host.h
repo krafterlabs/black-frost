@@ -2,6 +2,7 @@
 
 #include <application/debugReport.h>
 
+#include <string>
 #include <vector>
 
 struct ImGuiContext;
@@ -21,6 +22,7 @@ namespace bfrost::editor
 
         void Begin(const application::DebugPointer& pointer, Vec2 screen, f32 seconds);
         bool End(renderer::Renderer& renderer);
+        std::string TakeCopied();
 
     private:
         void Paint(const ImDrawData& data, renderer::Renderer& renderer);
@@ -28,6 +30,8 @@ namespace bfrost::editor
 
     private:
         ImGuiContext* Context;
+        std::string Copied;
+        std::string Pasted;
         std::vector<renderer::Corner> Corners;
     };
 

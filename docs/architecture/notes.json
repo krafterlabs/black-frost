@@ -299,6 +299,10 @@
    ]
   },
   "world": {
+   "Parent": [
+    "A scene is a tree, not a list",
+    "Which entity one belongs under"
+   ],
    "EntityId": [
     "A deleted thing must not be reached through an old id",
     "An index and a generation"
@@ -329,6 +333,18 @@
    ]
   },
   "application": {
+   "Revived": [
+    "An entity brought back gets a new id",
+    "The id it had and the id it has"
+   ],
+   "TextKey": [
+    "A text field needs more than typed letters",
+    "The editing keys the editor hears"
+   ],
+   "Commands::Kind": [
+    "A created entity is undone unlike a changed one",
+    "What one history step did"
+   ],
    "Services": [
     "The loop must not choose its back ends, so tests can pass fakes",
     "Carries the window, renderer, audio and asset pack in"
@@ -765,6 +781,18 @@
    ]
   },
   "editor": {
+   "Parenting": [
+    "A child must stay beside its parent",
+    "Moves children when their parent moves"
+   ],
+   "Parenting::Link": [
+    "A moved child and a moved parent look alike",
+    "What was last seen of a child and its parent"
+   ],
+   "Adoption": [
+    "A drop must wait until the rows are drawn",
+    "A child dropped on its new parent"
+   ],
    "Field": [
     "The screen needs each setting's key, range and default in one table",
     "One setting of the settings screen"
@@ -1084,6 +1112,8 @@
   }
  },
  "headers": {
+  "source/engine/application/include/application/debugReport.h": "Name the bit of a text editing key",
+  "source/editor/src/parenting.h": "Check who may be a parent, and move children with theirs",
   "games/jetFighter/src/combat/parts.h": "Steps shared by enemies, weapons and projectiles",
   "games/jetFighter/src/combat/sortie.h": "Start and step a sortie and ask it questions",
   "games/jetFighter/src/flight/flight.h": "Time in whole nanoseconds, and the direction a jet points",

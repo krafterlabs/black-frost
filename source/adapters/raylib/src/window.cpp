@@ -79,6 +79,12 @@ namespace bfrost::raylib
                 return Characters;
             }
 
+            std::string Clipboard() const override
+            {
+                const char* text = GetClipboardText();
+                return text != nullptr ? std::string(text) : std::string();
+            }
+
             void SetClipboard(std::string_view text) override
             {
                 SetClipboardText(std::string(text).c_str());

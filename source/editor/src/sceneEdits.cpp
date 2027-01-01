@@ -3,6 +3,7 @@
 #include "entityEdit.h"
 
 #include <algorithm>
+#include <iterator>
 #include <optional>
 #include <utility>
 
@@ -24,17 +25,20 @@ namespace bfrost::editor
         }
         else if (command == Command::CreateEntity)
         {
-            Keep(CreateEntity(world, at), entities);
+            Keep(world, CreateEntity(world, at), entities);
         }
         else if (command == Command::DuplicateEntity)
         {
-            Keep(DuplicateEntity(world, picked), entities);
+            Keep(world, DuplicateEntity(world, picked), entities);
         }
         else if (command == Command::DeleteEntity && IsMade(picked))
         {
-            world.Destroy(picked);
-            History.Forget(picked);
+            History.Destroy(world, picked);
             entities.Select({});
+        }
+        else if (command == Command::Unparent)
+        {
+            Adopt(world, picked, {});
         }
         else if (const world::Shape* shape = world.Find<world::Shape>(picked);
                  shape != nullptr && command == Command::ToggleVisibility)
@@ -47,6 +51,12 @@ namespace bfrost::editor
 
     void SceneEdits::Apply(world::World& world, Hierarchy& entities)
     {
+        if (const std::optional<Adoption> drop = entities.TakeDrop())
+        {
+            Adopt(world, drop->Child, drop->Parent);
+            entities.Invalidate();
+        }
+
         History.Apply(world);
         const Command asked = std::exchange(Asked, Command::None);
         if (asked == Command::Undo)
@@ -57,12 +67,19 @@ namespace bfrost::editor
         {
             History.Redo(world);
         }
-        else
+
+        for (const application::Revived& revived : History.TakeRevived())
         {
-            return;
+            std::ranges::replace(Made, revived.Old, revived.New);
+            entities.Select(revived.New);
         }
 
-        entities.Invalidate();
+        if (asked != Command::None)
+        {
+            entities.Invalidate();
+        }
+
+        Family.Follow(world);
     }
 
     application::Commands& SceneEdits::Queue()
@@ -75,15 +92,38 @@ namespace bfrost::editor
         return std::ranges::find(Made, entity) != Made.end();
     }
 
+    void SceneEdits::Adopt(world::World& world, world::EntityId child, world::EntityId parent)
+    {
+        const bool isOurs = IsMade(child) && (parent == world::EntityId{} || IsMade(parent));
+        if (!isOurs || !CanAdopt(world, child, parent))
+        {
+            return;
+        }
+
+        const world::Parent* held = world.Find<world::Parent>(child);
+        if ((held != nullptr ? held->Of : world::EntityId{}) != parent)
+        {
+            History.Post({child, world::Parent{parent}});
+        }
+    }
+
     std::vector<SceneEntity> SceneEdits::Kept(world::World& world) const
     {
+        std::vector<world::EntityId> alive;
+        std::ranges::copy_if(Made, std::back_inserter(alive),
+                             [&](world::EntityId entity) { return world.IsAlive(entity); });
         std::vector<SceneEntity> kept;
-        for (const world::EntityId entity : Made)
+        for (const world::EntityId entity : alive)
         {
-            if (world.IsAlive(entity))
+            SceneEntity read = ReadEntity(world, entity);
+            const world::Parent* parent = world.Find<world::Parent>(entity);
+            const auto above = parent != nullptr ? std::ranges::find(alive, parent->Of) : alive.end();
+            if (above != alive.end())
             {
-                kept.push_back(ReadEntity(world, entity));
+                read.ParentAt = static_cast<usize>(above - alive.begin());
             }
+
+            kept.push_back(std::move(read));
         }
 
         return kept;
@@ -119,6 +159,14 @@ namespace bfrost::editor
             Made.push_back(SpawnEntity(world, entity));
         }
 
+        for (usize child = 0; child < scene.size(); ++child)
+        {
+            if (const std::optional<usize> parent = scene[child].ParentAt; parent && *parent < Made.size())
+            {
+                world.Add<world::Parent>(Made[child], {Made[*parent]});
+            }
+        }
+
         if (picked)
         {
             entities.Select(*picked < Made.size() ? Made[*picked] : world::EntityId{});
@@ -127,10 +175,11 @@ namespace bfrost::editor
         entities.Invalidate();
     }
 
-    void SceneEdits::Keep(world::EntityId entity, Hierarchy& entities)
+    void SceneEdits::Keep(world::World& world, world::EntityId entity, Hierarchy& entities)
     {
         if (entity != world::EntityId{})
         {
+            History.Created(world, entity);
             Made.push_back(entity);
             entities.Select(entity);
         }
