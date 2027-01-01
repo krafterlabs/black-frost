@@ -32,6 +32,11 @@ namespace bfrost::editor
         return !Game.Folder.empty();
     }
 
+    bool BuildWindow::IsBusy() const
+    {
+        return Running.State() == JobState::Running;
+    }
+
     const std::filesystem::path& BuildWindow::ProjectFolder() const
     {
         return Game.Folder;

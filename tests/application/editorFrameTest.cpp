@@ -104,6 +104,17 @@ namespace
         CHECK(seen.Draws == 1);
     }
 
+    TEST_CASE("ApplicationWithAPausedEditorHoldsTheSound")
+    {
+        Seen seen;
+        seen.IsPaused = true;
+        seen.Frames = 3;
+
+        RunFrames(seen);
+
+        CHECK(seen.Mixer.Updates == 0);
+    }
+
     TEST_CASE("ApplicationWithAPausedEditorGivesTheCursorBack")
     {
         Seen seen;

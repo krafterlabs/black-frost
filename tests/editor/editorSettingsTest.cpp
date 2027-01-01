@@ -69,6 +69,33 @@ namespace
         CHECK(form.Values[At(form, "window", "vsync")] == "true");
     }
 
+    TEST_CASE("ReloadingTheSettingsAppliesTheNewNumberOfUndoSteps")
+    {
+        const Folder folder{"bfrostUndoSteps"};
+        folder.Write("editor.ini", "[edit]\nundoSteps = 1\n");
+        bfrost::editor::EditorSettings settings;
+        settings.Folder = folder.Path;
+        FakeScreen screen;
+        FakeRenderer renderer{screen};
+        bfrost::world::World world;
+        const auto window = bfrost::editor::MakeEditor(settings);
+        const auto run = [&](Command command)
+        {
+            window->Run(command);
+            window->Draw(world, {.FrameSeconds = 0.016F, .Screen = {1280.0F, 720.0F}}, 1, {}, renderer);
+        };
+
+        run(Command::ReloadSettings);
+        run(Command::CreateEntity);
+        const bfrost::world::EntityId made = window->Selected();
+        run(Command::ToggleVisibility);
+        run(Command::ToggleVisibility);
+        run(Command::Undo);
+        run(Command::Undo);
+
+        CHECK(world.Find<bfrost::world::Shape>(made)->IsHidden);
+    }
+
     TEST_CASE("FormKeepsValuesInRangeAndIgnoresJunk")
     {
         const Folder folder{"bfrostFormRange"};

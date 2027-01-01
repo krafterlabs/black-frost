@@ -139,6 +139,7 @@ namespace bfrost::editor
                                       .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
                                       .IsMadeHere = isAlive && Edits.IsMade(picked),
                                       .HasProject = Builder.HasProject(),
+                                      .IsBuilding = Builder.IsBusy(),
                                       .IsPaused = Running.IsPaused(),
                                       .CanUndo = Edits.Queue().CanUndo(),
                                       .CanRedo = Edits.Queue().CanRedo()};
@@ -347,6 +348,7 @@ namespace bfrost::editor
                 ImGui::GetStyle() = ImGuiStyle();
                 Style = ApplyTheme(ImGui::GetStyle(), Settings);
                 Log::Instance().KeepLines(Settings.LogLines);
+                Edits.Queue().Limit(Settings.UndoSteps);
                 Reset();
                 BFROST_LOG_INFO(Engine, "editor settings reloaded");
             }

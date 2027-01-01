@@ -32,6 +32,7 @@ namespace bfrost::editor
         else if (command == Command::DeleteEntity && IsMade(picked))
         {
             world.Destroy(picked);
+            History.Forget(picked);
             entities.Select({});
         }
         else if (const world::Shape* shape = world.Find<world::Shape>(picked);

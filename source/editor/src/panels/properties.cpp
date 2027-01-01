@@ -143,7 +143,6 @@ namespace bfrost::editor
                   isOpen ? icon::DOWN : icon::RIGHT, look.Tag);
             Write(look, list, {from.x + 27.0F * look.Scale, top}, colour, glyph);
             Write(look, list, {from.x + 47.0F * look.Scale, top}, look.Colours.Text, title);
-            Write(look, list, {box.To.x - 22.0F * look.Scale, top}, look.Colours.Off, icon::MORE);
             return isOpen;
         }
 

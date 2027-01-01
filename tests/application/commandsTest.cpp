@@ -45,6 +45,33 @@ namespace
         CHECK_FALSE(scene.History.CanUndo());
     }
 
+    TEST_CASE("CommandsForgetTheEditsOfAnEntityThatIsGone")
+    {
+        Scene scene;
+        scene.Move(3.0F);
+        scene.Move(4.0F);
+        scene.History.Undo(scene.Entities);
+
+        scene.History.Forget(scene.Box);
+
+        CHECK_FALSE(scene.History.CanUndo());
+        CHECK_FALSE(scene.History.CanRedo());
+    }
+
+    TEST_CASE("CommandsKeepOnlyAsManyEditsAsTheNewLimit")
+    {
+        Scene scene;
+        scene.Move(1.0F);
+        scene.Move(2.0F);
+        scene.Move(3.0F);
+
+        scene.History.Limit(1);
+        scene.History.Undo(scene.Entities);
+
+        CHECK(scene.Place() == 2.0F);
+        CHECK_FALSE(scene.History.CanUndo());
+    }
+
     TEST_CASE("CommandsUndoAndRedoAnEdit")
     {
         Scene scene;

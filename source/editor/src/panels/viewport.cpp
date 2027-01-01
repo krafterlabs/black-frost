@@ -39,7 +39,7 @@ namespace bfrost::editor
             return width;
         }
 
-        void Strip(const Look& look, ImVec2 at, std::span<const Part> parts)
+        void Strip(const Look& look, ImVec2 at, std::span<const Part> parts, bool isOff = false)
         {
             ImDrawList& list = *ImGui::GetWindowDrawList();
             f32 left = at.x + 10.0F * look.Scale;
@@ -48,7 +48,7 @@ namespace bfrost::editor
                 left += &part == parts.data() ? 0.0F : part.Gap * look.Scale;
                 if (part.IsKey)
                 {
-                    Keycap(look, list, {left, at.y + 6.0F * look.Scale}, part.Text);
+                    Keycap(look, list, {left, at.y + 6.0F * look.Scale}, part.Text, isOff);
                 }
                 else
                 {
@@ -61,7 +61,7 @@ namespace bfrost::editor
 
         void NotBuiltStrip(const Look& look, ImVec2 at, std::span<const Part> parts)
         {
-            Strip(look, at, parts);
+            Strip(look, at, parts, true);
             const ImVec2 to{at.x + StripWidth(look, parts), at.y + HEIGHT * look.Scale};
             if (ImGui::IsMouseHoveringRect(at, to))
             {

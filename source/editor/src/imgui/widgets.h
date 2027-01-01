@@ -44,7 +44,7 @@ namespace bfrost::editor
     void Edge(ImDrawList& list, const Box& box, u32 colour, f32 rounding = 0.0F);
     void RoundCorners(ImDrawList& list, const Box& box, f32 radius, u32 colour);
     void Shadow(const Look& look, ImDrawList& list, const Box& box, f32 rounding);
-    f32 Keycap(const Look& look, ImDrawList& list, ImVec2 at, const char* text);
+    f32 Keycap(const Look& look, ImDrawList& list, ImVec2 at, const char* text, bool isOff = false);
     f32 KeycapWidth(const Look& look, const char* text);
     void Tooltip(const char* text);
     void NotBuiltTip();

@@ -245,7 +245,9 @@ namespace bfrost::editor
         ImGui::SameLine();
         const bool isEyePressed =
             ImGui::InvisibleButton("eye", {EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
-        if (line.Group == nullptr)
+        const world::Shape* shape = world.Find<world::Shape>(entry.Entity);
+        const bool hasEye = line.Group == nullptr && shape != nullptr;
+        if (hasEye)
         {
             Tooltip("Show or hide; not saved");
         }
@@ -255,15 +257,14 @@ namespace bfrost::editor
         ImDrawList& list = *ImGui::GetWindowDrawList();
         Back(look, list, row, {.IsPicked = isPicked, .IsHovered = isHovered, .IsStriped = number % 2 == 0});
 
-        const world::Shape* shape = world.Find<world::Shape>(entry.Entity);
-        if (isEyePressed && line.Group == nullptr && shape != nullptr)
+        if (isEyePressed && hasEye)
         {
             world::Shape edited = *shape;
             edited.IsHidden = !edited.IsHidden;
             commands.Post({entry.Entity, edited});
         }
 
-        const bool isHidden = line.Group == nullptr && shape != nullptr && shape->IsHidden;
+        const bool isHidden = hasEye && shape->IsHidden;
         const EntityKind kind = KindOf(look, world, entry.Entity);
         const u32 text = isPicked ? look.Colours.OnAccent : isHidden ? look.Colours.Dim : look.Colours.Text;
         const f32 top = Centred(look, from.y, look.Sizes.RowHeight, look.Text);
@@ -286,7 +287,7 @@ namespace bfrost::editor
         }
 
         list.PopClipRect();
-        if (line.Group == nullptr)
+        if (hasEye)
         {
             Column(look, list, row, isHidden ? icon::EYE_OFF : icon::EYE,
                    isPicked ? look.Colours.OnAccent : look.Colours.Dim);
