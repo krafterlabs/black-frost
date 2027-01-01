@@ -37,7 +37,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 56 |
+| [Done](#done) | 57 |
 
 ## P0
 
@@ -489,6 +489,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RV-34: one command, `bfrostTool new`, makes a complete game project, and the Projects screen runs it | owner, 2027-01-01 | `bfrost_createTest` passes; on Linux a new folder outside the repository was tested, packaged and run, and the screen made a project |
 | RR-24: a flare draws away every enemy missile in flight, so the warning never asks for a flare that cannot work | [research](design/research/graphics-and-audio.md#rime-run-gaps) | `SortieFlareWorksAtTheFarthestEnemyLaunch` failed (health 70) before the fix; `./bfrost test` on Linux then passed, game tests included |
 | ED-01: Dear ImGui's host, theme, panels and layout are in `source/editor/` | [decision 150](design/modules/editor.md#decision-the-editor-owns-dear-imgui) | `tools/rules.py` allows the include there only; `bfrost_editorWindow_test` passes |
 | ED-03: the editor matches the approved design as far as it can without engine changes | [how it looks](design/modules/editor-look.md) | `bfrost_editorPanels_test` and `bfrost_editorWindow_test` pass |
