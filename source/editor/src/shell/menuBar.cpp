@@ -64,13 +64,14 @@ namespace bfrost::editor
             }
         }
 
-        void FileItems(Command& chosen)
+        void FileItems(const MenuState& state, Command& chosen)
         {
             Item("Reload editor settings", Command::ReloadSettings, chosen);
             Item("Save current layout", Command::SaveLayout, chosen);
             Tooltip("Writes config/editorLayout.ini, read after editor.ini and editorUser.ini");
             Item("Forget saved layout", Command::ForgetLayout, chosen);
             Item("Copy assets folder path", Command::CopyAssetsPath, chosen);
+            Item("Open project in my code editor", Command::OpenProjectCode, chosen, state.HasProject);
             ImGui::Separator();
             NotBuiltItems({"Open scene", "Save scene"});
             ImGui::Separator();
@@ -80,6 +81,8 @@ namespace bfrost::editor
         void EditItems(const MenuState& state, Command& chosen)
         {
             NotBuiltItems({"Undo", "Redo"});
+            ImGui::Separator();
+            Item("Settings", Command::ShowSettings, chosen);
             ImGui::Separator();
             Item("Copy entity name", Command::CopyEntityName, chosen, state.HasEntity);
             Item("Copy transform", Command::CopyTransform, chosen, state.HasTransform);
@@ -143,9 +146,20 @@ namespace bfrost::editor
             }
         }
 
-        void RunItems(const Look& look, const MenuState& state)
+        void BuildItems(const MenuState& state, Command& chosen)
+        {
+            Item("Build and package screen", Command::BuildScreen, chosen);
+            Item("Build and test", Command::BuildAndTest, chosen, state.HasProject);
+            Item("Package for Mac", Command::Package, chosen, state.HasProject);
+            Item("Run packaged game", Command::RunPackaged, chosen, state.HasProject);
+            Item("Stop build", Command::StopBuild, chosen, state.HasProject);
+        }
+
+        void RunItems(const Look& look, const MenuState& state, Command& chosen)
         {
             NotBuiltItems({"Play", "Pause", "Step", "Stop"});
+            ImGui::Separator();
+            BuildItems(state, chosen);
             ImGui::Separator();
             ImGui::SetNextItemWidth(120.0F * look.Scale);
             ImGui::SliderFloat("Game volume", &state.Volume, 0.0F, 1.0F, "%.2f", ImGuiSliderFlags_AlwaysClamp);
@@ -158,11 +172,11 @@ namespace bfrost::editor
 
         void ShowMenus(const Look& look, const MenuState& state, Command& chosen)
         {
-            Menu(look, "File", [&] { FileItems(chosen); });
+            Menu(look, "File", [&] { FileItems(state, chosen); });
             Menu(look, "Edit", [&] { EditItems(state, chosen); });
             Menu(look, "View", [&] { ViewItems(state); });
             Menu(look, "Entity", [&] { EntityItems(state, chosen); });
-            Menu(look, "Run", [&] { RunItems(look, state); });
+            Menu(look, "Run", [&] { RunItems(look, state, chosen); });
             Menu(look, "Window",
                  [&]
                  {

@@ -239,6 +239,10 @@
    ]
   },
   "platform": {
+   "ChildProcess": [
+    "A tool must run without a shell and without blocking",
+    "One started program and its output"
+   ],
    "Button": [
     "Games must not use a library's key numbers",
     "Every key and mouse button by our own name"
@@ -717,6 +721,74 @@
    ]
   },
   "editor": {
+   "Field": [
+    "The screen needs each setting's key, range and default in one table",
+    "One setting of the settings screen"
+   ],
+   "FieldKind": [
+    "Each kind is edited and checked its own way",
+    "Toggle, whole, number, choice or text"
+   ],
+   "FormKind": [
+    "The engine and the editor have their own files",
+    "Which pair of files a form reads and writes"
+   ],
+   "Form": [
+    "Saving must write only what differs from the project",
+    "The project values, the shown values and the saved ones"
+   ],
+   "IniValue": [
+    "A save must not drop lines it does not know",
+    "One key to set, or to remove"
+   ],
+   "SettingsWindow": [
+    "Settings were text files edited by hand",
+    "The settings screen"
+   ],
+   "Project": [
+    "The editor must know what to build",
+    "The game folder and the tool"
+   ],
+   "Action": [
+    "Each build button runs one command",
+    "Test, package or run"
+   ],
+   "JobState": [
+    "The screen says how a command went",
+    "Idle, running, done or failed"
+   ],
+   "Job": [
+    "A build must not stop the frame",
+    "One running command and its newest lines"
+   ],
+   "BuildWindow": [
+    "Building needed the command line",
+    "The build and package screen"
+   ],
+   "Problem": [
+    "An error must lead to its line",
+    "File, line and message of a compiler line"
+   ],
+   "CodeProgram": [
+    "People keep their own code editor",
+    "The program and arguments that open a file"
+   ],
+   "Kind": [
+    "Compilers mark errors and warnings in the line",
+    "One marker and whether it is an error"
+   ],
+   "ProjectEntry": [
+    "The projects screen lists games",
+    "One project folder and its name"
+   ],
+   "Hub": [
+    "A project is chosen before any game is loaded",
+    "The projects screen"
+   ],
+   "NoGame": [
+    "The engine runs a game, and the hub has none",
+    "A game that does nothing"
+   ],
    "Command": [
     "Menus must say what they want without doing it",
     "One value for each menu item that acts"
@@ -953,7 +1025,15 @@
   "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
   "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
-  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout",
+  "source/editor/src/job.h": "Know the project and run one command with a bounded log",
+  "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
+  "source/editor/src/hub/projects.h": "List, make and check the removal of projects",
+  "source/editor/src/hub/hubWindow.h": "Make the projects screen",
+  "source/editor/src/hub/runHub.h": "Run the projects screen",
+  "source/editor/src/imgui/fonts.h": "Load the editor's fonts",
+  "source/editor/src/problems.h": "Read compiler errors and build the command that opens a file",
+  "source/editor/src/settingsForm.h": "Load and save the settings screen values",
+  "source/editor/src/settingsFile.h": "Load the editor's settings files, save and forget the layout, write a settings file",
   "source/editor/src/textFile.h": "Read a text file within a limit",
   "source/editor/src/shell/helpWindow.h": "Show the controls and about windows",
   "source/editor/src/shell/bars.h": "Draw the menu bar, toolbar and status bar",

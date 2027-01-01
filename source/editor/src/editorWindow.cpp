@@ -1,6 +1,7 @@
 #include "editorWindow.h"
 
 #include "entityEdit.h"
+#include "imgui/fonts.h"
 #include "imgui/host.h"
 #include "imgui/icons.h"
 #include "imgui/theme.h"
@@ -15,8 +16,10 @@
 #include "panels/viewport.h"
 #include "settingsFile.h"
 #include "shell/bars.h"
+#include "shell/buildWindow.h"
 #include "shell/dock.h"
 #include "shell/helpWindow.h"
+#include "shell/settingsWindow.h"
 
 #include <base/diagnostics/log.h>
 #include <base/diagnostics/logMacros.h>
@@ -34,28 +37,6 @@ namespace bfrost::editor
 {
     namespace
     {
-        constexpr const char* FONT_FILE = "fonts/Roboto-Medium.ttf";
-        constexpr const char* ICON_FILE = "fonts/fa-solid-900.ttf";
-
-        void LoadFonts()
-        {
-            std::error_code unreadable;
-            ImFontAtlas& fonts = *ImGui::GetIO().Fonts;
-            if (!std::filesystem::exists(FONT_FILE, unreadable))
-            {
-                fonts.AddFontDefaultVector();
-                return;
-            }
-
-            fonts.AddFontFromFileTTF(FONT_FILE);
-            if (std::filesystem::exists(ICON_FILE, unreadable))
-            {
-                ImFontConfig merged;
-                merged.MergeMode = true;
-                fonts.AddFontFromFileTTF(ICON_FILE, 0.0F, &merged);
-            }
-        }
-
         class ImguiEditor final : public Editor
         {
         public:
@@ -66,6 +47,7 @@ namespace bfrost::editor
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 LoadFonts();
                 CloseHidden();
+                Builder.Load(Settings.Folder);
             }
 
             Extent2 PictureSize(Vec2 screen) const override
@@ -108,6 +90,12 @@ namespace bfrost::editor
                 ShowPanels(world, report, picture);
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
+                ShowBuild();
+                if (const Command chosen = Preferences.Show(Style); chosen != Command::None)
+                {
+                    Waiting = chosen;
+                }
+
                 Execute(std::exchange(Waiting, Command::None), world, report);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
@@ -136,7 +124,8 @@ namespace bfrost::editor
                                                     .HasEntity = isAlive,
                                                     .HasTransform = isAlive && world.Find<Transform>(picked) != nullptr,
                                                     .HasMesh = isAlive && world.Find<world::Shape>(picked) != nullptr,
-                                                    .IsMadeHere = isAlive && IsMade(picked)});
+                                                    .IsMadeHere = isAlive && IsMade(picked),
+                                                    .HasProject = Builder.HasProject()});
                 if (volume != Settings.Volume)
                 {
                     Requests.Volume = Settings.Volume;
@@ -214,6 +203,23 @@ namespace bfrost::editor
                 case Command::ShowAbout:
                     Help = HelpPage::About;
                     break;
+                case Command::ShowSettings:
+                    Preferences.Open(Settings.Folder);
+                    break;
+                case Command::WideLayout:
+                    ApplyWideLayout();
+                    break;
+                case Command::OpenProjectCode:
+                    Builder.Open();
+                    Builder.OpenCode(Settings.Code, Builder.ProjectFolder(), 1);
+                    break;
+                case Command::BuildScreen:
+                case Command::BuildAndTest:
+                case Command::Package:
+                case Command::RunPackaged:
+                case Command::StopBuild:
+                    Build(command);
+                    break;
                 case Command::None:
                     break;
                 }
@@ -232,6 +238,47 @@ namespace bfrost::editor
                 }
 
                 SaveLayout(Settings.Folder, layout);
+            }
+
+            void ShowBuild()
+            {
+                std::string copied;
+                Builder.Show(Style, Settings.LogLines, Settings.Code, copied);
+                if (!copied.empty())
+                {
+                    Requests.Clipboard = std::move(copied);
+                }
+            }
+
+            void Build(Command command)
+            {
+                if (command == Command::BuildScreen)
+                {
+                    Builder.Open();
+                }
+                else if (command == Command::StopBuild)
+                {
+                    Builder.Stop();
+                }
+                else
+                {
+                    const Action action = command == Command::BuildAndTest ? Action::Test
+                                          : command == Command::Package    ? Action::Package
+                                                                           : Action::Run;
+                    Builder.Start(action, Settings.LogLines);
+                }
+            }
+
+            void ApplyWideLayout()
+            {
+                CloseHidden();
+                for (const PanelId panel :
+                     {PanelId::Properties, PanelId::Content, PanelId::Console, PanelId::Statistics})
+                {
+                    Shown[static_cast<usize>(panel)] = false;
+                }
+
+                SaveShownLayout();
             }
 
             void Change(Command command, world::World& world, const application::DebugReport& report)
@@ -387,6 +434,8 @@ namespace bfrost::editor
             ContentBrowser Browser;
             LogPanel Messages;
             TextViewer Viewer;
+            SettingsWindow Preferences;
+            BuildWindow Builder;
             Properties Inspector;
             std::vector<world::EntityId> Made;
             application::EditorRequests Requests;

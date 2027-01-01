@@ -21,6 +21,7 @@ namespace bfrost::editor
         bool HasTransform = false;
         bool HasMesh = false;
         bool IsMadeHere = false;
+        bool HasProject = false;
     };
 
     Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);

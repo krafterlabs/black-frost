@@ -17,6 +17,7 @@ namespace bfrost::editor
         constexpr const char* SHARED_FILE = "editor.ini";
         constexpr const char* USER_FILE = "editorUser.ini";
         constexpr const char* LAYOUT_FILE = "editorLayout.ini";
+        constexpr const char* CHOSEN_FILE = "editorChosen.ini";
 
         struct IniEntry
         {
@@ -35,6 +36,24 @@ namespace bfrost::editor
             }
 
             return names;
+        }
+
+        CodeProgram OwnCodeProgram(const std::filesystem::path& folder)
+        {
+            Config own;
+            for (const char* file : {USER_FILE, CHOSEN_FILE})
+            {
+                std::error_code unreadable;
+                if (std::filesystem::exists(folder / file, unreadable))
+                {
+                    own.Load((folder / file).string());
+                }
+            }
+
+            CodeProgram code;
+            code.Program = own.Find("code", "program").value_or(code.Program);
+            code.Arguments = own.Find("code", "arguments").value_or(code.Arguments);
+            return code;
         }
 
         std::vector<IniEntry> Entries(const LayoutSettings& layout)
@@ -69,7 +88,7 @@ namespace bfrost::editor
             BFROST_LOG_WARN(Engine, "editor settings are missing or have a bad line");
         }
 
-        for (const char* file : {USER_FILE, LAYOUT_FILE})
+        for (const char* file : {USER_FILE, CHOSEN_FILE, LAYOUT_FILE})
         {
             std::error_code unreadable;
             if (std::filesystem::exists(folder / file, unreadable) && !settings.Load((folder / file).string()))
@@ -79,40 +98,53 @@ namespace bfrost::editor
         }
 
         EditorSettings read = ReadEditorSettings(settings);
+        read.Code = OwnCodeProgram(folder);
         read.Folder = folder;
         return read;
     }
 
-    bool SaveLayout(const std::filesystem::path& folder, const LayoutSettings& layout)
+    bool WriteSettingsFile(const std::filesystem::path& folder, const char* name, std::string_view text)
     {
         std::error_code failed;
         std::filesystem::create_directories(folder, failed);
-        const std::filesystem::path draft = folder / "editorLayout.ini.tmp";
+        const std::filesystem::path draft = folder / std::format("{}.tmp", name);
         {
             std::ofstream out(draft, std::ios::binary | std::ios::trunc);
-            std::string_view section;
-            for (const IniEntry& entry : Entries(layout))
-            {
-                if (entry.Section != section)
-                {
-                    section = entry.Section;
-                    out << std::format("[{}]\n", section);
-                }
-
-                out << std::format("{} = {}\n", entry.Key, entry.Value);
-            }
-
+            out << text;
             if (!out.flush())
             {
-                BFROST_LOG_WARN(Engine, "editor layout not saved: the settings folder cannot be written");
+                BFROST_LOG_WARN(Engine, "settings not saved: the settings folder cannot be written file={}", name);
                 return false;
             }
         }
 
-        std::filesystem::rename(draft, folder / LAYOUT_FILE, failed);
+        std::filesystem::rename(draft, folder / name, failed);
         if (failed)
         {
-            BFROST_LOG_WARN(Engine, "editor layout not saved: the saved layout cannot be replaced");
+            BFROST_LOG_WARN(Engine, "settings not saved: the file cannot be replaced file={}", name);
+            return false;
+        }
+
+        return true;
+    }
+
+    bool SaveLayout(const std::filesystem::path& folder, const LayoutSettings& layout)
+    {
+        std::string text;
+        std::string_view section;
+        for (const IniEntry& entry : Entries(layout))
+        {
+            if (entry.Section != section)
+            {
+                section = entry.Section;
+                text += std::format("[{}]\n", section);
+            }
+
+            text += std::format("{} = {}\n", entry.Key, entry.Value);
+        }
+
+        if (!WriteSettingsFile(folder, LAYOUT_FILE, text))
+        {
             return false;
         }
 

@@ -49,6 +49,24 @@ class EditorFiles(unittest.TestCase):
 
         self.assertFalse((self.resources / "config" / "editorUser.ini").exists())
 
+    def test_the_editor_is_told_where_the_project_and_the_tool_are(self):
+        self.add()
+
+        written = (self.resources / "config" / "editorProject.ini").read_text()
+
+        self.assertIn(f"folder = {self.root / 'games' / 'jet'}\n", written)
+        self.assertIn(f"tool = {self.root / 'build' / 'sdk' / 'bin' / 'bfrostTool'}\n", written)
+
+    def test_the_hub_is_told_where_the_projects_are(self):
+        (self.root / "config" / "engine.ini").write_text("[window]\n")
+        with mock.patch.object(project, "ROOT", self.root):
+            runner.add_hub_files(self.resources)
+
+        written = (self.resources / "config" / "editorProject.ini").read_text()
+
+        self.assertEqual(written, f"[project]\nroot = {self.root}\n")
+        self.assertTrue((self.resources / "config" / "engine.ini").is_file())
+
     def test_a_layout_saved_in_the_editor_survives_the_next_edit(self):
         self.add()
         saved = self.resources / "config" / "editorLayout.ini"

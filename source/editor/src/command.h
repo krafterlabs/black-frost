@@ -27,7 +27,15 @@ namespace bfrost::editor
         DeleteEntity,
         ToggleVisibility,
         ShowControls,
-        ShowAbout
+        ShowAbout,
+        ShowSettings,
+        WideLayout,
+        BuildScreen,
+        BuildAndTest,
+        Package,
+        RunPackaged,
+        StopBuild,
+        OpenProjectCode
     };
 
 }  // namespace bfrost::editor
