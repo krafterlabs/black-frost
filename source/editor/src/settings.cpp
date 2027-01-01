@@ -91,6 +91,9 @@ namespace bfrost::editor
         return {.Layout = std::move(layout),
                 .Camera = {.FlySpeed = read("camera", "flySpeed", fallback.Camera.FlySpeed, 0.1F, 1000.0F),
                            .LookSpeed = read("camera", "lookSpeed", fallback.Camera.LookSpeed, 0.01F, 2.0F)},
+                .Steps = {.Move = read("gizmo", "moveStep", fallback.Steps.Move, 0.01F, 1000.0F),
+                          .Turn = read("gizmo", "turnStep", fallback.Steps.Turn, 1.0F, 90.0F),
+                          .Scale = read("gizmo", "scaleStep", fallback.Steps.Scale, 0.01F, 10.0F)},
                 .FontSize = read("text", "fontSize", fallback.FontSize, 8.0F, 32.0F),
                 .LogLines = Within(settings.ReadU32("log", "lines", fallback.LogLines), 1U, 10'000U, "lines"),
                 .UndoSteps =

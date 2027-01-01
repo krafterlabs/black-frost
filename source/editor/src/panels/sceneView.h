@@ -1,6 +1,6 @@
 #pragma once
 
-#include "moveGizmo.h"
+#include "gizmo.h"
 #include "sceneCamera.h"
 
 #include <application/debugReport.h>
@@ -29,7 +29,7 @@ namespace bfrost::editor
         const application::DebugReport& Report;
         const application::DebugPointer& Pointer;
         Hierarchy& Entities;
-        MoveGizmo& Mover;
+        Gizmo& Mover;
         application::Commands& Commands;
         bool IsTyping = false;
     };

@@ -55,8 +55,14 @@ namespace bfrost::editor
 
         Command CommandOf(std::string_view id)
         {
-            constexpr std::array<std::pair<std::string_view, Command>, 7> commands{
-                {{"camera", Command::ToggleEditorCamera},
+            constexpr std::array<std::pair<std::string_view, Command>, 13> commands{
+                {{"select", Command::ToolSelect},
+                 {"move", Command::ToolMove},
+                 {"rotate", Command::ToolRotate},
+                 {"scale", Command::ToolScale},
+                 {"world", Command::ToggleSpace},
+                 {"snap", Command::ToggleSnap},
+                 {"camera", Command::ToggleEditorCamera},
                  {"undo", Command::Undo},
                  {"redo", Command::Redo},
                  {"play", Command::Play},
@@ -72,16 +78,31 @@ namespace bfrost::editor
             const std::array<ButtonSpec, 3> file{{{.Id = "save", .Icon = icon::SAVE, .Label = "Save"},
                                                   {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
                                                   {.Id = "redo", .Icon = icon::REDO, .State = When(state.CanRedo)}}};
-            const std::array<ButtonSpec, 4> tools{{{.Id = "select", .Icon = icon::CURSOR, .Key = "Q"},
-                                                   {.Id = "move",
-                                                    .Icon = icon::MOVE,
-                                                    .Label = "Move",
-                                                    .State = ButtonState::Chosen,
-                                                    .Fill = look.Colours.Accent},
-                                                   {.Id = "rotate", .Icon = icon::ROTATE, .Key = "E"},
-                                                   {.Id = "scale", .Icon = icon::SCALE, .Key = "R"}}};
-            const std::array<ButtonSpec, 2> space{{{.Id = "world", .Icon = icon::GLOBE, .Label = "World"},
-                                                   {.Id = "snap", .Icon = icon::MAGNET, .Label = "Snap"}}};
+            const GizmoState& held = state.Tools;
+            const auto tool = [&](Tool kind, const char* id, const char* glyph, const char* name, const char* key)
+            {
+                const bool isHeld = held.Active == kind;
+                return ButtonSpec{.Id = id,
+                                  .Icon = glyph,
+                                  .Label = isHeld ? name : "",
+                                  .Key = isHeld ? "" : key,
+                                  .State = isHeld ? ButtonState::Chosen : ButtonState::Ready,
+                                  .Fill = isHeld ? look.Colours.Accent : 0};
+            };
+
+            const std::array<ButtonSpec, 4> tools{{tool(Tool::Select, "select", icon::CURSOR, "Select", "Q"),
+                                                   tool(Tool::Move, "move", icon::MOVE, "Move", "W"),
+                                                   tool(Tool::Rotate, "rotate", icon::ROTATE, "Rotate", "E"),
+                                                   tool(Tool::Scale, "scale", icon::SCALE, "Scale", "R")}};
+            const std::array<ButtonSpec, 2> space{{{.Id = "world",
+                                                    .Icon = icon::GLOBE,
+                                                    .Label = held.IsLocal ? "Local" : "World",
+                                                    .State = ButtonState::Ready},
+                                                   {.Id = "snap",
+                                                    .Icon = icon::MAGNET,
+                                                    .Label = "Snap",
+                                                    .State = held.IsSnapping ? ButtonState::Chosen : ButtonState::Ready,
+                                                    .Fill = held.IsSnapping ? look.Colours.Accent : 0}}};
             const std::array<ButtonSpec, 4> play{{{.Id = "play",
                                                    .Icon = icon::PLAY,
                                                    .Label = "Play",

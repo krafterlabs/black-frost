@@ -52,6 +52,31 @@ namespace bfrost::editor
         }
     }
 
+    void BuildWindow::Run(Command command, usize lines)
+    {
+        if (command == Command::BuildScreen)
+        {
+            Open();
+        }
+        else if (command == Command::StopBuild)
+        {
+            Stop();
+        }
+        else
+        {
+            const Action action = command == Command::BuildAndTest ? Action::Test
+                                  : command == Command::Package    ? Action::Package
+                                                                   : Action::Run;
+            Start(action, lines);
+        }
+    }
+
+    void BuildWindow::OpenProject(const CodeProgram& code)
+    {
+        Open();
+        OpenCode(code, ProjectFolder(), 1);
+    }
+
     void BuildWindow::Stop()
     {
         Running.Stop();

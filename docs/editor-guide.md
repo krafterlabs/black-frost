@@ -25,8 +25,8 @@ The command installs the engine, packages and tests the game, then opens it. The
 |---|---|
 | Hierarchy | search; click an entity to select it; click the eye to hide or show it; click a group to open it |
 | Properties | rename; change position, rotation, scale, visibility and a box's tint; add a missing `Transform` or `Shape`. Drag a number, or double-click to type |
-| Scene | look at the world from your own camera ([below](#the-scene-tab)); click to select; drag the selected entity by the move gizmo |
-| Game | watch the game as the player sees it, with frames a second, entities and draws; drag the selected entity by the move gizmo, along an axis, a plane or the centre |
+| Scene | look at the world from your own camera ([below](#the-scene-tab)); click to select; drag the selected entity by its [gizmo](#move-turn-and-scale) |
+| Game | watch the game as the player sees it, with frames a second, entities and draws; drag the selected entity by its [gizmo](#move-turn-and-scale) |
 | Content browser | browse `assetsSrc/` and `config/`; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
 | Console | filter by level or text; clear |
 | Statistics | frame time and graph, what a frame drew, memory, uptime, version |
@@ -64,6 +64,22 @@ The camera starts where the game's camera is. The game keeps running but gets no
 
 Not built, and greyed: open and save scene, stop, the in-editor guide.
 
+## Move, turn and scale
+
+![The rotate gizmo on a selected entity with Snap on](images/editor-rotate.jpg)
+
+| Tool | Key | Drag |
+|---|---|---|
+| Select | `Q` | nothing: no gizmo |
+| Move | `W` | an arrow for one axis, a square for a plane, the centre to move across the view |
+| Rotate | `E` | a ring for one axis, the outer ring to turn about the view |
+| Scale | `R` | an axis, or the centre for all three |
+
+- The keys work in the Scene tab, or in the Game tab while the game is paused; the toolbar works always.
+- **World** and **Local** choose the world's axes or the entity's own. Scale always uses the entity's own.
+- **Snap** moves, turns and scales in steps: `moveStep` (1), `turnStep` (15 degrees) and `scaleStep` (0.1 of the size at the start of the drag), in `config/editor.ini` or the Settings screen.
+- One drag is one undo step.
+
 ## Pause, step and undo
 
 | Do | Key (`Ctrl` works wherever `Cmd` is shown) | Toolbar or menu |
@@ -73,10 +89,10 @@ Not built, and greyed: open and save scene, stop, the in-editor guide.
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
 
-Besides the Scene tab's keys, these are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, E, R (select, rotate, scale) and W (Move is the only tool, always on), World, Snap and Stop in the toolbar; Lit, Wireframe and the grid above the picture; the camera icon and Speed above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Move, Play, Pause, Step, Editor camera and Reset layout work.
+Besides these, the [tool keys](#move-turn-and-scale) and the Scene tab's keys, there are no other keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save and Stop in the toolbar; Lit, Wireframe and the grid above the picture; the camera icon and Speed above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, the four tools, World, Snap, Play, Pause, Step, Editor camera and Reset layout work.
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
-- Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of the move gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
+- Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of a gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
 - `undoSteps` in `config/editor.ini` sets how many steps are kept (256); File, Reload editor settings applies a change.
 
 ## Settings

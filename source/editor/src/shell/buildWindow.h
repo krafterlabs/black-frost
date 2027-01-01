@@ -19,8 +19,10 @@ namespace bfrost::editor
         bool IsBusy() const;
         const std::filesystem::path& ProjectFolder() const [[clang::lifetimebound]];
         void Start(Action action, usize lines);
+        void Run(Command command, usize lines);
         void Stop();
         bool Show(const Look& look, usize lines, const CodeProgram& code, std::string& clipboard);
+        void OpenProject(const CodeProgram& code);
         void OpenCode(const CodeProgram& code, const std::filesystem::path& file, u32 line);
 
     private:

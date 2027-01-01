@@ -42,7 +42,13 @@ namespace bfrost::editor
         StopBuild,
         OpenProjectCode,
         FrameSelection,
-        ToggleEditorCamera
+        ToggleEditorCamera,
+        ToolSelect,
+        ToolMove,
+        ToolRotate,
+        ToolScale,
+        ToggleSpace,
+        ToggleSnap
     };
 
 }  // namespace bfrost::editor

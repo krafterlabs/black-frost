@@ -67,11 +67,11 @@ An editor that pauses, steps and changes the running game is built; nothing it c
 | Part | Shows | Not built yet |
 |---|---|---|
 | Menu bar | File (reload editor settings, save the layout to `config/editorLayout.ini`, forget it, copy the assets folder path, quit), Edit (undo, redo, settings, copy entity name, transform, mesh name), View (panels, toolbar, status bar), Run (play, pause, step, build and package, game volume, log level for each channel), Entity (find, select next and previous, create a box, duplicate, show or hide, delete), Window (statistics, all panels, reset layout), Help (controls, about) | scenes, stop, frame selection, the guide: greyed |
-| Toolbar | the design's tools; undo, redo, Move, play, pause, step and Reset layout work | save, rotate and scale gizmos, stop |
+| Toolbar | the design's tools; undo, redo, the four tools, World or Local, Snap, play, pause, step, Editor camera and Reset layout work | save, stop |
 | Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden, which a click on the eye changes; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
 | Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape`; all of these can be undone | game components (they need `reflect`), removing a component |
-| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; the selected entity's move gizmo is drawn over the game ([decision](#decision-the-move-gizmo-is-imguizmo-over-the-game-view)) | rotate and scale gizmos, snap |
-| Scene | the world through the editor's own camera: look, fly, frame the selection, click to select, the move gizmo ([decision](#decision-the-scene-tab-draws-the-world-with-the-editors-own-camera)) | grid, Lit and wireframe, drawing the game's camera and lights |
+| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; the selected entity's move gizmo is drawn over the game ([decision](#decision-the-move-gizmo-is-imguizmo-over-the-game-view)) | |
+| Scene | the world through the editor's own camera: look, fly, frame the selection, click to select, the gizmos ([decision](#decision-the-scene-tab-draws-the-world-with-the-editors-own-camera)) | grid, Lit and wireframe, drawing the game's camera and lights |
 | Content browser | the game's `assetsSrc/` and `config/`: folder tree, breadcrumbs, back and forward, search, tiles named by file | thumbnails, import, drag into the scene |
 | Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
 | Console | the newest lines with time, source and level; level filters with counts, search, clear | commands |
@@ -517,4 +517,13 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 - **Why:** one picture serves both tabs, so the renderer needs no second target. Rejected: two pictures in one frame, until someone needs both views side by side. When both tabs show, the Scene tab has the picture and the Game tab says so.
 - **How:** the editor keeps position, yaw and pitch; it starts at the game's camera when the tab is first shown. A click casts a ray through the picture against each shown shape: a box, or a model's own triangles. `ModelLibrary` keeps a model's corners only when an editor is there. `DebugPointer` also carries the right button, the fly keys and `F`.
 - **Impact:** selecting and framing reach entities with a `Shape`; a game's own drawing outside the world is not in the Scene tab. The jet game's models are held in memory a second time in the editor. Looking stops at the window's edge, as the cursor is not captured.
+
+## Decision: Q, W, E and R choose the tool, and a drag writes only what its tool changes
+
+**While the owner is away.** Built. It extends [the move gizmo](#decision-the-move-gizmo-is-imguizmo-over-the-game-view), in which Move was the only tool.
+
+- **What:** Select (`Q`) shows no gizmo; Move (`W`), Rotate (`E`) and Scale (`R`) show theirs in both views. The toolbar also switches World and Local axes, and Snap. The keys act in the Scene tab or while the game is paused.
+- **Why:** a running game owns the keys in the Game tab. Writing only position, rotation or scale keeps a turn from nudging the other two through rounding.
+- **How:** typed characters choose the tool, so the engine hands the editor nothing new. Move and Rotate draw from position and rotation alone, so a flat entity still has a gizmo. A mirrored axis stays mirrored. The snap steps are `[gizmo]` in `config/editor.ini`.
+- **Impact:** scaling is always along the entity's own axes. An axis of size 0 is drawn as 0.001.
 

@@ -9,9 +9,9 @@
 #include "outline.h"
 #include "panels/contentBrowser.h"
 #include "panels/debugPanel.h"
+#include "panels/gizmo.h"
 #include "panels/hierarchy.h"
 #include "panels/logPanel.h"
-#include "panels/moveGizmo.h"
 #include "panels/properties.h"
 #include "panels/sceneView.h"
 #include "panels/textViewer.h"
@@ -53,7 +53,8 @@ namespace bfrost::editor
                 : Settings(settings),
                   Style(ApplyTheme(ImGui::GetStyle(), Settings)),
                   Edits(settings.UndoSteps),
-                  Scene(settings.Camera)
+                  Scene(settings.Camera),
+                  Mover(settings.Steps)
             {
                 ImGui::GetIO().ConfigWindowsMoveFromTitleBarOnly = true;
                 LoadFonts();
@@ -99,6 +100,11 @@ namespace bfrost::editor
 
                 Scene.Camera().Follow(game);
                 return Scene.Camera().View();
+            }
+
+            GizmoState Tools() const override
+            {
+                return Mover.State();
             }
 
             application::EditorRequests TakeRequests() override
@@ -149,6 +155,11 @@ namespace bfrost::editor
             {
                 Choose(Running.ReadKeys(pointer, IsTextWanted));
                 IsCommandHeld = pointer.IsCommandDown;
+                const bool isKeyOurs = !IsTextWanted && !IsCommandHeld && !pointer.IsLookDown;
+                if (isKeyOurs && (IsSceneShown || Running.IsPaused()))
+                {
+                    Mover.ReadKeys(pointer.Typed);
+                }
             }
 
             void ShowBars(world::World& world)
@@ -168,7 +179,8 @@ namespace bfrost::editor
                                       .IsPaused = Running.IsPaused(),
                                       .CanUndo = Edits.Queue().CanUndo(),
                                       .CanRedo = Edits.Queue().CanRedo(),
-                                      .IsSceneShown = IsSceneShown};
+                                      .IsSceneShown = IsSceneShown,
+                                      .Tools = Mover.State()};
                 Choose(ShowMenuBar(Style, Settings.Title, state));
                 if (volume != Settings.Volume)
                 {
@@ -198,14 +210,13 @@ namespace bfrost::editor
             {
                 switch (command)
                 {
-                case Command::ReloadSettings:
-                    Reload();
-                    break;
                 case Command::SaveLayout:
                     SaveShownLayout();
                     break;
                 case Command::ForgetLayout:
                     ForgetLayout(Settings.Folder);
+                    [[fallthrough]];
+                case Command::ReloadSettings:
                     Reload();
                     break;
                 case Command::CopyAssetsPath:
@@ -217,12 +228,7 @@ namespace bfrost::editor
                 case Command::CopyEntityName:
                 case Command::CopyTransform:
                 case Command::CopyMeshName:
-                    if (std::string text = CopiedText(command, world, report.Models, Entities.Selected());
-                        !text.empty())
-                    {
-                        Requests.Clipboard = std::move(text);
-                    }
-
+                    SetClipboard(CopiedText(command, world, report.Models, Entities.Selected()));
                     break;
                 case Command::ResetLayout:
                     Reset();
@@ -257,21 +263,27 @@ namespace bfrost::editor
                     ApplyWideLayout();
                     break;
                 case Command::OpenProjectCode:
-                    Builder.Open();
-                    Builder.OpenCode(Settings.Code, Builder.ProjectFolder(), 1);
+                    Builder.OpenProject(Settings.Code);
                     break;
                 case Command::BuildScreen:
                 case Command::BuildAndTest:
                 case Command::Package:
                 case Command::RunPackaged:
                 case Command::StopBuild:
-                    Build(command);
+                    Builder.Run(command, Settings.LogLines);
                     break;
+                case Command::ToolSelect:
+                case Command::ToolMove:
+                case Command::ToolRotate:
+                case Command::ToolScale:
+                case Command::ToggleSpace:
+                case Command::ToggleSnap:
                 case Command::Play:
                 case Command::Pause:
                 case Command::Step:
                 case Command::None:
                     Running.Run(command);
+                    Mover.Run(command);
                     break;
                 }
             }
@@ -317,28 +329,14 @@ namespace bfrost::editor
             {
                 std::string copied;
                 Builder.Show(Style, Settings.LogLines, Settings.Code, copied);
-                if (!copied.empty())
-                {
-                    Requests.Clipboard = std::move(copied);
-                }
+                SetClipboard(std::move(copied));
             }
 
-            void Build(Command command)
+            void SetClipboard(std::string text)
             {
-                if (command == Command::BuildScreen)
+                if (!text.empty())
                 {
-                    Builder.Open();
-                }
-                else if (command == Command::StopBuild)
-                {
-                    Builder.Stop();
-                }
-                else
-                {
-                    const Action action = command == Command::BuildAndTest ? Action::Test
-                                          : command == Command::Package    ? Action::Package
-                                                                           : Action::Run;
-                    Builder.Start(action, Settings.LogLines);
+                    Requests.Clipboard = std::move(text);
                 }
             }
 
@@ -372,6 +370,7 @@ namespace bfrost::editor
                 Log::Instance().KeepLines(Settings.LogLines);
                 Edits.Queue().Limit(Settings.UndoSteps);
                 Scene.Camera().Set(Settings.Camera);
+                Mover.Set(Settings.Steps);
                 Reset();
                 BFROST_LOG_INFO(Engine, "editor settings reloaded");
             }
@@ -468,8 +467,8 @@ namespace bfrost::editor
             Hierarchy Entities;
             Properties Inspector;
             SceneEdits Edits;
-            MoveGizmo Mover;
             SceneView Scene;
+            Gizmo Mover;
             Playback Running;
             ContentBrowser Browser;
             LogPanel Messages;
