@@ -1,7 +1,6 @@
 ---
 description: Debug overlay and editor rules; use when changing the overlay, editor or Blackfrost runtime.
 paths:
-  - "source/engine/application/debug/**"
   - "source/editor/**"
   - "source/runtime/src/**"
 ---
@@ -17,28 +16,27 @@ Design: [debug](../../../docs/design/modules/debug.md), [editor](../../../docs/d
 ## Folder layout
 
 ```text
-source/engine/application/debug/   include/debug/  src/panels/     never in release builds
-source/editor/src/               run editorWindow outline settings; imgui/ panels/
-                                 viewport/ gizmos/ (not built)
+source/editor/hub/           the projects screen's program
+source/editor/src/           editorWindow, outline, settings; hub/ imgui/ panels/ shell/
 source/runtime/src/
 ```
 
 ## Rules
 
 - **DBG-01 · MUST** read the world through `const`. A panel holding a writable world changes it mid-frame. *Check: compiler.*
-- **DBG-02 · MUST** send every edit as a command through `control`. The queue drains between frames, and undo and agents see the edit.
+- **DBG-02 · MUST** send every edit as a command through `control`. The queue drains between frames, and undo and agents see the edit. `control` is not built: today the editor posts an `Edit` to `application::Commands` ([decision 154](../../../docs/design/modules/editor.md#decision-an-edit-is-a-components-new-value), proposed), and create, duplicate and delete still write the `World`.
 
   ```cpp
   world.Find<Transform>(id)->Position = dragged;                          // Bad
   commands.Post(std::make_unique<SetPosition>(persistentId, dragged));    // Good (command name illustrative)
   ```
 
-- **DBG-03 · MUST** build the overlay and its write panels only when `BFROST_DEV_TOOLS` is 1. Players must not get tools that change the game. *Check: configure test of the release preset (not built).*
-- **DBG-04 · MUST NOT** link `bfrost::debug` or ImGui into `dist` builds. Size, and a way into the running game. *Check: symbol scan that must also find them in development (not built).*
-- **DBG-05 · MUST NOT** make `application` depend on `debug`. Attach the overlay from `main`, as an `application::Layer`; CMake picks the file, not `#ifdef`. `dist` could not then leave it out. *Check: configure (the order in `engine.cmake`).*
+- **DBG-03 · MUST** build the editor and its write panels only when `BFROST_DEV_TOOLS` is 1. Players must not get tools that change the game. *Check: `cmake/engine.cmake` builds the editor only outside `dist`.*
+- **DBG-04 · MUST NOT** link `bfrost::editor` or ImGui into `dist` builds. Size, and a way into the running game. *Check: symbol scan that must also find them in development (not built).*
+- **DBG-05 · MUST NOT** make `application` depend on `debug`. Attach the overlay from `main`, as an `application::Layer`; CMake picks the file, not `#ifdef`. `dist` could not then leave it out. *Replaced by [decision 151](../../../docs/design/modules/editor.md#decision-the-debug-window-moves-into-the-editor): there is no `debug` module and no `application::Layer`.*
 - **DBG-06 · MUST** name a saved entity by `PersistentId` in commands and history. An `EntityId` or pointer dies at reload, and undo then edits another object. *Check: undo-after-reload test.*
 - **DBG-07 · MUST** give every edit an undo, or say it has none. One user action is one entry. Play edits are not recorded. An edit that cannot be undone surprises and loses work. *Check: test.*
-- **DBG-08 · MUST** draw ImGui through `View::Overlays`. No OpenGL or GLFW include there or in the editor. Those types stay in the adapters. *Check: review (step 7, no automated check yet).*
+- **DBG-08 · MUST** draw ImGui through `renderer::Renderer::DrawTriangles`. No OpenGL or GLFW include there or in the editor. Those types stay in the adapters. *Check: review (no automated check yet).*
 - **DBG-09 · MUST NOT** use ImGui for the player's interface. It has no screen-reader support and is absent from release builds. *Check: the release scan.*
 - **DBG-10 · SHOULD** set editor colours and sizes only in `source/editor/src/imgui/theme.cpp`. Dark and light stay consistent.
 

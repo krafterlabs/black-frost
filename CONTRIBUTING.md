@@ -30,4 +30,4 @@ make check
 
 How the tooling is put together: [tooling](docs/design/build/tooling.md).
 
-GitHub cannot block a merge on this plan: **do not merge while a check is red.**
+GitHub requires the three checks to pass before a merge into `master`: **do not merge while a check is red.**

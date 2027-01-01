@@ -4,7 +4,7 @@ paths:
   - "source/engine/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
-  - "source/tools/**/*.{h,cpp}"
+  - "source/tooling/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
   - "games/**/*.{h,cpp}"
   - "src/**/*.{h,cpp}"
@@ -14,7 +14,7 @@ paths:
 
 What code may do while the game runs: time, threads and output. Part of the [engine rules](bfrost.md).
 
-**Does not govern:** shaders ([rendering](rendering.md)); containers, error returns and what a job may capture ([C++](cpp.md), MEM-05); the overlay that shows logs and metrics ([editor and debug](editor-and-debug.md)). The performance and logging rules do not apply to `source/tools/`, nor the performance rules to `source/editor/`.
+**Does not govern:** shaders ([rendering](rendering.md)); containers, error returns and what a job may capture ([C++](cpp.md), MEM-05); the overlay that shows logs and metrics ([editor and debug](editor-and-debug.md)). The performance and logging rules do not apply to `source/tooling/`, nor the performance rules to `source/editor/`.
 
 Design: [performance and scaling](../../../docs/design/build/performance.md), [jobs](../../../docs/design/modules/core.md#jobs-work-on-other-threads-or-inline), [threading](../../../docs/architecture.md#threading), [logging and metrics](../../../docs/design/modules/core.md#logging), [debug overlay](../../../docs/design/modules/debug.md).
 
@@ -47,8 +47,8 @@ All are proposals until measured on a phone. `jobs`, the frame arena, `FixedVect
 ## Threading
 
 - **THR-01 · MUST** touch the scene, renderer, GPU device and platform only on the main thread. None of them is safe to share, and the web APIs exist only there. *Check: review.*
-- **THR-02 · MUST NOT** create a thread outside `jobs`. No `std::thread`, `std::async` or `detach`; use `jobs::Scheduler`. The web has a fixed pool, and running out is an error. *Check: review (no automated check yet).*
-- **THR-03 · MUST** wait for a group before its owner is destroyed. An owner of background work cancels and waits in its destructor. `Cancel` is not declared yet. A group destroyed with work pending stops the program. *Check: `BFROST_VERIFY` in the group's destructor.*
+- **THR-02 · MUST NOT** create a thread outside `jobs`. No `std::thread`, `std::async` or `detach`; use `jobs::Scheduler`. The web has a fixed pool, and running out is an error. *Check: `tools/rules.py` (`std::thread`, `std::async`, `detach`); review.*
+- **THR-03 · MUST** wait for a group before its owner is destroyed. An owner of background work cancels and waits in its destructor. `Cancel` is not declared yet. A group destroyed with work pending stops the program. *Check: `BFROST_VERIFY` in the group's destructor (not built).*
 
   ```cpp
   // Bad
@@ -75,7 +75,7 @@ All are proposals until measured on a phone. `jobs`, the frame arena, `FixedVect
 
 ## Logging
 
-- **LOG-01 · MUST** log through `BFROST_LOG_*`. Other output skips the level, the channel, the crash ring and the browser console. *Check: review (no automated check yet).*
+- **LOG-01 · MUST** log through `BFROST_LOG_*`. Other output skips the level, the channel, the crash ring and the browser console. *Check: `tools/rules.py` (`printf`, `fprintf`, `puts`, `std::cout`, `std::cerr`); review.*
 - **LOG-02 · MUST** say what failed, which one and why, as `key=value`. "load failed" cannot be acted on from a player's report.
 
   ```cpp
@@ -110,4 +110,4 @@ The `Channel` enum has only `Engine`, `Base` and `Game`. Ask before adding one.
 | PERF-02 | one virtual call per view, as `RenderPath`. Today one draw call per object is virtual, which is a fault ([task list](../../../docs/TODO.md)) | nothing |
 | THR-02 | `source/engine/core/jobs/`; `std::this_thread` | nothing |
 | THR-10 | a measured hot path | nothing |
-| LOG-01 | tests, benchmarks, `base/src/assert.cpp`, `base/src/log/` (the sinks); `source/tools/` | nothing |
+| LOG-01 | tests, benchmarks, `base/src/assert.cpp`, `base/src/log/` (the sinks); `source/tooling/` | nothing |

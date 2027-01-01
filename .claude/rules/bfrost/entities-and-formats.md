@@ -21,6 +21,8 @@ Design: [scene](../../../docs/design/modules/world.md#scene-entities-components-
 
 ## Folder layout
 
+Designed: today `world/src/` holds only `world.cpp`, and saves, scene files and `tests/compat` are not built. A check below that needs them is not built either.
+
 ```text
 source/engine/systems/world/src/   world/ hierarchy/ serialise/ migrate/
 source/engine/systems/assets/src/  registry/ loading/ streaming/ budget/ loaders/ hotReload/
