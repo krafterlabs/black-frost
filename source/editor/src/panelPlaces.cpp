@@ -41,14 +41,15 @@ namespace bfrost::editor
                     continue;
                 }
 
-                const auto* const at = std::ranges::find(PANEL_NAMES, name);
-                if (at == PANEL_NAMES.end())
+                const auto at = static_cast<usize>(
+                    std::ranges::distance(PANEL_NAMES.begin(), std::ranges::find(PANEL_NAMES, name)));
+                if (at == PANEL_NAMES.size())
                 {
                     BFROST_LOG_WARN(Engine, "editor setting unknown panel key={} value={}", key, name);
                     continue;
                 }
 
-                found.push_back(static_cast<PanelId>(at - PANEL_NAMES.begin()));
+                found.push_back(static_cast<PanelId>(at));
             }
 
             return found;
