@@ -2,6 +2,7 @@
 
 #include "command.h"
 #include "imgui/widgets.h"
+#include "panels/gizmo.h"
 
 #include <array>
 #include <string>
@@ -27,6 +28,7 @@ namespace bfrost::editor
         bool CanUndo = false;
         bool CanRedo = false;
         bool IsSceneShown = false;
+        GizmoState Tools{};
     };
 
     Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);

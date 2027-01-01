@@ -3,10 +3,12 @@
 #include "entityEdit.h"
 
 #include <doctest/doctest.h>
+#include <glm/gtc/quaternion.hpp>
 
 #include <cmath>
 #include <limits>
 #include <memory>
+#include <optional>
 #include <string>
 
 namespace
@@ -19,6 +21,8 @@ namespace
     using bfrost::world::Name;
     using bfrost::world::Shape;
     using bfrost::world::World;
+
+    const bfrost::Vec2 GIZMO_AT{780.5F, 311.0F};
 
     struct Editor
     {
@@ -40,6 +44,39 @@ namespace
         {
             Draw({.IsAvailable = true, .IsCommandDown = true, .IsUndoDown = true});
             Draw({});
+        }
+
+        void Type(std::u32string_view text)
+        {
+            Draw({.IsAvailable = true, .Typed = text});
+            Draw();
+        }
+
+        Transform Pull(EntityId entity, bfrost::Vec2 at, bfrost::Vec2 to)
+        {
+            Hover(at);
+            Draw({.At = at, .IsDown = true, .IsAvailable = true});
+            Draw({.At = {(at.x + to.x) * 0.5F, (at.y + to.y) * 0.5F}, .IsDown = true, .IsAvailable = true});
+            Draw({.At = to, .IsDown = true, .IsAvailable = true});
+            Draw({.At = to, .IsAvailable = true});
+            Draw();
+            return *Scene.Find<Transform>(entity);
+        }
+
+        std::optional<bfrost::Vec2> FindRing()
+        {
+            for (int step = 10; step < 60; ++step)
+            {
+                const bfrost::f32 out = static_cast<bfrost::f32>(step) * 2.0F;
+                const bfrost::Vec2 at{GIZMO_AT.x + out * 0.7071F, GIZMO_AT.y - out * 0.7071F};
+                Hover(at);
+                if (IsPointerTaken)
+                {
+                    return at;
+                }
+            }
+
+            return std::nullopt;
         }
 
         void Drag(bfrost::Vec2 at, bfrost::f32 across)
@@ -280,5 +317,119 @@ namespace
 
         CHECK(isHidden);
         CHECK_FALSE(editor.Scene.Find<Shape>(jet)->IsHidden);
+    }
+
+    TEST_CASE("QWERChooseTheToolOnlyWhileTheGameIsPaused")
+    {
+        using bfrost::editor::Tool;
+        Editor editor;
+        editor.Draw();
+
+        editor.Type(U"e");
+        const Tool running = editor.Window->Tools().Active;
+        editor.Run(Command::Pause);
+        editor.Type(U"e");
+        const Tool turning = editor.Window->Tools().Active;
+        editor.Type(U"r");
+        const Tool sizing = editor.Window->Tools().Active;
+        editor.Type(U"q");
+        const Tool picking = editor.Window->Tools().Active;
+        editor.Type(U"w");
+
+        CHECK(running == Tool::Move);
+        CHECK(turning == Tool::Rotate);
+        CHECK(sizing == Tool::Scale);
+        CHECK(picking == Tool::Select);
+        CHECK(editor.Window->Tools().Active == Tool::Move);
+    }
+
+    TEST_CASE("DraggingTheScaleCentreGrowsTheEntityEvenly")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Run(Command::ToolScale);
+
+        const Transform grown = editor.Pull(jet, GIZMO_AT, {GIZMO_AT.x + 60.0F, GIZMO_AT.y});
+        editor.Undo();
+
+        CHECK(grown.Scale.x > 1.2F);
+        CHECK(grown.Scale.y == grown.Scale.x);
+        CHECK(grown.Position == Vec3{0.0F});
+        CHECK(editor.Scene.Find<Transform>(jet)->Scale == Vec3{1.0F});
+    }
+
+    TEST_CASE("SnappingScalesInWholeSteps")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Run(Command::ToolScale);
+        editor.Run(Command::ToggleSnap);
+
+        const Transform grown = editor.Pull(jet, GIZMO_AT, {GIZMO_AT.x + 63.0F, GIZMO_AT.y});
+
+        const bfrost::f32 steps = grown.Scale.x / 0.1F;
+        CHECK(grown.Scale.x > 1.2F);
+        CHECK(std::abs(steps - std::round(steps)) < 0.01F);
+    }
+
+    TEST_CASE("DraggingARingTurnsTheEntityInStepsWhenSnapping")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Run(Command::ToolRotate);
+        editor.Run(Command::ToggleSnap);
+        const std::optional<bfrost::Vec2> ring = editor.FindRing();
+        REQUIRE(ring.has_value());
+        const bfrost::Vec2 from = ring.value_or(GIZMO_AT);
+
+        const Transform turned = editor.Pull(jet, from, {from.x - 60.0F, from.y - 30.0F});
+
+        const bfrost::f32 degrees = glm::degrees(glm::angle(turned.Rotation));
+        CHECK(degrees > 10.0F);
+        CHECK(std::abs(degrees / 15.0F - std::round(degrees / 15.0F)) < 0.01F);
+        CHECK(turned.Position == Vec3{0.0F});
+        CHECK(turned.Scale == Vec3{1.0F});
+    }
+
+    TEST_CASE("TheSelectToolShowsNoGizmo")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Run(Command::ToolSelect);
+
+        const Transform kept = editor.Pull(jet, GIZMO_AT, {GIZMO_AT.x + 60.0F, GIZMO_AT.y});
+
+        CHECK(kept.Position == Vec3{0.0F});
+        CHECK_FALSE(editor.IsPointerTaken);
+    }
+
+    TEST_CASE("AScaleDragKeepsAMirroredAxisMirroredAndGrowsAFlatOne")
+    {
+        using bfrost::editor::Tool;
+        const Transform before{.Scale = {-2.0F, 0.0F, 1.0F}};
+
+        bfrost::Mat4 after = bfrost::editor::GizmoMatrix(before, Tool::Scale);
+        after[0] *= 2.0F;
+        after[1] *= 5.0F;
+        const Transform scaled = bfrost::editor::Dragged(before, after, Tool::Scale);
+
+        CHECK(scaled.Scale.x == -4.0F);
+        CHECK(static_cast<double>(scaled.Scale.y) == doctest::Approx(0.005));
+        CHECK(scaled.Scale.z == 1.0F);
+    }
+
+    TEST_CASE("ABrokenGizmoMatrixLeavesTheTransform")
+    {
+        using bfrost::editor::Tool;
+        const Transform before{.Position = {1.0F, 2.0F, 3.0F}};
+        bfrost::Mat4 broken{1.0F};
+        broken[3] = bfrost::Vec4{std::numeric_limits<bfrost::f32>::quiet_NaN()};
+        const bfrost::Mat4 flat{0.0F};
+
+        const Transform moved = bfrost::editor::Dragged(before, broken, Tool::Move);
+        const Transform turned = bfrost::editor::Dragged(before, flat, Tool::Rotate);
+
+        CHECK(moved.Position == before.Position);
+        CHECK(turned.Rotation == before.Rotation);
     }
 }  // namespace

@@ -929,9 +929,21 @@
     "The world is worked on from any side",
     "Steers the camera and selects by a click"
    ],
-   "MoveGizmo": [
-    "An entity is placed faster by dragging than by typing",
-    "Draws the gizmo and posts the drag as edits"
+   "Tool": [
+    "One drag cannot move, turn and size at once",
+    "Which gizmo a selection shows"
+   ],
+   "Gizmo": [
+    "An entity is placed, turned and sized faster by dragging than by typing",
+    "Holds the tool and posts a drag as edits"
+   ],
+   "GizmoState": [
+    "What a drag does must be seen and changed from the toolbar and keys",
+    "The chosen tool, space and snap"
+   ],
+   "GizmoSteps": [
+    "The step that suits a game is not the code's to choose",
+    "The snap steps"
    ],
    "DebugPanel": [
     "Frame figures must be seen inside the editor",
@@ -1118,6 +1130,7 @@
   "source/editor/src/panels/logLines.h": "Split, filter and count log lines",
   "source/editor/src/panels/viewport.h": "Draw the game picture under its bar",
   "source/editor/src/entityEdit.h": "Create and duplicate entities and keep typed numbers sane",
+  "source/editor/src/panels/gizmo.h": "Draw a gizmo's matrix and read a drag back as a transform",
   "source/editor/src/names.h": "Name a mesh by its file and write a transform as text",
   "source/editor/src/job.h": "Know the project and run one command with a bounded log",
   "source/editor/src/iniText.h": "Set or remove keys in ini text, keeping every other line",
