@@ -9,6 +9,9 @@ project(bfrostTool LANGUAGES C CXX)
 find_package(bfrost CONFIG REQUIRED PATHS ${bfrost_DIR} NO_DEFAULT_PATH)
 set(BFROST_WERROR ON)
 include(${BFROST_PREFIX}/cmake/settings.cmake)
+if(DEFINED ENV{BFROST_ARCHIVE})
+    add_compile_options("-ffile-prefix-map=${BFROST_SOURCE}=.")
+endif()
 
 file(GLOB BFROST_TOOLING_SOURCES CONFIGURE_DEPENDS
     ${BFROST_SOURCE}/source/tooling/assets/*.cpp

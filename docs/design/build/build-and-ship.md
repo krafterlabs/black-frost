@@ -1,7 +1,7 @@
 ---
 title: "Build and ship: set up, build, package and earn"
 description: "Set up a Mac, build and run, the platforms, packaging, releases and ads."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # Build and ship: set up, build, package and earn
@@ -226,6 +226,20 @@ Superseded in part by [CMake and open-source tools, no script of our own](build-
 - **Why:** a bad release must be undone in minutes. Rejected: rebuilding an old commit, because tools change.
 - **How:** the packaging step stamps the build, names files by content hash and runs a smoke test. To roll back a web game, upload the previous package.
 - **Impact:** disk space per release. A rolled-back release refuses saves from a newer format.
+
+## Decision: one version in CMakeLists.txt, semantic from 0.x
+
+- **What:** the engine has one version, `project(bfrost VERSION X.Y.Z)` in the root `CMakeLists.txt`, following [semantic versioning](https://semver.org/) from 0.x. While it is 0.x, a minor step may break a game; from 1.0 only a major step may. The tag is `vX.Y.Z`. A game records the version it was made with in `game.json`, and the build refuses any other.
+- **Why:** you asked for proper versioning on 2027-01-01. A copy of the number in a second file drifts. Rejected: accepting a newer patch or minor version for a game, because no compatibility is promised or tested yet; versions taken from Git tags alone, because an unpacked archive has no Git.
+- **How:** `version.h` carries the version and commit into the tool, editor, logs and package stamp; the archive name, its `VERSION` file and its checksum file carry the version. `./bfrost bump` raises it, updates `games/*/game.json` and adds a `CHANGELOG.md` section from the Conventional Commit titles since the last tag. `./bfrost archive --tag` fails when the tag differs.
+- **Impact:** every version step makes a game's maker change one line of `game.json`.
+
+## Decision: an engine release is an archive drafted by a tag
+
+- **What:** `.github/workflows/release.yml` runs on a `v*` tag or by hand, on macOS and Linux, and on a tag drafts a GitHub release. A person publishes it.
+- **Why:** you asked for an installable engine on 2027-01-01. Rejected: publishing from CI; a build on every push.
+- **How:** `./bfrost archive` packs the three build kinds, `bfrostTool`, `bfrostEdit`, the editor's files, `install.sh`, `INSTALL.txt` and the licences, strips debug symbols and refuses tests or machine paths. `./bfrost smoke` installs it in a clean folder and makes, tests, packages and builds the editor for a new game. The Projects screen is not in the archive: it works on a clone.
+- **Impact:** the archive is built without link-time optimisation, whose bitcode carries this machine's paths and ties a user to one compiler; a game still optimises its own code at link time. Linux stays unsupported as a game platform.
 
 ## Decision: the code is a local Git repository
 

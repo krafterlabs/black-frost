@@ -13,6 +13,7 @@ import checker
 import guide
 import machine
 import project
+import release
 import runner
 
 
@@ -45,6 +46,11 @@ def parse(arguments):
     ).add_argument("game")
     add("edit", "open a game in the editor: GAME=<name or folder>, debug build").add_argument("game")
     add("hub", "open the projects screen: new, open in the editor, move to the Trash")
+    add("archive", "build the installable engine archive and its checksum into build/archive/").add_argument(
+        "--tag", help="the release tag, which must be v<version>"
+    )
+    add("smoke", "install an archive in a clean folder and make, test and package a game").add_argument("made")
+    add("bump", "raise the version and write the changelog: major, minor, patch or X.Y.Z").add_argument("part")
     add("guide", "build the engineer's guide into bin/guide/")
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
@@ -66,6 +72,9 @@ def main(arguments=None):
         "clean": builder.clean,
         "guide": guide.guide,
         "install": builder.install,
+        "archive": lambda: release.archive(options.tag),
+        "smoke": lambda: release.smoke(options.made),
+        "bump": lambda: print(f"now {release.bump(project.ROOT, options.part, release.titles_since(project.ROOT))}"),
         "run": lambda: runner.run(options.game, options.config),
         "edit": lambda: runner.edit(options.game),
         "hub": runner.hub,

@@ -5,6 +5,13 @@ namespace bfrost::tooling
 
     std::optional<Command> ParseCommand(std::span<const std::string_view> arguments)
     {
+        if (arguments.size() == 1 && arguments[0] == "--version")
+        {
+            Command version;
+            version.Wanted = Action::Version;
+            return version;
+        }
+
         if (arguments.size() != 2 && arguments.size() != 4)
         {
             return std::nullopt;

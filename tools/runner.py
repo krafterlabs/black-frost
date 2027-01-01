@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import builder
+import editor
 import project
 
 
@@ -29,7 +30,7 @@ def packaged(game):
 def run(game, config):
     tool, folder, app, name = packaged(game)
     if config != "dist":
-        app = with_program(tool, folder, app, name, config)
+        app = editor.app_copy(project.run, tool, folder, name, config, name, f"{config}App")
     elif sys.platform == "darwin":
         project.run("open", "-n", app)
         return
@@ -37,8 +38,8 @@ def run(game, config):
 
 
 def edit(game):
-    tool, folder, app, name = packaged(game)
-    app = with_program(tool, folder, app, name, "debug", f"{name}Editor", "editorApp")
+    tool, folder, _, name = packaged(game)
+    app = editor.app_copy(project.run, tool, folder, name, "debug", f"{name}Editor", "editorApp")
     add_editor_files(folder, app / "Contents" / "Resources")
     project.run(app / "Contents" / "MacOS" / f"{name}Editor")
 
@@ -56,39 +57,20 @@ def add_hub_files(resources):
     (resources / "config" / "editorProject.ini").write_text(f"[project]\nroot = {project.ROOT}\n", encoding="utf-8")
 
 
-def add_project_file(game, resources):
-    tool = project.ROOT / "build" / "sdk" / "bin" / "bfrostTool"
-    target = resources / "config" / "editorProject.ini"
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(f"[project]\nfolder = {game}\ntool = {tool}\n", encoding="utf-8")
+def editor_sources():
+    fonts = project.ROOT / "vendor" / "imgui"
+    icons = project.ROOT / "source" / "editor" / "assets"
+    return {
+        project.ROOT / "config" / "editor.ini": Path("config/editor.ini"),
+        project.ROOT / "config" / "editorUser.ini": Path("config/editorUser.ini"),
+        fonts / "misc" / "fonts" / "Roboto-Medium.ttf": Path("fonts/Roboto-Medium.ttf"),
+        fonts / "docs" / "FONTS.md": Path("fonts/FONTS.md"),
+        icons / "roboto-license.txt": Path("fonts/roboto-license.txt"),
+        icons / "fa-solid-900.ttf": Path("fonts/fa-solid-900.ttf"),
+        icons / "font-awesome-license.txt": Path("fonts/font-awesome-license.txt"),
+    }
 
 
 def add_editor_files(game, resources):
-    fonts = project.ROOT / "vendor" / "imgui"
-    icons = project.ROOT / "source" / "editor" / "assets"
-    copies = {
-        project.ROOT / "config" / "editor.ini": resources / "config" / "editor.ini",
-        project.ROOT / "config" / "editorUser.ini": resources / "config" / "editorUser.ini",
-        fonts / "misc" / "fonts" / "Roboto-Medium.ttf": resources / "fonts" / "Roboto-Medium.ttf",
-        fonts / "docs" / "FONTS.md": resources / "fonts" / "FONTS.md",
-        icons / "fa-solid-900.ttf": resources / "fonts" / "fa-solid-900.ttf",
-        icons / "font-awesome-license.txt": resources / "fonts" / "font-awesome-license.txt",
-    }
-    for source, target in copies.items():
-        target.unlink(missing_ok=True)
-        if source.is_file():
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, target)
-    add_project_file(game, resources)
-    shutil.rmtree(resources / "assetsSrc", ignore_errors=True)
-    if (game / "assetsSrc").is_dir():
-        shutil.copytree(game / "assetsSrc", resources / "assetsSrc")
-
-
-def with_program(tool, folder, source, name, config, program=None, into=None):
-    program = program or name
-    project.run(tool, "test", folder, "--config", config)
-    app = folder / "build" / (into or f"{config}App") / f"{name}.app"
-    shutil.copytree(source, app, dirs_exist_ok=True)
-    shutil.copy2(folder / "build" / config / "bin" / program, app / "Contents" / "MacOS" / program)
-    return app
+    tool = project.ROOT / "build" / "sdk" / "bin" / "bfrostTool"
+    editor.add_editor_files(editor_sources(), game, resources, tool)

@@ -14,6 +14,7 @@ namespace bfrost::tooling
     enum class Action : u8
     {
         New,
+        Version,
         Test,
         Package
     };

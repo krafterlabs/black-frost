@@ -40,6 +40,8 @@ open ../mygame/dist/Mygame.app
 
 `new` makes a whole project in an empty or new folder: code, a test, `assetsSrc/`, `config/engine.ini`, `.gitignore`, a README with its commands and an `AGENTS.md` that tells an AI agent the layout, the engine API and the rules. The game's name is the folder's, in letters and digits. `./bfrost hub` makes the same project inside `games/`, opens it and moves it to the Trash. `edit` takes a game's name or folder.
 
+Without a clone, take the engine archive from a release, run its `install.sh` and use `bfrostTool` and `bfrostEdit` from the installed `bin/`; its `INSTALL.txt` lists what you need first. No release is published yet.
+
 `make run GAME=jetFighter` plays Rime Run. Linux is not a supported platform: the engine and a game build and run there, but `package` makes no zip and you install the tools yourself. In a codespace, the [dev container](.devcontainer/devcontainer.json) reads, formats and builds the native engine only ([decision 130](docs/design/build/tooling.md#decision-the-dev-container-reads-formats-and-builds-native-only)).
 
 ## Commands
@@ -53,6 +55,8 @@ open ../mygame/dist/Mygame.app
 | `make check`, `format` | every check; format C++, Python and shell |
 | `make run GAME=jetFighter` | install the engine, package the game and open it; add `CONFIG=release` for the logs in the terminal |
 | `make edit GAME=jetFighter` | open the game inside the editor (debug build) |
+| `./bfrost archive`, `smoke <archive>` | build the installable engine archive into `build/archive/`; install it in a clean folder and make a game with it |
+| `./bfrost bump patch` | raise the version (`major`, `minor`, `patch` or `X.Y.Z`) and add the changelog section |
 | `make install`, `clean` | write the engine and `bfrostTool` to `build/sdk/`; move outputs to the Trash |
 
 ## Read next

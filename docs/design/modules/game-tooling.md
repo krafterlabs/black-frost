@@ -45,6 +45,7 @@ No engine file and no hand-written `CMakeLists.txt`, preset or web page. Sources
 
 ```bash
 make install
+build/sdk/bin/bfrostTool --version
 build/sdk/bin/bfrostTool new myGame
 build/sdk/bin/bfrostTool test myGame
 build/sdk/bin/bfrostTool package myGame

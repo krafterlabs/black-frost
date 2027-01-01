@@ -27,6 +27,15 @@ namespace
         CHECK(command.Kind == "debug");
     }
 
+    TEST_CASE("CommandVersionStandsAlone")
+    {
+        const std::initializer_list<std::string_view> words{"--version"};
+
+        const Command command = Parse(words).value_or(Command{});
+
+        CHECK(command.Wanted == Action::Version);
+    }
+
     TEST_CASE("CommandNewTakesAFolder")
     {
         const std::initializer_list<std::string_view> words{"new", "myGame"};

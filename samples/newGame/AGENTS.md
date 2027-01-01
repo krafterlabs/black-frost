@@ -9,13 +9,13 @@ bfrostTool test .
 bfrostTool package .
 ```
 
-`bfrostTool` is in `build/sdk/bin/` of the engine's clone. Run `bfrostTool test .` before you say a change is done.
+`bfrostTool` is in the engine's `bin/` (`build/sdk/bin/` in a clone). Run `bfrostTool test .` before you say a change is done.
 
 ## Layout
 
 | Path | Holds |
 |---|---|
-| `game.json` | `name` (letters and digits) and `engine` (must equal the installed version) |
+| `game.json` | `name` (letters and digits) and `engine` (the version it was made with; must equal the installed one, see `bfrostTool --version`) |
 | `src/mainModule.cpp` | `main`: calls `bfrost::runtime::Run(title, game)` |
 | `src/` | game code; every `.cpp` is built |
 | `tests/` | every `*Test.cpp` is a doctest program |
@@ -27,7 +27,7 @@ Do not add a `CMakeLists.txt`: the engine has one for every game.
 
 ## Engine API
 
-Include `<engine.h>`. Headers are in the installed package under `build/sdk/debug/include/` of the engine's clone; read them before using a name.
+Include `<engine.h>`. Headers are in the engine's `debug/include/` (`build/sdk/debug/include/` in a clone); read them before using a name.
 
 | What | Where |
 |---|---|

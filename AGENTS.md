@@ -31,6 +31,8 @@ Guide for every agent and person. `CLAUDE.md` imports it, so edit this file only
 
 The Makefile only calls `./bfrost`, which is only the command line. Setup, running, checking and cleaning are written in `tools/`, in Python ([tooling](docs/design/build/tooling.md)). The engine's CMake builds and tests the engine and the runtime, nothing else. A game is made, built, tested and packaged for Mac by `bfrostTool`, with its own CMake in `cmake/game/` ([game tooling](docs/design/modules/game-tooling.md)). Samples are not built.
 
+The version is in the root `CMakeLists.txt` only. Change it with `./bfrost bump <major|minor|patch>`, which also updates `games/*/game.json` and `CHANGELOG.md`. A tag `v<version>` starts `.github/workflows/release.yml`, which runs `./bfrost archive` and `./bfrost smoke` and drafts a release ([decision 155](docs/design/build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x)).
+
 ## Where things go
 
 | What | Where |

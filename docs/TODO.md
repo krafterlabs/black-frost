@@ -37,7 +37,7 @@ The game build system is built for Mac: `bfrostTool` tests and packages a game (
 | [P1](#p1) | 102 |
 | [P2](#p2) | 41 |
 | [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 60 |
+| [Done](#done) | 61 |
 
 ## P0
 
@@ -489,6 +489,7 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
 | Work | From | Evidence |
 |---|---|---|
+| RV-36: one version (semantic, from 0.x), an installable engine archive with checksum and a release workflow | owner, 2027-01-01 | `test_release.py` passes; `./bfrost archive` and `./bfrost smoke` on Linux; the workflow and macOS not run |
 | RV-35 ([#137](https://github.com/krafterlabs/black-frost/issues/137)): generated shaders are byte arrays, not one text longer than a compiler must accept | 2027-01-01 | a Linux package of Rime Run printed no `-Woverlength-strings` and drew its menu |
 | RR-36: the jet, shots and missiles hit the ground that is drawn, not the noise it is sampled from | 2027-01-01 | `TheGroundThatStopsTheJetIsTheGroundThatIsDrawn` was off by 34.9 m before the fix; the game tests then passed on Linux |
 | RR-35: a missile in flight no longer turns onto an enemy of the next wave | 2027-01-01 | `SortieAMissileInFlightDoesNotTurnOntoTheNextWave` failed before the fix; the game tests then passed on Linux |
