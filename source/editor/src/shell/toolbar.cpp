@@ -71,7 +71,11 @@ namespace bfrost::editor
                                                   {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
                                                   {.Id = "redo", .Icon = icon::REDO, .State = When(state.CanRedo)}}};
             const std::array<ButtonSpec, 4> tools{{{.Id = "select", .Icon = icon::CURSOR, .Key = "Q"},
-                                                   {.Id = "move", .Icon = icon::MOVE, .Label = "Move", .Key = "W"},
+                                                   {.Id = "move",
+                                                    .Icon = icon::MOVE,
+                                                    .Label = "Move",
+                                                    .State = ButtonState::Chosen,
+                                                    .Fill = look.Colours.Accent},
                                                    {.Id = "rotate", .Icon = icon::ROTATE, .Key = "E"},
                                                    {.Id = "scale", .Icon = icon::SCALE, .Key = "R"}}};
             const std::array<ButtonSpec, 2> space{{{.Id = "world", .Icon = icon::GLOBE, .Label = "World"},

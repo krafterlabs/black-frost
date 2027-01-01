@@ -88,6 +88,13 @@ class AdapterReach(unittest.TestCase):
 
         self.assertEqual(len(found), 1)
 
+    def test_gizmo_header_in_the_engine_is_refused(self):
+        path = pathlib.Path("source/engine/application/src/planted.cpp")
+
+        found = list(rules.adapter_reach(path, "#include <ImGuizmo.h>\n"))
+
+        self.assertEqual(len(found), 1)
+
     def test_imgui_header_in_an_adapter_is_refused(self):
         path = pathlib.Path("source/adapters/imgui/src/planted.cpp")
 

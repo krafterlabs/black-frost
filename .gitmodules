@@ -22,3 +22,7 @@
 	path = vendor/imgui
 	url = https://github.com/ocornut/imgui.git
 	shallow = true
+[submodule "vendor/imguizmo"]
+	path = vendor/imguizmo
+	url = https://github.com/CedricGuillemet/ImGuizmo
+	shallow = true

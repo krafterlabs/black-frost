@@ -99,6 +99,10 @@ namespace bfrost::application
                                  .Screen = Renderer->ScreenSize(),
                                  .Camera = Context.Camera.Position,
                                  .CameraTarget = Context.Camera.Target,
+                                 .CameraUp = Context.Camera.Up,
+                                 .FieldOfView = Context.Camera.FieldOfView,
+                                 .Near = Context.Camera.Near,
+                                 .Far = Context.Camera.Far,
                                  .Models = &Models};
         IsPointerTaken = Editor->Draw(World, report, picture, ReadPointer(), *Renderer);
         IsKeyboardTaken = Editor->IsTyping();

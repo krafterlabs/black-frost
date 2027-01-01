@@ -23,6 +23,10 @@ namespace bfrost::application
         Vec2 Screen{0.0F, 0.0F};
         Vec3 Camera{0.0F};
         Vec3 CameraTarget{0.0F};
+        Vec3 CameraUp{0.0F, 1.0F, 0.0F};
+        f32 FieldOfView = 45.0F;
+        f32 Near = 0.5F;
+        f32 Far = 8000.0F;
         const ModelLibrary* Models = nullptr;
     };
 

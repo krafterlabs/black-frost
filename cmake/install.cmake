@@ -78,6 +78,7 @@ install(FILES ${BFROST_VENDOR}/raylib/src/external/glfw/LICENSE.md DESTINATION l
 install(FILES ${BFROST_VENDOR}/spdlog/LICENSE DESTINATION licenses RENAME spdlog.txt)
 if(TARGET bfrost_dearImgui)
     install(FILES ${BFROST_VENDOR}/imgui/LICENSE.txt DESTINATION licenses RENAME imgui.txt)
+    install(FILES ${BFROST_VENDOR}/imguizmo/LICENSE DESTINATION licenses RENAME imguizmo.txt)
 endif()
 install(FILES ${BFROST_VENDOR}/inih/LICENSE.txt DESTINATION licenses RENAME inih.txt)
 install(FILES ${BFROST_VENDOR}/glm/copying.txt DESTINATION licenses RENAME glm.txt)

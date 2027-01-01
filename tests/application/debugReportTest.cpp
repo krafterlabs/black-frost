@@ -63,6 +63,13 @@ namespace
         {
             Click = context.Input.AddButton({bfrost::platform::Button::MouseLeft});
             context.World.Create();
+            context.Camera = {.Position = {1.0F, 2.0F, 3.0F},
+                              .Target = {0.0F, 0.0F, 0.0F},
+                              .Up = {0.0F, 0.0F, 1.0F},
+                              .FieldOfView = 60.0F,
+                              .Clear = {},
+                              .Near = 2.0F,
+                              .Far = 90.0F};
         }
 
         void OnUpdate(bfrost::application::GameContext& context, f32) override
@@ -97,6 +104,20 @@ namespace
         CHECK(seen.Report.FrameSeconds == doctest::Approx(0.02));
         CHECK(seen.Report.Entities == 1);
         CHECK(seen.Report.Backend == "fake");
+    }
+
+    TEST_CASE("DebugReportGivesTheGameCameraAndItsLens")
+    {
+        Seen seen;
+        bfrost::application::Application application = MakeApplication(seen);
+
+        REQUIRE(application.Frame());
+
+        CHECK(seen.Report.Camera == bfrost::Vec3{1.0F, 2.0F, 3.0F});
+        CHECK(seen.Report.CameraUp == bfrost::Vec3{0.0F, 0.0F, 1.0F});
+        CHECK(seen.Report.FieldOfView == 60.0F);
+        CHECK(seen.Report.Near == 2.0F);
+        CHECK(seen.Report.Far == 90.0F);
     }
 
     TEST_CASE("DebugReportThatTakesThePointerKeepsTheClickFromTheGame")

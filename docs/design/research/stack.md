@@ -1,7 +1,7 @@
 ---
 title: "Stack: every tool and library, and why"
 description: "The language, graphics, shaders, build tool and libraries, what else there was, the pinned versions and the sources."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # Stack: every tool and library, and why
@@ -163,7 +163,7 @@ The install commands are in [set up a Mac](../build/build-and-ship.md#install-th
 | trial | [naga](https://github.com/gfx-rs/wgpu/tree/trunk/naga), Apache-2.0 or MIT | SPIR-V to WGSL | one `cargo` command | not all SPIR-V converts | Tint, part of Dawn |
 | trial | [CMake](https://cmake.org/), BSD | build description | every library above ships support | awkward language | see [CMake as the build tool](#cmake-as-the-build-tool) |
 | planned | [Dear ImGui](https://github.com/ocornut/imgui) 1.93.1, `docking` tag, MIT | [editor](../modules/editor.md#the-editor) and [debug panels](../modules/debug.md#turning-it-on) | has [SDL3 and WebGPU backends](https://github.com/ocornut/imgui/tree/master/backends); tiny | looks like a tool, weak for player menus | [RmlUi](https://github.com/mikke89/RmlUi), [egui](https://github.com/emilk/egui) (Rust) |
-| planned | [ImGuizmo](https://github.com/CedricGuillemet/ImGuizmo), MIT | move and rotate handles | works with ImGui | covers handles only | write them |
+| in use | [ImGuizmo](https://github.com/CedricGuillemet/ImGuizmo) 1.10, MIT | move handles; rotate later | works with ImGui | covers handles only | write them |
 | planned | [Inter](https://github.com/rsms/inter) 4.1, OFL-1.1 | editor text | made for small interface sizes | one more file to ship | ImGui's built-in font |
 | planned | [Lucide](https://github.com/lucide-icons/lucide) 1.96, ISC | editor icons, as its font | one plain line style | only the icons needed should be packed | [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome) |
 | planned | [fastgltf](https://github.com/spnda/fastgltf) 1.0, MIT | read glTF in the asset builder | [full glTF 2.0](https://github.com/spnda/fastgltf), fast | needs C++20; brings simdjson into the asset builder only | [cgltf](https://github.com/jkuhlmann/cgltf) single C file, [tinygltf](https://github.com/syoyo/tinygltf) |

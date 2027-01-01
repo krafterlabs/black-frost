@@ -15,6 +15,7 @@ bfrost_require_library(doctest/doctest/doctest.h)
 bfrost_require_library(glm/glm/glm.hpp)
 bfrost_require_library(raylib/CMakeLists.txt)
 bfrost_require_library(imgui/imgui.cpp)
+bfrost_require_library(imguizmo/src/ImGuizmo.cpp)
 
 set(SPDLOG_NO_EXCEPTIONS ON CACHE BOOL "" FORCE)
 set(SPDLOG_USE_STD_FORMAT ON CACHE BOOL "" FORCE)
@@ -53,6 +54,10 @@ if(NOT BFROST_KIND STREQUAL "dist")
     target_include_directories(bfrost_dearImgui SYSTEM PUBLIC ${PROJECT_SOURCE_DIR}/vendor/imgui)
     target_compile_definitions(bfrost_dearImgui PUBLIC
         IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_DEBUG_TOOLS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
+
+    add_library(bfrost_imGuizmo STATIC ${PROJECT_SOURCE_DIR}/vendor/imguizmo/src/ImGuizmo.cpp)
+    target_include_directories(bfrost_imGuizmo SYSTEM PUBLIC ${PROJECT_SOURCE_DIR}/vendor/imguizmo/src)
+    target_link_libraries(bfrost_imGuizmo PUBLIC bfrost_dearImgui)
 endif()
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -63,7 +68,7 @@ add_subdirectory(
     SYSTEM
     EXCLUDE_FROM_ALL)
 
-foreach(BFROST_LIBRARY spdlog raylib glfw bfrost_inih bfrost_dearImgui)
+foreach(BFROST_LIBRARY spdlog raylib glfw bfrost_inih bfrost_dearImgui bfrost_imGuizmo)
     if(TARGET ${BFROST_LIBRARY})
         target_compile_options(${BFROST_LIBRARY} PRIVATE -w)
     endif()

@@ -221,7 +221,7 @@ def shared_ownership(path, text):
 def adapter_reach(path, text):
     name = path.as_posix()
     if is_cpp(path) and not name.startswith("source/editor/"):
-        if re.search(r"(?m)^\s*#\s*include\s*[<\"]imgui", text):
+        if re.search(r"(?m)^\s*#\s*include\s*[<\"](?:imgui|ImGuizmo)", text):
             yield "includes Dear ImGui; only source/editor may"
 
     if not is_cpp(path) or name.startswith(("source/adapters/", "tests/raylib/")):

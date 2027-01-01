@@ -181,6 +181,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 152 | [Drawing logic in the engine over a small graphics device](modules/own-renderer.md#decision-drawing-logic-in-the-engine-over-a-small-graphics-device) | While away; not built | 2026-12-31 |
 | 155 | [One version in CMakeLists.txt, semantic from 0.x](build/build-and-ship.md#decision-one-version-in-cmakeliststxt-semantic-from-0x) | Accepted | 2027-01-01 |
 | 156 | [An engine release is an archive drafted by a tag](build/build-and-ship.md#decision-an-engine-release-is-an-archive-drafted-by-a-tag) | Accepted | 2027-01-01 |
+| 157 | [The move gizmo is ImGuizmo over the Game view](modules/editor.md#decision-the-move-gizmo-is-imguizmo-over-the-game-view) | Accepted | 2027-01-01 |
 
 ## Choices you still have to make
 

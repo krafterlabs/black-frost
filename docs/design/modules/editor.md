@@ -67,10 +67,10 @@ An editor that pauses, steps and changes the running game is built; nothing it c
 | Part | Shows | Not built yet |
 |---|---|---|
 | Menu bar | File (reload editor settings, save the layout to `config/editorLayout.ini`, forget it, copy the assets folder path, quit), Edit (undo, redo, settings, copy entity name, transform, mesh name), View (panels, toolbar, status bar), Run (play, pause, step, build and package, game volume, log level for each channel), Entity (find, select next and previous, create a box, duplicate, show or hide, delete), Window (statistics, all panels, reset layout), Help (controls, about) | scenes, stop, frame selection, the guide: greyed |
-| Toolbar | the design's tools; undo, redo, play, pause, step and Reset layout work | save, gizmos, stop |
+| Toolbar | the design's tools; undo, redo, Move, play, pause, step and Reset layout work | save, rotate and scale gizmos, stop |
 | Hierarchy | every living entity by its `Name`, else `Entity <index>`, with an icon for mesh, box or neither, and whether it is hidden, which a click on the eye changes; search; eight or more `<stem> <number>` names fold into one group | tree of parents, changes |
 | Properties | the name, then `Transform` and the mesh file name (`Box` or `Generated mesh` when it has none) and tint in closing sections. Name, position, rotation, scale, visibility and a box's tint change the running game; Add component adds a missing `Transform` or `Shape`; all of these can be undone | game components (they need `reflect`), removing a component |
-| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; nothing is drawn over the game | Scene view, gizmos, picking |
+| Game | the game, drawn into a texture at the panel's size, under a bar with frames a second, entities and draws; the selected entity's move gizmo is drawn over the game ([decision](#decision-the-move-gizmo-is-imguizmo-over-the-game-view)) | Scene view, rotate and scale gizmos, snap, picking |
 | Content browser | the game's `assetsSrc/` and `config/`: folder tree, breadcrumbs, back and forward, search, tiles named by file | thumbnails, import, drag into the scene |
 | Text viewer | a double-clicked `.txt`, `.ini`, `.md` or `.json` file, read only; the first 256 KB, control characters removed, binary files refused | editing |
 | Console | the newest lines with time, source and level; level filters with counts, search, clear | commands |
@@ -498,3 +498,13 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 - **Why:** undo needs only the old value, so no class for each command. Rejected for now: the `Command` class with tickets in [Commands](#commands), which nothing needs until a command takes more than one frame. Also rejected: deleting the game's entities or removing its components, which leaves a game reading a null component.
 - **How:** the editor owns one `Commands` and applies it in `EditorWindow::Draw`, after its panels and outside any world loop; no panel writes the world. The queue moves out of the editor when `control` is built, as [commands and type descriptions sit below the editor](#decision-commands-and-type-descriptions-sit-below-the-editor) says.
 - **Impact:** a running game may overwrite an edit on its next update. Undo for create, duplicate and delete, and editing game components, need more kinds of edit.
+
+## Decision: the move gizmo is ImGuizmo over the Game view
+
+**Approved by the owner on 2027-01-01: adding ImGuizmo.** Built.
+
+- **What:** the selected entity that has a `Transform` gets a translate gizmo over the Game picture, in world space. A drag posts `Edit`s to `application::Commands`, so one drag is one undo step. The Move tool is the only tool.
+- **Why:** an existing library is quicker than handles of our own, which was rejected. Release 1.10 is the newest release tag that compiles with the pinned Dear ImGui.
+- **How:** `vendor/imguizmo` is a shallow submodule; only `ImGuizmo.cpp` is built, linked to the editor alone, so no game or `dist` build has it. `DebugReport` also carries the camera's up direction, field of view, near and far, from which the editor makes the view and projection matrices.
+- **Impact:** a running game may move the entity back, so pause first. The Game view is the game's camera: an entity outside its picture has no gizmo to grab.
+
