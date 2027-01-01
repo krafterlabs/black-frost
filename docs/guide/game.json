@@ -705,6 +705,262 @@
   "tests/world/worldTest.cpp": {
    "does": "Tests creating, finding, looping over and destroying game objects.",
    "why": "The world holds every object a game draws."
+  },
+  "games/jetFighter/models/birch-gold.sculta": {
+   "does": "Script that models birch-gold.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/birch-rust.sculta": {
+   "does": "Script that models birch-rust.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/boat.sculta": {
+   "does": "Script that models boat.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/boathouse.sculta": {
+   "does": "Script that models boathouse.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/dock.sculta": {
+   "does": "Script that models dock.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/enemy.sculta": {
+   "does": "Script that models enemy.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/export.py": {
+   "does": "Builds each model from its script into .glb files.",
+   "why": "Models change in one step."
+  },
+  "games/jetFighter/models/glb/ace.glb": {
+   "does": "Master model of ace, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/birch-gold.glb": {
+   "does": "Master model of birch-gold, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/birch-rust.glb": {
+   "does": "Master model of birch-rust, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/boat.glb": {
+   "does": "Master model of boat, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/boathouse.glb": {
+   "does": "Master model of boathouse, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/dock.glb": {
+   "does": "Master model of dock, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/enemy.glb": {
+   "does": "Master model of enemy, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/house-red.glb": {
+   "does": "Master model of house-red, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/house-white.glb": {
+   "does": "Master model of house-white, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/house-yellow.glb": {
+   "does": "Master model of house-yellow, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/jet.glb": {
+   "does": "Master model of jet, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/lighthouse.glb": {
+   "does": "Master model of lighthouse, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/menhir.glb": {
+   "does": "Master model of menhir, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/missile-mica.glb": {
+   "does": "Master model of missile-mica, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/missile-r77.glb": {
+   "does": "Master model of missile-r77, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/pine.glb": {
+   "does": "Master model of pine, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/rock-a.glb": {
+   "does": "Master model of rock-a, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/rock-b.glb": {
+   "does": "Master model of rock-b, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/shrub.glb": {
+   "does": "Master model of shrub, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/spruce-a.glb": {
+   "does": "Master model of spruce-a, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/spruce-b.glb": {
+   "does": "Master model of spruce-b, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/glb/watchtower.glb": {
+   "does": "Master model of watchtower, with every part, exported from its script.",
+   "why": "The game's smaller files are made from it."
+  },
+  "games/jetFighter/models/house-red.sculta": {
+   "does": "Script that models house-red.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/house-white.sculta": {
+   "does": "Script that models house-white.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/house-yellow.sculta": {
+   "does": "Script that models house-yellow.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/jet.sculta": {
+   "does": "Script that models jet.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/lighthouse.sculta": {
+   "does": "Script that models lighthouse.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/menhir.sculta": {
+   "does": "Script that models menhir.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/missile-mica.sculta": {
+   "does": "Script that models missile-mica.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/missile-r77.sculta": {
+   "does": "Script that models missile-r77.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/pine.sculta": {
+   "does": "Script that models pine.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/rock-a.sculta": {
+   "does": "Script that models rock-a.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/rock-b.sculta": {
+   "does": "Script that models rock-b.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/shrub.sculta": {
+   "does": "Script that models shrub.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/spruce-a.sculta": {
+   "does": "Script that models spruce-a.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/spruce-b.sculta": {
+   "does": "Script that models spruce-b.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/models/watchtower.sculta": {
+   "does": "Script that models watchtower.",
+   "why": "The model is changed here, not in the exported file."
+  },
+  "games/jetFighter/shaders/common/noise.hlsli": {
+   "does": "Noise functions the game's shaders share.",
+   "why": "Surface and sky use the same noise."
+  },
+  "games/jetFighter/src/flight/obstacles.cpp": {
+   "does": "The upright cylinders that houses, landmarks and trees are solid as, kept in a grid.",
+   "why": "Crash tests must not walk every tree."
+  },
+  "games/jetFighter/src/flight/obstacles.h": {
+   "does": "Declares the upright cylinders that houses, landmarks and trees are solid as, kept in a grid.",
+   "why": "Crash tests must not walk every tree."
+  },
+  "games/jetFighter/src/view/effects.cpp": {
+   "does": "Fire, smoke, debris and spray from hits and crashes.",
+   "why": "The engine draws no particles."
+  },
+  "games/jetFighter/src/view/effects.h": {
+   "does": "Declares fire, smoke, debris and spray from hits and crashes.",
+   "why": "The engine draws no particles."
+  },
+  "games/jetFighter/src/view/falls.cpp": {
+   "does": "Waterfalls laid over the valley walls.",
+   "why": "The gorge needs moving water."
+  },
+  "games/jetFighter/src/view/falls.h": {
+   "does": "Declares waterfalls laid over the valley walls.",
+   "why": "The gorge needs moving water."
+  },
+  "games/jetFighter/src/view/kit.cpp": {
+   "does": "Loads the prop models and stamps them into a land mesh.",
+   "why": "Many trees and houses become few draws."
+  },
+  "games/jetFighter/src/view/kit.h": {
+   "does": "Declares loads the prop models and stamps them into a land mesh.",
+   "why": "Many trees and houses become few draws."
+  },
+  "games/jetFighter/src/view/landTiles.cpp": {
+   "does": "Cuts the land into tiles and hides the ones the camera cannot see.",
+   "why": "A start view drew too many triangles."
+  },
+  "games/jetFighter/src/view/landTiles.h": {
+   "does": "Declares cuts the land into tiles and hides the ones the camera cannot see.",
+   "why": "A start view drew too many triangles."
+  },
+  "games/jetFighter/src/view/surfaces.cpp": {
+   "does": "Turns the jet's control surfaces on their hinges.",
+   "why": "The jet shows what the player is doing."
+  },
+  "games/jetFighter/src/view/surfaces.h": {
+   "does": "Declares turns the jet's control surfaces on their hinges.",
+   "why": "The jet shows what the player is doing."
+  },
+  "games/jetFighter/src/view/village.cpp": {
+   "does": "Chooses where houses, docks and boats stand.",
+   "why": "The valley needs places to steer by."
+  },
+  "games/jetFighter/src/view/village.h": {
+   "does": "Declares chooses where houses, docks and boats stand.",
+   "why": "The valley needs places to steer by."
+  },
+  "games/jetFighter/tests/assetsTest.cpp": {
+   "does": "Tests the game's assets code.",
+   "why": "A change that breaks it is caught."
+  },
+  "games/jetFighter/tests/effectsTest.cpp": {
+   "does": "Tests the game's effects code.",
+   "why": "A change that breaks it is caught."
+  },
+  "games/jetFighter/tests/kitTest.cpp": {
+   "does": "Tests the game's kit code.",
+   "why": "A change that breaks it is caught."
+  },
+  "games/jetFighter/tests/landTilesTest.cpp": {
+   "does": "Tests the game's landTiles code.",
+   "why": "A change that breaks it is caught."
+  },
+  "games/jetFighter/tests/surfacesTest.cpp": {
+   "does": "Tests the game's surfaces code.",
+   "why": "A change that breaks it is caught."
   }
  }
 }

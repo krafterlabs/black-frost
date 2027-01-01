@@ -1,7 +1,7 @@
 ---
 title: "formats: packs, manifests and cooked data"
 description: "The file layouts shared by the asset builder and the game, how they are packed, and what can be protected."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # formats: packs, manifests and cooked data
@@ -178,7 +178,7 @@ Supersedes: [no encryption or DRM](#decision-no-encryption-or-drm).
 
 - **What:** a game ships one `assets.pack`. Models are converted to our own vertex form, each entry is compressed and scrambled, and entries are found by a hash of their name, so the pack holds no names.
 - **Why:** you chose this on 2026-12-29: a shipped game must not hand over its assets as files to open and reuse. Rejected: loose files; a cryptography library, because the game would still carry its key.
-- **How:** `bfrostTool`'s cooker (`source/tooling/assets/`) writes the pack when a game is packaged and `systems/assets` reads it, both from `assets/packFormat.h`,, checking sizes and a checksum. The layout is a 12-byte header (`BFPK`, version, count), one 24-byte entry each, then the data. It is simpler than the designed pack above: no manifest, types or zstd yet.
+- **How:** `bfrostTool`'s cooker (`source/tooling/assets/`) writes the pack when a game is packaged and `systems/assets` reads it, both from `assets/packFormat.h`, checking sizes and a checksum. The layout is a 12-byte header (`BFPK`, version, count), one 24-byte entry each, then the data. It is simpler than the designed pack above: no manifest, types or zstd yet.
 - **Impact:** assets cannot be opened with ordinary tools. Someone who reads the program can still recover them; no client can prevent that.
 
 ## Decision: every stored format carries a version

@@ -26,6 +26,8 @@ State on 2027-01-01, with `master` at PR 164.
 
 ## How to use this list
 
+- Each open row says what, why, what is needed, its priority, state and your decision where one applies.
+- Rows of steps 2 to 4 that design `gpu`, Dawn or SDL3 were overtaken by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl). They stay until you close them.
 - Take P0 before P1 before P2. A priority is the label of the row's issue, or of the issue that tracks its step or the open choices; other rows have none yet.
 - Within Rime Run, do the milestones in order; they replace IT2-01 to IT7-01. Iteration 1, the window with a box jet, is built; its two checks by eye (IT1-04, IT1-06) happen with milestone 1.
 - The first task of each step from 2 on is to agree its module signatures with you.
@@ -46,22 +48,23 @@ State on 2027-01-01, with `master` at PR 164.
 | [P0](#p0) | 2 |
 | [P1](#p1) | 112 |
 | [P2](#p2) | 61 |
-| [No priority yet](#no-priority-yet) | 83 |
-| [Done](#done) | 77 |
+| [No priority yet](#no-priority-yet) | 82 |
+| [Issues without a task row](#issues-open-on-github-without-a-task-row-of-their-own) | 16 |
+| [Done](#done) | 78 |
 
 ## P0
 
 ### P0: Splash
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | 2026-12-30 review | Needs you: a look at the splash on a Mac. Built: a Mac package without the splash marker is refused (`CheckProgramWithoutTheSplashIsRefused`). Left: see it on screen with an empty game pack; web waits for RV-31 T5 | it is seen on a Mac (web once T5 exists) and shows with an empty game pack |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-16 ([#45](https://github.com/krafterlabs/black-frost/issues/45)) | Splash: see it on Mac and web, show it with an empty game pack in a package, and fail packaging when it is missing | every game must show the engine's name | run a packaged game with an empty pack on a Mac and look | P0 | Needs you | a look at the splash on a Mac. Built: a Mac package without the splash marker is refused (`CheckProgramWithoutTheSplashIsRefused`). Left: see it on screen with an empty game pack; web waits for RV-31 T5 | it is seen on a Mac (web once T5 exists) and shows with an empty game pack |
 
 ### P0: Games call only what app lists
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | 2026-12-30 review | Needs you: sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) | Games call only what [app](design/modules/app.md#decision-a-game-calls-only-the-engine-calls-listed-here) lists: models, sounds, land, camera, HUD (decision 117). Built: models by name, HUD, shaders. Left: sounds, land, camera, then drop `Renderer`, `Assets` and `Camera` and split the game by job | a game that reaches into the renderer ties itself to raylib | your sound files and a way to supply flame and trees, then the three calls and the split | P0 | Needs you | sound files, and how flame and trees are supplied | a game calls only what app lists, and `GameContext` has no `Renderer`, `Assets` or `Camera` |
 
 ## P1
 
@@ -69,478 +72,500 @@ State on 2027-01-01, with `master` at PR 164.
 
 The [editor guide](editor-guide.md) says what works today.
 
-| ID | What | Why | Needed | State | Done when |
-|---|---|---|---|---|---|
-| ED-04 | Save and load a scene, and Stop | edits are lost when the editor closes, and Play cannot be undone | merge draft pull request [#165](https://github.com/krafterlabs/black-frost/pull/165) | Needs you: the scene file format. The design says JSON ([scene files](design/modules/world.md#scene-files)); the branch writes plain text | a saved scene opens with the same entities, and Stop restores the scene from before Play |
-| ED-05 | Editor stage 4: undo create and delete, parenting, content rescan, text-editing keys | a deleted entity cannot be brought back, and new files do not show | finish the partly built stage | Open: partly built, not merged | each has an editor test and works in the guide |
-| ED-06 | Editor stage 5: wireframe and grid, keyboard shortcuts, command search | these controls are dimmed or missing | build them | Open: not started | each works and is no longer dimmed |
-| ED-07 | Editor stage 6: Projects screen extras (recent projects, templates, folder picker) | only projects in `games/` can be opened | build them | Open: not started | each works from `./bfrost hub` |
-| ED-08 | Code editor inside the editor | build errors open in your own editor today | nothing | Deferred: excluded from the present editor work | you ask for it |
-| HT-01 | Hand test on a Mac: editor, packaged game, splash, sound, cockpit view, each game mode | tests and Linux virtual displays cannot judge look, sound or feel | your Mac | Needs you | you have tried each and new faults are rows here |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| ED-04 | Save and load a scene, and Stop | edits are lost when the editor closes, and Play cannot be undone | your format choice, then merge draft pull request 165 | P1 | Needs you | the scene file format. The design says JSON ([scene files](design/modules/world.md#scene-files)); the branch writes plain text | a saved scene opens with the same entities, and Stop restores the scene from before Play |
+| ED-05 | Editor stage 4: undo create and delete, parenting, content rescan, text-editing keys | a deleted entity cannot be brought back, and new files do not show | finish the partly built stage with a test for each part | P1 | Open: partly built, not merged | none | each has an editor test and works in the guide |
+| ED-06 | Editor stage 5: wireframe and grid, keyboard shortcuts, command search | these controls are dimmed or missing | build them | P1 | Open: not started | none | each works and is no longer dimmed |
+| ED-07 | Editor stage 6: Projects screen extras (recent projects, templates, folder picker) | only projects in `games/` can be opened | build them | P1 | Open: not started | none | each works from `./bfrost hub` |
+| ED-08 | Code editor inside the editor | build errors open in your own editor today | nothing | P1 | Deferred: excluded from the present editor work | none | you ask for it |
+| HT-01 | Hand test on a Mac: editor, packaged game, splash, sound, cockpit view, each game mode | tests and Linux virtual displays cannot judge look, sound or feel | your Mac | P1 | Needs you | your Mac | you have tried each and new faults are rows here |
 
 ### P1: Games and their tooling
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | 2026-12-30 review | Open: T1 to T4 and T6 built for Mac; T5, web packaging, is excluded from the present editor work; CI runs the jet game's debug tests on Linux | T5 builds a folder that plays in a browser, and `make check` passes |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-31 ([#57](https://github.com/krafterlabs/black-frost/issues/57)) | Build and ship a game with the engine's own tool, `bfrostTool`, with no hand-written build file: tasks in [game tooling](design/modules/game-tooling.md#tasks) (decision 124) | a game should need no hand-written build file, and web play needs a package | task T5, web packaging | P1 | Open: T1 to T4 and T6 built for Mac; T5, web packaging, is excluded from the present editor work; CI runs the jet game's debug tests on Linux | none | T5 builds a folder that plays in a browser, and `make check` passes |
 
 ### P1: Own renderer
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| OGL-01 | Step 1: back-end switch, GLFW window, input, context, clear | [own renderer](design/modules/own-renderer.md#steps) | Needs you: WebGL 2 as the web minimum, and OWN-27 | an empty window in the sky colour; its tests pass |
-| OGL-07 | Step 2: `Device`, buffers, vertex array, shader | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-01 | one rectangle draws; fake device tests pass |
-| OGL-02 | Step 3: textures, 2D batch, images, `DrawTriangles` | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-07 | the splash and debug window draw |
-| OGL-03 | Fonts and text | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-02 | the menu and HUD draw |
-| OGL-08 | Step 5: framebuffer for the editor's viewport | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-03 | the viewport shows the game's flat drawing |
-| OGL-04 | Step 6: meshes, boxes, camera, depth | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-08 | the jet and land draw in plain colours |
-| OGL-05 | Game shaders and background | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-04 | the full look draws |
-| OGL-06 | Web and Retina parity, then make `openGl` the default | [own renderer](design/modules/own-renderer.md#steps) | Blocked: OGL-05 | you play both back ends and say yes; raylib's window and renderer are deleted |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| OGL-01 | Step 1: back-end switch, GLFW window, input, context, clear (from [own renderer](design/modules/own-renderer.md#steps)) | our own window is the base of our own renderer | the back-end switch and a GLFW window | P1 | Needs you | WebGL 2 as the web minimum, and OWN-27 | an empty window in the sky colour; its tests pass |
+| OGL-07 | Step 2: `Device`, buffers, vertex array, shader (from [own renderer](design/modules/own-renderer.md#steps)) | all drawing goes through one small device | the `Device` interface and a fake for tests | P1 | Blocked: OGL-01 | none | one rectangle draws; fake device tests pass |
+| OGL-02 | Step 3: textures, 2D batch, images, `DrawTriangles` (from [own renderer](design/modules/own-renderer.md#steps)) | the splash and editor draw in 2D | textures, a batch and `DrawTriangles` | P1 | Blocked: OGL-07 | none | the splash and debug window draw |
+| OGL-03 | Fonts and text (from [own renderer](design/modules/own-renderer.md#steps)) | menus and HUD need text | a font atlas and text drawing | P1 | Blocked: OGL-02 | none | the menu and HUD draw |
+| OGL-08 | Step 5: framebuffer for the editor's viewport (from [own renderer](design/modules/own-renderer.md#steps)) | the editor shows the game in a panel | an offscreen framebuffer | P1 | Blocked: OGL-03 | none | the viewport shows the game's flat drawing |
+| OGL-04 | Step 6: meshes, boxes, camera, depth (from [own renderer](design/modules/own-renderer.md#steps)) | the game is 3D | meshes, camera and depth | P1 | Blocked: OGL-08 | none | the jet and land draw in plain colours |
+| OGL-05 | Game shaders and background (from [own renderer](design/modules/own-renderer.md#steps)) | the game's look is its own shaders | shader loading and the background pass | P1 | Blocked: OGL-04 | none | the full look draws |
+| OGL-06 | Web and Retina parity, then make `openGl` the default (from [own renderer](design/modules/own-renderer.md#steps)) | raylib can only go when the new path matches it | compare both back ends on Mac and web | P1 | Blocked: OGL-05 | none | you play both back ends and say yes; raylib's window and renderer are deleted |
 
 ### P1: Rendering
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| R-17 ([#32](https://github.com/krafterlabs/black-frost/issues/32)) | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | 2026-12-28 session | Open: approved 2026-12-30, not built | `Application::Frame` makes no virtual call per object |
-| RV-08 ([#37](https://github.com/krafterlabs/black-frost/issues/37)) | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | 2026-12-30 review | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built | 3D drawing and 2D drawing are separate classes, and `make check` passes |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| R-17 ([#32](https://github.com/krafterlabs/black-frost/issues/32)) | One virtual draw call per object (`DrawBox`, `DrawMesh` from `Application::Frame`) breaks PERF-02 | a virtual call per object breaks the frame rule PERF-02 | one call that takes the whole list | P1 | Open: approved 2026-12-30, not built | approved 2026-12-30 | `Application::Frame` makes no virtual call per object |
+| RV-08 ([#37](https://github.com/krafterlabs/black-frost/issues/37)) | Split `Renderer` (3D world, 2D text and boxes); make `Camera` and `Look` easy to understand (`Look` is a game's own shaders) | one class does 3D and 2D, which is two reasons to change | separate classes and clearer camera and shader types | P1 | Open: approved 2026-12-30; only the `Look` to `GameShaders` rename is built | approved 2026-12-30 | 3D drawing and 2D drawing are separate classes, and `make check` passes |
 
 ### P1: Engine features the game needs
 
-| ID | What | Why | Needed | State | Done when |
-|---|---|---|---|---|---|
-| GM-101 ([#101](https://github.com/krafterlabs/black-frost/issues/101)) | A Dist build still holds its shaders as readable text; function names are already stripped | you ship Dist and want no source in it | a choice: scramble the text or change graphics back end | Needs you | a Mac Dist package holds no readable shader source |
-| GM-102 ([#102](https://github.com/krafterlabs/black-frost/issues/102)) | Debug overlay over the running game | frame rate while playing | nothing: the figures are in the editor's Statistics panel (decision 151) | Needs you: close it, or keep an in-game overlay | you choose |
-| GM-103 ([#103](https://github.com/krafterlabs/black-frost/issues/103)) | PBR materials, shadows and post-processing | a near AAA look for the jet game | OWN-27, then #86, #87, #92 | Blocked: OWN-27 | a mesh with material textures is lit with shadows and bloom within the frame budget |
-| GM-131 ([#131](https://github.com/krafterlabs/black-frost/issues/131)) | Skip meshes the camera cannot see | frame time | mesh bounds in the renderer | Open | a mesh behind the camera is not drawn |
-| GM-79 ([#79](https://github.com/krafterlabs/black-frost/issues/79)) | Frames may run uncapped on a hidden window | high CPU use | a Mac to check | Needs you: not verified | a hidden window does not run uncapped |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| GM-101 ([#101](https://github.com/krafterlabs/black-frost/issues/101)) | A Dist build still holds its shaders as readable text; function names are already stripped | shipped shaders should not be readable | your choice, then the packaging change and a check | P1 | Needs you | your choice, then the packaging change and a check | a Mac Dist package holds no readable shader source |
+| GM-102 ([#102](https://github.com/krafterlabs/black-frost/issues/102)) | Debug overlay over the running game | frame rate was wanted while playing | your answer: close it, or an in-game overlay | P1 | Needs you | close it, or keep an in-game overlay | you choose |
+| GM-103 ([#103](https://github.com/krafterlabs/black-frost/issues/103)) | PBR materials, shadows and post-processing | the jet game should look far better | the renderer choice, then materials, shadows and bloom | P1 | Blocked: OWN-27 | none | a mesh with material textures is lit with shadows and bloom within the frame budget |
+| GM-131 ([#131](https://github.com/krafterlabs/black-frost/issues/131)) | Skip meshes the camera cannot see | drawing unseen meshes costs frame time | mesh bounds and a view test | P1 | Open | none | a mesh behind the camera is not drawn |
+| GM-79 ([#79](https://github.com/krafterlabs/black-frost/issues/79)) | Frames may run uncapped on a hidden window | a hidden window may burn the processor | reproduce on a Mac, then cap or wait | P1 | Needs you | not verified | a hidden window does not run uncapped |
 
 ### P1: Audio
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-14 ([#43](https://github.com/krafterlabs/black-frost/issues/43)) | Proper audio settings, and no audio of our own where the library has it | 2026-12-30 review | Needs you: which settings | you name the settings, and each is a tested key in `engine.ini` |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-14 ([#43](https://github.com/krafterlabs/black-frost/issues/43)) | Proper audio settings, and no audio of our own where the library has it | volume is the only audio setting | your list of settings | P1 | Needs you | which settings | you name the settings, and each is a tested key in `engine.ini` |
 
 ### P1: Engine code
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| R-10 ([#28](https://github.com/krafterlabs/black-frost/issues/28)) | Logging allocates memory, against the design; decide whether to keep spdlog | 2026-12-28 session | Needs you | you choose, and logging allocates nothing or the design says it may |
-| RV-06 ([#35](https://github.com/krafterlabs/black-frost/issues/35)) | Classes instead of free functions (`Settings`, `Runtime`) | 2026-12-30 review | Open: approved 2026-12-30, not built | `Settings` and `Runtime` are classes, interfaces only where there are two implementations (ENG-02), and `make check` passes |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| R-10 ([#28](https://github.com/krafterlabs/black-frost/issues/28)) | Logging allocates memory, against the design; decide whether to keep spdlog | logging allocates, against the design | your choice to keep spdlog or not | P1 | Needs you | your choice to keep spdlog or not | you choose, and logging allocates nothing or the design says it may |
+| RV-06 ([#35](https://github.com/krafterlabs/black-frost/issues/35)) | Classes instead of free functions (`Settings`, `Runtime`) | free functions were asked to be classes | turn `Settings` and `Runtime` into classes | P1 | Open: approved 2026-12-30, not built | approved 2026-12-30 | `Settings` and `Runtime` are classes, interfaces only where there are two implementations (ENG-02), and `make check` passes |
 
 ### P1: Build, checks and CI
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | 2026-12-28 session | Blocked: needs a Windows machine or CI | a `clang-cl` build with MSVC settings passes, and a planted warning fails it |
-| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | 2026-12-28 session | Open: CI builds and tests on Linux; the release workflow builds Mac and Linux archives but has not run; no Windows job | the workflow has Mac and Windows jobs, and both pass |
-| R-20 | The web `clang-tidy` pass of `make check` was reported failing (it analyses the files under `src/web/`) | 2027-01-01 session | Open: not verified, as the machine used has no Emscripten | `make check` prints `static analysis, web: clean` |
-| R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | 2026-12-28 session | Open | `make check` fails on an unformatted CMake file |
-| R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | 2026-12-28 session | Needs you: which LLVM version (Linux uses 20, the Mac a newer one); the other tools are warned about, SPIRV-Cross cannot report its version | `clang-format` and `clang-tidy` have one stated version, and setup and check warn about another |
-| RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | 2026-12-30 review | Open | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
-| REP-01 ([#72](https://github.com/krafterlabs/black-frost/issues/72)) | Add a private Git remote, so that CI can run | [build and ship](design/build/build-and-ship.md), [workflow](../.github/workflows/checks.yml) | Needs you: the remote exists and CI runs, but the repository is public | the repository is private |
-| REP-02 ([#73](https://github.com/krafterlabs/black-frost/issues/73)) | Move this list to issues once the remote exists | [doc rules](../.claude/rules/documentation.md) | Open: the rows of steps 2 to 11 share one issue for each step, and many rows have none | each open row has an issue, and this page links to them |
-| REP-07 ([#74](https://github.com/krafterlabs/black-frost/issues/74)) | Pin glslang on this Mac | [build and ship](design/build/build-and-ship.md) | Open | `brew list --pinned` prints it |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | a Windows build would use the wrong warnings | a Windows machine or CI job | P1 | Blocked: needs a Windows machine or CI | none | a `clang-cl` build with MSVC settings passes, and a planted warning fails it |
+| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | a Mac break is not seen by CI | Mac and Windows jobs in the workflow | P1 | Open: CI builds and tests on Linux; the release workflow builds Mac and Linux archives but has not run; no Windows job | none | the workflow has Mac and Windows jobs, and both pass |
+| R-20 | The web `clang-tidy` pass of `make check` was reported failing (it analyses the files under `src/web/`) | `make check` cannot be green if the web lint fails | run it where Emscripten is installed and fix what it prints | P1 | Open: not verified, as the machine used has no Emscripten | none | `make check` prints `static analysis, web: clean` |
+| R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | CMake layout drifts without a check | your yes for a formatter tool, then wire it into `make check` | P1 | Open | none | `make check` fails on an unformatted CMake file |
+| R-15 ([#30](https://github.com/krafterlabs/black-frost/issues/30)) | Tool versions (Emscripten, `clang-format` and the Homebrew tools) are not pinned | different tool versions give different results | your LLVM version, then one stated pin | P1 | Needs you | which LLVM version (Linux uses 20, the Mac a newer one); the other tools are warned about, SPIRV-Cross cannot report its version | `clang-format` and `clang-tidy` have one stated version, and setup and check warn about another |
+| RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | `tools/` is one flat folder with shell scripts left | move into folders and rewrite the scripts | P1 | Open | none | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
+| REP-01 ([#72](https://github.com/krafterlabs/black-frost/issues/72)) | Add a private Git remote, so that CI can run (from [build and ship](design/build/build-and-ship.md), [workflow](../.github/workflows/checks.yml)) | the repository is public although a private remote was asked for | you change the visibility, or say public is meant | P1 | Needs you | the remote exists and CI runs, but the repository is public | the repository is private |
+| REP-02 ([#73](https://github.com/krafterlabs/black-frost/issues/73)) | Move this list to issues once the remote exists (from [doc rules](../.claude/rules/documentation.md)) | this page and the issues drift apart | an issue for each open row | P1 | Open: the rows of steps 2 to 11 share one issue for each step, and many rows have none | none | each open row has an issue, and this page links to them |
+| REP-07 ([#74](https://github.com/krafterlabs/black-frost/issues/74)) | Pin glslang on this Mac (from [build and ship](design/build/build-and-ship.md)) | an unpinned glslang can change shader output | `brew pin glslang` on your Mac | P1 | Open | none | `brew list --pinned` prints it |
 
 ### P1: Documents
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-21 ([#50](https://github.com/krafterlabs/black-frost/issues/50)) | Check every doc page: frontmatter, date, what is built and what is not | 2026-12-30 review | Open | every doc page has front matter and a true date, and says what is not built |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-21 ([#50](https://github.com/krafterlabs/black-frost/issues/50)) | Check every doc page: frontmatter, date, what is built and what is not | stale docs mislead agents and people | read each page against the code at every milestone | P1 | Open | none | every doc page has front matter and a true date, and says what is not built |
 
 ### P1: Rime Run milestone 1: fly
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen | [Rime Run](design/game/rime-run.md) | Built; seen on Linux with a virtual display, not watched on Mac or in a browser | seen on Mac and in a browser |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-08 ([#58](https://github.com/krafterlabs/black-frost/issues/58)) | Speed, boost and height on screen (from [Rime Run](design/game/rime-run.md)) | the player must read the flight state | look at it on a Mac and in a browser | P1 | Built; seen on Linux with a virtual display, not watched on Mac or in a browser | none | seen on Mac and in a browser |
 
 ### P1: Rime Run milestone 2: gate run
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost | [Rime Run](design/game/rime-run.md) | Blocked: a game has no call to keep data across restarts; the ghost lasts until the game closes | it survives a restart |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-11 ([#60](https://github.com/krafterlabs/black-frost/issues/60)) | Best time kept, and flown again as a ghost (from [Rime Run](design/game/rime-run.md)) | a lost best time gives no reason to fly again | the save call (GM-89) | P1 | Blocked: a game has no call to keep data across restarts; the ghost lasts until the game closes | none | it survives a restart |
 
 ### P1: Rime Run milestone 3: sortie
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen | [Rime Run](design/game/rime-run.md) | Built; seen in scripted play on Linux, not played by hand | seen in play |
-| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails | [Rime Run](design/game/rime-run.md) | Built with the game's own particle meshes; seen on Linux with a virtual display; see-through particles need the engine ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | seen in play |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-15 ([#64](https://github.com/krafterlabs/black-frost/issues/64)) | Health, ammunition, markers and messages on screen (from [Rime Run](design/game/rime-run.md)) | the sortie is unreadable without them | play it by hand | P1 | Built; seen in scripted play on Linux, not played by hand | none | seen in play |
+| RR-16 ([#65](https://github.com/krafterlabs/black-frost/issues/65)) | Explosions and trails (from [Rime Run](design/game/rime-run.md)) | hits need to be seen | play it by hand | P1 | Built with the game's own particle meshes; seen on Linux with a virtual display; see-through particles need the engine ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | none | seen in play |
 
 ### P1: Rime Run milestone 4: look
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture | [Rime Run](design/game/rime-run.md) | Open: colour grade built in the game's shaders; the low-resolution picture needs a render target in the engine | you accept the screenshot |
-| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks | [Rime Run](design/game/rime-run.md) | Built: trees and landmarks, solid; frame rate not measured on a Mac | 60 frames a second on this Mac |
-| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map | [Rime Run](design/game/rime-run.md) | Blocked: a game cannot remove meshes, so another map cannot load from the menu | each is picked from the menu |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-17 ([#66](https://github.com/krafterlabs/black-frost/issues/66)) | Low-sun colours, haze and a low-resolution picture (from [Rime Run](design/game/rime-run.md)) | it sets the game's mood | a render target (GM-92) for the low-resolution picture | P1 | Open: colour grade built in the game's shaders; the low-resolution picture needs a render target in the engine | none | you accept the screenshot |
+| RR-18 ([#67](https://github.com/krafterlabs/black-frost/issues/67)) | Trees and landmarks (from [Rime Run](design/game/rime-run.md)) | the land needs things to steer by | measure frame rate on a Mac | P1 | Built: trees and landmarks, solid; frame rate not measured on a Mac | none | 60 frames a second on this Mac |
+| RR-19 ([#68](https://github.com/krafterlabs/black-frost/issues/68)) | Second and third map (from [Rime Run](design/game/rime-run.md)) | one map gets dull | a way to free meshes (GM-136) | P1 | Blocked: a game cannot remove meshes, so another map cannot load from the menu | none | each is picked from the menu |
 
 ### P1: Rime Run milestone 5: finish
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) | [Rime Run](design/game/rime-run.md) | Built; not heard by ear; a web game cannot be built yet | heard on both targets after the first key press |
-| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view | [Rime Run](design/game/rime-run.md) | Built; tests; not played through by hand | played through from the cockpit |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-20 ([#69](https://github.com/krafterlabs/black-frost/issues/69)) | `audio`: weapons and warnings, made in code (the engine and crash sounds are built) (from [Rime Run](design/game/rime-run.md)) | combat without sound is hard to read | listen on a Mac; web after RV-31 T5 | P1 | Built; not heard by ear; a web game cannot be built yet | none | heard on both targets after the first key press |
+| RR-22 ([#71](https://github.com/krafterlabs/black-frost/issues/71)) | Cockpit view (from [Rime Run](design/game/rime-run.md)) | you asked for a cockpit view | play a run from it | P1 | Built; tests; not played through by hand | none | played through from the cockpit |
 
 ### P1: Your decisions
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| OWN-27 | Choose the renderer for bloom and shadows: build them on raylib now, or after our own renderer ([#87](https://github.com/krafterlabs/black-frost/issues/87), [#92](https://github.com/krafterlabs/black-frost/issues/92), [#103](https://github.com/krafterlabs/black-frost/issues/103)) | [own renderer](design/modules/own-renderer.md) | Needs you, before bloom or shadows | the choice is a decision in the owning note |
-| OWN-28 | Choose the repository licence: it is public and has no licence file | repository | Needs you | a `LICENSE` file, or a note that all rights are reserved |
-| OWN-29 | Choose the scene file format: JSON as designed, or the plain text already built (ED-04) | [scene files](design/modules/world.md#scene-files) | Needs you | the scene note says which |
-| OWN-05 | Confirm or change the Proposed decisions, 36 to 72 | [decisions](design/decisions.md) | Needs you, each before its step | no record there says Proposed |
-| OWN-06 | Review the module notes, the plan, the build notes and the layout | [start here](design/start-here.md) | Needs you, each before its step | start here names no note that waits for review |
-| OWN-07 | Confirm or change the ten contradiction fixes left | [fixes](design/decisions.md#fixes-not-yet-confirmed) | Needs you, steps 1 to 7; the Low tier colour, step 10 | the section is empty, and each choice is in its note |
-| OWN-08 | Confirm the four choices taken on your behalf | [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Needs you, steps 2 to 5 | each row says confirmed or changed |
-| OWN-09 | Review the `platform` interface and the Dawn, SDL3 and shader tool pins | [platform](design/modules/platform.md#interface), [stack](design/research/stack.md#pinned-versions) | Needs you, step 2 | the "Not yet reviewed" notes are gone |
-| OWN-10 | Review the `gpu` interface | [gpu](design/modules/gpu.md#interface) | Needs you, step 3 | the "Not yet reviewed" note is gone |
-| OWN-11 | Confirm the shader compiler plan: glslang pinned, Slang trial, DXC fallback | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 3 | the row says confirmed |
-| OWN-12 | Choose the art style for the jet game: realistic (PBR) or painted | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, iteration 3 | the row says confirmed |
-| OWN-13 | Review the renderer data types and `PixelsPerMetre` = 100 | [renderer types](design/modules/renderer.md#the-data-types) | Needs you, step 4 | the "Not yet reviewed" note is gone |
-| OWN-14 | Say whether game one drops the overlay, Basis textures and meshoptimizer until a measurement asks | [decisions](design/decisions.md#choices-you-still-have-to-make), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Needs you, step 5 | the question is gone from open choices, and the build plan matches |
-| OWN-15 | Choose single player or multiplayer | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, step 6 | the choice is in open choices; multiplayer would change `scene` |
-| OWN-16 | Review the `World` interface | [World](design/modules/world.md#the-world) | Needs you, step 6 | the "Not yet reviewed" note is gone |
-| OWN-17 | Review `GameContext` | [GameContext](design/modules/app.md#gamecontext) | Needs you, step 7 | the note says confirmed |
-| OWN-18 | Choose the languages the game ships in | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, step 7 | the choice is in open choices |
-| OWN-19 | Confirm game UI made of sprites and text, without RmlUi | [defaults](design/decisions.md#defaults-for-open-technical-choices), [game UI](design/modules/app.md#game-ui) | Needs you, step 7 | the row says confirmed |
-| OWN-21 | Confirm Box2D | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 8 | decision 69 says Accepted or is superseded |
-| OWN-22 | Confirm Tiled as the only tile format | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Needs you, step 8 | the note says confirmed |
-| OWN-23 | Name the weakest phone, and confirm the tiers, budgets and targets | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, step 10 | the four rows say confirmed or hold new numbers |
-| OWN-24 | Confirm that shadows and post effects wait until after step 10 | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Needs you, after step 10 | the row says confirmed |
-| OWN-25 | Choose what analytics and crash reports may be sent | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, before a public release | the choice is in open choices; nothing is sent until then |
-| OWN-26 | Say how many hours a week you have | [open choices](design/decisions.md#choices-you-still-have-to-make) | Needs you, any time | the build plan has dates, or says it has none on purpose |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| OWN-27 | Choose the renderer for bloom and shadows: build them on raylib now, or after our own renderer ([#87](https://github.com/krafterlabs/black-frost/issues/87), [#92](https://github.com/krafterlabs/black-frost/issues/92), [#103](https://github.com/krafterlabs/black-frost/issues/103)) (from [own renderer](design/modules/own-renderer.md)) | bloom and shadows built twice is wasted work | your choice | P1 | Needs you | before bloom or shadows | the choice is a decision in the owning note |
+| OWN-28 | Choose the repository licence: it is public and has no licence file | a public repository without a licence grants no rights and invites doubt | your choice | P1 | Needs you | your choice | a `LICENSE` file, or a note that all rights are reserved |
+| OWN-29 | Choose the scene file format: JSON as designed, or the plain text already built (ED-04) (from [scene files](design/modules/world.md#scene-files)) | saved scenes keep whatever format is merged first | your choice | P1 | Needs you | your choice | the scene note says which |
+| OWN-05 | Confirm or change the Proposed decisions, 36 to 72 (from [decisions](design/decisions.md)) | Proposed decisions may be undone later at a higher cost | your yes or no on each | P1 | Needs you | each before its step | no record there says Proposed |
+| OWN-06 | Review the module notes, the plan, the build notes and the layout (from [start here](design/start-here.md)) | unreviewed design may be built wrong | your review | P1 | Needs you | each before its step | start here names no note that waits for review |
+| OWN-07 | Confirm or change the ten contradiction fixes left (from [fixes](design/decisions.md#fixes-not-yet-confirmed)) | two notes disagreed and one side was picked for you | your yes or no on each | P1 | Needs you | steps 1 to 7; the Low tier colour, step 10 | the section is empty, and each choice is in its note |
+| OWN-08 | Confirm the four choices taken on your behalf (from [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27)) | choices were made while you were away | your yes or no on each | P1 | Needs you | steps 2 to 5 | each row says confirmed or changed |
+| OWN-09 | Review the `platform` interface and the Dawn, SDL3 and shader tool pins (from [platform](design/modules/platform.md#interface), [stack](design/research/stack.md#pinned-versions)) | the platform design and pins were never reviewed (the window part is replaced by decision 145) | your review, or close it as replaced | P1 | Needs you | step 2 | the "Not yet reviewed" notes are gone |
+| OWN-10 | Review the `gpu` interface (from [gpu](design/modules/gpu.md#interface)) | the `gpu` design was never reviewed (replaced by decision 145) | your review, or close it as replaced | P1 | Needs you | step 3 | the "Not yet reviewed" note is gone |
+| OWN-11 | Confirm the shader compiler plan: glslang pinned, Slang trial, DXC fallback (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | the shader tool plan affects every shader | your yes or no | P1 | Needs you | step 3 | the row says confirmed |
+| OWN-12 | Choose the art style for the jet game: realistic (PBR) or painted (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | art made in the wrong style is thrown away | your choice | P1 | Needs you | iteration 3 | the row says confirmed |
+| OWN-13 | Review the renderer data types and `PixelsPerMetre` = 100 (from [renderer types](design/modules/renderer.md#the-data-types)) | changing data types later touches every draw | your review | P1 | Needs you | step 4 | the "Not yet reviewed" note is gone |
+| OWN-14 | Say whether game one drops the overlay, Basis textures and meshoptimizer until a measurement asks (from [decisions](design/decisions.md#choices-you-still-have-to-make), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27)) | three features may be built before they are needed | your answer | P1 | Needs you | step 5 | the question is gone from open choices, and the build plan matches |
+| OWN-15 | Choose single player or multiplayer (from [open choices](design/decisions.md#choices-you-still-have-to-make)) | multiplayer changes how the world is stored | your choice | P1 | Needs you | step 6 | the choice is in open choices; multiplayer would change `scene` |
+| OWN-16 | Review the `World` interface (from [World](design/modules/world.md#the-world)) | `World` is already built and grows on this interface | your review | P1 | Needs you | step 6 | the "Not yet reviewed" note is gone |
+| OWN-17 | Review `GameContext` (from [GameContext](design/modules/app.md#gamecontext)) | every game depends on `GameContext` | your review | P1 | Needs you | step 7 | the note says confirmed |
+| OWN-18 | Choose the languages the game ships in (from [open choices](design/decisions.md#choices-you-still-have-to-make)) | text layout and fonts depend on it | your choice | P1 | Needs you | step 7 | the choice is in open choices |
+| OWN-19 | Confirm game UI made of sprites and text, without RmlUi (from [defaults](design/decisions.md#defaults-for-open-technical-choices), [game UI](design/modules/app.md#game-ui)) | it decides whether a UI library is added | your yes or no | P1 | Needs you | step 7 | the row says confirmed |
+| OWN-21 | Confirm Box2D (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | it decides a library | your yes or no | P1 | Needs you | step 8 | decision 69 says Accepted or is superseded |
+| OWN-22 | Confirm Tiled as the only tile format (from [tiles](design/modules/world.md#camera-tiles-and-sprite-animation)) | it decides the map importer | your yes or no | P1 | Needs you | step 8 | the note says confirmed |
+| OWN-23 | Name the weakest phone, and confirm the tiers, budgets and targets (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | budgets mean nothing without a device | the phone's name and your numbers | P1 | Needs you | step 10 | the four rows say confirmed or hold new numbers |
+| OWN-24 | Confirm that shadows and post effects wait until after step 10 (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | it orders the graphics work | your yes or no | P1 | Needs you | after step 10 | the row says confirmed |
+| OWN-25 | Choose what analytics and crash reports may be sent (from [open choices](design/decisions.md#choices-you-still-have-to-make)) | nothing may be sent without a choice | your choice | P1 | Needs you | before a public release | the choice is in open choices; nothing is sent until then |
+| OWN-26 | Say how many hours a week you have (from [open choices](design/decisions.md#choices-you-still-have-to-make)) | the plan has no dates without it | your hours | P1 | Needs you | any time | the build plan has dates, or says it has none on purpose |
 
 ### P1: Step 2: platform and the web page
 
 Tracked in [#5](https://github.com/krafterlabs/black-frost/issues/5).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S2-01 | Build `platform` with `sdl`, `web` and `headless` | [build plan](design/plan/build-plan.md#steps-2-to-11), [platform tests](design/modules/platform.md#how-you-know-it-works) | Open | a headless program runs 60 frames and exits, and `platform_window_test` opens on Mac and in a browser |
-| S2-02 | Prove that SDL3 builds from source for the web | [stack](design/research/stack.md#not-verified) | Open | the window test runs in a browser with the pinned SDL3 |
-| S2-03 | Serve web builds locally | [build system](design/build/build-system.md), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Open | the page opens with the two isolation headers |
-| S2-04 | Test bad paths and interrupted writes | [platform tests](design/modules/platform.md#how-you-know-it-works), [safe write](design/modules/services.md#safe-write) | Open | `../x` and `/x` fail, and a loadable save remains after each step |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S2-01 | Build `platform` with `sdl`, `web` and `headless` (from [build plan](design/plan/build-plan.md#steps-2-to-11), [platform tests](design/modules/platform.md#how-you-know-it-works)) | a game must run on another window back end and in tests | replaced in part by OGL-01; say close or keep | P1 | Open | replaced in part by OGL-01; say close or keep | a headless program runs 60 frames and exits, and `platform_window_test` opens on Mac and in a browser |
+| S2-02 | Prove that SDL3 builds from source for the web (from [stack](design/research/stack.md#not-verified)) | the design's web window depended on SDL3 | replaced by decision 145; close if you agree | P1 | Open | replaced by decision 145; close if you agree | the window test runs in a browser with the pinned SDL3 |
+| S2-03 | Serve web builds locally (from [build system](design/build/build-system.md), [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27)) | web builds must be served with isolation headers to be tried | a local server command | P1 | Open | none | the page opens with the two isolation headers |
+| S2-04 | Test bad paths and interrupted writes (from [platform tests](design/modules/platform.md#how-you-know-it-works), [safe write](design/modules/services.md#safe-write)) | a bad path or a cut write can destroy a save | the tests, with GM-89's save call | P1 | Open | none | `../x` and `/x` fail, and a loadable save remains after each step |
 
 ### P1: Step 3: GPU and shaders
 
 Tracked in [#6](https://github.com/krafterlabs/black-frost/issues/6).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S3-01 | Build the `formats` data views and `ImageData` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | `gpu` and `renderer` tests use them |
-| S3-02 | Build `gpu` with `webgpu` and `null`, and settle its headers | [build plan](design/plan/build-plan.md#steps-2-to-11), [gpu](design/modules/gpu.md#not-designed) | Open | a cleared pixel reads back on Mac and web, and `null` records the same calls |
-| S3-03 | Prove the Dawn pin on the Mac | [stack](design/research/stack.md#not-verified) | Open | the clear test builds and runs with `v20261105.214757` |
-| S3-05 | Prove that the web port link option reaches the program | [stack](design/research/stack.md#not-verified) | Open | a web program links with no option of its own |
-| S3-06 | Make `fetch` build the `emdawnwebgpu` port | [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine) | Open | a web build works offline after `fetch` |
-| S3-07 | Add the `host-tools` preset and the binding rule for HLSL `space` (glslang and SPIRV-Cross already compile the shaders) | [conventions](coding-conventions.md#not-decided-yet), [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks) | Open | the rule is in the conventions |
-| S3-08 | Trial Slang, then DXC with Tint if it fails | [defaults](design/decisions.md#defaults-for-open-technical-choices) | Open | the trial shader works on both targets, and the result is in decision 61 or a new one |
-| S3-09 | Build a tiny project outside the repository | [build plan](design/plan/build-plan.md#steps-2-to-11), [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine) | Open | it configures, builds and runs on both targets |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S3-01 | Build the `formats` data views and `ImageData` (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | loaders and the renderer must share data types | the `formats` views | P1 | Open | none | `gpu` and `renderer` tests use them |
+| S3-02 | Build `gpu` with `webgpu` and `null`, and settle its headers (from [build plan](design/plan/build-plan.md#steps-2-to-11), [gpu](design/modules/gpu.md#not-designed)) | the design's graphics boundary was `gpu` over WebGPU | replaced by decision 145; close if you agree | P1 | Open | replaced by decision 145; close if you agree | a cleared pixel reads back on Mac and web, and `null` records the same calls |
+| S3-03 | Prove the Dawn pin on the Mac (from [stack](design/research/stack.md#not-verified)) | the design pinned Dawn | replaced by decision 145; close if you agree | P1 | Open | replaced by decision 145; close if you agree | the clear test builds and runs with `v20261105.214757` |
+| S3-05 | Prove that the web port link option reaches the program (from [stack](design/research/stack.md#not-verified)) | the design used an Emscripten WebGPU port | replaced by decision 145; close if you agree | P1 | Open | replaced by decision 145; close if you agree | a web program links with no option of its own |
+| S3-06 | Make `fetch` build the `emdawnwebgpu` port (from [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine)) | the design fetched that port for offline builds | replaced by decision 145; close if you agree | P1 | Open | replaced by decision 145; close if you agree | a web build works offline after `fetch` |
+| S3-07 | Add the `host-tools` preset and the binding rule for HLSL `space` (glslang and SPIRV-Cross already compile the shaders) (from [conventions](coding-conventions.md#not-decided-yet), [step 0](design/plan/build-plan.md#step-0-skeleton-and-checks)) | shader resource binding has no written rule | a `host-tools` preset and one rule | P1 | Open | none | the rule is in the conventions |
+| S3-08 | Trial Slang, then DXC with Tint if it fails (from [defaults](design/decisions.md#defaults-for-open-technical-choices)) | Slang was to be tried as the shader compiler | a trial, if WebGPU returns | P1 | Open | none | the trial shader works on both targets, and the result is in decision 61 or a new one |
+| S3-09 | Build a tiny project outside the repository (from [build plan](design/plan/build-plan.md#steps-2-to-11), [game setup](design/build/build-and-ship.md#how-a-game-uses-the-engine)) | proves a game can build outside this repository | mostly met by `bfrostTool new` and `package`; check on web and close | P1 | Open | none | it configures, builds and runs on both targets |
 
 ### P1: Step 4: meshes
 
 Tracked in [#7](https://github.com/krafterlabs/black-frost/issues/7).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S4-01 | Agree the missing renderer types: `RenderFeature`, `Settings`, `PassList`, `PathContext`, `PathInput` | [renderer](design/modules/renderer.md#not-designed) | Open | signatures are in the note, and you agreed them |
-| S4-02 | Draw meshes with one sun light, targets and readback | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | a lit mesh passes the image check |
-| S4-03 | Build the image tests | [build plan](design/plan/build-plan.md#steps-2-to-11), [tests](design/build/safety-and-testing.md#tests) | Open | a changed picture fails, within a stated tolerance per back end |
-| S4-04 | Measure the cost of rebuilding `RenderFrame` | [unknowns](design/research/research.md#still-unknown) | Open | the time is in the note, against 0.8 ms |
-| S4-05 | Build the `null` renderer and the contract tests | [renderer](design/modules/renderer.md#not-designed), [tests](design/build/safety-and-testing.md#tests) | Open | both renderers pass the same tests |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S4-01 | Agree the missing renderer types: `RenderFeature`, `Settings`, `PassList`, `PathContext`, `PathInput` (from [renderer](design/modules/renderer.md#not-designed)) | features need agreed signatures before code | agree them with you | P1 | Open | none | signatures are in the note, and you agreed them |
+| S4-02 | Draw meshes with one sun light, targets and readback (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | lit meshes are the base of the jet's look | a sun light in the renderer (after OWN-27) | P1 | Open | none | a lit mesh passes the image check |
+| S4-03 | Build the image tests (from [build plan](design/plan/build-plan.md#steps-2-to-11), [tests](design/build/safety-and-testing.md#tests)) | a picture change goes unseen without them | image tests for each back end | P1 | Open | none | a changed picture fails, within a stated tolerance per back end |
+| S4-04 | Measure the cost of rebuilding `RenderFrame` (from [unknowns](design/research/research.md#still-unknown)) | the design rebuilds the frame each time | a measurement | P1 | Open | none | the time is in the note, against 0.8 ms |
+| S4-05 | Build the `null` renderer and the contract tests (from [renderer](design/modules/renderer.md#not-designed), [tests](design/build/safety-and-testing.md#tests)) | tests need a renderer without a window | a `null` renderer and shared tests | P1 | Open | none | both renderers pass the same tests |
 
 ### P1: Step 5: assets and text
 
 Tracked in [#8](https://github.com/krafterlabs/black-frost/issues/8).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S5-01 | Design `reflect`, `scene` and `assets` signatures together | [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3), [assets](design/modules/assets.md#not-designed), [scene](design/modules/world.md#not-designed) | Open | the three notes have signatures you agreed |
-| S5-02 | Design the background file read, the background job queue and job cancelling | [build plan](design/plan/build-plan.md#steps-2-to-11), [jobs](design/modules/core.md#not-designed-2) | Open | signatures are in the jobs note |
-| S5-03 | Decide which step adds real worker threads | [jobs](design/modules/core.md#not-designed-2) | Open | the build plan names the step, with a data-race canary and a stress test; the build without threads keeps working |
-| S5-04 | Build the pack reader and writer, and settle the manifest and reader signatures | [build plan](design/plan/build-plan.md#steps-2-to-11), [formats](design/modules/formats.md#not-designed) | Open | broken pack files return errors |
-| S5-05 | Pin the libraries this step uses, with licences | [library choices](design/research/stack.md#decision-libraries-chosen-and-rejected) | Open | zstd, xxHash, Monocypher and stb are pinned in `vendor/`, each tried in a small program first |
-| S5-06 | Design the inside of the asset builder, then build it for textures and fonts | [build plan](design/plan/build-plan.md#steps-2-to-11), [module index](design/build/layout.md#every-module-and-how-far-its-design-is) | Open | a changed source rebuilds only itself, and a bad one fails with its name |
-| S5-07 | Settle atlas padding: 2 pixels, or 4 with edge extrusion | [sprites](design/modules/renderer.md#sprites-and-draw-order), [textures](design/plan/goals-and-graphics.md#textures) | Open | both notes give one number, and a camera pan shows no bleeding |
-| S5-08 | Build `assets`: handles, scopes, placeholders and budget | [assets](design/modules/assets.md#not-designed) | Open | a load loop returns all counters to their start |
-| S5-09 | Declare how `application` tells `assets` which compressed formats the device has | [assets](design/modules/assets.md#not-designed) | Open | the call is in both notes |
-| S5-10 | Draw a line of text | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | it passes the image check |
-| S5-11 | Feed random bytes to every parser | [tests](design/build/safety-and-testing.md#tests) | Open | saved inputs run on every change; the nightly run needs Linux |
-| S5-12 | Reload changed textures while running | [hot reload](design/modules/assets.md#hot-reload) | Open | an edited texture shows without a restart, and its handle is the same |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S5-01 | Design `reflect`, `scene` and `assets` signatures together (from [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3), [assets](design/modules/assets.md#not-designed), [scene](design/modules/world.md#not-designed)) | saving, assets and type descriptions depend on each other | agree three signatures together | P1 | Open | none | the three notes have signatures you agreed |
+| S5-02 | Design the background file read, the background job queue and job cancelling (from [build plan](design/plan/build-plan.md#steps-2-to-11), [jobs](design/modules/core.md#not-designed-2)) | loading must not stop the frame | a job queue design | P1 | Open | none | signatures are in the jobs note |
+| S5-03 | Decide which step adds real worker threads (from [jobs](design/modules/core.md#not-designed-2)) | threads added late invite data races | pick the step and add a canary | P1 | Open | none | the build plan names the step, with a data-race canary and a stress test; the build without threads keeps working |
+| S5-04 | Build the pack reader and writer, and settle the manifest and reader signatures (from [build plan](design/plan/build-plan.md#steps-2-to-11), [formats](design/modules/formats.md#not-designed)) | packs need settled readers and error paths | the manifest and reader signatures; a simpler pack is built | P1 | Open | none | broken pack files return errors |
+| S5-05 | Pin the libraries this step uses, with licences (from [library choices](design/research/stack.md#decision-libraries-chosen-and-rejected)) | each library needs a licence and a pin | pin and try each | P1 | Open | none | zstd, xxHash, Monocypher and stb are pinned in `vendor/`, each tried in a small program first |
+| S5-06 | Design the inside of the asset builder, then build it for textures and fonts (from [build plan](design/plan/build-plan.md#steps-2-to-11), [module index](design/build/layout.md#every-module-and-how-far-its-design-is)) | assets are cooked in one place | design and build; `bfrostTool` cooks the pack today | P1 | Open | none | a changed source rebuilds only itself, and a bad one fails with its name |
+| S5-07 | Settle atlas padding: 2 pixels, or 4 with edge extrusion (from [sprites](design/modules/renderer.md#sprites-and-draw-order), [textures](design/plan/goals-and-graphics.md#textures)) | wrong padding bleeds between sprites | one number | P1 | Open | none | both notes give one number, and a camera pan shows no bleeding |
+| S5-08 | Build `assets`: handles, scopes, placeholders and budget (from [assets](design/modules/assets.md#not-designed)) | memory must come back when a level unloads | handles, scopes and a budget | P1 | Open | none | a load loop returns all counters to their start |
+| S5-09 | Declare how `application` tells `assets` which compressed formats the device has (from [assets](design/modules/assets.md#not-designed)) | compressed textures need to know the device | one call | P1 | Open | none | the call is in both notes |
+| S5-10 | Draw a line of text (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | step proof for fonts | raylib draws text today; close if that is enough | P1 | Open | none | it passes the image check |
+| S5-11 | Feed random bytes to every parser (from [tests](design/build/safety-and-testing.md#tests)) | broken files must not crash a parser | a random-input test for each parser | P1 | Open | none | saved inputs run on every change; the nightly run needs Linux |
+| S5-12 | Reload changed textures while running (from [hot reload](design/modules/assets.md#hot-reload)) | art changes should show without a restart | a reload path; the editor rescan is ED-05 | P1 | Open | none | an edited texture shows without a restart, and its handle is the same |
 
 ### P1: Step 6: entities and scenes
 
 Tracked in [#9](https://github.com/krafterlabs/black-frost/issues/9).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S6-01 | Build `reflect`, and design its description macro | [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3) | Open | a test lists the expected component names |
-| S6-02 | Try how yyjson handles type errors, then pin it | [library choices](design/research/stack.md#decision-libraries-chosen-and-rejected) | Open | a wrong type returns an error on Mac and web |
-| S6-03 | Design how a component name in a file reaches `Add<T>` | [scene](design/modules/world.md#not-designed), [reflect](design/modules/core.md#not-designed-3) | Open | the scene note shows it, without RTTI |
-| S6-04 | List the built-in components and their fields | [scene](design/modules/world.md#not-designed) | Open | the table is in the scene note |
-| S6-05 | Design the parent transform pass | [scene](design/modules/world.md#not-designed) | Open | a child follows its parent in a test |
-| S6-06 | Build `scene` and scene files | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | save and load give the same bytes, and a version 0 file upgrades |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S6-01 | Build `reflect`, and design its description macro (from [build plan](design/plan/build-plan.md#steps-2-to-11), [reflect](design/modules/core.md#not-designed-3)) | the editor and scene files need to list component fields | `reflect` and its macro | P1 | Open | none | a test lists the expected component names |
+| S6-02 | Try how yyjson handles type errors, then pin it (from [library choices](design/research/stack.md#decision-libraries-chosen-and-rejected)) | scene files need a parser that fails safely | try it, then your yes to add it | P1 | Open | none | a wrong type returns an error on Mac and web |
+| S6-03 | Design how a component name in a file reaches `Add<T>` (from [scene](design/modules/world.md#not-designed), [reflect](design/modules/core.md#not-designed-3)) | a file names components as text | a design without RTTI | P1 | Open | none | the scene note shows it, without RTTI |
+| S6-04 | List the built-in components and their fields (from [scene](design/modules/world.md#not-designed)) | files and the editor need a fixed list | the table | P1 | Open | none | the table is in the scene note |
+| S6-05 | Design the parent transform pass (from [scene](design/modules/world.md#not-designed)) | children must follow parents | the pass and `parent` on entities (ED-05) | P1 | Open | none | a child follows its parent in a test |
+| S6-06 | Build `scene` and scene files (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | levels must be data, not code | the format choice (OWN-29) and the scene module | P1 | Open | none | save and load give the same bytes, and a version 0 file upgrades |
 
 ### P1: Step 7: a running game
 
 Tracked in [#10](https://github.com/krafterlabs/black-frost/issues/10).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S7-01 | Agree the missing `application` types: `ProjectDesc`, `Clock`, `OverlayContext`, `Engine` start-up and `Run` | [application](design/modules/app.md#not-designed) | Open | signatures are in the note, and `Game` uses `f32` |
-| S7-02 | Agree `FrameData`, the `Bindings` class and how components map to sprites | [bindings](design/modules/app.md#not-designed-2) | Open | signatures are in the note |
-| S7-03 | Write the `game.json` schema, and say where `Engine` keeps the `Manifest` | [project](design/modules/app.md#not-designed-1) | Open | the schema is in the project note; a bad file names its line |
-| S7-04 | Agree the command types and whether other threads may post | [control](design/modules/editor.md#not-designed) | Open | `CommandContext`, `CommandRegistry`, `Value` and `CommandQueue` have signatures |
-| S7-05 | Build `application`, `bindings`, `project`, `control`, `bfrostRuntime` and `samples/minimal` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | an outside project builds and runs on both targets |
-| S7-09 | Build the reduced-motion splash and let a long load hold the logo (the splash is built, RV-03) | [splash](design/modules/app.md#splash-screen-and-version-stamp) | Open | a test sees the still logo with reduced motion on |
-| S7-10 | Build the version stamp | [version stamp](design/modules/app.md#version-stamp) | Open | a test reads the version from the first log line |
-| S7-11 | Show the log after a crash | [crashes](design/modules/core.md#crash-reporting) | Open | a planted crash shows the last lines on Mac and web |
-| S7-12 | Handle a hidden page and a lost graphics device | [app states](design/modules/app.md#decision-input-is-named-actions-and-the-app-has-states) | Open | hiding stops simulation and sound, returning adds no lost time, and a lost device reloads |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S7-01 | Agree the missing `application` types: `ProjectDesc`, `Clock`, `OverlayContext`, `Engine` start-up and `Run` (from [application](design/modules/app.md#not-designed)) | later modules build on these types | agree signatures | P1 | Open | none | signatures are in the note, and `Game` uses `f32` |
+| S7-02 | Agree `FrameData`, the `Bindings` class and how components map to sprites (from [bindings](design/modules/app.md#not-designed-2)) | systems must be joined in one place | agree signatures | P1 | Open | none | signatures are in the note |
+| S7-03 | Write the `game.json` schema, and say where `Engine` keeps the `Manifest` (from [project](design/modules/app.md#not-designed-1)) | a project needs a checked description | the schema; `game.json` is read by `bfrostTool` today | P1 | Open | none | the schema is in the project note; a bad file names its line |
+| S7-04 | Agree the command types and whether other threads may post (from [control](design/modules/editor.md#not-designed)) | agents and the editor need one command shape | agree it; the editor's queue is `application::Commands` | P1 | Open | none | `CommandContext`, `CommandRegistry`, `Value` and `CommandQueue` have signatures |
+| S7-05 | Build `application`, `bindings`, `project`, `control`, `bfrostRuntime` and `samples/minimal` (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | proves the engine from outside | `bindings`, `project`, `control` | P1 | Open | none | an outside project builds and runs on both targets |
+| S7-09 | Build the reduced-motion splash and let a long load hold the logo (the splash is built, RV-03) (from [splash](design/modules/app.md#splash-screen-and-version-stamp)) | motion can cause discomfort | a still variant and a test | P1 | Open | none | a test sees the still logo with reduced motion on |
+| S7-10 | Build the version stamp (from [version stamp](design/modules/app.md#version-stamp)) | a bug report needs the version | a test of the logged line (`run.cpp` logs it) | P1 | Open | none | a test reads the version from the first log line |
+| S7-11 | Show the log after a crash (from [crashes](design/modules/core.md#crash-reporting)) | a crash should leave its last lines visible | show the log after a crash | P1 | Open | none | a planted crash shows the last lines on Mac and web |
+| S7-12 | Handle a hidden page and a lost graphics device (from [app states](design/modules/app.md#decision-input-is-named-actions-and-the-app-has-states)) | a hidden page must not run on, and graphics can be lost | handle both | P1 | Open | none | hiding stops simulation and sound, returning adds no lost time, and a lost device reloads |
 
 ## P2
 
 ### P2: Rendering
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-09 ([#38](https://github.com/krafterlabs/black-frost/issues/38)) | Engine shaders: keep only used ones | 2026-12-30 review | Open: not seen on screen; none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | every engine shader is used, and `mesh.hlsl` has been seen on screen |
-| RV-23 ([#52](https://github.com/krafterlabs/black-frost/issues/52)) | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | 2026-12-30 review | Open | `tools/rules.py` fails a wrongly named shader |
-| RV-24 ([#53](https://github.com/krafterlabs/black-frost/issues/53)) | Build a game's vertex shader when it has one | 2026-12-30 review | Open | a game with a vertex shader builds it and draws with it |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-09 ([#38](https://github.com/krafterlabs/black-frost/issues/38)) | Engine shaders: keep only used ones | unused shaders are dead code | see `mesh.hlsl` on screen | P2 | Open: not seen on screen; none unused: `mesh.hlsl` and its includes are used, `screen.hlsli` is what the game's sky reads; `mesh.hlsl` builds, the game's shaders are not built by `make check` | none | every engine shader is used, and `mesh.hlsl` has been seen on screen |
+| RV-23 ([#52](https://github.com/krafterlabs/black-frost/issues/52)) | Name shaders for what they do and write the naming rule, checked by `tools/rules.py` | shader names should say what they do | the rule and its check | P2 | Open | none | `tools/rules.py` fails a wrongly named shader |
+| RV-24 ([#53](https://github.com/krafterlabs/black-frost/issues/53)) | Build a game's vertex shader when it has one | a game cannot bring a vertex shader | the build step and a draw call | P2 | Open | none | a game with a vertex shader builds it and draws with it |
 
 ### P2: Engine features the game needs
 
-| ID | What | Why | Needed | State | Done when |
-|---|---|---|---|---|---|
-| GM-80 ([#80](https://github.com/krafterlabs/black-frost/issues/80)) | Web: splash sound can play late and the wordmark can shimmer | looks broken | web packaging (RV-31 T5) | Blocked: RV-31 | both are right in a browser |
-| GM-86 ([#86](https://github.com/krafterlabs/black-frost/issues/86)) | Textured models and materials; only a flat base colour is read today | detail is lost | design | Open | a textured model draws on a Mac |
-| GM-87 ([#87](https://github.com/krafterlabs/black-frost/issues/87)) | 3D lighting and shadows in the engine | scenes look flat | OWN-27 | Blocked: OWN-27 | a sun casts shadows and frame time is measured |
-| GM-88 ([#88](https://github.com/krafterlabs/black-frost/issues/88)) | Animated glTF models; `.glb` is cooked without animation | moving parts | design | Open | an animated model plays |
-| GM-89 ([#89](https://github.com/krafterlabs/black-frost/issues/89)) | A game saves and loads small data | best times are lost on quit; blocks RR-11 | design a save call | Open | a best score survives a restart |
-| GM-90 ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | Particle effects, simulation included | explosions and smoke are game-made meshes | design | Open | the jet game shows a particle explosion |
-| GM-91 ([#91](https://github.com/krafterlabs/black-frost/issues/91)) | Give games the mouse position | menus cannot be clicked | an input call | Open | a menu item is chosen by clicking |
-| GM-92 ([#92](https://github.com/krafterlabs/black-frost/issues/92)) | Post-processing: bloom and full-screen grading | glow and grade | OWN-27 | Blocked: OWN-27 | the jet game turns both on |
-| GM-93 ([#93](https://github.com/krafterlabs/black-frost/issues/93)) | Reflections on water | water only mirrors the sky | design, after OWN-27 | Blocked: OWN-27 | land and jets reflect |
-| GM-94 ([#94](https://github.com/krafterlabs/black-frost/issues/94)) | Clouds the jet can fly through | clouds are painted on the sky | design | Open | the jet flies through one |
-| GM-96 ([#96](https://github.com/krafterlabs/black-frost/issues/96)) | Let a game quit | no Quit item in the menu | a call in `application` | Open | a menu item closes the game |
-| GM-97 ([#97](https://github.com/krafterlabs/black-frost/issues/97)) | Measure and align HUD text | menus are centred by hand | a `Hud` call | Open | the menus are centred by the engine |
-| GM-98 ([#98](https://github.com/krafterlabs/black-frost/issues/98)) | World position to screen position | markers on gates and enemies | an engine call | Open | the gate marker sits on the gate |
-| GM-120 ([#120](https://github.com/krafterlabs/black-frost/issues/120)) | See-through and glowing mesh materials | canopies hide the pilot, lamps are dull | opacity and glow per material | Open | a canopy is clear and a lamp glows |
-| GM-132 ([#132](https://github.com/krafterlabs/black-frost/issues/132)) | Swap far meshes for simpler ones | triangles nobody sees | a far mesh and distance on a shape | Open | the game's own switching code is removed |
-| GM-133 ([#133](https://github.com/krafterlabs/black-frost/issues/133)) | No normals stored for flat-shaded meshes | about 175 MB of graphics memory (estimate) | normal worked out in the shader | Open | pictures match and memory is written down |
-| GM-134 ([#134](https://github.com/krafterlabs/black-frost/issues/134)) | Draw many copies of a mesh in one call | trees are copied into the land mesh | a placement buffer | Open | memory and frame time measured before and after |
-| GM-135 ([#135](https://github.com/krafterlabs/black-frost/issues/135)) | Far trees as flat pictures | more trees | #86 first | Blocked: #86 | you accept the switch distance |
-| GM-136 ([#136](https://github.com/krafterlabs/black-frost/issues/136)) | Free meshes while the game runs | larger maps; blocks RR-19 | a remove call, then loading by distance | Open | only nearby tiles stay loaded, without stutter |
-| GM-138 ([#138](https://github.com/krafterlabs/black-frost/issues/138)) | Fewer triangles in shrubs, birches and pines | they are most of the 4.4 million triangles | new model exports | Needs you: compare pictures | you accept and counts are measured |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| GM-80 ([#80](https://github.com/krafterlabs/black-frost/issues/80)) | Web: splash sound can play late and the wordmark can shimmer | the first screen looks broken on web | test after web packaging exists | P2 | Blocked: RV-31 | none | both are right in a browser |
+| GM-86 ([#86](https://github.com/krafterlabs/black-frost/issues/86)) | Textured models and materials; only a flat base colour is read today | flat colours lose detail | texture reading and drawing | P2 | Open | none | a textured model draws on a Mac |
+| GM-87 ([#87](https://github.com/krafterlabs/black-frost/issues/87)) | 3D lighting and shadows in the engine | scenes look flat without shadows | the renderer choice, then lights and shadows | P2 | Blocked: OWN-27 | none | a sun casts shadows and frame time is measured |
+| GM-88 ([#88](https://github.com/krafterlabs/black-frost/issues/88)) | Animated glTF models; `.glb` is cooked without animation | moving parts need animation | glTF animation loading | P2 | Open | none | an animated model plays |
+| GM-89 ([#89](https://github.com/krafterlabs/black-frost/issues/89)) | A game saves and loads small data | scores and settings are lost on quit | a save call for games | P2 | Open | none | a best score survives a restart |
+| GM-90 ([#90](https://github.com/krafterlabs/black-frost/issues/90)) | Particle effects, simulation included | smoke and fire are hand-made meshes | a particle call | P2 | Open | none | the jet game shows a particle explosion |
+| GM-91 ([#91](https://github.com/krafterlabs/black-frost/issues/91)) | Give games the mouse position | menus cannot be clicked | an input call | P2 | Open | none | a menu item is chosen by clicking |
+| GM-92 ([#92](https://github.com/krafterlabs/black-frost/issues/92)) | Post-processing: bloom and full-screen grading | no glow or grading | full-screen passes | P2 | Blocked: OWN-27 | none | the jet game turns both on |
+| GM-93 ([#93](https://github.com/krafterlabs/black-frost/issues/93)) | Reflections on water | water only mirrors the sky | a reflection pass | P2 | Blocked: OWN-27 | none | land and jets reflect |
+| GM-94 ([#94](https://github.com/krafterlabs/black-frost/issues/94)) | Clouds the jet can fly through | clouds are painted on the sky | volume drawing | P2 | Open | none | the jet flies through one |
+| GM-96 ([#96](https://github.com/krafterlabs/black-frost/issues/96)) | Let a game quit | the menu cannot close the game | a quit call | P2 | Open | none | a menu item closes the game |
+| GM-97 ([#97](https://github.com/krafterlabs/black-frost/issues/97)) | Measure and align HUD text | games centre text by guessing | measure and align calls | P2 | Open | none | the menus are centred by the engine |
+| GM-98 ([#98](https://github.com/krafterlabs/black-frost/issues/98)) | World position to screen position | markers cannot follow things on screen | a projection call | P2 | Open | none | the gate marker sits on the gate |
+| GM-120 ([#120](https://github.com/krafterlabs/black-frost/issues/120)) | See-through and glowing mesh materials | canopies and lamps look dull | opacity and glow per material | P2 | Open | none | a canopy is clear and a lamp glows |
+| GM-132 ([#132](https://github.com/krafterlabs/black-frost/issues/132)) | Swap far meshes for simpler ones | each game writes its own far-mesh switch | a shape with two meshes | P2 | Open | none | the game's own switching code is removed |
+| GM-133 ([#133](https://github.com/krafterlabs/black-frost/issues/133)) | No normals stored for flat-shaded meshes | normals cost graphics memory | compute them in the shader and measure | P2 | Open | none | pictures match and memory is written down |
+| GM-134 ([#134](https://github.com/krafterlabs/black-frost/issues/134)) | Draw many copies of a mesh in one call | copies are baked into one mesh | instanced drawing | P2 | Open | none | memory and frame time measured before and after |
+| GM-135 ([#135](https://github.com/krafterlabs/black-frost/issues/135)) | Far trees as flat pictures | more trees cost too many triangles | textured models first, then billboards | P2 | Blocked: #86 | none | you accept the switch distance |
+| GM-136 ([#136](https://github.com/krafterlabs/black-frost/issues/136)) | Free meshes while the game runs | a second map cannot load | a remove call, then streaming | P2 | Open | none | only nearby tiles stay loaded, without stutter |
+| GM-138 ([#138](https://github.com/krafterlabs/black-frost/issues/138)) | Fewer triangles in shrubs, birches and pines | plants are most of the triangles | new exports that you accept | P2 | Needs you | compare pictures | you accept and counts are measured |
 
 ### P2: Audio
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-10 ([#39](https://github.com/krafterlabs/black-frost/issues/39)) | Sound made from numbers (`Wave` in audio) or from files | 2026-12-30 review | Needs you | you choose, and the game's two sounds come from the chosen source only |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-10 ([#39](https://github.com/krafterlabs/black-frost/issues/39)) | Sound made from numbers (`Wave` in audio) or from files | two ways to make sound is one too many | your choice | P2 | Needs you | your choice | you choose, and the game's two sounds come from the chosen source only |
 
 ### P2: Engine code
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-12 ([#41](https://github.com/krafterlabs/black-frost/issues/41)) | Decide whether the `Services` struct is needed | 2026-12-30 review | Needs you | you decide, and `Services` is kept with its reason or removed |
-| RV-13 ([#42](https://github.com/krafterlabs/black-frost/issues/42)) | Rename "engine settings" to "settings" | 2026-12-30 review | Open | no file, name or doc says "engine settings" |
-| RV-25 ([#54](https://github.com/krafterlabs/black-frost/issues/54)) | Add edge checks to tests, one module at a time: empty, limit, unknown id, broken input | 2026-12-30 review | Open | each module's tests cover empty, limit, unknown id and broken input |
-| RV-30 ([#56](https://github.com/krafterlabs/black-frost/issues/56)) | Format C++ compactly (decision 122) | 2026-12-30 review | Open: approved, not built | all C++ is in decision 122's style, and `make check` passes |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-12 ([#41](https://github.com/krafterlabs/black-frost/issues/41)) | Decide whether the `Services` struct is needed | the struct may be needless | your decision | P2 | Needs you | your decision | you decide, and `Services` is kept with its reason or removed |
+| RV-13 ([#42](https://github.com/krafterlabs/black-frost/issues/42)) | Rename "engine settings" to "settings" | "engine settings" and "settings" mean the same | rename files and names | P2 | Open | none | no file, name or doc says "engine settings" |
+| RV-25 ([#54](https://github.com/krafterlabs/black-frost/issues/54)) | Add edge checks to tests, one module at a time: empty, limit, unknown id, broken input | edges are where faults hide | tests module by module | P2 | Open | none | each module's tests cover empty, limit, unknown id and broken input |
+| RV-30 ([#56](https://github.com/krafterlabs/black-frost/issues/56)) | Format C++ compactly (decision 122) | the layout asked for is not applied | change `.clang-format` and reformat | P2 | Open: approved, not built | approved 2026-12-30 | all C++ is in decision 122's style, and `make check` passes |
 
 ### P2: Step 8: play
 
 Tracked in [#11](https://github.com/krafterlabs/black-frost/issues/11).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S8-01 | Build input actions and recording | [build plan](design/plan/build-plan.md#steps-2-to-11), [input](design/modules/app.md#input) | Open | the sample is playable with keys, mouse and touch |
-| S8-02 | Agree the `physics` interface and its components | [physics](design/modules/world.md#not-designed-1) | Open | bodies, shapes, queries, events and debug drawing have signatures |
-| S8-03 | Build 2D physics and tile movement | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | the sample sprite stops on a solid tile |
-| S8-04 | Agree the `audio` interface, its thread model and what happens with no device | [audio](design/modules/world.md#not-designed-3) | Open | the note answers all three |
-| S8-05 | Build `audio` | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | the sample makes a sound after the first tap or key |
-| S8-06 | Agree the clip format, its importer and who registers the component | [animation](design/modules/world.md#not-designed-2) | Open | the note answers all three |
-| S8-07 | Build sprite animation | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | a clip shows the same frame at the same step |
-| S8-08 | Design the tile map layout, then build the Tiled importer | [build plan](design/plan/build-plan.md#steps-2-to-11), [formats](design/modules/formats.md#not-designed) | Open | a map edit rebuilds only itself |
-| S8-09 | Build the camera component | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Open | it follows a target with a dead zone, bounds and shake |
-| S8-10 | Prove replays by a whole-state hash | [build plan](design/plan/build-plan.md#steps-2-to-11), [results differ](design/research/stack.md#results-differ-between-the-two-builds) | Open | the hash matches the committed value on Mac and web |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S8-01 | Build input actions and recording (from [build plan](design/plan/build-plan.md#steps-2-to-11), [input](design/modules/app.md#input)) | replays and rebinding need recorded actions | recording, and touch | P2 | Open | none | the sample is playable with keys, mouse and touch |
+| S8-02 | Agree the `physics` interface and its components (from [physics](design/modules/world.md#not-designed-1)) | physics needs an agreed shape | signatures | P2 | Open | none | bodies, shapes, queries, events and debug drawing have signatures |
+| S8-03 | Build 2D physics and tile movement (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | the first 2.5D game needs collisions | when a game needs it | P2 | Open | none | the sample sprite stops on a solid tile |
+| S8-04 | Agree the `audio` interface, its thread model and what happens with no device (from [audio](design/modules/world.md#not-designed-3)) | threading and no-device behaviour were never written | the note; `audio` is built in part | P2 | Open | none | the note answers all three |
+| S8-05 | Build `audio` (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | sound beyond today's calls | close if today's `audio` is enough | P2 | Open | none | the sample makes a sound after the first tap or key |
+| S8-06 | Agree the clip format, its importer and who registers the component (from [animation](design/modules/world.md#not-designed-2)) | clips need a file and an owner | agree it | P2 | Open | none | the note answers all three |
+| S8-07 | Build sprite animation (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | 2D characters must move | build it | P2 | Open | none | a clip shows the same frame at the same step |
+| S8-08 | Design the tile map layout, then build the Tiled importer (from [build plan](design/plan/build-plan.md#steps-2-to-11), [formats](design/modules/formats.md#not-designed)) | maps come from a map editor | design and importer | P2 | Open | none | a map edit rebuilds only itself |
+| S8-09 | Build the camera component (from [tiles](design/modules/world.md#camera-tiles-and-sprite-animation)) | a 2D camera follows with limits | build it; the jet game has its own | P2 | Open | none | it follows a target with a dead zone, bounds and shake |
+| S8-10 | Prove replays by a whole-state hash (from [build plan](design/plan/build-plan.md#steps-2-to-11), [results differ](design/research/stack.md#results-differ-between-the-two-builds)) | replays prove both builds agree | a state hash | P2 | Open | none | the hash matches the committed value on Mac and web |
 
 ### P2: Step 9: saves and settings
 
 Tracked in [#12](https://github.com/krafterlabs/black-frost/issues/12).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S9-01 | Agree the `SaveStore` signatures, slot choice and settings schema | [services](design/modules/services.md#not-designed) | Open | all are in the note |
-| S9-02 | Build saves and settings | [build plan](design/plan/build-plan.md#steps-2-to-11) | Open | a save survives a browser reload and a Mac restart |
-| S9-03 | Ask browsers for persistent storage, and offer an export | [web saves](design/modules/services.md#saving-on-the-web), [risks](architecture.md#risks) | Open | both work in Safari and Chrome |
-| S9-04 | Keep one real file per old version | [upgrades](design/modules/services.md#upgrading) | Open | `tests/compat` loads each one |
-| S9-05 | Add text size, captions and remapping data to the settings | [text](design/modules/app.md#decision-text-is-utf-8-and-looked-up-by-key) | Open | each is in the schema, and no signal uses colour alone |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S9-01 | Agree the `SaveStore` signatures, slot choice and settings schema (from [services](design/modules/services.md#not-designed)) | saves need agreed calls | signatures | P2 | Open | none | all are in the note |
+| S9-02 | Build saves and settings (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | progress must survive a restart | build it (with GM-89) | P2 | Open | none | a save survives a browser reload and a Mac restart |
+| S9-03 | Ask browsers for persistent storage, and offer an export (from [web saves](design/modules/services.md#saving-on-the-web), [risks](architecture.md#risks)) | browsers may delete storage | ask for persistence and export | P2 | Open | none | both work in Safari and Chrome |
+| S9-04 | Keep one real file per old version (from [upgrades](design/modules/services.md#upgrading)) | old saves must keep loading | one fixture per version | P2 | Open | none | `tests/compat` loads each one |
+| S9-05 | Add text size, captions and remapping data to the settings (from [text](design/modules/app.md#decision-text-is-utf-8-and-looked-up-by-key)) | access settings need data | schema fields | P2 | Open | none | each is in the schema, and no signal uses colour alone |
 
 ### P2: Step 10: package and measure
 
 Tracked in [#13](https://github.com/krafterlabs/black-frost/issues/13).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S10-01 | Build a packaging step for web and Mac | [build plan](design/plan/build-plan.md#steps-2-to-11), [packaging](design/build/build-and-ship.md#packaging) | Open: Mac built (RV-31); web and size budgets not built | the web zip passes its budgets on the phone, and the Mac app passes size and allocation budgets |
-| S10-02 | Refuse a package that lacks the splash marker or version stamp | [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp) | Open: done for Mac (RV-31): `tests/tooling/package/checkTest.cpp`; web not built | a package without either one fails |
-| S10-03 | Scan packages for keys in file contents and for unlisted files (key and `.env` file names and home paths are checked for Mac) | [data leaks](design/build/safety-and-testing.md#data-leaks) | Open | a planted one of each fails |
-| S10-04 | Keep symbols, and write the licence list | [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue) | Open | both are stored with each package |
-| S10-05 | Add app icons for each target | [app icons](design/modules/app.md#app-icons) | Open | a game without its own icon gets the Blackfrost one |
-| S10-06 | Build a `bench` target with its scenes and baselines | [regressions](design/build/performance.md#how-regressions-are-caught) | Open | a rise in counts fails |
-| S10-07 | Measure run-to-run noise before trusting the 10% gate | [regressions](design/build/performance.md#how-regressions-are-caught) | Open | the gate is above the measured noise |
-| S10-08 | Export a 120-frame trace | [profiling](design/modules/core.md#profiling) | Open | it opens in Perfetto from Mac and web |
-| S10-09 | Measure memory on the phone and correct the split | [memory](design/build/performance.md#memory) | Open | the table holds measured numbers |
-| S10-10 | Play for 10 minutes on the phone, watching heat | [regressions](design/build/performance.md#how-regressions-are-caught), [risks](architecture.md#risks) | Open | it stays at 60 frames a second, or the budget changes |
-| S10-11 | Make a game template, and time a first game | [goals](design/plan/goals-and-graphics.md#the-six-goals) | Open | an empty folder becomes a running sample in under 10 minutes |
-| S10-12 | Load and unload a level 50 times | [leaks](design/build/safety-and-testing.md#memory-leaks) | Open | every counter equals its first value |
-| S10-13 | Check the other proposed goals: 90% of memory named, a changed file running in 10 s | [goals](design/plan/goals-and-graphics.md#the-six-goals) | Open | each is measured, and the target is kept or changed |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S10-01 | Build a packaging step for web and Mac (from [build plan](design/plan/build-plan.md#steps-2-to-11), [packaging](design/build/build-and-ship.md#packaging)) | web players need a package | web packaging and size budgets | P2 | Open: Mac built (RV-31); web and size budgets not built | none | the web zip passes its budgets on the phone, and the Mac app passes size and allocation budgets |
+| S10-02 | Refuse a package that lacks the splash marker or version stamp (from [splash](design/modules/app.md#it-cannot-be-removed), [version stamp](design/modules/app.md#version-stamp)) | a package without the marker or stamp is not ours | the web check | P2 | Open: done for Mac (RV-31): `tests/tooling/package/checkTest.cpp`; web not built | none | a package without either one fails |
+| S10-03 | Scan packages for keys in file contents and for unlisted files (key and `.env` file names and home paths are checked for Mac) (from [data leaks](design/build/safety-and-testing.md#data-leaks)) | a key in a package cannot be recalled | scan file contents | P2 | Open | none | a planted one of each fails |
+| S10-04 | Keep symbols, and write the licence list (from [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue)) | crash reports need symbols and licences need listing | store both at packaging | P2 | Open | none | both are stored with each package |
+| S10-05 | Add app icons for each target (from [app icons](design/modules/app.md#app-icons)) | a game should be told apart by its icon | per-game icons; the Blackfrost icon is copied today | P2 | Open | none | a game without its own icon gets the Blackfrost one |
+| S10-06 | Build a `bench` target with its scenes and baselines (from [regressions](design/build/performance.md#how-regressions-are-caught)) | speed regressions go unseen | the target and scenes | P2 | Open | none | a rise in counts fails |
+| S10-07 | Measure run-to-run noise before trusting the 10% gate (from [regressions](design/build/performance.md#how-regressions-are-caught)) | a noisy gate fails good changes | measure the noise | P2 | Open | none | the gate is above the measured noise |
+| S10-08 | Export a 120-frame trace (from [profiling](design/modules/core.md#profiling)) | slow frames need a timeline | the export | P2 | Open | none | it opens in Perfetto from Mac and web |
+| S10-09 | Measure memory on the phone and correct the split (from [memory](design/build/performance.md#memory)) | the memory split is a guess | measure on the phone | P2 | Open | none | the table holds measured numbers |
+| S10-10 | Play for 10 minutes on the phone, watching heat (from [regressions](design/build/performance.md#how-regressions-are-caught), [risks](architecture.md#risks)) | phones slow down when hot | a 10-minute run | P2 | Open | none | it stays at 60 frames a second, or the budget changes |
+| S10-11 | Make a game template, and time a first game (from [goals](design/plan/goals-and-graphics.md#the-six-goals)) | a first game should be quick | time it; `bfrostTool new` exists | P2 | Open | none | an empty folder becomes a running sample in under 10 minutes |
+| S10-12 | Load and unload a level 50 times (from [leaks](design/build/safety-and-testing.md#memory-leaks)) | leaks show over many loads | a loop test | P2 | Open | none | every counter equals its first value |
+| S10-13 | Check the other proposed goals: 90% of memory named, a changed file running in 10 s (from [goals](design/plan/goals-and-graphics.md#the-six-goals)) | goals unmeasured are only wishes | measure each | P2 | Open | none | each is measured, and the target is kept or changed |
 
 ### P2: Step 11: Windows and Linux
 
 Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| S11-01 | Get a Windows and a Linux machine, or CI for both | [risks](architecture.md#risks), [platforms](design/build/build-and-ship.md#platforms) | Needs you | each can run a build |
-| S11-02 | Build with `clang-cl`, and write its warning spelling | [conventions](coding-conventions.md#not-decided-yet), [platforms](design/build/build-and-ship.md#platforms) | Blocked by S11-01 | one compiler is named in every note, and a warning fails the build |
-| S11-03 | Add platform files, Dawn archives and window surfaces | [build plan](design/plan/build-plan.md#steps-2-to-11) | Blocked by S11-01 | the sample runs and draws on both |
-| S11-04 | Link the right Dawn runtime for debug builds on Windows | [unknowns](design/research/research.md#still-unknown) | Blocked by S11-01 | a clear-screen debug build links and runs |
-| S11-05 | Add packager targets | [build plan](design/plan/build-plan.md#steps-2-to-11) | Blocked by S11-01 | steps 0 to 10 checks pass on both |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| S11-01 | Get a Windows and a Linux machine, or CI for both (from [risks](architecture.md#risks), [platforms](design/build/build-and-ship.md#platforms)) | nothing can be proved on Windows without a machine | a machine or CI | P2 | Needs you | a machine or CI | each can run a build |
+| S11-02 | Build with `clang-cl`, and write its warning spelling (from [conventions](coding-conventions.md#not-decided-yet), [platforms](design/build/build-and-ship.md#platforms)) | warnings differ under `clang-cl` | after S11-01 | P2 | Blocked by S11-01 | none | one compiler is named in every note, and a warning fails the build |
+| S11-03 | Add platform files, Dawn archives and window surfaces (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | the engine must open a window there | after S11-01; Dawn part replaced by decision 145 | P2 | Blocked by S11-01 | none | the sample runs and draws on both |
+| S11-04 | Link the right Dawn runtime for debug builds on Windows (from [unknowns](design/research/research.md#still-unknown)) | debug builds may fail to link | after S11-01; close if Dawn is dropped | P2 | Blocked by S11-01 | none | a clear-screen debug build links and runs |
+| S11-05 | Add packager targets (from [build plan](design/plan/build-plan.md#steps-2-to-11)) | games must package there | after S11-01 | P2 | Blocked by S11-01 | none | steps 0 to 10 checks pass on both |
 
 ## No priority yet
 
 ### No priority yet: Engine code
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RV-33 | Rime Run: choose free, higher-detail models to replace the scripted ones; see the new jet's surfaces move on the Mac | 2026-12-30, [models](design/game/models.md) | Needs you: pick the models; the scripted Rafale is in the game, not yet seen on a Mac | the chosen models are in the game |
-| RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) | 2026-12-30, [models](design/game/models.md) | Open: houses, harbours and trees are solid, tested on Linux only | the jet crashes into a house, and the game holds 60 FPS on the Mac |
-| RV-26 | A second compiler, when you name one | 2026-12-30 review | Deferred | the named compiler builds the engine and passes the tests |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RV-33 | Rime Run: choose free, higher-detail models to replace the scripted ones; see the new jet's surfaces move on the Mac (from 2026-12-30, [models](design/game/models.md)) | the scripted models are low in detail | your pick of free models | None | Needs you | pick the models; the scripted Rafale is in the game, not yet seen on a Mac | the chosen models are in the game |
+| RV-32 | Rime Run models: give houses and harbours collision, see them on the Mac, and check the triangle count there (about 2.7 million) (from 2026-12-30, [models](design/game/models.md)) | you should crash into what you see, at 60 frames | check on a Mac | None | Open: houses, harbours and trees are solid, tested on Linux only | none | the jet crashes into a house, and the game holds 60 FPS on the Mac |
+| RV-26 | A second compiler, when you name one | a second compiler finds other faults | you name it | None | Deferred | none | the named compiler builds the engine and passes the tests |
 
 ### No priority yet: Left from the 2026-12-28 session
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | 2026-12-28 session | Open: build, tests, install, a new game and the editor run on Linux (2027-01-01); `make check` in full not run | `make check` passes on Linux |
-| R-09 | Build Dawn from source as a submodule, before the renderer step | 2026-12-28 session | Deferred | Dawn builds from its source in `vendor/` |
-| R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | 2026-12-28 session | Deferred | the packaged app writes its log in the user's folder |
-| R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | 2026-12-28 session | Deferred | `ToSrgb` is gone and the picture looks the same |
-| R-13 | Flight cannot loop (pitch is limited); use a quaternion flight model when loops are wanted | 2026-12-28 session | Deferred | a test flies a full loop |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| R-05 | Linux build: the dev container builds native; every check passed once in a container on 2026-12-30, the web analysis with a newer `clang-tidy` | Linux users need a proven build | run `make check` in full on Linux | None | Open: build, tests, install, a new game and the editor run on Linux (2027-01-01); `make check` in full not run | none | `make check` passes on Linux |
+| R-09 | Build Dawn from source as a submodule, before the renderer step | the design wanted Dawn from source | replaced by decision 145; close if you agree | None | Deferred | replaced by decision 145; close if you agree | Dawn builds from its source in `vendor/` |
+| R-11 | The packaged Mac app writes its log inside the app; move it to the user's folder before the app is signed | a signed app cannot write inside itself | move the log before signing | None | Deferred | none | the packaged app writes its log in the user's folder |
+| R-12 | Shaders encode sRGB themselves; remove `ToSrgb` once there is an sRGB target or tone-map pass | shader sRGB code goes once a target does it | a tone-map pass | None | Deferred | none | `ToSrgb` is gone and the picture looks the same |
 
 ### No priority yet: Rime Run milestone 5: finish
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-23 | Touch controls | [Rime Run](design/game/rime-run.md) | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | played on a phone |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-23 | Touch controls (from [Rime Run](design/game/rime-run.md)) | phones have no mouse or keys | lift decision 119 first | None | Deferred: mouse and keyboard only ([decision 119](design/modules/app.md#decision-mouse-and-keyboard-only-for-now)) | decision 119: mouse and keyboard only | played on a phone |
 
 ### No priority yet: Rime Run gaps
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Built: climb and dive change speed, airbrake tightens the turn, throttle; bank still does not steer | a test shows speed changing with climb and dive |
-| RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | a test shows an enemy evading a lock |
-| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Built for the lock and T; gun aim still takes the first jet close to the nose | a test with two enemies picks the nearer to the nose |
-| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Trees, landmarks, houses built and tested for the grid; gates and enemy jets are not solid | a test crashes the jet into each |
-| RR-29 | Crash camera, camera shake, hit marker and damage direction | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open: camera shake built; crash camera, hit marker and damage direction are not | you accept it in play |
-| RR-30 | Fixed simulation step, so phones and ghosts behave alike | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | the same inputs at 30 and 60 frames a second give the same path |
-| RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Open | they survive a restart |
-| RR-32 | Sun shadows for land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Blocked: OGL-05 | the jet casts a shadow on the land |
-| RR-33 | Textured land and jets | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Needs you: realistic or flat-colour art | you accept the picture |
-| RR-34 | Phone screens: any shape, pause in the background, lost graphics context | [research](design/research/graphics-and-audio.md#rime-run-gaps) | Deferred: LAT-33 | it survives switching apps on a phone |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RR-25 | Flight with weight: diving gains speed, climbing and turns lose it, braking tightens the turn, bank steers (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | flight should feel heavy | make bank steer | None | Built: climb and dive change speed, airbrake tightens the turn, throttle; bank still does not steer | none | a test shows speed changing with climb and dive |
+| RR-26 | Enemy roles: evade when shot at or locked, drop flares, boost (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | enemies are too easy to follow | evade, flares and boost | None | Open | none | a test shows an enemy evading a lock |
+| RR-27 | Gun aim and lock take the enemy nearest the nose, with a control to switch target (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | guns pick the wrong jet | nearest to the nose for the gun too | None | Built for the lock and T; gun aim still takes the first jet close to the nose | none | a test with two enemies picks the nearer to the nose |
+| RR-28 | Trees, landmarks, gates and enemy jets are solid (houses and harbours: RV-32) (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | flying through things looks broken | solid gates and enemy jets | None | Trees, landmarks, houses built and tested for the grid; gates and enemy jets are not solid | none | a test crashes the jet into each |
+| RR-29 | Crash camera, camera shake, hit marker and damage direction (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | a crash or hit is hard to read | crash camera and markers | None | Open: camera shake built; crash camera, hit marker and damage direction are not | none | you accept it in play |
+| RR-30 | Fixed simulation step, so phones and ghosts behave alike (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | frame rate changes the flight | a fixed step | None | Open | none | the same inputs at 30 and 60 frames a second give the same path |
+| RR-31 | Settings (sensitivity, invert, quality), a first-flight tutorial and saved progress (best time: RR-11) (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | players differ, and progress is lost | settings and a tutorial | None | Open | none | they survive a restart |
+| RR-32 | Sun shadows for land and jets (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | shadows give height | the renderer shadows | None | Blocked: OGL-05 | none | the jet casts a shadow on the land |
+| RR-33 | Textured land and jets (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | surfaces look plain | your art choice | None | Needs you | realistic or flat-colour art | you accept the picture |
+| RR-34 | Phone screens: any shape, pause in the background, lost graphics context (from [research](design/research/graphics-and-audio.md#rime-run-gaps)) | phones change shape and pause apps | after mobile targets | None | Deferred: LAT-33 | none | it survives switching apps on a phone |
 
 ### No priority yet: When we leave raylib
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| RL-02 | Shader compiler and our own shaders | was S3-07, S3-08 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
-| RL-03 | Asset builder and cooked meshes, textures and fonts | was S5-04, S5-06 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
-| RL-05 | Audio of our own | was S8-05 | Deferred: we replace that part of raylib | our own code does this in place of raylib, and `make check` passes |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| RL-02 | Shader compiler and our own shaders | raylib's shader path goes when we leave it | our compiler path | None | Deferred: we replace that part of raylib | none | our own code does this in place of raylib, and `make check` passes |
+| RL-03 | Asset builder and cooked meshes, textures and fonts | raylib's loaders go when we leave it | our asset path | None | Deferred: we replace that part of raylib | none | our own code does this in place of raylib, and `make check` passes |
+| RL-05 | Audio of our own | raylib's audio goes when we leave it | our audio | None | Deferred: we replace that part of raylib | none | our own code does this in place of raylib, and `make check` passes |
 
 ### No priority yet: Repository and documents
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| REP-08 | Add rule pointers for another editor, if one is used again (`.cursor/` was removed on 2026-12-28) | [start here](design/start-here.md) | Deferred | a rule loads for a matching file in that editor |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| REP-08 | Add rule pointers for another editor, if one is used again (`.cursor/` was removed on 2026-12-28) (from [start here](design/start-here.md)) | another editor would not load the rules | only if one is used | None | Deferred | none | a rule loads for a matching file in that editor |
 
 ### No priority yet: After step 10: picture quality
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| GFX-01 | Design the lighting fields of `Sprite` and `Light` | [lighting](design/plan/goals-and-graphics.md#2d-lighting) | Open | signatures are in the renderer note |
-| GFX-02 | Graphics A: linear target, tone map and lit sprites | [graphics](design/plan/goals-and-graphics.md#what-the-first-game-draws) | Open | the lit benchmark fits the GPU budget on the phone |
-| GFX-03 | Check translucent art again after Graphics A | [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27) | Blocked by GFX-02 | the art looks right in linear space, and decision 67 is superseded |
-| GFX-04 | Graphics B: normal maps, bloom, particles and colour grade | [graphics](design/plan/goals-and-graphics.md#what-the-first-game-draws) | Blocked by GFX-02 | each tier passes the image check and budget |
-| GFX-05 | Add compressed textures | [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27), [textures](design/plan/goals-and-graphics.md#textures) | Open | one file loads as BC, ETC2 or ASTC, and flat colour art still looks right |
-| GFX-06 | Pick the quality tier from a measurement at start-up | [tiers](design/plan/goals-and-graphics.md#quality-tiers) | Open | the method is in the note, or the idea is dropped |
-| GFX-07 | Check the Low tier, where lights clip at white | [tiers](design/plan/goals-and-graphics.md#quality-tiers) | Blocked by GFX-02 | you accept the picture |
-| GFX-08 | Build the `lit-sprites` benchmark, and measure GPU time per pass | [measures](design/plan/goals-and-graphics.md#what-is-measured) | Blocked by GFX-02 | measured numbers replace the proposed split |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| GFX-01 | Design the lighting fields of `Sprite` and `Light` (from [lighting](design/plan/goals-and-graphics.md#2d-lighting)) | lit sprites need agreed fields | signatures | None | Open | none | signatures are in the renderer note |
+| GFX-02 | Graphics A: linear target, tone map and lit sprites (from [graphics](design/plan/goals-and-graphics.md#what-the-first-game-draws)) | light and tone mapping set the look | build and measure | None | Open | none | the lit benchmark fits the GPU budget on the phone |
+| GFX-03 | Check translucent art again after Graphics A (from [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27)) | blending changes in linear space | look again after GFX-02 | None | Blocked by GFX-02 | none | the art looks right in linear space, and decision 67 is superseded |
+| GFX-04 | Graphics B: normal maps, bloom, particles and colour grade (from [graphics](design/plan/goals-and-graphics.md#what-the-first-game-draws)) | depth and glow | after GFX-02 | None | Blocked by GFX-02 | none | each tier passes the image check and budget |
+| GFX-05 | Add compressed textures (from [on your behalf](design/decisions.md#taken-on-your-behalf-2026-12-27), [textures](design/plan/goals-and-graphics.md#textures)) | textures take memory and download | one format path | None | Open | none | one file loads as BC, ETC2 or ASTC, and flat colour art still looks right |
+| GFX-06 | Pick the quality tier from a measurement at start-up (from [tiers](design/plan/goals-and-graphics.md#quality-tiers)) | weak devices need a lower tier | a method or drop it | None | Open | none | the method is in the note, or the idea is dropped |
+| GFX-07 | Check the Low tier, where lights clip at white (from [tiers](design/plan/goals-and-graphics.md#quality-tiers)) | lights clip at white | after GFX-02 | None | Blocked by GFX-02 | none | you accept the picture |
+| GFX-08 | Build the `lit-sprites` benchmark, and measure GPU time per pass (from [measures](design/plan/goals-and-graphics.md#what-is-measured)) | the split of GPU time is a guess | after GFX-02 | None | Blocked by GFX-02 | none | measured numbers replace the proposed split |
 
 ### No priority yet: Before a public release
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| REL-01 | Check trademarks, domains and repository names | [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost), [brand](../.claude/rules/brand.md) | Open | the brand assets note says what was checked, and when |
-| REL-02 | Convert the logo lettering in the SVG files to shapes | [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost) | Open | they look right on a machine without Archivo |
-| REL-03 | Test the web build in a headless browser | [testing](design/build/safety-and-testing.md#where-tests-run) | Open | it runs before anything relies on threads |
-| REL-04 | Play for 30 minutes on each device | [tests](design/build/safety-and-testing.md#tests) | Open | memory and heat stay level |
-| REL-05 | Test ad scripts with the isolation headers, then choose a portal | [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue), [ads](design/research/research.md#shipping-and-ads) | Open | one portal is chosen, its terms read on its own page |
-| REL-06 | Sign and notarise the Mac app | [packaging](design/build/build-and-ship.md#packaging), [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue) | Needs you: it needs your Apple account | it opens on another Mac without a warning |
-| REL-07 | Sign the pack manifest, or decide not to | [protection](design/modules/formats.md#what-can-and-cannot-be-protected) | Open | the note says which |
-| REL-08 | Require the splash in the licence, if the source is shared | [splash](design/modules/app.md#it-cannot-be-removed) | Needs you | the licence says so, or the source stays private |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| REL-01 | Check trademarks, domains and repository names (from [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost), [brand](../.claude/rules/brand.md)) | a name clash is costly after release | searches, written down | None | Open | none | the brand assets note says what was checked, and when |
+| REL-02 | Convert the logo lettering in the SVG files to shapes (from [brand assets](design/assets/brand.md#decision-the-engine-is-named-blackfrost)) | lettering changes without the font | convert to shapes | None | Open | none | they look right on a machine without Archivo |
+| REL-03 | Test the web build in a headless browser (from [testing](design/build/safety-and-testing.md#where-tests-run)) | threads behave differently in a browser | a headless test | None | Open | none | it runs before anything relies on threads |
+| REL-04 | Play for 30 minutes on each device (from [tests](design/build/safety-and-testing.md#tests)) | leaks and heat show with time | a long run | None | Open | none | memory and heat stay level |
+| REL-05 | Test ad scripts with the isolation headers, then choose a portal (from [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue), [ads](design/research/research.md#shipping-and-ads)) | portals need ads that work with our headers | a trial | None | Open | none | one portal is chosen, its terms read on its own page |
+| REL-06 | Sign and notarise the Mac app (from [packaging](design/build/build-and-ship.md#packaging), [shipping](design/build/build-and-ship.md#builds-shipping-and-revenue)) | an unsigned app warns the player | your Apple account | None | Needs you | it needs your Apple account | it opens on another Mac without a warning |
+| REL-07 | Sign the pack manifest, or decide not to (from [protection](design/modules/formats.md#what-can-and-cannot-be-protected)) | a changed pack can be detected only if signed | your choice | None | Open | none | the note says which |
+| REL-08 | Require the splash in the licence, if the source is shared (from [splash](design/modules/app.md#it-cannot-be-removed)) | the rule cannot bind others without it | your choice | None | Needs you | your choice | the licence says so, or the source stays private |
 
 ### No priority yet: Left from the 2026-12-29 review
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| - | Parked, desktop first: touch controls, so the web build plays on a phone | 2026-12-29 review | Open | the jet can be flown on an iPhone in Safari |
-| - | Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | 2026-12-29 review | Open | a game with a texture and a sound loads them from a pack |
-| - | Table test for the key and button mapping in `platform` | 2026-12-29 review | Open | a wrong mapping fails a test |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| LAT-36 | Parked, desktop first: touch controls, so the web build plays on a phone | the web build is unplayable on a phone | after decision 119 is lifted | None | Open | decision 119: mouse and keyboard only | the jet can be flown on an iPhone in Safari |
+| LAT-37 | Cook assets into packs with a manifest ([formats](design/modules/formats.md#packing-and-delivery)) | packs need types as games grow | manifest and types | None | Open | none | a game with a texture and a sound loads them from a pack |
+| LAT-38 | Table test for the key and button mapping in `platform` | a wrong key map is found only by hand | a table test | None | Open | none | a wrong mapping fails a test |
 
 ### No priority yet: Deferred until something asks for it
 
-| ID | Task | From | State | Done when |
-|---|---|---|---|---|
-| Editor, phases 1 to 6 ([build order](design/modules/editor.md#build-order)) | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo, editing of name, transform, visibility and box tint, settings, build and projects screens are built | [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui) | Open: built: panels, pause, step, undo of edits, Scene view with its own camera and click select, move, rotate and scale gizmos with local axes and snap, settings, build and projects screens. Left: ED-04 to ED-07, camera frame, asset import | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
-| LAT-35 Editor controls drawn dimmed: open and save scene, stop, Lit, wireframe, grid, camera icon and speed above the Game view, guide | Editor controls drawn dimmed: stop, save; `Name` kind icons and a parent tree | [how it looks](design/modules/editor-look.md) | Open: closes with ED-04 and ED-06 | the control works and is no longer dimmed |
-| LAT-02 | Camera events in the editor | [editor camera](design/modules/editor.md#camera-and-camera-events) | Deferred: a game needs them | the panel lists the last events |
-| LAT-03 | Remote control for agents, undo and the command schema | [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed) | Deferred: an agent or the editor needs them | every editor action can be scripted, and release holds none of it |
-| LAT-04 | Luau scripts | [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown) | Deferred: C++ builds slow game making | the `longjmp` build works on the web first |
-| LAT-05 | RmlUi and its WebGPU renderer | [game UI](design/modules/app.md#game-ui) | Deferred: a game has more than about five menu screens | one menu runs on both targets |
-| LAT-06 | Rebinding screen | [input](design/modules/app.md#input) | Deferred: the first release to players | a player can change every action |
-| LAT-07 | Text entry, clipboard and file dialogs | [input](design/modules/app.md#input), [platform](design/modules/platform.md#not-designed) | Deferred: a game asks for a name, or the editor starts | an input method editor works on both targets |
-| LAT-08 | Second language, plural rules and right-to-left text | [text](design/modules/app.md#text-and-languages) | Deferred: a release outside English | the language draws correctly |
-| LAT-09 | Prefabs | [sprites](design/modules/renderer.md#sprites-and-draw-order) | Deferred: editing copies of the same entity hurts | a scene can refer to a prefab file |
-| LAT-10 | Binary scenes | [growth](design/build/performance.md#growth-by-trigger) | Deferred: scene loading exceeds its budget | load time is back inside it |
-| LAT-11 | World streaming and patching inside a pack | [growth](design/build/performance.md#growth-by-trigger), [formats](design/modules/formats.md#not-designed), [assets](design/modules/assets.md#not-designed) | Deferred: a level exceeds the memory budget | the level plays inside the budget |
-| LAT-12 | Render graph or render thread | [growth](design/build/performance.md#growth-by-trigger) | Deferred: passes need reordering, or CPU time exceeds its budget | the measured problem is gone |
-| LAT-13 | Installed SDK and binary plugins | [growth](design/build/performance.md#growth-by-trigger) | Deferred: someone outside builds on the engine | a new decision supersedes 38 |
-| LAT-14 | Code generation for `reflect`, and for shader bindings | [growth](design/build/performance.md#growth-by-trigger), [shaders](design/research/stack.md#missing) | Deferred: hand-written copies cause a real fault | the fault cannot happen again |
-| LAT-15 | Compile cache or distributed build | [growth](design/build/performance.md#growth-by-trigger) | Deferred: a clean build passes five minutes | it is under five minutes |
-| LAT-16 | SIMD maths | [math](design/modules/core.md#not-designed-1) | Deferred: a profile asks for it | a plain version gives equal results |
-| LAT-17 | Compute, mipmaps and timestamps in `gpu` | [gpu](design/modules/gpu.md#not-designed) | Deferred: the first drawing path that needs one, or GPU times in the overlay | the call exists in `webgpu` and `null` |
-| LAT-18 | 3D drawing, in six stages | [3D order](design/plan/goals-and-graphics.md#what-comes-later-for-3d), [renderer](design/modules/renderer.md#not-designed) | Deferred: a game needs 3D | each stage passes its own image check |
-| LAT-19 | Mesh vertex layout, and rebuilding generated meshes | [formats](design/modules/formats.md#not-designed), [bindings](design/modules/app.md#not-designed-2) | Deferred: the first mesh is cooked | both notes state it |
-| LAT-20 | Blender export script and a glTF round trip | [Blender](design/modules/assets.md#blender), [tools](design/modules/assets.md#lighter-tools) | Deferred: the first 3D model | `source/tools/export_gltf.py` exports without a window |
-| LAT-21 | 3D physics with Jolt | [physics](design/modules/world.md#not-designed-1) | Deferred: 3D physics arrives | its options are set as the note lists |
-| LAT-22 | Skeletal animation | [tiles](design/modules/world.md#camera-tiles-and-sprite-animation) | Deferred: a 3D or cut-out game | an ozz-animation clip plays |
-| LAT-23 | Positional and adaptive sound | [build plan](design/plan/build-plan.md#where-every-topic-is-settled) | Deferred: a game needs distance | the audio note designs it |
-| LAT-24 | Multiplayer | [networking](design/modules/app.md#networking) | Deferred: a multiplayer game is chosen | a decision picks the server model |
-| LAT-25 | Path finding and game AI | [deferred](design/plan/build-plan.md#deferred) | Deferred: enemies must route around walls | an enemy does |
-| LAT-26 | Cutscenes and dialogue | [deferred](design/plan/build-plan.md#deferred) | Deferred: the game has a story to tell | one plays from data |
-| LAT-27 | Ads, purchases and analytics | [deferred](design/plan/build-plan.md#deferred), [services](design/modules/services.md#not-designed) | Deferred: a release must earn money | nothing is sent without consent |
-| LAT-28 | Crash report upload | [crashes](design/modules/core.md#crash-reporting) | Deferred: the first public release | a report arrives only after consent |
-| LAT-29 | Achievements and cloud saves | [deferred](design/plan/build-plan.md#deferred) | Deferred: a store requires them | the store accepts the build |
-| LAT-30 | Modding | [deferred](design/plan/build-plan.md#deferred) | Deferred: players ask | the public surface is written down |
-| LAT-31 | Video playback | [deferred](design/plan/build-plan.md#deferred) | Deferred: a game needs a film | one plays on both targets |
-| LAT-32 | Haptics | [deferred](design/plan/build-plan.md#deferred) | Deferred: the first phone release | a phone build uses it |
-| LAT-33 | Android and iOS | [platforms](design/build/build-and-ship.md#platforms), [unknowns](design/research/research.md#still-unknown) | Deferred: step 11 is done | Dawn draws one triangle on an Android phone before the target is promised |
-| LAT-34 | Consoles | [unknowns](design/research/research.md#still-unknown) | Deferred: a game needs one | the maker's agreement is signed |
-| S1-01 | Build `base` | [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks) | Deferred | a feature needs it |
-| S1-02 | Build `math`, and settle its header names and the `Contains` and `Overlaps` signatures | [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks), [math](design/modules/core.md#not-designed-1) | Deferred | a feature needs it |
-| S1-03 | Build `jobs`, inline only | [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks), [jobs](design/modules/core.md#not-designed-2) | Deferred | a feature needs it |
-| S1-06 | Add log channels for the nine modules that have none | [base](design/modules/core.md#not-designed) | Deferred | a feature needs it |
-| S1-07 | Say which `base` types may be shared between threads | [base](design/modules/core.md#not-designed) | Deferred | a feature needs it |
-| S1-08 | Test every limit | [limits](design/modules/memory-and-limits.md#limits-and-containers) | Deferred | a feature needs it |
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| ED-12 | Editor, phases 1 to 6; the read-only panels of phase 1 are built; pause, step, undo, editing of name, transform, visibility and box tint, settings, build and projects screens are built (from [editor](design/modules/editor.md#build-order), [editor UI](design/modules/editor.md#built-in-dear-imgui)) | the editor is the way to build a game without code | the items named in State | None | Open: built: panels, pause, step, undo of edits, Scene view with its own camera and click select, move, rotate and scale gizmos with local axes and snap, settings, build and projects screens. Left: ED-04 to ED-07, camera frame, asset import | none | each phase works alone; try rounded tiles and the Mac title bar in a throwaway window first |
+| LAT-35 Editor controls drawn dimmed: open and save scene, stop, Lit, wireframe, grid, camera icon and speed above the Game view, guide | Editor controls drawn dimmed: stop, save; `Name` kind icons and a parent tree (from [how it looks](design/modules/editor-look.md)) | dimmed controls promise what is not there | ED-04 and ED-06 | None | Open: closes with ED-04 and ED-06 | none | the control works and is no longer dimmed |
+| LAT-02 | Camera events in the editor (from [editor camera](design/modules/editor.md#camera-and-camera-events)) | camera events are hard to follow | a game that needs them | None | Deferred: a game needs them | none | the panel lists the last events |
+| LAT-03 | Remote control for agents, undo and the command schema (from [agents](design/modules/editor.md#agents-and-mcp), [control](design/modules/editor.md#not-designed)) | agents need a safe way to act | `control` and a server | None | Deferred: an agent or the editor needs them | none | every editor action can be scripted, and release holds none of it |
+| LAT-04 | Luau scripts (from [scripting](design/research/stack.md#scripting), [unknowns](design/research/research.md#still-unknown)) | C++ builds slow game making | a web trial | None | Deferred: C++ builds slow game making | none | the `longjmp` build works on the web first |
+| LAT-05 | RmlUi and its WebGPU renderer (from [game UI](design/modules/app.md#game-ui)) | many menus need layout | more than five screens | None | Deferred: a game has more than about five menu screens | none | one menu runs on both targets |
+| LAT-06 | Rebinding screen (from [input](design/modules/app.md#input)) | players need their own keys | first release to players | None | Deferred: the first release to players | none | a player can change every action |
+| LAT-07 | Text entry, clipboard and file dialogs (from [input](design/modules/app.md#input), [platform](design/modules/platform.md#not-designed)) | names need typing | a game that asks | None | Deferred: a game asks for a name, or the editor starts | none | an input method editor works on both targets |
+| LAT-08 | Second language, plural rules and right-to-left text (from [text](design/modules/app.md#text-and-languages)) | other markets | a release outside English | None | Deferred: a release outside English | none | the language draws correctly |
+| LAT-09 | Prefabs (from [sprites](design/modules/renderer.md#sprites-and-draw-order)) | copies drift | editing copies hurts | None | Deferred: editing copies of the same entity hurts | none | a scene can refer to a prefab file |
+| LAT-10 | Binary scenes (from [growth](design/build/performance.md#growth-by-trigger)) | text scenes load slowly | a budget miss | None | Deferred: scene loading exceeds its budget | none | load time is back inside it |
+| LAT-11 | World streaming and patching inside a pack (from [growth](design/build/performance.md#growth-by-trigger), [formats](design/modules/formats.md#not-designed), [assets](design/modules/assets.md#not-designed)) | large worlds exceed memory | a budget miss | None | Deferred: a level exceeds the memory budget | none | the level plays inside the budget |
+| LAT-12 | Render graph or render thread (from [growth](design/build/performance.md#growth-by-trigger)) | passes may need reordering | a measured problem | None | Deferred: passes need reordering, or CPU time exceeds its budget | none | the measured problem is gone |
+| LAT-13 | Installed SDK and binary plugins (from [growth](design/build/performance.md#growth-by-trigger)) | outsiders need a stable package | an outside user | None | Deferred: someone outside builds on the engine | none | a new decision supersedes 38 |
+| LAT-14 | Code generation for `reflect`, and for shader bindings (from [growth](design/build/performance.md#growth-by-trigger), [shaders](design/research/stack.md#missing)) | hand copies cause faults | a real fault | None | Deferred: hand-written copies cause a real fault | none | the fault cannot happen again |
+| LAT-15 | Compile cache or distributed build (from [growth](design/build/performance.md#growth-by-trigger)) | long builds slow work | a five-minute build | None | Deferred: a clean build passes five minutes | none | it is under five minutes |
+| LAT-16 | SIMD maths (from [math](design/modules/core.md#not-designed-1)) | maths may cost time | a profile | None | Deferred: a profile asks for it | none | a plain version gives equal results |
+| LAT-17 | Compute, mipmaps and timestamps in `gpu` (from [gpu](design/modules/gpu.md#not-designed)) | some drawing needs these calls | the first such path | None | Deferred: the first drawing path that needs one, or GPU times in the overlay | none | the call exists in `webgpu` and `null` |
+| LAT-18 | 3D drawing, in six stages (from [3D order](design/plan/goals-and-graphics.md#what-comes-later-for-3d), [renderer](design/modules/renderer.md#not-designed)) | 3D beyond meshes | a game that needs it | None | Deferred: a game needs 3D | none | each stage passes its own image check |
+| LAT-19 | Mesh vertex layout, and rebuilding generated meshes (from [formats](design/modules/formats.md#not-designed), [bindings](design/modules/app.md#not-designed-2)) | cooked meshes need one layout | the first design of it; meshes are cooked today | None | Deferred: the first mesh is cooked | none | both notes state it |
+| LAT-20 | Blender export script and a glTF round trip (from [Blender](design/modules/assets.md#blender), [tools](design/modules/assets.md#lighter-tools)) | models come from Blender | the first need | None | Deferred: the first 3D model | none | `source/tools/export_gltf.py` exports without a window |
+| LAT-21 | 3D physics with Jolt (from [physics](design/modules/world.md#not-designed-1)) | 3D collisions | 3D physics | None | Deferred: 3D physics arrives | none | its options are set as the note lists |
+| LAT-22 | Skeletal animation (from [tiles](design/modules/world.md#camera-tiles-and-sprite-animation)) | characters that bend | a game that needs it | None | Deferred: a 3D or cut-out game | none | an ozz-animation clip plays |
+| LAT-23 | Positional and adaptive sound (from [build plan](design/plan/build-plan.md#where-every-topic-is-settled)) | sound with distance | a game that needs it | None | Deferred: a game needs distance | none | the audio note designs it |
+| LAT-24 | Multiplayer (from [networking](design/modules/app.md#networking)) | playing together | a multiplayer choice | None | Deferred: a multiplayer game is chosen | none | a decision picks the server model |
+| LAT-25 | Path finding and game AI (from [deferred](design/plan/build-plan.md#deferred)) | enemies around walls | a game with walls | None | Deferred: enemies must route around walls | none | an enemy does |
+| LAT-26 | Cutscenes and dialogue (from [deferred](design/plan/build-plan.md#deferred)) | story | a story | None | Deferred: the game has a story to tell | none | one plays from data |
+| LAT-27 | Ads, purchases and analytics (from [deferred](design/plan/build-plan.md#deferred), [services](design/modules/services.md#not-designed)) | income | a release that must earn | None | Deferred: a release must earn money | none | nothing is sent without consent |
+| LAT-28 | Crash report upload (from [crashes](design/modules/core.md#crash-reporting)) | unseen crashes | public release | None | Deferred: the first public release | none | a report arrives only after consent |
+| LAT-29 | Achievements and cloud saves (from [deferred](design/plan/build-plan.md#deferred)) | stores ask for them | a store that does | None | Deferred: a store requires them | none | the store accepts the build |
+| LAT-30 | Modding (from [deferred](design/plan/build-plan.md#deferred)) | players extend games | players ask | None | Deferred: players ask | none | the public surface is written down |
+| LAT-31 | Video playback (from [deferred](design/plan/build-plan.md#deferred)) | films | a game with one | None | Deferred: a game needs a film | none | one plays on both targets |
+| LAT-32 | Haptics (from [deferred](design/plan/build-plan.md#deferred)) | touch feedback | a phone release | None | Deferred: the first phone release | none | a phone build uses it |
+| LAT-33 | Android and iOS (from [platforms](design/build/build-and-ship.md#platforms), [unknowns](design/research/research.md#still-unknown)) | phone apps | step 11 done | None | Deferred: step 11 is done | none | Dawn draws one triangle on an Android phone before the target is promised |
+| LAT-34 | Consoles (from [unknowns](design/research/research.md#still-unknown)) | console players | a game that needs it | None | Deferred: a game needs one | none | the maker's agreement is signed |
+| S1-01 | Build `base` (from [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks)) | shared types for every module | `base` is built in part | None | Deferred | none | a feature needs it |
+| S1-02 | Build `math`, and settle its header names and the `Contains` and `Overlaps` signatures (from [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks), [math](design/modules/core.md#not-designed-1)) | shared maths | `math` is built in part | None | Deferred | none | a feature needs it |
+| S1-03 | Build `jobs`, inline only (from [step 1](design/plan/build-plan.md#step-1-base-math-jobs-and-checks), [jobs](design/modules/core.md#not-designed-2)) | work off the main thread later | a feature that needs it | None | Deferred | none | a feature needs it |
+| S1-06 | Add log channels for the nine modules that have none (from [base](design/modules/core.md#not-designed)) | logs should name their module | a feature that needs it | None | Deferred | none | a feature needs it |
+| S1-07 | Say which `base` types may be shared between threads (from [base](design/modules/core.md#not-designed)) | thread faults are hard to find | a feature that needs it | None | Deferred | none | a feature needs it |
+| S1-08 | Test every limit (from [limits](design/modules/memory-and-limits.md#limits-and-containers)) | limits fail at the edge | a feature that needs it | None | Deferred | none | a feature needs it |
+
+## Issues open on GitHub without a task row of their own
+
+Each is covered by the rows named. None is edited from here.
+
+| ID | What | Why | Needed | Priority | State | Owner decision | Done when |
+|---|---|---|---|---|---|---|---|
+| [#2](https://github.com/krafterlabs/black-frost/issues/2) | Build the minimal engine (umbrella for the steps) | tracks steps 1 to 7 | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#4](https://github.com/krafterlabs/black-frost/issues/4) | Step 1: core, math, jobs and checks | tracks S1 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#5](https://github.com/krafterlabs/black-frost/issues/5) | Step 2: platform layer | tracks S2 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#6](https://github.com/krafterlabs/black-frost/issues/6) | Step 3: GPU device with WebGPU and null back ends | tracks S3 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#7](https://github.com/krafterlabs/black-frost/issues/7) | Step 4: sprite renderer | tracks S4 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#8](https://github.com/krafterlabs/black-frost/issues/8) | Step 5: asset pipeline and text | tracks S5 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#9](https://github.com/krafterlabs/black-frost/issues/9) | Step 6: entities, reflection and scene files | tracks S6 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#10](https://github.com/krafterlabs/black-frost/issues/10) | Step 7: app loop, bindings, player and sample | tracks S7 rows | those rows | P1 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#11](https://github.com/krafterlabs/black-frost/issues/11) | Step 8: input, physics, audio, tiles and animation | tracks S8 rows | those rows | P2 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#12](https://github.com/krafterlabs/black-frost/issues/12) | Step 9: saves and settings | tracks S9 rows | those rows | P2 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#13](https://github.com/krafterlabs/black-frost/issues/13) | Step 10: packager, budgets, trace and icons | tracks S10 rows | those rows | P2 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#14](https://github.com/krafterlabs/black-frost/issues/14) | Step 11: Windows and Linux builds | tracks S11 rows | those rows | P2 | Open | close as replaced by the editor and own-renderer plan, or keep | the rows it tracks are done or dropped |
+| [#15](https://github.com/krafterlabs/black-frost/issues/15) | Confirm the open design choices | tracks OWN rows | those rows | P1 | Open | answer the OWN rows | the rows it tracks are done or dropped |
+| [#40](https://github.com/krafterlabs/black-frost/issues/40) | Trim `tools/` | the work is merged (see [Done](#done)) | close the issue | P1 | Done on `master`, issue still open | close it | the issue is closed |
+| [#81](https://github.com/krafterlabs/black-frost/issues/81) | A very narrow window overlaps the HUD text | fixed on `master` (see [Done](#done)) | close the issue | P2 | Done on `master`, issue still open | close it | the issue is closed |
+| [#130](https://github.com/krafterlabs/black-frost/issues/130) | Settings for anti-aliasing and Retina | built on `master` (see [Done](#done)) | close the issue | P1 | Done on `master`, issue still open | close it | the issue is closed |
 
 ## Done
 
@@ -623,3 +648,4 @@ Tracked in [#14](https://github.com/krafterlabs/black-frost/issues/14).
 | RL-01: Our own `gpu` module over WebGPU | was S3-02 to S3-06 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
 | RL-04: Text drawing of our own | was S5-10 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
 | RL-06: Window and input over SDL3 | was S2-01, S2-02 | replaced 2026-12-31 by [decision 145](design/modules/own-renderer.md#decision-our-own-renderer-on-glfw-and-opengl) |
+| R-13: flight can loop | 2026-12-28 session | `FlightLoopGoesOverTheTopAndLeavesTheSameHeading`: a scripted loop on G; free pitch is still limited |
