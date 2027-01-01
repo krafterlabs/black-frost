@@ -546,7 +546,7 @@
    "why": "Code is written one way and is easier to read."
   },
   ".claude/rules/bfrost/editor-and-debug.md": {
-   "does": "Rules for the debug overlay and editor, which are mostly not built.",
+   "does": "Rules for the debug overlay and editor; much of that design is not built.",
    "why": "Sets the boundaries before that code is written."
   },
   ".claude/rules/bfrost/entities-and-formats.md": {
@@ -1172,6 +1172,418 @@
   "source/editor/src/panels/debugPanel.cpp": {
    "does": "Shows performance, graphics and process figures.",
    "why": "It was the game's debug window."
+  },
+  "source/adapters/raylib/src/model.cpp": {
+   "does": "The raylib renderer's mesh upload and drawing.",
+   "why": "Mesh code is kept apart from the rest of the renderer."
+  },
+  "source/adapters/raylib/src/picture.cpp": {
+   "does": "The offscreen picture the game is drawn into for a tool.",
+   "why": "The editor shows the game inside its own window."
+  },
+  "source/adapters/raylib/src/picture.h": {
+   "does": "Declares the offscreen picture the game is drawn into for a tool.",
+   "why": "The editor shows the game inside its own window."
+  },
+  "source/adapters/raylib/src/shaderConstants.h": {
+   "does": "Declares the constant blocks the adapter sends to shaders.",
+   "why": "C++ and HLSL must agree on them."
+  },
+  "source/editor/assets/fa-solid-900.ttf": {
+   "does": "Font Awesome Free icon font.",
+   "why": "The editor's icons."
+  },
+  "source/editor/assets/font-awesome-license.txt": {
+   "does": "Licence of the icon font.",
+   "why": "It ships with the font."
+  },
+  "source/editor/assets/roboto-license.txt": {
+   "does": "Licence of the Roboto font.",
+   "why": "It ships with the font."
+  },
+  "source/editor/hub/main.cpp": {
+   "does": "Entry point of the Projects screen program.",
+   "why": "`./bfrost hub` starts it."
+  },
+  "source/editor/src/command.h": {
+   "does": "Declares the one value a menu item or key asks the editor to do.",
+   "why": "Menus say what they want without doing it."
+  },
+  "source/editor/src/editorWindow.cpp": {
+   "does": "The editor itself: panels, layout, keys and the game picture.",
+   "why": "It is the hook the application calls each frame."
+  },
+  "source/editor/src/editorWindow.h": {
+   "does": "Declares the editor itself: panels, layout, keys and the game picture.",
+   "why": "It is the hook the application calls each frame."
+  },
+  "source/editor/src/entityEdit.cpp": {
+   "does": "Creates and duplicates entities and keeps typed numbers sane.",
+   "why": "Menus and panels share one way of doing it."
+  },
+  "source/editor/src/entityEdit.h": {
+   "does": "Declares creates and duplicates entities and keeps typed numbers sane.",
+   "why": "Menus and panels share one way of doing it."
+  },
+  "source/editor/src/hub/hubWindow.cpp": {
+   "does": "The Projects screen: lists, makes, opens and trashes projects.",
+   "why": "A project is chosen before any game is loaded."
+  },
+  "source/editor/src/hub/hubWindow.h": {
+   "does": "Declares the Projects screen: lists, makes, opens and trashes projects.",
+   "why": "A project is chosen before any game is loaded."
+  },
+  "source/editor/src/hub/projects.cpp": {
+   "does": "Lists projects and checks what may be made or removed.",
+   "why": "The rules are tested apart from the screen."
+  },
+  "source/editor/src/hub/projects.h": {
+   "does": "Declares lists projects and checks what may be made or removed.",
+   "why": "The rules are tested apart from the screen."
+  },
+  "source/editor/src/hub/runHub.h": {
+   "does": "Declares declares how the Projects screen is started.",
+   "why": "The hub program needs one entry."
+  },
+  "source/editor/src/imgui/fonts.cpp": {
+   "does": "Loads the editor's text and icon fonts.",
+   "why": "Panels draw with them."
+  },
+  "source/editor/src/imgui/fonts.h": {
+   "does": "Declares loads the editor's text and icon fonts.",
+   "why": "Panels draw with them."
+  },
+  "source/editor/src/imgui/icons.h": {
+   "does": "Declares names the icon font's symbols.",
+   "why": "Code names an icon, not a number."
+  },
+  "source/editor/src/imgui/widgets.cpp": {
+   "does": "Text, shapes, buttons and search fields the panels share.",
+   "why": "Every panel looks the same."
+  },
+  "source/editor/src/imgui/widgets.h": {
+   "does": "Declares text, shapes, buttons and search fields the panels share.",
+   "why": "Every panel looks the same."
+  },
+  "source/editor/src/iniText.cpp": {
+   "does": "Sets or removes keys in ini text and keeps every other line.",
+   "why": "Saving settings must not drop what it does not know."
+  },
+  "source/editor/src/iniText.h": {
+   "does": "Declares sets or removes keys in ini text and keeps every other line.",
+   "why": "Saving settings must not drop what it does not know."
+  },
+  "source/editor/src/job.cpp": {
+   "does": "Runs one command without blocking and keeps its newest lines.",
+   "why": "A build must not stop the frame."
+  },
+  "source/editor/src/job.h": {
+   "does": "Declares runs one command without blocking and keeps its newest lines.",
+   "why": "A build must not stop the frame."
+  },
+  "source/editor/src/names.cpp": {
+   "does": "Names a mesh by its file and writes a transform as text.",
+   "why": "The panels and the clipboard share it."
+  },
+  "source/editor/src/names.h": {
+   "does": "Declares names a mesh by its file and writes a transform as text.",
+   "why": "The panels and the clipboard share it."
+  },
+  "source/editor/src/outline.cpp": {
+   "does": "Names entities and groups them for the hierarchy.",
+   "why": "Names are not built every frame."
+  },
+  "source/editor/src/outline.h": {
+   "does": "Declares names entities and groups them for the hierarchy.",
+   "why": "Names are not built every frame."
+  },
+  "source/editor/src/panelPlaces.cpp": {
+   "does": "Reads from editor.ini which area each panel is in.",
+   "why": "The layout comes from a file."
+  },
+  "source/editor/src/panelPlaces.h": {
+   "does": "Declares reads from editor.ini which area each panel is in.",
+   "why": "The layout comes from a file."
+  },
+  "source/editor/src/panels/contentBrowser.cpp": {
+   "does": "The project's folders and files, with search.",
+   "why": "A game's files are found in the editor."
+  },
+  "source/editor/src/panels/contentBrowser.h": {
+   "does": "Declares the project's folders and files, with search.",
+   "why": "A game's files are found in the editor."
+  },
+  "source/editor/src/panels/entityKind.cpp": {
+   "does": "Picks the icon and colour of an entity.",
+   "why": "An entity looks the same everywhere."
+  },
+  "source/editor/src/panels/entityKind.h": {
+   "does": "Declares picks the icon and colour of an entity.",
+   "why": "An entity looks the same everywhere."
+  },
+  "source/editor/src/panels/folderHistory.cpp": {
+   "does": "The folders visited, for back and forward.",
+   "why": "The content browser navigates like a browser."
+  },
+  "source/editor/src/panels/folderHistory.h": {
+   "does": "Declares the folders visited, for back and forward.",
+   "why": "The content browser navigates like a browser."
+  },
+  "source/editor/src/panels/gizmo.cpp": {
+   "does": "The move, rotate and scale handles; a drag becomes edits.",
+   "why": "Placing by dragging is quicker than typing."
+  },
+  "source/editor/src/panels/gizmo.h": {
+   "does": "Declares the move, rotate and scale handles; a drag becomes edits.",
+   "why": "Placing by dragging is quicker than typing."
+  },
+  "source/editor/src/panels/hierarchy.cpp": {
+   "does": "The searchable list of entities and the selection.",
+   "why": "Picking an entity needs a list."
+  },
+  "source/editor/src/panels/hierarchy.h": {
+   "does": "Declares the searchable list of entities and the selection.",
+   "why": "Picking an entity needs a list."
+  },
+  "source/editor/src/panels/logLines.cpp": {
+   "does": "Splits, filters and counts log lines.",
+   "why": "The console is tested without a screen."
+  },
+  "source/editor/src/panels/logLines.h": {
+   "does": "Declares splits, filters and counts log lines.",
+   "why": "The console is tested without a screen."
+  },
+  "source/editor/src/panels/logPanel.cpp": {
+   "does": "The Console panel: newest lines coloured by level.",
+   "why": "The log is read inside the editor."
+  },
+  "source/editor/src/panels/logPanel.h": {
+   "does": "Declares the Console panel: newest lines coloured by level.",
+   "why": "The log is read inside the editor."
+  },
+  "source/editor/src/panels/properties.cpp": {
+   "does": "Shows the selected entity and posts its edits.",
+   "why": "Values are changed without code."
+  },
+  "source/editor/src/panels/properties.h": {
+   "does": "Declares shows the selected entity and posts its edits.",
+   "why": "Values are changed without code."
+  },
+  "source/editor/src/panels/sceneView.cpp": {
+   "does": "The Scene tab: the editor's camera and click to select.",
+   "why": "The world is worked on from any side."
+  },
+  "source/editor/src/panels/sceneView.h": {
+   "does": "Declares the Scene tab: the editor's camera and click to select.",
+   "why": "The world is worked on from any side."
+  },
+  "source/editor/src/panels/textViewer.cpp": {
+   "does": "A read-only view of one text file.",
+   "why": "Settings and text assets are read in the editor."
+  },
+  "source/editor/src/panels/textViewer.h": {
+   "does": "Declares a read-only view of one text file.",
+   "why": "Settings and text assets are read in the editor."
+  },
+  "source/editor/src/panels/viewport.cpp": {
+   "does": "Draws the game picture under its bar.",
+   "why": "The game is seen inside the editor."
+  },
+  "source/editor/src/panels/viewport.h": {
+   "does": "Declares draws the game picture under its bar.",
+   "why": "The game is seen inside the editor."
+  },
+  "source/editor/src/picking.cpp": {
+   "does": "Finds the shape a click points at and how large an entity is.",
+   "why": "Selection and framing need no graphics card."
+  },
+  "source/editor/src/picking.h": {
+   "does": "Declares finds the shape a click points at and how large an entity is.",
+   "why": "Selection and framing need no graphics card."
+  },
+  "source/editor/src/playback.cpp": {
+   "does": "Pause, resume and single step.",
+   "why": "The game is stopped to edit it."
+  },
+  "source/editor/src/playback.h": {
+   "does": "Declares pause, resume and single step.",
+   "why": "The game is stopped to edit it."
+  },
+  "source/editor/src/problems.cpp": {
+   "does": "Reads compiler errors and builds the command that opens a file.",
+   "why": "An error leads to its line."
+  },
+  "source/editor/src/problems.h": {
+   "does": "Declares reads compiler errors and builds the command that opens a file.",
+   "why": "An error leads to its line."
+  },
+  "source/editor/src/run.cpp": {
+   "does": "The editor's entry: reads settings and runs the game inside the editor.",
+   "why": "A game's editor program starts here."
+  },
+  "source/editor/src/sceneCamera.cpp": {
+   "does": "Looks, flies and frames for the Scene view.",
+   "why": "The game's camera is not moved."
+  },
+  "source/editor/src/sceneCamera.h": {
+   "does": "Declares looks, flies and frames for the Scene view.",
+   "why": "The game's camera is not moved."
+  },
+  "source/editor/src/sceneEdits.cpp": {
+   "does": "The edit queue, undo and the entities made in the editor.",
+   "why": "Menus and keys share one history."
+  },
+  "source/editor/src/sceneEdits.h": {
+   "does": "Declares the edit queue, undo and the entities made in the editor.",
+   "why": "Menus and keys share one history."
+  },
+  "source/editor/src/settings.cpp": {
+   "does": "Reads and range-checks the editor's settings.",
+   "why": "The look and layout come from a file."
+  },
+  "source/editor/src/settings.h": {
+   "does": "Declares reads and range-checks the editor's settings.",
+   "why": "The look and layout come from a file."
+  },
+  "source/editor/src/settingsFields.cpp": {
+   "does": "The table of settings the settings screen shows, with ranges.",
+   "why": "One list names every editable setting."
+  },
+  "source/editor/src/settingsFile.cpp": {
+   "does": "Loads the editor's settings files and saves layout and settings.",
+   "why": "File access is in one place."
+  },
+  "source/editor/src/settingsFile.h": {
+   "does": "Declares loads the editor's settings files and saves layout and settings.",
+   "why": "File access is in one place."
+  },
+  "source/editor/src/settingsForm.cpp": {
+   "does": "Holds shown and saved values of a settings screen.",
+   "why": "Only what differs from the project is written."
+  },
+  "source/editor/src/settingsForm.h": {
+   "does": "Declares holds shown and saved values of a settings screen.",
+   "why": "Only what differs from the project is written."
+  },
+  "source/editor/src/shell/bars.h": {
+   "does": "Declares declares the menu bar, toolbar and status bar.",
+   "why": "The shell draws them around the panels."
+  },
+  "source/editor/src/shell/buildWindow.cpp": {
+   "does": "The Build and package screen.",
+   "why": "Building needs no command line."
+  },
+  "source/editor/src/shell/buildWindow.h": {
+   "does": "Declares the Build and package screen.",
+   "why": "Building needs no command line."
+  },
+  "source/editor/src/shell/dock.cpp": {
+   "does": "Places and frames the docked panels.",
+   "why": "Panel placement belongs in one place."
+  },
+  "source/editor/src/shell/dock.h": {
+   "does": "Declares places and frames the docked panels.",
+   "why": "Panel placement belongs in one place."
+  },
+  "source/editor/src/shell/helpWindow.cpp": {
+   "does": "The Controls and About windows.",
+   "why": "The keys are listed in the editor."
+  },
+  "source/editor/src/shell/helpWindow.h": {
+   "does": "Declares the Controls and About windows.",
+   "why": "The keys are listed in the editor."
+  },
+  "source/editor/src/shell/menuBar.cpp": {
+   "does": "The menu bar.",
+   "why": "Every action is found in one place."
+  },
+  "source/editor/src/shell/settingsWindow.cpp": {
+   "does": "The settings screen.",
+   "why": "Settings were text files edited by hand."
+  },
+  "source/editor/src/shell/settingsWindow.h": {
+   "does": "Declares the settings screen.",
+   "why": "Settings were text files edited by hand."
+  },
+  "source/editor/src/shell/statusBar.cpp": {
+   "does": "The status bar: state, selection and key hints.",
+   "why": "The state is seen at a glance."
+  },
+  "source/editor/src/shell/toolbar.cpp": {
+   "does": "The toolbar: tools, space, snap and play controls.",
+   "why": "Common actions are one click."
+  },
+  "source/editor/src/textFile.cpp": {
+   "does": "Reads a text file within a size limit.",
+   "why": "A project file is untrusted input."
+  },
+  "source/editor/src/textFile.h": {
+   "does": "Declares reads a text file within a size limit.",
+   "why": "A project file is untrusted input."
+  },
+  "source/editor/src/textSearch.cpp": {
+   "does": "Matches a search whatever its case.",
+   "why": "Every search box behaves the same."
+  },
+  "source/editor/src/textSearch.h": {
+   "does": "Declares matches a search whatever its case.",
+   "why": "Every search box behaves the same."
+  },
+  "source/engine/application/include/application/commands.h": {
+   "does": "Declares the queue of edits, applied between frames, with undo and redo.",
+   "why": "Every outside edit lands in one place."
+  },
+  "source/engine/application/include/application/editorWindow.h": {
+   "does": "Declares the editor itself: panels, layout, keys and the game picture.",
+   "why": "It is the hook the application calls each frame."
+  },
+  "source/engine/application/src/commands.cpp": {
+   "does": "The queue of edits, applied between frames, with undo and redo.",
+   "why": "Every outside edit lands in one place."
+  },
+  "source/engine/application/src/runTrace.cpp": {
+   "does": "Logs start, focus, size, cursor, slow frames and how a run ended.",
+   "why": "A run can be followed from its log."
+  },
+  "source/engine/application/src/runTrace.h": {
+   "does": "Declares logs start, focus, size, cursor, slow frames and how a run ended.",
+   "why": "A run can be followed from its log."
+  },
+  "source/engine/core/platform/include/platform/childProcess.h": {
+   "does": "Declares starts one program without a shell and reads its output.",
+   "why": "Tools run without blocking a frame."
+  },
+  "source/engine/core/platform/src/desktop/childProcess.cpp": {
+   "does": "Starts one program without a shell and reads its output.",
+   "why": "Tools run without blocking a frame."
+  },
+  "source/engine/core/platform/src/web/childProcess.cpp": {
+   "does": "Starts one program without a shell and reads its output.",
+   "why": "Tools run without blocking a frame."
+  },
+  "source/tooling/package/create.cpp": {
+   "does": "Makes a new game project from the installed template.",
+   "why": "A project starts complete."
+  },
+  "source/tooling/package/create.h": {
+   "does": "Declares makes a new game project from the installed template.",
+   "why": "A project starts complete."
+  },
+  "tools/editor.py": {
+   "does": "Builds a game's editor and the Projects screen against the installed engine.",
+   "why": "`make edit` and `./bfrost hub` need it."
+  },
+  "tools/install.sh": {
+   "does": "Installs an unpacked engine archive.",
+   "why": "A release is usable without a clone."
+  },
+  "tools/install.txt": {
+   "does": "Install instructions shipped in the archive.",
+   "why": "The reader needs them before anything else."
+  },
+  "tools/release.py": {
+   "does": "Archives, smoke-tests and versions a release.",
+   "why": "A release is made the same way each time."
   }
  }
 }

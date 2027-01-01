@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-31",
+ "updatedAt": "2027-01-01",
  "modules": {
   "base": {
    "area": "Engine: core",
@@ -25,6 +25,7 @@
    "provides": [
     "window and input interface",
     "main loop (Mac and web)",
+    "child processes",
     "program folder"
    ]
   },
@@ -67,7 +68,8 @@
    "provides": [
     "Game interface, GameContext",
     "frame loop",
-    "input actions, HUD, model library"
+    "input actions, HUD, model library",
+    "editor hook, edit queue with undo"
    ]
   },
   "runtime": {
@@ -166,7 +168,8 @@
    "area": "Editor",
    "why": "Looks inside a running game, and alone knows Dear ImGui",
    "provides": [
-    "read-only panels",
+    "Scene view, picking and gizmos",
+    "edit entities, with undo",
     "menus and a text viewer",
     "editor settings",
     "theme and layout"
@@ -174,9 +177,9 @@
   },
   "control": {
    "area": "Not built",
-   "why": "Edit queue for editor and agents",
+   "why": "One way in for agents and tools",
    "provides": [
-    "commands, undo"
+    "the designed command module; today the edit queue is in application"
    ]
   },
   "later modules": {

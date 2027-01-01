@@ -1,7 +1,7 @@
 ---
 title: "What belongs in the engine, and what in a game"
 description: "The line between Blackfrost and a game, where today's code falls, and the order of the moves."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # What belongs in the engine, and what in a game
@@ -64,7 +64,7 @@ No jet code was found in `source/` or `cmake/`; only two checking tools in `tool
 | Work | Side | Game's part | Issue |
 |---|---|---|---|
 | Faster mesh building | engine | none | [129](https://github.com/krafterlabs/black-frost/issues/129) |
-| Anti-aliasing and Retina settings | engine | picks defaults | [130](https://github.com/krafterlabs/black-frost/issues/130) |
+| Anti-aliasing and Retina settings | engine | built: `[window] antiAliasing` and `highDpi` | [130](https://github.com/krafterlabs/black-frost/issues/130) |
 | Skip unseen meshes | engine | none | [131](https://github.com/krafterlabs/black-frost/issues/131) |
 | Far detail | engine switches | gives the models and distances | [132](https://github.com/krafterlabs/black-frost/issues/132) |
 | Instancing | engine | places the copies, with per-copy settings | [134](https://github.com/krafterlabs/black-frost/issues/134) |

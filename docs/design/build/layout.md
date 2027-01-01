@@ -25,7 +25,8 @@ source/engine/systems/renderer/   renderer (headers only)
 source/engine/systems/world/      world
 source/engine/systems/audio/      audio (headers only)
 source/engine/systems/assets/     assetPack
-source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary
+source/engine/application/        engine.h  application  game  inputActions  hud  modelLibrary  commands  editorWindow
+                                  debugReport  runTrace
 source/adapters/raylib/           window  raylibLog  renderer  geometry  audio  inflate
   desktop/  web/                  pacing
 source/editor/                    run  editorWindow  outline  settings  panelPlaces  textSearch  imgui/  panels/  shell/  hub/  assets/
@@ -317,7 +318,7 @@ source/editor/src/
   run  editorWindow  outline  settings     built
   panelPlaces  textSearch                  built
   imgui/  panels/  shell/                  built
-  viewport/  gizmos/  import/  commands/   designed
+  import/                                  designed (viewport and gizmos are in panels/)
 source/editor/assets/        the icon font and its licence
 source/runtime/src/          run  runSettings  splash
 source/tooling/

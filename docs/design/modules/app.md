@@ -21,7 +21,7 @@ The engine core is what every game stands on: a window, a loop, input, drawing a
 | Engine, `source/engine/` | the loop, world, input actions, window and renderer interfaces | a settings file name, a window size, anything one game needs | built |
 | Runtime, `source/runtime/` | the program around a game: reads settings, opens the window and renderer, runs | game rules | built: `runtime::Run` |
 | Editor, `source/editor/` | tools for making a game: panels, scene editing, saving | anything a shipped game needs | built: changes the running game, saves nothing ([editor](editor.md#the-editor)) |
-| Game, `games/jetFighter` | rules, its own components, which keys mean what | library calls | a box jet |
+| Game, `games/jetFighter` | rules, its own components, which keys mean what | library calls | Rime Run: flight, gate race, sortie, menus ([the jet game](../game/rime-run.md)) |
 
 ### The contract
 
@@ -47,8 +47,11 @@ runtime::Run           read settings, open the window and renderer
     platform::RunMainLoop: while (Frame())   (web: the browser calls Frame each frame)
       window->PumpEvents()      false ends the loop
       Input.Read(window)        keys and mouse buttons into axes
-      OnUpdate once, with the seconds since the last frame
-      renderer: BeginFrame, DrawBox per entity with a Transform and a Shape, EndFrame
+      the editor may hold or change the seconds (pause, step)
+      OnUpdate once, with the seconds since the last frame, capped by [time] maxFrameSeconds
+      World.ApplyDeferred, Audio.Update
+      renderer: draw a box or mesh per entity with a Transform and a Shape, then OnDrawOverlay and OnDrawHud
+      editor only: the picture goes into a panel, then the editor draws itself
 ```
 
 ### Settings
@@ -106,7 +109,7 @@ The web never destroys the application, so it has no `game ended` line. What onl
 |---|---|
 | Events (resize, focus) | when something must react to one |
 | Layers | when the editor needs more than its one hook |
-| Button actions (fire), rebinding from a file | when the game first shoots, and with `game.json` |
+| Rebinding from a file | with `game.json` |
 | Physics | when the game needs it |
 
 ### What is ours and what a library does
@@ -512,6 +515,8 @@ Text is UTF-8 and [looked up by key](#decision-text-is-utf-8-and-looked-up-by-ke
 
 ## Decision: every game shows the Blackfrost splash
 
+> The length is now 2.5 s ([the splash is one picture](#decision-the-splash-is-one-picture)).
+
 - **What:** every game starts with the 5 second Blackfrost splash. No setting, API or build flag skips it, except a headless run.
 - **Why:** every game built with the engine carries its name. The notes record no rejected option.
 - **How:** the images and timing are compiled into the engine library, and the packaging step fails without the marker (designed, not built). The [text form](#built-today) is built.
@@ -543,6 +548,8 @@ Supersedes: [the splash is crisp and has a sound](#decision-the-splash-is-crisp-
 - **Impact:** no animation until the video is built.
 
 ## Decision: one update each drawn frame
+
+> The step is now capped by `[time] maxFrameSeconds`, so "no upper bound" no longer holds.
 
 - **What:** the engine calls `Game::OnUpdate(context, seconds)` once before drawing each frame, with the whole time since the last one. No fixed step and no upper bound. Replaces the fixed time steps below; the one seeded generator stays proposed. `OnStep` and `OnFrame` are gone.
 - **Why:** you chose this on 2026-12-29: one call, nothing to tune. Rejected: 60 fixed steps with at most four a frame.

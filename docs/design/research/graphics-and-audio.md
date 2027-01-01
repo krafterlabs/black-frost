@@ -1,7 +1,7 @@
 ---
 title: "Research: graphics, audio and libraries"
 description: "What limits our graphics and audio, what other engines use, which free libraries fit, and what Rime Run is missing."
-updatedAt: 2026-12-31
+updatedAt: 2027-01-01
 ---
 
 # Research: graphics, audio and libraries
@@ -151,23 +151,23 @@ Read from the code, not from play.
 
 | Finding | Proposal |
 |---|---|
-| climbing costs no speed, braking does not tighten turns, roll only changes the look | let speed and bank matter |
+| the aircraft turns the same braking or not, and roll only changes the look | let bank matter |
 | one enemy behaviour; enemies fly slower than the player's cruise and ignore being shot at | roles, evasion, boost |
-| aim help and lock take the first enemy in the list | take the one nearest the nose, allow switching |
-| trees, landmarks, gates and jets are not solid | simple collision shapes |
-| the camera freezes during a crash; no shake, hit marker or damage direction | add feedback |
+| climbing costs speed, the lock takes the jet nearest the nose and T moves it | built since this was written |
+| gates and jets are not solid; houses, landmarks and trees are | simple collision shapes for the rest |
+| no hit marker or damage direction; the camera shakes | add feedback |
 | the step follows the frame rate | fixed simulation step |
 | no saves, settings, tutorial or progression; one map | add them in that order |
 
 ### Graphics
 
-There are no shadows or particles. Only the land the camera can see is drawn.
+There are no shadows. The game draws its own small effect meshes; the engine has no particle call. Only the land the camera can see is drawn.
 
 The design asks for [flat colours and hard-edged light](../game/rime-run.md#look-and-sound), and the owner now asks for realism. The art style is still [open](../decisions.md#defaults-for-open-technical-choices).
 
 ## Order of work
 
-1. Play the Mac build and record what feels wrong and today's frame times, from the [debug window](../modules/debug.md#decision-a-dear-imgui-debug-window-in-debug-and-release-builds); it does not measure GPU time.
+1. Play the Mac build and record what feels wrong and today's frame times, from the editor's [Statistics panel](../modules/editor.md#the-editor); it does not measure GPU time.
 2. Fix the simulation step and saving.
 3. Improve the picture on the desktop.
 4. Build and publish for the web.

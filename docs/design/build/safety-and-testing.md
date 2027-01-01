@@ -1,7 +1,7 @@
 ---
 title: "Safety and testing: how mistakes are caught"
 description: "What stops a mistake at compile time and at run time, how leaks are found, what is tested, and what each check fails on."
-updatedAt: 2026-12-30
+updatedAt: 2027-01-01
 ---
 
 # Safety and testing: how mistakes are caught
@@ -142,7 +142,7 @@ The Python tool has its own tests in `tests/tooling/`, run by `make check`; they
 - Unit tests also run in web builds under Node. Keep `-sENVIRONMENT` on the game program only.
 - Node lets the main thread block and a browser does not, so add a headless browser test before relying on threads.
 - Image tests use a tolerance, with one set of pictures per graphics back end.
-- `make check` is the gate. Checks before a merge need a remote, which does not exist yet.
+- `make check` is the gate, run before a change is called done. On GitHub, CI runs only `./bfrost test` on Linux for a pull request ([decision](tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux)).
 
 ## What is read
 
@@ -231,6 +231,8 @@ The Python tool has its own tests in `tests/tooling/`, run by `make check`; they
 - **Impact:** more checking code. The [remote server rules](../modules/editor.md#agents-and-mcp) stand.
 
 ## Decision: checks run in the Git hooks
+
+> The remote and CI exist now. The hooks run `./bfrost check --quick` on commit and push; CI is in [tooling](tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux).
 
 - **What:** a commit runs the staged format check, the repository rules, the dev tests and lint, which includes `clang-tidy` with the Clang static analyzer. A push runs `make all`.
 - **Why:** there is no CI to run them until the repository has a remote. Rejected: a separate analyser such as cppcheck, until it finds something these miss.

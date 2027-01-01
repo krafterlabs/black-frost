@@ -53,6 +53,10 @@ Roboto Medium, 13 px (`fontSize`); small text is one and two pixels less. Icons 
 | `[bars]` | menu height; toolbar and status bar shown and their heights |
 | `[sizes]` | tab height, gap, corner radius, padding, row heights, folder tree and tile widths |
 | `[look]`, `[text]` | scale, theme, shadows, font size |
+| `[log]` | how many lines the console keeps (500) |
+| `[camera]` | the Scene view camera's fly and look speed |
+| `[gizmo]` | the snap steps for move, turn and scale |
+| `[edit]` | how many edits Undo keeps (256) |
 
 A panel named twice stays in the first area listed, so moving a panel in `editorUser.ini` means setting both areas.
 

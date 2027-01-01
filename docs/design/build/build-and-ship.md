@@ -60,7 +60,7 @@ Configure fails if a `DEPENDS` entry is not an existing `bfrost::` target, which
 
 ### How a game uses the engine
 
-The engine is used from source. Not built yet. A game will keep an untracked `CMakeUserPresets.json` that points at the engine:
+**Replaced:** a game is now built against the installed engine by `bfrostTool` ([game tooling](../modules/game-tooling.md), [decision 127](../modules/game-tooling.md)). The design below was not built. The engine was to be used from source, and a game would keep an untracked `CMakeUserPresets.json` that points at the engine:
 
 ```json
 {

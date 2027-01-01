@@ -1,7 +1,7 @@
 ---
 title: "services: saves and settings"
 description: "Save slots, the write order that never loses a good file, upgrades, and settings."
-updatedAt: 2026-12-29
+updatedAt: 2027-01-01
 ---
 
 # services: saves and settings
@@ -9,6 +9,8 @@ updatedAt: 2026-12-29
 > **Context**: Save slots, the write order that never loses a good file, upgrades, and settings. Up: [start here](../start-here.md).
 
 ## The short answer
+
+Designed, not built.
 
 Each save slot is a JSON file with a version number, and settings live in a file of their own. A good file is never replaced by an unfinished one: at every moment either the whole old file or the whole new file exists.
 

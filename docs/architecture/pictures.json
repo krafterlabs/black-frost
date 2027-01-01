@@ -121,7 +121,7 @@
     "kind": "runtime",
     "lines": [
      "Editor: source/editor/",
-     "read-only panels around a game"
+     "panels that show and edit a running game"
     ]
    }
   ],

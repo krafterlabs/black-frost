@@ -20,6 +20,8 @@ updatedAt: 2027-01-01
 | shaders | `source/shaders/*.hlsl` | GLSL inside C++ headers, compiled into the raylib adapter | `cmake/engine.cmake` |
 | raylib adapter | `source/adapters/raylib/` | a static library, the only one that links raylib | `cmake/engine.cmake` |
 | runtime | `source/runtime/` | a static library that reads settings and runs a game | `cmake/engine.cmake` |
+| editor and Projects screen | `source/editor/` | `bfrost_editor` and `bfrostHub`, not in `dist` | `cmake/engine.cmake` |
+| `bfrostTool` | `source/tooling/` | the program that makes and packages games | `tools/runner.py` builds it |
 | games and samples | `games/`, `samples/` | not built | none |
 | tests, canaries, layer checks | `tests/<module>/`, `cmake/tests.cmake` | CTest tests; the layer checks run on native builds only | `cmake/tests.cmake` |
 | version stamp | Git | `base/version.h` | `cmake/scripts/version.cmake` |
@@ -63,6 +65,11 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 | `tools/rules.py` | repository rules: docs, links, rule IDs, secrets, submodules, code rules |
 | `tools/architecture.py`, `tools/drawing.py` | the class list and diagrams of built code, and the staleness check |
 | `tools/lint.sh` | format check, shell and workflow lint, `clang-tidy`; `lint.sh format` formats C++, Python and shell |
+| `tools/runner.py` | `run`: installs the engine, packages a game and opens it |
+| `tools/editor.py` | `edit` and `hub`: builds a game's editor and the Projects screen |
+| `tools/release.py` | the version, release archives and their smoke test |
+| `tools/install.sh`, `tools/install.txt` | shipped in a release archive to install it |
+| `tools/guide.py` | `guide`: builds the engineer's guide |
 | `tests/tooling/` | tests of the Python tool |
 
 | Path in `cmake/` | Does |
@@ -105,6 +112,8 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 | spdlog | logging | 1.17.0 |
 | inih | INI settings | 63 |
 | doctest | C++ tests; not shipped | 2.5.3 |
+| Dear ImGui (docking) | the editor's panels; never in a game package | 1.93.1 |
+| ImGuizmo | the editor's move, rotate and scale handles | 1.10 |
 
 ## What is not covered
 
