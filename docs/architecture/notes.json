@@ -897,6 +897,10 @@
     "The hook needs a class that draws",
     "The panels, the layout and the game picture"
    ],
+   "MoveGizmo": [
+    "An entity is placed faster by dragging than by typing",
+    "Draws the gizmo and posts the drag as edits"
+   ],
    "DebugPanel": [
     "Frame figures must be seen inside the editor",
     "The Statistics panel: frame, graphics and process figures"

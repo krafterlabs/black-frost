@@ -4,6 +4,7 @@
 
 #include <doctest/doctest.h>
 
+#include <cmath>
 #include <limits>
 #include <memory>
 #include <string>
@@ -26,9 +27,7 @@ namespace
 
         void Draw(const DebugPointer& pointer = {})
         {
-            Window->Draw(Scene,
-                         {.FrameSeconds = 0.016F, .Screen = {1280.0F, 720.0F}, .CameraTarget = {1.0F, 2.0F, 3.0F}}, 1,
-                         pointer, Renderer);
+            IsPointerTaken = Window->Draw(Scene, Report, 1, pointer, Renderer);
         }
 
         void Run(Command command)
@@ -54,6 +53,28 @@ namespace
             Draw({});
         }
 
+        void Hover(bfrost::Vec2 at)
+        {
+            for (int frame = 0; frame < 4; ++frame)
+            {
+                Draw({.At = at, .IsAvailable = true});
+            }
+        }
+
+        EntityId LookStraightAtAnEntity()
+        {
+            const EntityId jet = Scene.Create();
+            Scene.Add<Transform>(jet, {});
+            Report.Camera = {0.0F, 0.0F, 20.0F};
+            Report.CameraTarget = {0.0F, 0.0F, 0.0F};
+            Run(Command::SelectNext);
+            Draw();
+            return jet;
+        }
+
+        bfrost::application::DebugReport Report{
+            .FrameSeconds = 0.016F, .Screen = {1280.0F, 720.0F}, .CameraTarget = {1.0F, 2.0F, 3.0F}};
+        bool IsPointerTaken = false;
         FakeScreen Screen;
         FakeRenderer Renderer{Screen};
         World Scene;
@@ -195,6 +216,51 @@ namespace
 
         CHECK(isMoved);
         CHECK(editor.Scene.Find<Transform>(made)->Position == Vec3{1.0F, 2.0F, 3.0F});
+    }
+
+    const bfrost::Vec2 GIZMO{780.5F, 311.0F};
+
+    TEST_CASE("DraggingTheMoveGizmoMovesTheSelectedEntityAsOneUndoStep")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Hover(GIZMO);
+        editor.Draw({.At = GIZMO, .IsDown = true, .IsAvailable = true});
+
+        editor.Draw({.At = {GIZMO.x + 30.0F, GIZMO.y}, .IsDown = true, .IsAvailable = true});
+        editor.Draw({.At = {GIZMO.x + 60.0F, GIZMO.y}, .IsDown = true, .IsAvailable = true});
+        editor.Draw({.At = {GIZMO.x + 60.0F, GIZMO.y}, .IsAvailable = true});
+        editor.Draw({});
+        const Vec3 dragged = editor.Scene.Find<Transform>(jet)->Position;
+        editor.Undo();
+
+        CHECK(dragged.x > 1.0F);
+        CHECK(std::abs(dragged.y) < 0.01F);
+        CHECK(std::abs(dragged.z) < 0.01F);
+        CHECK(editor.Scene.Find<Transform>(jet)->Position == Vec3{0.0F, 0.0F, 0.0F});
+    }
+
+    TEST_CASE("PressingOnTheMoveGizmoKeepsTheClickFromTheGame")
+    {
+        Editor editor;
+        editor.LookStraightAtAnEntity();
+        editor.Hover(GIZMO);
+
+        editor.Draw({.At = GIZMO, .IsDown = true, .IsAvailable = true});
+
+        CHECK(editor.IsPointerTaken);
+    }
+
+    TEST_CASE("DraggingTheGameViewWithNothingSelectedMovesNothing")
+    {
+        Editor editor;
+        const EntityId jet = editor.LookStraightAtAnEntity();
+        editor.Scene.Remove<Transform>(jet);
+
+        editor.Drag(GIZMO, 60.0F);
+
+        CHECK(editor.Scene.Find<Transform>(jet) == nullptr);
+        CHECK_FALSE(editor.IsPointerTaken);
     }
 
     TEST_CASE("ClickingTheEyeInTheHierarchyHidesTheEntity")

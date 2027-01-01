@@ -25,7 +25,7 @@ The command installs the engine, packages and tests the game, then opens it. The
 |---|---|
 | Hierarchy | search; click an entity to select it; click the eye to hide or show it; click a group to open it |
 | Properties | rename; change position, rotation, scale, visibility and a box's tint; add a missing `Transform` or `Shape`. Drag a number, or double-click to type |
-| Game | watch the game with frames a second, entities and draws. The `Scene` tab is not built |
+| Game | watch the game with frames a second, entities and draws; drag the selected entity by the move gizmo, along an axis, a plane or the centre. The `Scene` tab is not built |
 | Content browser | browse `assetsSrc/` and `config/`; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
 | Console | filter by level or text; clear |
 | Statistics | frame time and graph, what a frame drew, memory, uptime, version |
@@ -55,10 +55,10 @@ Not built, and greyed: open and save scene, stop, frame selection, the in-editor
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
 
-These are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, W, E, R (select, move, rotate, scale), World, Snap, Stop and Editor camera in the toolbar; the `Scene` tab; Lit, Wireframe, the grid and camera icons, Speed, Right drag, WASD and F above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Play, Pause, Step and Reset layout work.
+These are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, E, R (select, rotate, scale) and W (Move is the only tool, always on), World, Snap, Stop and Editor camera in the toolbar; the `Scene` tab; Lit, Wireframe, the grid and camera icons, Speed, Right drag, WASD and F above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Move, Play, Pause, Step and Reset layout work.
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
-- Undo takes back changes to name, transform, visibility, box tint and added components; one drag is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
+- Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of the move gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
 - `undoSteps` in `config/editor.ini` sets how many steps are kept (256); File, Reload editor settings applies a change.
 
 ## Settings

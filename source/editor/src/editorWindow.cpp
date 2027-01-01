@@ -10,6 +10,7 @@
 #include "panels/debugPanel.h"
 #include "panels/hierarchy.h"
 #include "panels/logPanel.h"
+#include "panels/moveGizmo.h"
 #include "panels/properties.h"
 #include "panels/textViewer.h"
 #include "panels/viewport.h"
@@ -94,6 +95,7 @@ namespace bfrost::editor
                 ShowBars(world);
                 Docks.Show(Style);
                 IsOverPicture = false;
+                IsOnGizmo = false;
                 ShowPanels(world, report, picture);
                 Viewer.Show(Style, Docks.Centre());
                 ShowHelpWindow(Style, Help);
@@ -107,7 +109,8 @@ namespace bfrost::editor
                 Edits.Apply(world, Entities);
                 IsTextWanted = ImGui::GetIO().WantTextInput;
                 const bool isDragging = ImGui::IsAnyItemActive();
-                return Layer.End(renderer) && (!IsOverPicture || isDragging);
+                const bool isOverEditor = Layer.End(renderer) && (!IsOverPicture || isDragging);
+                return isOverEditor || IsOnGizmo;
             }
 
         private:
@@ -388,7 +391,7 @@ namespace bfrost::editor
                 Panel(PanelId::Statistics, [&] { ShowStatistics(report); });
             }
 
-            void ShowGame(const world::World& world, const application::DebugReport& report, u32 picture)
+            void ShowGame(world::World& world, const application::DebugReport& report, u32 picture)
             {
                 const ImVec2 room = ImGui::GetContentRegionAvail();
                 Room = {room.x, room.y - VIEWPORT_BAR * Style.Scale};
@@ -396,6 +399,10 @@ namespace bfrost::editor
                                            .Entities = world.Size(),
                                            .Draws = report.Graphics.Meshes + report.Graphics.Boxes};
                 IsOverPicture = ShowViewport(Style, picture, figures);
+                if (picture != 0)
+                {
+                    IsOnGizmo = Mover.Show(report, world, Entities.Selected(), Edits.Queue());
+                }
             }
 
             void ShowStatistics(const application::DebugReport& report) const
@@ -419,6 +426,7 @@ namespace bfrost::editor
             Hierarchy Entities;
             Properties Inspector;
             SceneEdits Edits;
+            MoveGizmo Mover;
             Playback Running;
             ContentBrowser Browser;
             LogPanel Messages;
@@ -431,6 +439,7 @@ namespace bfrost::editor
             DebugPanel Statistics;
             Vec2 Room{0.0F, 0.0F};
             bool IsOverPicture = false;
+            bool IsOnGizmo = false;
             bool IsTextWanted = false;
             bool IsCommandHeld = false;
         };
