@@ -22,18 +22,27 @@ The engine, its tools, and the game and sample sources in this repository. There
 
 - Libraries are shallow Git submodules in `vendor/`, pinned by commit. CMake downloads nothing; `./bfrost` fetches a missing submodule at its pinned commit. A change of pin is reviewed for its release tag and licence.
 - `make setup` installs tools with Homebrew, at whatever version is newest. `setup` and `check` warn when one differs from `tools/project.py`; nothing enforces it.
-- Actions in the workflow are pinned by full commit SHA.
+- Actions in the workflows are pinned by full commit SHA. The packages CI installs with `apt` are not pinned.
 
 ## Packages
 
-`bfrostTool package` checks a Mac package before it makes it ([game tooling](docs/design/modules/game-tooling.md#pipeline) lists what is and is not checked). The app is unsigned.
+`bfrostTool package` checks a Mac package before it makes it ([game tooling](docs/design/modules/game-tooling.md#pipeline) lists what is and is not checked). The app is unsigned. So is the engine archive: its `.sha256` file finds a damaged download, not a replaced one.
+
+## Trust
+
+`bfrostTool test` and `package`, `bfrostEdit` and `./bfrost run`, `edit` and `test` build a game and run its code with your rights. Open only a game you trust.
 
 ## Outside data read today
 
 | Data | Handling |
 |---|---|
-| `config/engine.ini`, `config/user.ini`, `config/editor.ini`, `config/editorUser.ini` | parsed by inih; numbers and switches are checked, and a bad value gives a warning and the default |
+| `config/engine.ini`, `user.ini`, `editor.ini`, `editorUser.ini`, `editorChosen.ini`, `editorLayout.ini`, `editorProject.ini` | parsed by inih; numbers and switches are checked, and a bad value gives a warning and the default |
+| `assets.pack` | header, sizes and a checksum are checked; unpacked data stays inside the size its entry gives. The checksum finds damage, not a changed pack |
+| pictures, fonts and sounds inside a pack | decoded by the libraries inside raylib, which are not made for hostile files: ship only packs you built |
+| `game.json`, `.glb`, `.obj` and `.mtl` sources | the name and version are checked; linked sources are refused; only static meshes are read |
+| files shown in the editor | text files only, up to 256 KB, read only |
+| compiler output in the editor | read for file and line, to open your code editor without a shell |
 | keyboard and mouse | through raylib |
-| the `NO_COLOR` environment variable | only whether it is set |
+| the `NO_COLOR` and `HOME` environment variables | only whether the first is set; the second is searched for in packages |
 
-The runtime reads an `assets.pack` when one is beside the program; the engine opens no network connection. Nothing is fuzzed. Rules for code that reads outside data: [engine security](.claude/rules/bfrost/security.md).
+The runtime reads `assets.pack` and `config/` from `Contents/Resources` in a Mac app, and otherwise from the working folder; the engine opens no network connection. Nothing is fuzzed. Rules for code that reads outside data: [engine security](.claude/rules/bfrost/security.md).
