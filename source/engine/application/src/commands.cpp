@@ -139,4 +139,25 @@ namespace bfrost::application
         return !Undone.empty();
     }
 
+    void Commands::Forget(world::EntityId entity)
+    {
+        const auto isGone = [entity](const auto& edit)
+        {
+            return edit.Entity == entity;
+        };
+
+        std::erase_if(Waiting, isGone);
+        std::erase_if(Done, isGone);
+        std::erase_if(Undone, isGone);
+    }
+
+    void Commands::Limit(usize depth)
+    {
+        Depth = depth;
+        while (Done.size() > Depth)
+        {
+            Done.pop_front();
+        }
+    }
+
 }  // namespace bfrost::application

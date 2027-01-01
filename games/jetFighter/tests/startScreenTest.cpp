@@ -1,5 +1,8 @@
 #include "session.h"
 
+#include <testing/fakeRenderer.h>
+#include <view/hud.h>
+
 namespace
 {
     using namespace rimerun::testing;
@@ -19,6 +22,20 @@ namespace
         CHECK_FALSE(session.Shows("KM/H"));
         CHECK(session.Size(BODY) == 0.0F);
         CHECK(session.Audio().Looped.at(1).Volume == 0.0F);
+    }
+
+    TEST_CASE("GameStartScreenBarsReachTheRightEdgeOfAWideView")
+    {
+        FakeScreen screen;
+        screen.Size = {2900.0F, 1000.0F};
+        FakeRenderer renderer{screen};
+        bfrost::application::Hud hud{renderer};
+        const rimerun::Show show;
+
+        rimerun::DrawStartScreen(hud, 0, std::nullopt, show);
+
+        CHECK(std::ranges::count_if(screen.Rects, [](const Placed& rect)
+                                    { return rect.At.x <= 0.0F && rect.Size.x >= 2900.0F; }) >= 3);
     }
 
     TEST_CASE("GameStartScreenCameraDriftsDownTheValley")

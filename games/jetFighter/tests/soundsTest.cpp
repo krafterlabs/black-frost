@@ -1,4 +1,6 @@
 #include <doctest/doctest.h>
+#include <testing/fakeAudio.h>
+#include <view/gameAudio.h>
 #include <view/sounds.h>
 
 #include <algorithm>
@@ -18,6 +20,29 @@ namespace
         }
 
         return loudest;
+    }
+
+    TEST_CASE("TheMissileWarningStopsWhenTheJetCrashes")
+    {
+        FakeMixer mixer;
+        FakeAudio audio{mixer};
+        const rimerun::Speaker speaker{audio};
+        rimerun::GameAudio sounds;
+        sounds.Start(audio);
+        const rimerun::Terrain land{1};
+        rimerun::Flight jet{{{0.0F, -500.0F, 0.0F}, 0.0F, 0.0F}};
+        rimerun::Sortie sortie;
+        sortie.Missiles[0] = {.Life = 1.0F, .IsHostile = true};
+        sounds.Combat.Play(speaker, sortie);
+        const auto warning =
+            std::ranges::find_if(mixer.Looped, [](const auto& held) { return held.second.Volume > 0.0F; });
+        REQUIRE(warning != mixer.Looped.end());
+        jet.Step({}, land, 1.0F / 60.0F);
+        REQUIRE(jet.IsCrashed());
+
+        sounds.Flying(speaker, jet, false);
+
+        CHECK(warning->second.Volume == 0.0F);
     }
 
     TEST_CASE("EngineSoundIsAudibleAndInsideTheRange")

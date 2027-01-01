@@ -419,7 +419,7 @@
 <text x="2314.4" y="2846" text-anchor="middle">Undo()</text>
 <text x="2314.4" y="2862" text-anchor="middle">Redo()</text>
 <text x="2314.4" y="2878" text-anchor="middle">CanUndo()</text>
-<text x="2314.4" y="2894" text-anchor="middle">and 1 more</text>
+<text x="2314.4" y="2894" text-anchor="middle">and 3 more</text>
 <rect x="2568.8" y="2679" width="254.4" height="110" rx="6" fill="#d8efd3" stroke="#555"/>
 <text x="2696" y="2698" text-anchor="middle" font-weight="bold">Commands::Change</text>
 <text x="2696" y="2714" text-anchor="middle">Undo needs the value from before</text>
@@ -482,10 +482,10 @@
 <text x="1918.4" y="3478" text-anchor="middle">Load()</text>
 <text x="1918.4" y="3494" text-anchor="middle">Open()</text>
 <text x="1918.4" y="3510" text-anchor="middle">HasProject()</text>
-<text x="1918.4" y="3526" text-anchor="middle">ProjectFolder()</text>
-<text x="1918.4" y="3542" text-anchor="middle">Start()</text>
-<text x="1918.4" y="3558" text-anchor="middle">Stop()</text>
-<text x="1918.4" y="3574" text-anchor="middle">and 2 more</text>
+<text x="1918.4" y="3526" text-anchor="middle">IsBusy()</text>
+<text x="1918.4" y="3542" text-anchor="middle">ProjectFolder()</text>
+<text x="1918.4" y="3558" text-anchor="middle">Start()</text>
+<text x="1918.4" y="3574" text-anchor="middle">and 3 more</text>
 <rect x="2180" y="3327" width="268.8" height="94" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="2314.4" y="3346" text-anchor="middle" font-weight="bold">Project</text>
 <text x="2314.4" y="3362" text-anchor="middle">The editor must know what to build</text>
@@ -947,7 +947,7 @@
 <text x="366.8" y="8960" text-anchor="middle">HasEntity</text>
 <text x="366.8" y="8976" text-anchor="middle">HasTransform</text>
 <text x="366.8" y="8992" text-anchor="middle">HasMesh</text>
-<text x="366.8" y="9008" text-anchor="middle">and 5 more</text>
+<text x="366.8" y="9008" text-anchor="middle">and 6 more</text>
 <rect x="632" y="8901" width="124.8" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="694.4" y="8920" text-anchor="middle" font-weight="bold">LayoutSettings</text>
 <text x="694.4" y="8936" text-anchor="middle">(see its box)</text>

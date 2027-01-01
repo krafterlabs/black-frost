@@ -153,7 +153,7 @@ namespace bfrost::editor
             Item("Build and test", Command::BuildAndTest, chosen, state.HasProject);
             Item("Package for Mac", Command::Package, chosen, state.HasProject);
             Item("Run packaged game", Command::RunPackaged, chosen, state.HasProject);
-            Item("Stop build", Command::StopBuild, chosen, state.HasProject);
+            Item("Stop build", Command::StopBuild, chosen, state.IsBuilding);
         }
 
         void RunItems(const Look& look, const MenuState& state, Command& chosen)

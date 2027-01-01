@@ -118,6 +118,25 @@ namespace bfrost::editor
                 look.Colours.Soft, kind.Tag, look.Tag);
         }
 
+        void Separator(const Look& look)
+        {
+            ImGui::SameLine(0.0F, 6.0F * look.Scale);
+            const ImVec2 at = ImGui::GetCursorScreenPos();
+            Write(look, *ImGui::GetWindowDrawList(), {at.x, at.y + 7.0F * look.Scale}, look.Colours.Dim, icon::RIGHT,
+                  look.Tag);
+            ImGui::Dummy({TextWidth(look, icon::RIGHT, look.Tag), 24.0F * look.Scale});
+            ImGui::SameLine(0.0F, 6.0F * look.Scale);
+        }
+
+        void Root(const Look& look, const std::string& name)
+        {
+            const ImVec2 from = ImGui::GetCursorScreenPos();
+            ImGui::Dummy({TextWidth(look, name.c_str()), 24.0F * look.Scale});
+            Write(look, *ImGui::GetWindowDrawList(), {from.x, from.y + 5.5F * look.Scale}, look.Colours.Dim,
+                  name.c_str());
+            Separator(look);
+        }
+
         bool Crumb(const Look& look, const std::string& name, bool isLast)
         {
             const ImVec2 from = ImGui::GetCursorScreenPos();
@@ -128,11 +147,7 @@ namespace bfrost::editor
             Write(look, list, {from.x, from.y + 5.5F * look.Scale}, colour, name.c_str());
             if (!isLast)
             {
-                ImGui::SameLine(0.0F, 6.0F * look.Scale);
-                const ImVec2 at = ImGui::GetCursorScreenPos();
-                Write(look, list, {at.x, at.y + 7.0F * look.Scale}, look.Colours.Dim, icon::RIGHT, look.Tag);
-                ImGui::Dummy({TextWidth(look, icon::RIGHT, look.Tag), 24.0F * look.Scale});
-                ImGui::SameLine(0.0F, 6.0F * look.Scale);
+                Separator(look);
             }
 
             return isPressed;
@@ -234,7 +249,7 @@ namespace bfrost::editor
 
         ImGui::SameLine(0.0F, 10.0F * look.Scale);
         const std::filesystem::path current = History.Current();
-        Crumb(look, project, false);
+        Root(look, project);
         std::filesystem::path walked;
         for (const std::filesystem::path& part : current)
         {

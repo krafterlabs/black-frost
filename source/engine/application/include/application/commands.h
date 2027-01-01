@@ -34,6 +34,8 @@ namespace bfrost::application
         void Redo(world::World& world);
         bool CanUndo() const;
         bool CanRedo() const;
+        void Forget(world::EntityId entity);
+        void Limit(usize depth);
 
     private:
         struct Change

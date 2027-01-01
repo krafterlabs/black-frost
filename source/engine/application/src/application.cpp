@@ -63,13 +63,12 @@ namespace bfrost::application
         {
             Game->OnUpdate(Context, *step);
             World.ApplyDeferred();
+            Audio->Update();
         }
         else
         {
             Input.SetCursorCaptured(false);
         }
-
-        Audio->Update();
 
         const u32 picture = Editor ? Renderer->SetPicture(Editor->PictureSize(Renderer->ScreenSize())) : 0;
         Renderer->BeginFrame(Context.Camera);

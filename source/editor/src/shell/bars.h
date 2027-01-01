@@ -22,6 +22,7 @@ namespace bfrost::editor
         bool HasMesh = false;
         bool IsMadeHere = false;
         bool HasProject = false;
+        bool IsBuilding = false;
         bool IsPaused = false;
         bool CanUndo = false;
         bool CanRedo = false;

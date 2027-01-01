@@ -55,11 +55,11 @@ Not built, and greyed: open and save scene, stop, frame selection, the in-editor
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
 
-These are the only keyboard shortcuts. On Linux the `Cmd` symbol in the status bar shows as a missing character. The toolbar also shows Save, Q, W, E, R (select, move, rotate, scale), World, Snap, Stop and Editor camera, the status bar shows `Cmd` + `S`, and the Game view shows WASD and F: none of these work. In the toolbar, Undo, Redo, Play, Pause, Step and Reset layout work.
+These are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, W, E, R (select, move, rotate, scale), World, Snap, Stop and Editor camera in the toolbar; the `Scene` tab; Lit, Wireframe, the grid and camera icons, Speed, Right drag, WASD and F above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Play, Pause, Step and Reset layout work.
 
-- A paused game is drawn but not updated; looping sounds keep playing. The game gets no keys while `Cmd` or `Ctrl` is held.
-- Undo takes back changes to name, transform, visibility, box tint and added components; one drag is one step. It does not take back create, duplicate or delete.
-- `undoSteps` in `config/editor.ini` sets how many steps are kept (256); a change needs a restart.
+- A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
+- Undo takes back changes to name, transform, visibility, box tint and added components; one drag is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
+- `undoSteps` in `config/editor.ini` sets how many steps are kept (256); File, Reload editor settings applies a change.
 
 ## Settings
 
@@ -80,7 +80,7 @@ To change the layout for every start, copy lines from [`config/editor.ini`](../c
 
 ![Build and package screen running the tests](images/editor-build.png)
 
-**Package for Mac** makes the app with `bfrostTool`, and **Run packaged game** starts it. Packaging for the web is not built.
+**Package for Mac** makes the app with `bfrostTool`, and **Run packaged game** starts it. Packaging for the web is not built, so its button is greyed.
 
 ## Projects screen
 

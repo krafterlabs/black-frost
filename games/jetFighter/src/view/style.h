@@ -27,7 +27,7 @@ namespace rimerun
     constexpr bfrost::f32 BIG = 4.0F;
     constexpr bfrost::f32 HUGE_TYPE = 8.0F;
     constexpr bfrost::f32 PIXELS_PER_ROW = 20.0F;
-    constexpr bfrost::f32 WIDE = 96.0F;
+    constexpr bfrost::f32 WIDE = 360.0F;
     constexpr bfrost::f32 TYPE_SCALE = 1.25F;
 
     struct ClockTime

@@ -70,11 +70,10 @@ namespace bfrost::editor
             const std::array<ButtonSpec, 3> file{{{.Id = "save", .Icon = icon::SAVE, .Label = "Save"},
                                                   {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
                                                   {.Id = "redo", .Icon = icon::REDO, .State = When(state.CanRedo)}}};
-            const std::array<ButtonSpec, 4> tools{
-                {{.Id = "select", .Icon = icon::CURSOR, .Key = "Q"},
-                 {.Id = "move", .Icon = icon::MOVE, .Label = "Move", .Key = "W", .Fill = look.Colours.Accent},
-                 {.Id = "rotate", .Icon = icon::ROTATE, .Key = "E"},
-                 {.Id = "scale", .Icon = icon::SCALE, .Key = "R"}}};
+            const std::array<ButtonSpec, 4> tools{{{.Id = "select", .Icon = icon::CURSOR, .Key = "Q"},
+                                                   {.Id = "move", .Icon = icon::MOVE, .Label = "Move", .Key = "W"},
+                                                   {.Id = "rotate", .Icon = icon::ROTATE, .Key = "E"},
+                                                   {.Id = "scale", .Icon = icon::SCALE, .Key = "R"}}};
             const std::array<ButtonSpec, 2> space{{{.Id = "world", .Icon = icon::GLOBE, .Label = "World"},
                                                    {.Id = "snap", .Icon = icon::MAGNET, .Label = "Snap"}}};
             const std::array<ButtonSpec, 4> play{{{.Id = "play",

@@ -16,6 +16,7 @@ namespace bfrost::editor
         void Load(const std::filesystem::path& settingsFolder);
         void Open();
         bool HasProject() const;
+        bool IsBusy() const;
         const std::filesystem::path& ProjectFolder() const [[clang::lifetimebound]];
         void Start(Action action, usize lines);
         void Stop();

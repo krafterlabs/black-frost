@@ -40,7 +40,8 @@ namespace bfrost::editor
                 right -= gap + words;
                 Words(look, right, top, shortcut.IsBuilt ? look.Colours.Soft : look.Colours.Off, shortcut.Text);
                 right -= KeycapWidth(look, shortcut.Key) + 5.0F * look.Scale;
-                Keycap(look, *ImGui::GetWindowDrawList(), {right, top - 2.0F * look.Scale}, shortcut.Key);
+                Keycap(look, *ImGui::GetWindowDrawList(), {right, top - 2.0F * look.Scale}, shortcut.Key,
+                       !shortcut.IsBuilt);
                 const ImVec2 to{right + words + KeycapWidth(look, shortcut.Key) + 5.0F * look.Scale,
                                 top + 14.0F * look.Scale};
                 if (!shortcut.IsBuilt && ImGui::IsMouseHoveringRect({right, top - 2.0F * look.Scale}, to))

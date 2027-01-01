@@ -19,7 +19,13 @@ namespace bfrost::editor
         {
             const f32 half = 2.0F * look.Scale;
             const f32 loop = 2.0F * look.Scale;
-            list.AddRect({centre.x - half, centre.y - half}, {centre.x + half, centre.y + half}, Paint(colour));
+            const f32 reach = half + loop;
+            for (const f32 side : {-half, half})
+            {
+                list.AddLine({centre.x + side, centre.y - reach}, {centre.x + side, centre.y + reach}, Paint(colour));
+                list.AddLine({centre.x - reach, centre.y + side}, {centre.x + reach, centre.y + side}, Paint(colour));
+            }
+
             for (const f32 across : {-1.0F, 1.0F})
             {
                 for (const f32 down : {-1.0F, 1.0F})
@@ -150,8 +156,9 @@ namespace bfrost::editor
         return std::max(sign + words + 8.0F * look.Scale, 18.0F * look.Scale);
     }
 
-    f32 Keycap(const Look& look, ImDrawList& list, ImVec2 at, const char* text)
+    f32 Keycap(const Look& look, ImDrawList& list, ImVec2 at, const char* text, bool isOff)
     {
+        const u32 colour = isOff ? look.Colours.Off : look.Colours.Dim;
         const f32 width = KeycapWidth(look, text);
         const Box box{at, {at.x + width, at.y + 16.0F * look.Scale}};
         Fill(list, box, look.Colours.Bar, 3.0F * look.Scale);
@@ -163,11 +170,11 @@ namespace bfrost::editor
         f32 left = at.x + (width - sign - TextWidth(look, words, look.Tag)) * 0.5F;
         if (hasSign)
         {
-            CommandSign(look, list, {left + 5.5F * look.Scale, at.y + 8.0F * look.Scale}, look.Colours.Dim);
+            CommandSign(look, list, {left + 5.5F * look.Scale, at.y + 8.0F * look.Scale}, colour);
             left += sign;
         }
 
-        Write(look, list, {left, Centred(look, at.y, 16.0F, look.Tag)}, look.Colours.Dim, words, look.Tag);
+        Write(look, list, {left, Centred(look, at.y, 16.0F, look.Tag)}, colour, words, look.Tag);
         return width;
     }
 
