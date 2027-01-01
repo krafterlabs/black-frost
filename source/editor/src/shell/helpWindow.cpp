@@ -11,8 +11,10 @@ namespace bfrost::editor
     {
         void Controls()
         {
-            constexpr std::array<const char*, 10> lines{
+            constexpr std::array<const char*, 12> lines{
                 "Click an entity in the hierarchy to select it; click a group to open it.",
+                "Scene tab: click to select; F frames the selection; the wheel moves nearer or away.",
+                "Scene tab: hold the right button to look, with WASD, Q and E to fly and Shift to go fast.",
                 "Menu Entity: find, select next or previous, create, duplicate, hide, delete.",
                 "Drag a number in the properties to change it; double-click to type it.",
                 "Changes are not saved, and the game may overwrite what it moves itself.",

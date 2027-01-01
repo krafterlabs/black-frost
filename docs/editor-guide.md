@@ -25,12 +25,30 @@ The command installs the engine, packages and tests the game, then opens it. The
 |---|---|
 | Hierarchy | search; click an entity to select it; click the eye to hide or show it; click a group to open it |
 | Properties | rename; change position, rotation, scale, visibility and a box's tint; add a missing `Transform` or `Shape`. Drag a number, or double-click to type |
-| Game | watch the game with frames a second, entities and draws; drag the selected entity by the move gizmo, along an axis, a plane or the centre. The `Scene` tab is not built |
+| Scene | look at the world from your own camera ([below](#the-scene-tab)); click to select; drag the selected entity by the move gizmo |
+| Game | watch the game as the player sees it, with frames a second, entities and draws; drag the selected entity by the move gizmo, along an axis, a plane or the centre |
 | Content browser | browse `assetsSrc/` and `config/`; search; double-click a `.txt`, `.ini`, `.md` or `.json` file to read it |
 | Console | filter by level or text; clear |
 | Statistics | frame time and graph, what a frame drew, memory, uptime, version |
 
 Drag a tab to move a panel and an edge to resize it. Close a panel with its cross and reopen it from **View**.
+
+## The Scene tab
+
+![The Scene tab with an entity clicked and selected](images/editor-scene.jpg)
+
+| Do | How |
+|---|---|
+| Look around | hold the right button and drag |
+| Fly | while held: `W` `A` `S` `D`, `Q` down, `E` up; `Shift` is four times faster |
+| Change the fly speed | turn the wheel while held; the bar shows it |
+| Move nearer or away | turn the wheel |
+| Select | click a shape; click the empty sky to select nothing |
+| Frame the selection | `F`, or **Entity, Frame selection** |
+| Go back to the game's view | the camera icon above the picture |
+| Switch Scene and Game | the tabs, or **Editor camera** in the toolbar |
+
+The camera starts where the game's camera is. The game keeps running but gets no keys or mouse, and its heads-up display is not drawn; pause it to place things. A drag that reaches the window's edge stops: let go and drag again. `flySpeed` and `lookSpeed` are in [`config/editor.ini`](../config/editor.ini).
 
 ## Menus
 
@@ -39,12 +57,12 @@ Drag a tab to move a panel and an edge to resize it. Close a panel with its cros
 | File | reload editor settings, save or forget the layout, copy the assets path, open the project in your code editor, quit |
 | Edit | undo, redo, settings, copy entity name, transform or mesh name |
 | View | show or hide panels, toolbar and status bar |
-| Entity | find, select next or previous, create a box, duplicate, show or hide, delete (only entities you made here) |
+| Entity | find, select next or previous, create a box, duplicate, show or hide, delete (only entities you made here), frame selection |
 | Run | pause, play, step, build screen, build and test, package, run the packaged game, stop the build, game volume, log levels |
 | Window | statistics, all panels, reset layout |
 | Help | controls, about |
 
-Not built, and greyed: open and save scene, stop, frame selection, the in-editor guide.
+Not built, and greyed: open and save scene, stop, the in-editor guide.
 
 ## Pause, step and undo
 
@@ -55,7 +73,7 @@ Not built, and greyed: open and save scene, stop, frame selection, the in-editor
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
 
-These are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, E, R (select, rotate, scale) and W (Move is the only tool, always on), World, Snap, Stop and Editor camera in the toolbar; the `Scene` tab; Lit, Wireframe, the grid and camera icons, Speed, Right drag, WASD and F above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Move, Play, Pause, Step and Reset layout work.
+Besides the Scene tab's keys, these are the only keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save, Q, E, R (select, rotate, scale) and W (Move is the only tool, always on), World, Snap and Stop in the toolbar; Lit, Wireframe and the grid above the picture; the camera icon and Speed above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, Move, Play, Pause, Step, Editor camera and Reset layout work.
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
 - Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of the move gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.

@@ -26,6 +26,9 @@ namespace
         bool WantsCursor = false;
         u32 Frames = 1;
         bfrost::application::DebugPointer Pointer;
+        bool HasOwnView = false;
+        u32 Overlays = 0;
+        bfrost::Vec3 Camera{0.0F};
     };
 
     class CountingGame final : public bfrost::application::Game
@@ -41,6 +44,11 @@ namespace
         void OnUpdate(bfrost::application::GameContext&, f32) override
         {
             ++Record.Updates;
+        }
+
+        void OnDrawOverlay(bfrost::application::GameContext&) override
+        {
+            ++Record.Overlays;
         }
 
     private:
@@ -67,11 +75,22 @@ namespace
             return Record.IsPaused ? std::nullopt : std::optional<f32>{elapsed};
         }
 
-        bool Draw(bfrost::world::World&, const bfrost::application::DebugReport&, u32,
+        std::optional<bfrost::renderer::Camera> ViewCamera(const bfrost::renderer::Camera&) override
+        {
+            if (!Record.HasOwnView)
+            {
+                return std::nullopt;
+            }
+
+            return bfrost::renderer::Camera{.Position = {1.0F, 2.0F, 3.0F}, .Clear = {}};
+        }
+
+        bool Draw(bfrost::world::World&, const bfrost::application::DebugReport& report, u32,
                   const bfrost::application::DebugPointer& pointer, bfrost::renderer::Renderer&) override
         {
             ++Record.Draws;
             Record.Pointer = pointer;
+            Record.Camera = report.Camera;
             return false;
         }
 
@@ -139,5 +158,42 @@ namespace
         CHECK(seen.Pointer.IsShiftDown);
         CHECK(seen.Pointer.IsUndoDown);
         CHECK(seen.Pointer.IsPauseDown);
+    }
+
+    TEST_CASE("ApplicationDrawsTheEditorsViewWithoutTheGamesOverlay")
+    {
+        Seen seen;
+        seen.HasOwnView = true;
+        seen.WantsCursor = true;
+        seen.Frames = 2;
+
+        RunFrames(seen);
+
+        CHECK(seen.Camera == bfrost::Vec3{1.0F, 2.0F, 3.0F});
+        CHECK(seen.Overlays == 0);
+        CHECK_FALSE(seen.WindowState.IsMouseCaptured);
+    }
+
+    TEST_CASE("ApplicationDrawsTheGamesOwnViewWhenTheEditorHasNone")
+    {
+        Seen seen;
+
+        RunFrames(seen);
+
+        CHECK(seen.Overlays == 1);
+        CHECK(seen.Camera == bfrost::Vec3{0.0F, 0.0F, 20.0F});
+    }
+
+    TEST_CASE("ApplicationTellsTheEditorHowItIsAskedToFly")
+    {
+        using bfrost::platform::Button;
+        Seen seen;
+        seen.WindowState.Down = {Button::MouseRight, Button::W, Button::D, Button::Q, Button::F};
+
+        RunFrames(seen);
+
+        CHECK(seen.Pointer.IsLookDown);
+        CHECK(seen.Pointer.IsFrameDown);
+        CHECK(seen.Pointer.Fly == bfrost::Vec3{1.0F, -1.0F, 1.0F});
     }
 }  // namespace

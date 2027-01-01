@@ -1,6 +1,7 @@
 #pragma once
 
 #include "problems.h"
+#include "sceneCamera.h"
 
 #include <base/config/config.h>
 #include <base/types.h>
@@ -77,6 +78,7 @@ namespace bfrost::editor
     {
     public:
         LayoutSettings Layout{};
+        CameraSettings Camera{};
         f32 FontSize = 13.0F;
         u32 LogLines = 500;
         u32 UndoSteps = 256;

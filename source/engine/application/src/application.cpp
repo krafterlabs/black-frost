@@ -71,17 +71,27 @@ namespace bfrost::application
         }
 
         const u32 picture = Editor ? Renderer->SetPicture(Editor->PictureSize(Renderer->ScreenSize())) : 0;
-        Renderer->BeginFrame(Context.Camera);
+        const std::optional<renderer::Camera> view = Editor ? Editor->ViewCamera(Context.Camera) : std::nullopt;
+        if (view)
+        {
+            Input.SetCursorCaptured(false);
+        }
+
+        Renderer->BeginFrame(view.value_or(Context.Camera));
         DrawWorld();
         Renderer->EndWorld();
-        Game->OnDrawOverlay(Context);
-        Game->OnDrawHud(Overlay);
-        DrawEditor(picture, now, elapsed);
+        if (!view)
+        {
+            Game->OnDrawOverlay(Context);
+            Game->OnDrawHud(Overlay);
+        }
+
+        DrawEditor(view.value_or(Context.Camera), picture, now, elapsed);
         Renderer->EndFrame();
         return !IsQuitWanted;
     }
 
-    void Application::DrawEditor(u32 picture, u64 frameStart, u64 elapsed)
+    void Application::DrawEditor(const renderer::Camera& camera, u32 picture, u64 frameStart, u64 elapsed)
     {
         if (!Editor)
         {
@@ -97,12 +107,12 @@ namespace bfrost::application
                                  .Graphics = Renderer->Stats(),
                                  .Backend = Renderer->Backend(),
                                  .Screen = Renderer->ScreenSize(),
-                                 .Camera = Context.Camera.Position,
-                                 .CameraTarget = Context.Camera.Target,
-                                 .CameraUp = Context.Camera.Up,
-                                 .FieldOfView = Context.Camera.FieldOfView,
-                                 .Near = Context.Camera.Near,
-                                 .Far = Context.Camera.Far,
+                                 .Camera = camera.Position,
+                                 .CameraTarget = camera.Target,
+                                 .CameraUp = camera.Up,
+                                 .FieldOfView = camera.FieldOfView,
+                                 .Near = camera.Near,
+                                 .Far = camera.Far,
                                  .Models = &Models};
         IsPointerTaken = Editor->Draw(World, report, picture, ReadPointer(), *Renderer);
         IsKeyboardTaken = Editor->IsTyping();
@@ -123,6 +133,11 @@ namespace bfrost::application
     DebugPointer Application::ReadPointer() const
     {
         using platform::Button;
+        const auto axis = [this](Button positive, Button negative)
+        {
+            return (Window->IsDown(positive) ? 1.0F : 0.0F) - (Window->IsDown(negative) ? 1.0F : 0.0F);
+        };
+
         const auto either = [this](Button left, Button right)
         {
             return Window->IsDown(left) || Window->IsDown(right);
@@ -138,7 +153,10 @@ namespace bfrost::application
                     either(Button::LeftSuper, Button::RightSuper) || either(Button::LeftControl, Button::RightControl),
                 .IsShiftDown = either(Button::LeftShift, Button::RightShift),
                 .IsUndoDown = Window->IsDown(Button::Z),
-                .IsPauseDown = Window->IsDown(Button::Period)};
+                .IsPauseDown = Window->IsDown(Button::Period),
+                .IsLookDown = Window->IsDown(Button::MouseRight),
+                .Fly = {axis(Button::D, Button::A), axis(Button::E, Button::Q), axis(Button::W, Button::S)},
+                .IsFrameDown = Window->IsDown(Button::F)};
     }
 
     void Application::DrawWorld()

@@ -63,6 +63,11 @@ namespace
 
         void Search(std::u32string_view text)
         {
+            for (int frame = 0; frame < 8; ++frame)
+            {
+                Draw({});
+            }
+
             for (f32 y = 20.0F; y < 220.0F && !Window->IsTyping(); y += 4.0F)
             {
                 Click({60.0F, y});

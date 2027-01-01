@@ -83,9 +83,33 @@ namespace bfrost::editor
             return StripWidth(look, parts);
         }
 
-        void ShowHints(const Look& look, ImVec2 at, f32 room)
+        f32 ShowSceneTools(const Look& look, ImVec2 at, SceneBar& scene)
         {
             const u32 off = look.Colours.Off;
+            const std::array<Part, 4> unbuilt{{{.Text = "Lit", .Colour = off},
+                                               {.Text = "Wireframe", .Colour = off},
+                                               {.Text = "|", .Colour = look.Colours.Edge},
+                                               {.Text = icon::GRID, .Colour = off}}};
+            NotBuiltStrip(look, at, unbuilt);
+            f32 width = StripWidth(look, unbuilt);
+            const std::array<Part, 1> camera{{{.Text = icon::CAMERA, .Colour = look.Colours.Text}}};
+            const f32 button = StripWidth(look, camera);
+            ImGui::SetCursorScreenPos({at.x + width, at.y});
+            scene.IsResetAsked = ImGui::InvisibleButton("##gameCamera", {button, HEIGHT * look.Scale});
+            Tooltip("Move to the game camera");
+            Strip(look, {at.x + width, at.y}, camera);
+            width += button;
+            std::array<char, 24> speed{};
+            std::format_to_n(speed.data(), speed.size() - 1, "Speed {:.1f}", scene.Speed);
+            const std::array<Part, 2> shown{
+                {{.Text = "|", .Colour = look.Colours.Edge}, {.Text = speed.data(), .Colour = look.Colours.Soft}}};
+            Strip(look, {at.x + width, at.y}, shown);
+            return width + StripWidth(look, shown);
+        }
+
+        void ShowHints(const Look& look, ImVec2 at, f32 room)
+        {
+            const u32 off = look.Colours.Soft;
             const std::array<Part, 6> parts{{{.Text = "Right drag", .IsKey = true},
                                              {.Text = "look", .Colour = off},
                                              {.Text = "WASD", .IsKey = true, .Gap = 12.0F},
@@ -94,7 +118,7 @@ namespace bfrost::editor
                                              {.Text = "frame selection", .Colour = off}}};
             if (StripWidth(look, parts) <= room)
             {
-                NotBuiltStrip(look, at, parts);
+                Strip(look, at, parts);
             }
         }
 
@@ -120,7 +144,7 @@ namespace bfrost::editor
         }
     }  // namespace
 
-    bool ShowViewport(const Look& look, u32 picture, const FrameFigures& figures)
+    bool ShowViewport(const Look& look, u32 picture, const FrameFigures& figures, SceneBar* scene)
     {
         const ImVec2 from = ImGui::GetCursorScreenPos();
         const ImVec2 room = ImGui::GetContentRegionAvail();
@@ -133,9 +157,13 @@ namespace bfrost::editor
         const f32 margin = MARGIN * look.Scale;
         const f32 top = from.y + (bar - HEIGHT * look.Scale) * 0.5F;
         Fill(*ImGui::GetWindowDrawList(), {from, {from.x + room.x, from.y + bar}}, look.Colours.TabStrip);
-        const f32 tools = ShowTools(look, {from.x + margin, top});
+        const f32 tools = scene != nullptr ? ShowSceneTools(look, {from.x + margin, top}, *scene)
+                                           : ShowTools(look, {from.x + margin, top});
         const f32 numbers = ShowFigures(look, {from.x + room.x - margin, top}, figures);
-        ShowHints(look, {from.x + margin + tools, top}, room.x - margin * 2.0F - tools - numbers);
+        if (scene != nullptr)
+        {
+            ShowHints(look, {from.x + margin + tools, top}, room.x - margin * 2.0F - tools - numbers);
+        }
 
         ImGui::SetCursorScreenPos({from.x, from.y + bar});
         ImGui::Image(static_cast<ImTextureID>(picture), {room.x, std::max(room.y - bar, 1.0F)});

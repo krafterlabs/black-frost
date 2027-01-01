@@ -119,9 +119,9 @@ namespace bfrost::editor
         ImGui::PopStyleColor();
         ImGui::PopStyleVar();
         TabExtras(look);
-        if (Fronted <= look.Sizes.Front.size())
+        if (!IsSettled(look))
         {
-            if (Fronted > 0)
+            if (Fronted > 0 && Fronted <= look.Sizes.Front.size())
             {
                 ImGui::SetWindowFocus(TitleOf(look.Sizes.Front[Fronted - 1]));
             }
@@ -131,6 +131,11 @@ namespace bfrost::editor
 
         ImGui::End();
         ImGui::PopStyleVar();
+    }
+
+    bool Dock::IsSettled(const Look& look) const
+    {
+        return Fronted > look.Sizes.Front.size() + 2;
     }
 
     void Dock::Build(ImGuiID id, const Look& look)

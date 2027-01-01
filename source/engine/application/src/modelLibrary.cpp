@@ -3,9 +3,10 @@
 
 namespace bfrost::application
 {
-    ModelLibrary::ModelLibrary(renderer::Renderer& renderer, const assets::AssetPack& pack)
+    ModelLibrary::ModelLibrary(renderer::Renderer& renderer, const assets::AssetPack& pack, bool keepsCorners)
         : Renderer(renderer),
-          Pack(pack)
+          Pack(pack),
+          KeepsCorners(keepsCorners)
     {
     }
 
@@ -54,7 +55,18 @@ namespace bfrost::application
         }
 
         model.Index = Renderer.AddMesh(corners, tints);
+        if (KeepsCorners && model.Index != 0)
+        {
+            Corners[model.Index].assign(corners.begin(), corners.end());
+        }
+
         return model;
+    }
+
+    std::span<const Vec3> ModelLibrary::CornersOf(world::ModelId model) const
+    {
+        const auto kept = Corners.find(model.Index);
+        return kept == Corners.end() ? std::span<const Vec3>{} : std::span<const Vec3>{kept->second};
     }
 
 }  // namespace bfrost::application

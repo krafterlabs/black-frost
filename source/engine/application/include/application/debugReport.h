@@ -43,6 +43,9 @@ namespace bfrost::application
         bool IsShiftDown = false;
         bool IsUndoDown = false;
         bool IsPauseDown = false;
+        bool IsLookDown = false;
+        Vec3 Fly{0.0F};
+        bool IsFrameDown = false;
     };
 
     struct EditorRequests

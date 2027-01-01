@@ -85,4 +85,18 @@ namespace
         CHECK(library.Screen.Uploads == 0);
     }
 
+    TEST_CASE("ModelLibraryKeepsCornersOnlyWhenAsked")
+    {
+        Library library;
+        ModelLibrary keeping{library.Renderer, library.Pack, true};
+        const std::array<bfrost::Vec3, 3> corners{bfrost::Vec3{1.0F}, bfrost::Vec3{2.0F}, bfrost::Vec3{3.0F}};
+        const std::array<bfrost::Color, 3> tints{};
+
+        const bfrost::world::ModelId kept = keeping.Add(corners, tints);
+        const bfrost::world::ModelId dropped = library.Models.Add(corners, tints);
+
+        CHECK(keeping.CornersOf(kept).size() == 3);
+        CHECK(keeping.CornersOf({}).empty());
+        CHECK(library.Models.CornersOf(dropped).empty());
+    }
 }  // namespace

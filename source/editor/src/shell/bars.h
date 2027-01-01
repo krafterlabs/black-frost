@@ -26,6 +26,7 @@ namespace bfrost::editor
         bool IsPaused = false;
         bool CanUndo = false;
         bool CanRedo = false;
+        bool IsSceneShown = false;
     };
 
     Command ShowMenuBar(const Look& look, const std::string& title, const MenuState& state);

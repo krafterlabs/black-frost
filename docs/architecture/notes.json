@@ -897,6 +897,38 @@
     "The hook needs a class that draws",
     "The panels, the layout and the game picture"
    ],
+   "Bounds": [
+    "Framing needs to know where a thing is and how large",
+    "A centre and a radius"
+   ],
+   "CameraSettings": [
+    "How fast the editor camera flies and turns suits the person, not the code",
+    "The camera's settings"
+   ],
+   "PictureInput": [
+    "A click means one thing on the picture and another beside it",
+    "Where the picture is and what has the pointer"
+   ],
+   "Ray": [
+    "A click on the picture points into the world",
+    "A start and a direction"
+   ],
+   "SceneBar": [
+    "The Scene view's bar shows the speed and offers the game camera",
+    "What the bar is told and what it asks"
+   ],
+   "SceneCamera": [
+    "A place is looked at without moving the game's camera",
+    "Looks, flies and frames"
+   ],
+   "SceneParts": [
+    "The Scene view works on what the editor holds",
+    "What one frame of the Scene view needs"
+   ],
+   "SceneView": [
+    "The world is worked on from any side",
+    "Steers the camera and selects by a click"
+   ],
    "MoveGizmo": [
     "An entity is placed faster by dragging than by typing",
     "Draws the gizmo and posts the drag as edits"
@@ -1076,6 +1108,7 @@
   "source/tooling/package/project.h": "Configure, compile and test a game against the installed engine",
   "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
+  "source/editor/src/picking.h": "Find the shape a click points at, and how large an entity is",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",
   "source/editor/src/editorWindow.h": "Make the editor",
