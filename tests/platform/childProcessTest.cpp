@@ -11,6 +11,18 @@ namespace
 {
     using bfrost::platform::ChildProcess;
 
+#if defined(__EMSCRIPTEN__)
+    TEST_CASE("ChildProcessCannotStartInABrowser")
+    {
+        ChildProcess process;
+        const std::vector<std::string> command{"printf", "out"};
+
+        const bool isStarted = process.Start(command);
+
+        CHECK_FALSE(isStarted);
+        CHECK_FALSE(process.IsRunning());
+    }
+#else
     bfrost::i32 Finish(ChildProcess& process, std::string& output)
     {
         for (int poll = 0; poll < 500; ++poll)
@@ -69,5 +81,6 @@ namespace
         CHECK(wasRunning);
         CHECK_FALSE(sleeper.IsRunning());
     }
+#endif
 
 }  // namespace

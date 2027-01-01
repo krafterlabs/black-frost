@@ -78,6 +78,7 @@ namespace
         CHECK(CommandFor({}, Action::Test, "debug").empty());
     }
 
+#if !defined(__EMSCRIPTEN__)
     TEST_CASE("JobKeepsTheNewestLinesAndSaysHowItEnded")
     {
         Job job;
@@ -88,6 +89,8 @@ namespace
         CHECK(job.State() == JobState::Done);
         CHECK(job.Text() == "two\n [31mthree\nFinished with exit code 0.\n");
     }
+
+#endif
 
     TEST_CASE("JobFailsOnABadExitAMissingProgramAndAStop")
     {

@@ -3,7 +3,10 @@
 namespace bfrost::platform
 {
 
-    ChildProcess::~ChildProcess() = default;
+    ChildProcess::~ChildProcess()
+    {
+        Stop();
+    }
 
     bool ChildProcess::Start(std::span<const std::string>)
     {
