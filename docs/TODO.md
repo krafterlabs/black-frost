@@ -23,6 +23,33 @@ State on 2027-01-02, after PR 177.
 3. **Stage 6** (ED-07: recent projects, templates, folder picker) is not started.
 4. Only you can do: OWN-27 (renderer), OWN-28 (licence), RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) questions, the splash on a Mac ([#45](https://github.com/krafterlabs/black-frost/issues/45)) and the Mac hand test (HT-01).
 
+## macOS 0.1.0 release
+
+The order and phases are in [#198](https://github.com/krafterlabs/black-frost/issues/198); each issue says why, how and when it is done.
+
+| Issue | What | Priority | State |
+|---|---|---|---|
+| [#184](https://github.com/krafterlabs/black-frost/issues/184) | Release versions, tags and notes for the engine | P0 | Open |
+| [#185](https://github.com/krafterlabs/black-frost/issues/185) | Install the editor on a Mac as one app | P0 | Open |
+| [#186](https://github.com/krafterlabs/black-frost/issues/186) | Decide on Apple signing and notarisation | P0 | Waiting on the owner |
+| [#187](https://github.com/krafterlabs/black-frost/issues/187) | Put the editor's menus in the macOS menu bar | P1 | Open |
+| [#188](https://github.com/krafterlabs/black-frost/issues/188) | Check the fixed start, Retina text and menus on a Mac | P1 | Open |
+| [#189](https://github.com/krafterlabs/black-frost/issues/189) | A game entry point the editor can call | P1 | Open |
+| [#190](https://github.com/krafterlabs/black-frost/issues/190) | One shared engine library for editor builds | P1 | Open |
+| [#191](https://github.com/krafterlabs/black-frost/issues/191) | Open any project from one editor app | P1 | Open |
+| [#192](https://github.com/krafterlabs/black-frost/issues/192) | Build and reload game code inside the editor | P1 | Open |
+| [#193](https://github.com/krafterlabs/black-frost/issues/193) | Open the editor on a Mac runner and save screenshots | P1 | Open |
+| [#194](https://github.com/krafterlabs/black-frost/issues/194) | Fix the multi-second stall when the land loads | P1 | Open |
+| [#196](https://github.com/krafterlabs/black-frost/issues/196) | Shared macOS and Linux workflows in krafterlabs/.github | P1 | Open |
+| [#197](https://github.com/krafterlabs/black-frost/issues/197) | Decide whether to keep Linux and web builds | P1 | Waiting on the owner |
+| [#200](https://github.com/krafterlabs/black-frost/issues/200) | Opening a game builds three engine configurations and a package | P1 | Open |
+| [#201](https://github.com/krafterlabs/black-frost/issues/201) | Run game tests in parallel and keep the test game's build | P1 | Open |
+| [#202](https://github.com/krafterlabs/black-frost/issues/202) | Large scenes are refused on save past 256 KiB | P1 | Open |
+| [#195](https://github.com/krafterlabs/black-frost/issues/195) | Save scenes as YAML | P2 | Open |
+| [#203](https://github.com/krafterlabs/black-frost/issues/203) | Build detailed land only around the player | P2 | Open |
+| [#204](https://github.com/krafterlabs/black-frost/issues/204) | Costs that grow with the number of entities | P2 | Open |
+| [#199](https://github.com/krafterlabs/black-frost/issues/199) | Log packing through the engine log | P3 | Open |
+
 ## How to use this list
 
 - Each open row says what, why, what is needed, its priority, state and your decision where one applies.
@@ -99,7 +126,6 @@ The [editor guide](editor-guide.md) says what works today.
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
-| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) builds and tests on Linux and Mac; Windows has no job | a Windows break is not seen by CI | a Windows job in the workflow | P1 | Open: Mac job added on 2027-01-02; no Windows job | none | the workflow has a Windows job that passes |
 | R-20 ([#175](https://github.com/krafterlabs/black-frost/issues/175)) | The web `clang-tidy` pass of `make check` was reported failing (it analyses the files under `src/web/`) | `make check` cannot be green if the web lint fails | run it where Emscripten is installed and fix what it prints | P1 | Open: confirmed on 2027-01-02 in the dev image: builds and tests pass, then `clang-tidy` fails on Emscripten libc++ headers (first in `web/pacing.cpp`) | none | `make check` prints `static analysis, web: clean` |
 
 ### P1: Rime Run milestone 2: gate run
@@ -316,6 +342,7 @@ Tracked in [#13](https://github.com/krafterlabs/black-frost/issues/13).
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
+| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) builds and tests on Linux and Mac; Windows has no job | a Windows break is not seen by CI | a Windows job in the workflow | P3 | Open: Mac job added on 2027-01-02; no Windows job | none | the workflow has a Windows job that passes |
 | R-04 ([#26](https://github.com/krafterlabs/black-frost/issues/26)) | Windows: `clang-cl` flags need fixing (`-Wall` means every warning); no MSVC settings yet | a Windows build would use the wrong warnings | a Windows machine or CI job | P3 | Blocked: needs a Windows machine or CI | none | a `clang-cl` build with MSVC settings passes, and a planted warning fails it |
 | R-14 ([#29](https://github.com/krafterlabs/black-frost/issues/29)) | CMake files have no formatter | CMake layout drifts without a check | your yes for a formatter tool, then wire it into `make check` | P3 | Open | none | `make check` fails on an unformatted CMake file |
 | RV-17 ([#46](https://github.com/krafterlabs/black-frost/issues/46)) | `tools/` as folders by job, classes where there is state, shell scripts in Python, and a table of folder and command in tooling | `tools/` is one flat folder with shell scripts left | move into folders and rewrite the scripts | P3 | Open | none | `tools/` is folders by job with no shell script, and tooling has the folder and command table |
