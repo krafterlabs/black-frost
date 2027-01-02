@@ -99,7 +99,7 @@ The [editor guide](editor-guide.md) says what works today.
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
-| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) has a Linux build job; Mac and Windows have no job | a Mac break is not seen by CI | Mac and Windows jobs in the workflow | P1 | Open: CI builds and tests on Linux; the release workflow builds Mac and Linux archives and ran successfully from a branch on 2027-01-01; no Windows job | none | the workflow has Mac and Windows jobs, and both pass |
+| R-06 ([#27](https://github.com/krafterlabs/black-frost/issues/27)) | The [workflow](../.github/workflows/checks.yml) builds and tests on Linux and Mac; Windows has no job | a Windows break is not seen by CI | a Windows job in the workflow | P1 | Open: Mac job added on 2027-01-02; no Windows job | none | the workflow has a Windows job that passes |
 | R-20 ([#175](https://github.com/krafterlabs/black-frost/issues/175)) | The web `clang-tidy` pass of `make check` was reported failing (it analyses the files under `src/web/`) | `make check` cannot be green if the web lint fails | run it where Emscripten is installed and fix what it prints | P1 | Open: confirmed on 2027-01-02 in the dev image: builds and tests pass, then `clang-tidy` fails on Emscripten libc++ headers (first in `web/pacing.cpp`) | none | `make check` prints `static analysis, web: clean` |
 
 ### P1: Rime Run milestone 2: gate run

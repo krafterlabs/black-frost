@@ -16,6 +16,7 @@ namespace bfrost::tooling
         New,
         Version,
         Test,
+        Build,
         Package
     };
 

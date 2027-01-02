@@ -24,7 +24,7 @@ updatedAt: 2027-01-02
 |---|---|
 | `The DISPLAY environment variable is missing` and `window not opened` | run from a desktop session (X11, or XWayland) |
 | no `bfrostTool` or `bfrostEdit` | add the installed `bin/` to `PATH`; a clone has `build/sdk/bin/bfrostTool` and uses `./bfrost edit` instead of `bfrostEdit` |
-| no log in the terminal | `package` builds `dist`; use `make run GAME=<name> CONFIG=release`, or read the log file ([settings](settings.md)) |
+| no log in the terminal | `package` builds `dist`; use `make run game` (release), or read the log file ([settings](settings.md)) |
 
 ## Checks and commits
 

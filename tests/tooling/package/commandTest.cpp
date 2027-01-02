@@ -55,6 +55,16 @@ namespace
         CHECK(command.Kind == "dist");
     }
 
+    TEST_CASE("CommandBuildUsesReleaseByDefault")
+    {
+        const std::initializer_list<std::string_view> words{"build", "myGame"};
+
+        const Command command = Parse(words).value_or(Command{});
+
+        CHECK(command.Wanted == Action::Build);
+        CHECK(command.Kind == "release");
+    }
+
     TEST_CASE("CommandPackageAlwaysBuildsDist")
     {
         const std::initializer_list<std::string_view> words{"package", "myGame", "--platform", "mac"};
@@ -70,7 +80,7 @@ namespace
         const std::initializer_list<std::initializer_list<std::string_view>> broken{
             {},
             {"test"},
-            {"build", "myGame"},
+            {"build"},
             {"new", "myGame", "--config", "dist"},
             {"test", "myGame", "--config"},
             {"test", "myGame", "--config", "fast"},

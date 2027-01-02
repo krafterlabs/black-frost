@@ -11,6 +11,10 @@ import project
 def game_folder(game):
     games = project.ROOT / "games"
     names = sorted(found.parent.name for found in games.glob("*/game.json"))
+    if game is None and len(names) == 1:
+        return games / names[0]
+    if game is None:
+        project.fail(f"say which game with GAME=<name>, there is: {' '.join(names)}")
     if game in names:
         return games / game
     if (Path(game) / "game.json").is_file():
@@ -37,9 +41,14 @@ def run(game, config):
     project.run(app / "Contents" / "MacOS" / name)
 
 
-def edit(game):
+def edit(game, config):
+    if config == "dist":
+        project.fail("a dist build has no editor, use CONFIG=release or CONFIG=debug")
+    if game is None:
+        hub()
+        return
     tool, folder, _, name = packaged(game)
-    app = editor.app_copy(project.run, tool, folder, name, "debug", f"{name}Editor", "editorApp")
+    app = editor.app_copy(project.run, tool, folder, name, config, f"{name}Editor", "editorApp")
     add_editor_files(folder, app / "Contents" / "Resources")
     project.run(app / "Contents" / "MacOS" / f"{name}Editor")
 
@@ -48,7 +57,7 @@ def hub():
     builder.install()
     resources = project.ROOT / "build" / "hub"
     add_hub_files(resources)
-    project.run(project.ROOT / "build" / "sdk" / "debug" / "bin" / "bfrostHub", cwd=resources)
+    project.run(project.ROOT / "build" / "sdk" / "release" / "bin" / "bfrostHub", cwd=resources)
 
 
 def add_hub_files(resources):

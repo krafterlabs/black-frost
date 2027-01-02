@@ -4,7 +4,7 @@ A game for the [Blackfrost](https://github.com/krafterlabs/black-frost) engine.
 
 ## Commands
 
-Run these in this folder. `bfrostTool` is in the `bin/` of the installed engine (`build/sdk/bin/` in a clone, made by `make install`); add that folder to your `PATH`. `game.json` records the engine version the game was made with; another version is refused until you change it.
+Run these in this folder. `bfrostTool` is in the `bin/` of the installed engine (`build/sdk/bin/` in a clone, made by `./bfrost install`); add that folder to your `PATH`. `game.json` records the engine version the game was made with; another version is refused until you change it.
 
 ```bash
 bfrostTool test .
