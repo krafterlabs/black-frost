@@ -39,7 +39,9 @@ target_include_directories(bfrost_raylib SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/ve
 bfrost_warnings(bfrost_raylib)
 target_link_libraries(bfrost_raylib
     PUBLIC bfrost::platform bfrost::renderer bfrost::audio
-    PRIVATE raylib $<COMPILE_ONLY:bfrost::assets>)
+    PRIVATE raylib)
+target_include_directories(bfrost_raylib PRIVATE
+    $<TARGET_PROPERTY:bfrost_assets,INTERFACE_INCLUDE_DIRECTORIES>)
 target_link_libraries(bfrost_assets PRIVATE bfrost::raylib)
 target_link_libraries(bfrost_assets INTERFACE $<LINK_ONLY:bfrost::raylib>)
 include(cmake/shaders.cmake)
