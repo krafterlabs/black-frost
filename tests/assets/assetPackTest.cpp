@@ -1,5 +1,7 @@
 #include "meshPack.h"
 
+#include <base/diagnostics/log.h>
+
 #include <assets/assetPack.h>
 #include <doctest/doctest.h>
 
@@ -21,6 +23,19 @@ namespace
         CHECK(mesh.Corners[2].y == 1.0F);
         CHECK(mesh.Tints[2].R == 10);
         CHECK(mesh.Tints[2].B == 30);
+    }
+
+    TEST_CASE("PackingDataSpeaksOnlyThroughTheEngineLog")
+    {
+        const std::vector<unsigned char> raw(256, 7);
+        bfrost::Log::Instance().SetLevel(bfrost::Channel::Engine, bfrost::LogLevel::Trace);
+        bfrost::Log::Instance().KeepLines(16);
+
+        bfrost::assets::Deflate(raw);
+        const std::vector<std::string> lines = bfrost::Log::Instance().Lines();
+
+        CHECK(std::ranges::any_of(lines, [](const std::string& line)
+                                  { return line.find("Compress data") != std::string::npos; }));
     }
 
     TEST_CASE("PackUnknownNameGivesNothing")
