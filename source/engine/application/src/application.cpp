@@ -108,6 +108,7 @@ namespace bfrost::application
                                  .Graphics = Renderer->Stats(),
                                  .Backend = Renderer->Backend(),
                                  .Screen = Renderer->ScreenSize(),
+                                 .PixelDensity = Renderer->PixelDensity(),
                                  .Camera = camera.Position,
                                  .CameraTarget = camera.Target,
                                  .CameraUp = camera.Up,

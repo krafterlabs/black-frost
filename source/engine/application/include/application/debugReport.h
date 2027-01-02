@@ -21,6 +21,7 @@ namespace bfrost::application
         renderer::FrameStats Graphics{};
         std::string_view Backend{};
         Vec2 Screen{0.0F, 0.0F};
+        f32 PixelDensity = 1.0F;
         Vec3 Camera{0.0F};
         Vec3 CameraTarget{0.0F};
         Vec3 CameraUp{0.0F, 1.0F, 0.0F};

@@ -85,7 +85,7 @@
 <text x="345.2" y="826" text-anchor="middle">SetShaders()</text>
 <text x="345.2" y="842" text-anchor="middle">SetFont()</text>
 <text x="345.2" y="858" text-anchor="middle">SetPicture()</text>
-<text x="345.2" y="874" text-anchor="middle">and 14 more</text>
+<text x="345.2" y="874" text-anchor="middle">and 15 more</text>
 <rect x="610.4" y="739" width="139.2" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="680" y="758" text-anchor="middle" font-weight="bold">RaylibRenderer</text>
 <text x="680" y="774" text-anchor="middle">(raylib adapter)</text>

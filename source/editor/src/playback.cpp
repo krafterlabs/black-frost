@@ -1,7 +1,5 @@
 #include "playback.h"
 
-#include <utility>
-
 namespace bfrost::editor
 {
     namespace
@@ -22,6 +20,7 @@ namespace bfrost::editor
         {
             Paused = !Paused;
             Stopped = Stopped && Paused;
+            StepsAsked = Paused ? StepsAsked : 0;
         }
 
         WasPause = isPause;
@@ -44,16 +43,17 @@ namespace bfrost::editor
         {
             Paused = command == Command::Pause;
             Stopped = Stopped && Paused;
+            StepsAsked = Paused ? StepsAsked : 0;
         }
         else if (command == Command::Step)
         {
-            IsStepAsked = true;
+            StepsAsked = 1;
             Stopped = false;
         }
         else if (command == Command::Stop && !Stopped)
         {
             Paused = true;
-            IsStepAsked = true;
+            StepsAsked = 1;
             Stopped = true;
         }
     }
@@ -65,11 +65,12 @@ namespace bfrost::editor
             return elapsed;
         }
 
-        if (!std::exchange(IsStepAsked, false))
+        if (StepsAsked == 0)
         {
             return std::nullopt;
         }
 
+        --StepsAsked;
         return STEP_SECONDS;
     }
 

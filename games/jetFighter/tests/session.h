@@ -117,6 +117,11 @@ namespace rimerun::testing
 
         void EndWorld() override {}
 
+        bfrost::f32 PixelDensity() const override
+        {
+            return 1.0F;
+        }
+
         bfrost::Vec2 ScreenSize() const override
         {
             return {1280.0F, 720.0F};
