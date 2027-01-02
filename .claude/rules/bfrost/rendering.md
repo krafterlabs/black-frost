@@ -3,6 +3,7 @@ description: renderer and graphics device boundaries, GPU resources and HLSL; us
 paths:
   - "source/engine/systems/renderer/**"
   - "source/adapters/openGl/**"
+  - "source/adapters/raylib/**"
   - "**/*.hlsl"
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "Tooling: what is built, how, and with which tools"
 description: "What the repository builds, the path from make to CMake, what each tooling file does, every tool used and why, and what is not covered."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # Tooling: what is built, how, and with which tools
@@ -141,16 +141,7 @@ A debug build shows `trace` and up, release and dist show `info` and up; errors 
 
 ## Troubleshooting
 
-| Problem | Do |
-|---|---|
-| `vendor/... is missing` | `make setup` (needs the network) |
-| warning: a library is not at its pinned commit | `git submodule update --init --depth 1` |
-| `... is not installed` | `make setup FOR="build web check"` |
-| editor shows errors that the build does not | `make setup` (`FOR=web` for web files); needed after `make clean` |
-| commit refused: `not formatted` | run the command it prints, then commit again |
-| commit refused: `the architecture pages were redrawn` | stage the files it names and commit again |
-| `... is stale` | `python3 tools/architecture.py`, then stage |
-| commit refused otherwise | run `./bfrost check --staged` and fix the first failure |
+See [troubleshooting](../../manual/troubleshooting.md).
 
 ## Git hooks
 

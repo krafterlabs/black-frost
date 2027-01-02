@@ -1,7 +1,7 @@
 ---
 title: "Architecture: the whole engine on one page"
 description: "The shape of the engine: layers, main classes, who owns what, the flows, threading, errors, where to edit and the risks."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # Architecture: the whole engine on one page
@@ -22,7 +22,10 @@ Read in this order:
 ```text
 docs/
   architecture.md        this page: what is built, then the design
+  manual/                how to install, make, write, package and fix a game
   editor-guide.md        agent-guide.md: how to use the editor and AI agents
+  TODO.md                open work by priority
+  coding-conventions.md  handover.md: how code is written; the session history
   images/                screenshots used by the README and guides
   architecture/          how the parts connect, the class list, notes.json, pictures.json
   diagrams/              generated .svg and .drawio, never edited by hand

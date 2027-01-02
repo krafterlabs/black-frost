@@ -313,7 +313,7 @@ Use the first that fits.
 | Rule | Who or where | The code must carry |
 |---|---|---|
 | CLS-03 | a value type that converts on purpose, as `Result(T)` | nothing |
-| MEM-08 | `base`'s `memory/` folders, test folders, a method named like the call, `= delete`, `SDL_free` | nothing |
+| MEM-08 | `base`'s `memory/` folders, test folders, a method named like the call, `= delete` | nothing |
 | MEM-10 | `source/editor/`, `source/tooling/` | nothing |
 | TYP-11 | a measured hot path | nothing |
 | TYP-11 | a store whose items must not move while it grows | nothing |

@@ -1,7 +1,7 @@
 ---
 title: "Editor guide: using the Blackfrost editor"
 description: "How to open a game in the editor, what every panel and screen does, and what is not built."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # Editor guide
@@ -18,6 +18,8 @@ The editor runs your game inside a window and lets you look at it and change it 
 The command installs the engine, packages and tests the game, then opens it. The first start takes a few minutes.
 
 ![The editor with an entity selected](images/editor.png)
+
+Saving a scene, Stop, undo of create and delete, and parenting are coming and are not in the editor yet ([to do](TODO.md#resume-here)). Every editor setting: [settings](manual/settings.md).
 
 ## Panels
 
