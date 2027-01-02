@@ -91,6 +91,15 @@ class Commands(unittest.TestCase):
     def programs(self):
         return [pathlib.Path(str(call.args[0])).name for call in self.run_command.call_args_list]
 
+    def test_setup_installs_the_compile_cache(self):
+        self.patch(machine, "submodules")
+        self.patch(builder, "generate")
+        self.patch(shutil, "which", lambda tool, **_: None if tool == "ccache" else "/usr/bin/tool")
+
+        self.quietly(machine.setup, ["build"])
+
+        self.assertEqual(self.run_command.call_args.args, ("brew", "install", "ccache"))
+
     def test_setup_installs_only_what_is_missing(self):
         self.patch(machine, "submodules")
         self.patch(builder, "generate")

@@ -76,14 +76,21 @@ jobs:
     env:
       CC: clang-20
       CXX: clang++-20
+      CCACHE_DIR: /tmp/ccache
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-
       - name: Install what the build needs
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends clang-20 cmake ninja-build glslang-tools spirv-cross \
+          sudo apt-get install -y --no-install-recommends clang-20 ccache cmake ninja-build glslang-tools spirv-cross \
             libgl1-mesa-dev libx11-dev libxcursor-dev libxi-dev libxinerama-dev libxrandr-dev
       - run: ./bfrost setup --for build
       - run: ./bfrost test
@@ -97,9 +104,16 @@ jobs:
     env:
       CC: clang
       CXX: clang++
+      CCACHE_DIR: /tmp/ccache
+      CCACHE_MAXSIZE: 500M
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: /tmp/ccache
+          key: ccache-${{ runner.os }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-
       - run: ./bfrost setup --for build
       - run: ./bfrost test
