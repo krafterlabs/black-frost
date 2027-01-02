@@ -8,9 +8,9 @@ The repository is public. Nobody pushes to `master`: open an issue, branch from 
 make setup FOR="build web check"
 ```
 
-It fetches the libraries, installs the tools and turns on the [Git hooks](docs/design/build/tooling.md#git-hooks). Commands are in the [README](README.md#commands); troubleshooting is in [tooling](docs/design/build/tooling.md#troubleshooting).
+It fetches the libraries, installs the tools and turns on the [Git hooks](docs/design/build/tooling.md#git-hooks). Commands are in the [README](README.md#commands); see [troubleshooting](docs/manual/troubleshooting.md).
 
-On Linux, install the tools yourself as the [README](README.md#what-you-need) says; `make check` also needs the web tools.
+On Linux, install the tools yourself ([install](docs/manual/install.md#1-tools)). The Git hooks also need `clang-format` and `clang-tidy` 20, ShellCheck, shfmt, actionlint and Black 24.10.0; the [dev container](.devcontainer/devcontainer.json) has them. `make check` also needs the web tools.
 
 ## Checks
 
@@ -30,4 +30,4 @@ make check
 
 How the tooling is put together: [tooling](docs/design/build/tooling.md).
 
-GitHub cannot block a merge on this plan: **do not merge while a check is red.**
+GitHub requires the three checks to pass before a merge into `master`: **do not merge while a check is red.**

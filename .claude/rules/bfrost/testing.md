@@ -21,22 +21,25 @@ Design: [Safety, testing and checks](../../../docs/design/build/safety-and-testi
 ```text
 tests/
   <module>/    unit tests and canaries of one module
-  layers/ canary/ smoke/ image/ replay/ compat/ fuzz/ perf/    checks that cross modules
+  tooling/     tests of `tools/`, `bfrost` and `bfrostTool`
+  layers/ canary/ smoke/ image/ replay/ compat/ fuzz/ perf/    checks that cross modules (not built)
 ```
 
 ## Rules
 
 - **TST-01 · MUST** work test first: write the test for a new behaviour or a fault, run it and see it fail, write the code that makes it pass, then tidy up. A test written after may pass without the code (ENG-03). *Check: review.*
 - **TST-02 · SHOULD** test behaviour through the public header. A test of private parts breaks on every refactor and proves nothing to a caller.
-- **TST-03 · MUST** write each test case as one function that tests one behaviour, named `<Unit><Condition><Result>`, in three blocks split by a blank line: arrange, act, assert. The failing name then says what broke, and the reader sees what is under test. *Check: review.*
+- **TST-03 · MUST** write each test case as one `TEST_CASE` that tests one behaviour, named `<Unit><Condition><Result>`, in three blocks split by a blank line: arrange, act, assert. The failing name then says what broke, and the reader sees what is under test. *Check: review.*
 
   ```cpp
-  void SetOnePastEntryLimitIsRefused() {
-      bfrost::Config settings = FullSettings();
+  TEST_CASE("WorldCreateGivesEachEntityItsOwnId")
+  {
+      bfrost::world::World world;
 
-      const bool isAccepted = settings.Set("s", "extra", "v");
+      const bfrost::world::EntityId first = world.Create();
+      const bfrost::world::EntityId second = world.Create();
 
-      Check(!isAccepted, "one past the limit");
+      CHECK(first.Index != second.Index);
   }
   ```
 - **TST-04 · MUST** make a test deterministic. Fixed seed and time step; no network; no sleeping. A test that sometimes fails gets ignored.
@@ -65,4 +68,4 @@ tests/
 | TST-01, TST-11 | a change with no behaviour, such as docs or a rename | nothing |
 | TST-03 | canaries: CTest does the assert, by the text of the crash | nothing |
 
-A doctest source defines `main` with `DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN` and `DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS`. Canaries have their own `main`.
+The build gives each doctest source its `main`, with `DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN` and `DOCTEST_CONFIG_NO_EXCEPTIONS_BUT_WITH_ALL_ASSERTS` (`cmake/tests.cmake`). Canaries have their own `main`.
