@@ -102,7 +102,7 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 | Black | formats Python, 120 columns | check | 24.10.0 |
 | actionlint | lints the workflow | check | 1.7.12 |
 | `trash` | `clean` moves outputs instead of deleting | comes with macOS | |
-| ccache | faster rebuilds; used when installed | not installed by setup | |
+| ccache | faster rebuilds: reuses objects already compiled, in CI too | build | |
 | GitHub Actions | the repository rules and `./bfrost test` on Ubuntu | [workflow](../../../.github/workflows/checks.yml) | runs on GitHub |
 
 | Library (submodule in `vendor/`) | Why | Version in its source |

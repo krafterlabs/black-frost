@@ -8,7 +8,13 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ("debug", "release", "dist")
 PLATFORMS = ("mac", "web")
 TOOLS = {
-    "build": {"cmake": "cmake", "ninja": "ninja", "glslang": "glslang", "spirv-cross": "spirv-cross"},
+    "build": {
+        "cmake": "cmake",
+        "ninja": "ninja",
+        "glslang": "glslang",
+        "spirv-cross": "spirv-cross",
+        "ccache": "ccache",
+    },
     "web": {"emcmake": "emscripten"},
     "check": {
         "clang-tidy": "llvm",
