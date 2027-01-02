@@ -85,7 +85,7 @@ No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.t
 - Docs changed with the behaviour, with `updatedAt` bumped.
 - Say what you did not run.
 
-The Git hooks in `.githooks/` run `./bfrost check --quick` on commit (on what is staged) and on push; enable them with `git config core.hooksPath .githooks`. CI runs `tools/rules.py`, the pull request format check and `./bfrost test`, on Linux. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
+The Git hooks in `.githooks/` run `./bfrost check --quick` on commit (on what is staged) and on push; enable them with `git config core.hooksPath .githooks`. CI runs `tools/rules.py`, the pull request format check and `./bfrost test`, on Linux and Mac. Never bypass or loosen a check. Silence a false finding only on its line, naming the check and the reason.
 
 ## Issues and pull requests
 

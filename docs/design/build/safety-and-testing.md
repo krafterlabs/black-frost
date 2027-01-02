@@ -142,7 +142,7 @@ The Python tool has its own tests in `tests/tooling/`, run by `make check`; they
 - Unit tests also run in web builds under Node. Keep `-sENVIRONMENT` on the game program only.
 - Node lets the main thread block and a browser does not, so add a headless browser test before relying on threads.
 - Image tests use a tolerance, with one set of pictures per graphics back end.
-- `make check` is the gate, run before a change is called done. On GitHub, CI runs only `./bfrost test` on Linux for a pull request ([decision](tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux)).
+- `make check` is the gate, run before a change is called done. On GitHub, CI runs only `./bfrost test`, on Linux and Mac, for a pull request ([decision](tooling.md#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux)).
 
 ## What is read
 
