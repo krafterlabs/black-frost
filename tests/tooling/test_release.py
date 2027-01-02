@@ -4,6 +4,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest import mock
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "tools"))
@@ -101,6 +102,19 @@ class Archive(unittest.TestCase):
                 release.require_clean(stage, self.root / "source")
 
             bad.unlink()
+
+    def test_debug_symbols_are_stripped_from_every_debug_library(self):
+        stage = self.root / "stage"
+        (stage / "bin").mkdir(parents=True)
+        (stage / "debug" / "lib").mkdir(parents=True)
+        for name in ("a.a", "b.so", "c.dylib", "d.h"):
+            (stage / "debug" / "lib" / name).write_bytes(b"code")
+
+        with mock.patch.object(release.project, "run") as ran:
+            release.strip_debug(stage)
+
+        stripped = sorted(call.args[-1].name for call in ran.call_args_list)
+        self.assertEqual(stripped, ["a.a", "b.so", "c.dylib"])
 
     def test_the_archive_has_one_folder_and_a_checksum(self):
         stage = self.root / "blackfrost-0.1.0-linux-x86_64"

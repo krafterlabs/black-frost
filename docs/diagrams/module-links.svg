@@ -197,8 +197,8 @@
 <text x="371" y="375" text-anchor="middle" font-weight="bold"></text>
 <rect x="388" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="405" y="375" text-anchor="middle" font-weight="bold"></text>
-<rect x="422" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
-<text x="439" y="375" text-anchor="middle" font-weight="bold"></text>
+<rect x="422" y="354" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="439" y="375" text-anchor="middle" font-weight="bold">●</text>
 <rect x="456" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="375" text-anchor="middle" font-weight="bold"></text>
 <rect x="490" y="354" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
@@ -241,12 +241,12 @@
 <text x="303" y="443" text-anchor="middle" font-weight="bold"></text>
 <rect x="320" y="422" width="34" height="34" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="337" y="443" text-anchor="middle" font-weight="bold">●</text>
-<rect x="354" y="422" width="34" height="34" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="371" y="443" text-anchor="middle" font-weight="bold">●</text>
+<rect x="354" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="371" y="443" text-anchor="middle" font-weight="bold"></text>
 <rect x="388" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="405" y="443" text-anchor="middle" font-weight="bold"></text>
-<rect x="422" y="422" width="34" height="34" rx="6" fill="#d6e8fa" stroke="#555"/>
-<text x="439" y="443" text-anchor="middle" font-weight="bold">●</text>
+<rect x="422" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
+<text x="439" y="443" text-anchor="middle" font-weight="bold"></text>
 <rect x="456" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="473" y="443" text-anchor="middle" font-weight="bold"></text>
 <rect x="490" y="422" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
@@ -293,8 +293,8 @@
 <text x="371" y="511" text-anchor="middle" font-weight="bold"></text>
 <rect x="388" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
 <text x="405" y="511" text-anchor="middle" font-weight="bold"></text>
-<rect x="422" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>
-<text x="439" y="511" text-anchor="middle" font-weight="bold"></text>
+<rect x="422" y="490" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="439" y="511" text-anchor="middle" font-weight="bold">●</text>
 <rect x="456" y="490" width="34" height="34" rx="6" fill="#efe0fa" stroke="#555"/>
 <text x="473" y="511" text-anchor="middle" font-weight="bold">●</text>
 <rect x="490" y="490" width="34" height="34" rx="6" fill="#ffffff" stroke="#555"/>

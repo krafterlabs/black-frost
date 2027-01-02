@@ -26,6 +26,11 @@ bfrost_warnings(bfrost_tooling)
 add_executable(bfrostTool ${BFROST_SOURCE}/source/tooling/cli/main.cpp)
 target_link_libraries(bfrostTool PRIVATE bfrost_tooling)
 bfrost_warnings(bfrostTool)
+if(APPLE)
+    set_target_properties(bfrostTool PROPERTIES INSTALL_RPATH "@loader_path/../${BFROST_KIND}/lib")
+else()
+    set_target_properties(bfrostTool PROPERTIES INSTALL_RPATH "$ORIGIN/../${BFROST_KIND}/lib")
+endif()
 install(TARGETS bfrostTool RUNTIME DESTINATION bin)
 install(FILES
     ${BFROST_SOURCE}/cmake/game/CMakeLists.txt
