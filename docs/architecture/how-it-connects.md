@@ -68,7 +68,7 @@ The engine's own build never builds a game. `./bfrost` (the Makefile) is only fo
 
 ## What the editor gives
 
-Panels around the running game that pause, step and change it, with undo, opened with `make edit GAME=<name>` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui)). The `control` command queue and saving are not built.
+Panels around the running game that pause, step and change it, with undo, opened with `make run` ([editor](../design/modules/editor.md#the-editor)). The panels are in `source/editor/` ([decision 150](../design/modules/editor.md#decision-the-editor-owns-dear-imgui)). The `control` command queue and saving are not built.
 
 ## Start-up
 

@@ -12,7 +12,7 @@ The editor runs your game inside a window and lets you look at it and change it 
 
 | You have | Command |
 |---|---|
-| a clone | `./bfrost edit jetFighter`, `./bfrost edit ../mygame` or `make edit GAME=<name or folder>` |
+| a clone | `./bfrost edit jetFighter`, `./bfrost edit ../mygame`, or `make run` to pick from the Projects screen (`GAME=<name or folder>` opens one) |
 | an installed engine | `bfrostEdit ../mygame` |
 
 The command installs the engine, packages and tests the game, then opens it. The first start takes a few minutes.

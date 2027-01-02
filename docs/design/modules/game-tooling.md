@@ -44,14 +44,14 @@ No engine file and no hand-written `CMakeLists.txt`, preset or web page. Sources
 ## The command
 
 ```bash
-make install
+./bfrost install
 build/sdk/bin/bfrostTool --version
 build/sdk/bin/bfrostTool new myGame
 build/sdk/bin/bfrostTool test myGame
 build/sdk/bin/bfrostTool package myGame
 ```
 
-`make run GAME=<name or folder>` installs, packages and opens a game in one step; with `CONFIG=debug` or `release` it opens a copy of the app holding that build. `make edit GAME=<name>` does the same with the debug build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `make install` (`./bfrost install`) writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. Outside macOS it leaves out the zip, for a local run only. The editor's [build screen](../../editor-guide.md#build-test-package-and-run) runs the same `bfrostTool` as a separate process.
+`make run game` installs, packages and opens a game in one step: a copy of the app holding the release build, or the debug build with `CONFIG=debug`, or the packaged app with `CONFIG=dist`. `make run` opens the Projects screen; with `GAME=` it does the same with the release build of `<name>Editor`, the game inside the [editor](editor.md#the-editor); a dist package never holds it. `./bfrost install` writes the engine package, one folder per build kind, and `bfrostTool` to `build/sdk/`. `test` takes `--config debug` (default), `release` or `dist`; `build` takes the same, release by default, and runs no tests. `package` takes only `--platform mac` and always builds `dist`, the build kind that is shipped. Outside macOS it leaves out the zip, for a local run only. The editor's [build screen](../../editor-guide.md#build-test-package-and-run) runs the same `bfrostTool` as a separate process.
 
 The game maker needs that folder, Apple's C++ compiler, CMake, Ninja, `glslang` and `spirv-cross`.
 

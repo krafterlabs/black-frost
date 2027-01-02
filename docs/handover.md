@@ -105,10 +105,10 @@ The loop stays in the engine; the runtime is **thin** (owner: "Yes, keep thin").
 
 | Command | Does |
 |---|---|
-| `make all` | set up, format, run every check |
 | `make check` | rules, tool tests, format, lint, Debug, Release, Dist, both web builds, all tests |
 | `make build CONFIG=debug` | one configuration (`release`, `dist`, `PLATFORM=web`) |
-| `make install` | write the engine package and `bfrostTool` to `build/sdk/` |
+| `make run`, `make run game` | open the editor; open the game |
+| `./bfrost install` | write the engine package and `bfrostTool` to `build/sdk/` |
 | `make format`, `make clean` | format; move outputs to the Trash |
 
 Run the full gate as CI does:
@@ -122,7 +122,7 @@ Build kinds: `debug`; `release` (optimised, asserts and trace logs kept); `dist`
 ## 6. Building a game: `bfrostTool`
 
 ```bash
-make install
+./bfrost install
 ```
 
 ```bash

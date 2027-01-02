@@ -14,6 +14,7 @@ LOADER.exec_module(bfrost)
 
 import builder
 import project
+import runner
 
 
 class RunGame(unittest.TestCase):
@@ -35,7 +36,7 @@ class RunGame(unittest.TestCase):
         return patcher.start()
 
     def test_run_installs_packages_and_opens_a_new_copy_of_the_game(self):
-        bfrost.main(["run", "jetFighter"])
+        bfrost.main(["run", "jetFighter", "--config", "dist"])
 
         tool = self.root / "build" / "sdk" / "bin" / "bfrostTool"
         app = self.game / "dist" / "RimeRun.app"
@@ -48,8 +49,8 @@ class RunGame(unittest.TestCase):
     def test_edit_starts_the_editor_inside_a_copy_of_the_packaged_app(self):
         game = self.root / "games" / "jetFighter"
         (game / "game.json").write_text('{"name": "Jet"}')
-        (game / "build" / "debug" / "bin").mkdir(parents=True)
-        (game / "build" / "debug" / "bin" / "JetEditor").write_text("editor program")
+        (game / "build" / "release" / "bin").mkdir(parents=True)
+        (game / "build" / "release" / "bin" / "JetEditor").write_text("editor program")
         (game / "dist" / "Jet.app" / "Contents" / "MacOS").mkdir(parents=True)
         (game / "dist" / "Jet.app" / "Contents" / "MacOS" / "Jet").write_text("dist program")
         self.patch(sys, "platform", "darwin")
@@ -60,6 +61,13 @@ class RunGame(unittest.TestCase):
         app = game / "build" / "editorApp" / "Jet.app"
         self.assertEqual((app / "Contents" / "MacOS" / "JetEditor").read_text(), "editor program")
         self.assertEqual(self.run_command.call_args, mock.call(app / "Contents" / "MacOS" / "JetEditor"))
+
+    def test_edit_without_a_game_opens_the_projects_screen(self):
+        hub = self.patch(runner, "hub")
+
+        bfrost.main(["edit"])
+
+        hub.assert_called_once_with()
 
     def test_run_refuses_a_name_that_is_not_a_game_folder(self):
         for name in ("missing", "..", "../games/jetFighter", ""):
@@ -76,7 +84,7 @@ class RunGame(unittest.TestCase):
         self.patch(sys, "platform", "linux")
         self.patch(builder, "install")
 
-        bfrost.main(["run", "jetFighter"])
+        bfrost.main(["run", "--config", "dist"])
 
         self.assertEqual(
             self.run_command.call_args, mock.call(game / "dist" / "Jet.app" / "Contents" / "MacOS" / "Jet")

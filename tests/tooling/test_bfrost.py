@@ -33,12 +33,11 @@ class CommandLine(unittest.TestCase):
 
     def test_defaults(self):
         options = bfrost.parse(["build"])
-        self.assertEqual((options.config, options.platform), ("debug", "mac"))
+        self.assertEqual((options.config, options.platform), ("release", "mac"))
 
     def test_wrong_words_show_the_usage(self):
         for arguments in (
             ["nonsense"],
-            ["run"],
             ["ship"],
             ["generate"],
             ["build", "--config", "fast"],
@@ -140,7 +139,7 @@ class Commands(unittest.TestCase):
         self.patch(builder.subprocess, "run", side_effect=fail_tests)
 
         with self.assertRaises(SystemExit) as error:
-            self.quietly(builder.build, "debug", "mac")
+            self.quietly(builder.build, "debug", "mac", True)
 
         self.assertIn("boom", self.output.getvalue())
         self.assertIn("bin-int/Debug/test.log", str(error.exception))
@@ -179,8 +178,8 @@ class Commands(unittest.TestCase):
         game = self.root / "elsewhere"
         game.mkdir()
         (game / "game.json").write_text('{"name": "Jet"}')
-        (game / "build" / "debug" / "bin").mkdir(parents=True)
-        (game / "build" / "debug" / "bin" / "JetEditor").write_text("editor")
+        (game / "build" / "release" / "bin").mkdir(parents=True)
+        (game / "build" / "release" / "bin" / "JetEditor").write_text("editor")
         (game / "dist" / "Jet.app" / "Contents" / "MacOS").mkdir(parents=True)
         self.patch(builder, "install")
 
@@ -189,15 +188,23 @@ class Commands(unittest.TestCase):
         program = game.resolve() / "build" / "editorApp" / "Jet.app" / "Contents" / "MacOS" / "JetEditor"
         self.assertEqual(self.run_command.call_args, mock.call(program))
 
-    def test_run_without_a_config_opens_the_packaged_app(self):
+    def test_run_of_dist_opens_the_packaged_app(self):
         game = self.root / "games" / "jetFighter"
         (game / "game.json").write_text('{"name": "Jet"}')
         self.patch(sys, "platform", "darwin")
         self.patch(builder, "install")
 
-        bfrost.main(["run", "jetFighter"])
+        bfrost.main(["run", "jetFighter", "--config", "dist"])
 
         self.assertEqual(self.run_command.call_args, mock.call("open", "-n", game / "dist" / "Jet.app"))
+
+    def test_build_compiles_without_running_tests(self):
+        self.patch(builder, "compile_code", return_value="Release")
+        tests = self.patch(builder.subprocess, "run")
+
+        self.quietly(builder.build, "release", "mac")
+
+        tests.assert_not_called()
 
     def test_all_sets_up_formats_then_runs_the_full_check(self):
         steps = []
@@ -214,7 +221,7 @@ class Commands(unittest.TestCase):
 
         checker.check(True)
 
-        self.assertEqual(build.call_args_list, [mock.call("debug", "mac")])
+        self.assertEqual(build.call_args_list, [mock.call("debug", "mac", tests=True)])
         self.assertEqual(self.programs()[-1], "lint.sh")
 
     def test_full_check_builds_every_kind(self):
@@ -223,6 +230,7 @@ class Commands(unittest.TestCase):
         checker.check(False)
 
         built = [call.args for call in build.call_args_list]
+        self.assertTrue(all(call.kwargs == {"tests": True} for call in build.call_args_list))
         self.assertEqual(
             built,
             [
@@ -244,7 +252,7 @@ class Commands(unittest.TestCase):
 
         sdk = self.root / "bin-int" / "tooling" / "sdk"
         self.package_engine.assert_called_once_with("debug", sdk)
-        self.build_tool.assert_called_once_with("debug", sdk)
+        self.build_tool.assert_called_once_with("debug", sdk, tests=True)
 
     def test_check_runs_the_game_tests_with_the_tool_it_built(self):
         self.patch(builder, "build")
@@ -261,7 +269,7 @@ class Commands(unittest.TestCase):
 
         bfrost.main(["test"])
 
-        self.assertEqual(build.call_args_list, [mock.call("debug", "mac")])
+        self.assertEqual(build.call_args_list, [mock.call("debug", "mac", tests=True)])
         self.assertEqual(self.programs()[-1], "bfrostTool")
 
     def test_install_packages_every_kind_and_builds_the_release_tool(self):
@@ -341,15 +349,16 @@ class MakefileFrontDoor(unittest.TestCase):
         self.assertIn("--config release", self.recipe("build", "CONFIG=release"))
         self.assertIn("--for web check", self.recipe("setup", "FOR=web check"))
 
-    def test_run_passes_the_game_to_the_tool(self):
-        self.assertIn("./bfrost run jetFighter", self.recipe("run", "GAME=jetFighter"))
+    def test_run_opens_the_editor(self):
+        self.assertIn("./bfrost edit jetFighter", self.recipe("run", "GAME=jetFighter"))
 
-    def test_all_calls_the_tool(self):
-        self.assertIn("./bfrost all", self.recipe("all"))
+    def test_run_game_opens_the_game(self):
+        self.assertIn("./bfrost run jetFighter", self.recipe("run", "game", "GAME=jetFighter"))
 
     def test_generate_is_not_a_target(self):
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.recipe("generate")
+        for target in ("generate", "all", "install", "edit"):
+            with self.subTest(target=target), self.assertRaises(subprocess.CalledProcessError):
+                self.recipe(target)
 
     def test_no_variable_means_no_option(self):
         self.assertNotIn("--", self.recipe("build"))

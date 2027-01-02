@@ -71,10 +71,10 @@ def everything():
 
 def test():
     project.run(sys.executable, "-B", "-m", "unittest", "discover", "-q", "-s", "tests/tooling")
-    builder.build("debug", "mac")
+    builder.build("debug", "mac", tests=True)
     sdk = project.ROOT / "bin-int" / "tooling" / "sdk"
     builder.package_engine("debug", sdk)
-    builder.build_tool("debug", sdk)
+    builder.build_tool("debug", sdk, tests=True)
     game = project.ROOT / "bin-int" / "tooling" / "jetFighter"
     shutil.rmtree(game, ignore_errors=True)
     shutil.copytree(project.ROOT / "games" / "jetFighter", game, ignore=shutil.ignore_patterns("build", "dist"))
@@ -95,7 +95,7 @@ def check(quick):
     if quick:
         return
     for config in ("release", "dist"):
-        builder.build(config, "mac")
+        builder.build(config, "mac", tests=True)
     for config in ("debug", "dist"):
-        builder.build(config, "web")
+        builder.build(config, "web", tests=True)
     project.run(scripts / "lint.sh", "web", env=project.environment())

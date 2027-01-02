@@ -47,9 +47,11 @@ def compile_code(config, target):
     return name
 
 
-def build(config, target):
+def build(config, target, tests=False):
     print(f"building {config} for {target}", flush=True)
     name = compile_code(config, target)
+    if not tests:
+        return name
     log = project.ROOT / "bin-int" / name / "test.log"
     with log.open("w") as out:
         result = subprocess.run(
@@ -84,7 +86,7 @@ def package_engine(config, prefix):
     )
 
 
-def build_tool(config, prefix):
+def build_tool(config, prefix, tests=False):
     source = project.ROOT / "bin-int" / "tooling" / "project"
     source.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(project.ROOT / "cmake" / "game" / "tool.cmake", source / "CMakeLists.txt")
@@ -104,7 +106,8 @@ def build_tool(config, prefix):
         stdout=subprocess.DEVNULL,
     )
     project.run("cmake", "--build", output, "--", "--quiet")
-    project.run("ctest", "--test-dir", output, "--output-on-failure", "--no-tests=error")
+    if tests:
+        project.run("ctest", "--test-dir", output, "--output-on-failure", "--no-tests=error")
     project.run("cmake", "--install", output, "--prefix", prefix, stdout=subprocess.DEVNULL)
     print(f"built the {config} tool", flush=True)
 
