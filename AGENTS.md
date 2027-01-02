@@ -55,6 +55,7 @@ The version is in the root `CMakeLists.txt` only. Change it with `./bfrost bump 
 | editor settings | `config/editor.ini`; personal changes in `config/editorUser.ini`, not in Git; never in a game package |
 | a library | only as a shallow git submodule in `vendor/` at a release tag, added in `cmake/libraries.cmake` |
 | a design choice | a `## Decision:` section in the note that owns it, numbered in [decisions](docs/design/decisions.md) |
+| how to install, make and fix a game | [docs/manual/](docs/manual/install.md), the editor in [docs/editor-guide.md](docs/editor-guide.md) |
 | open work | [docs/TODO.md](docs/TODO.md) |
 
 No CMake file sits in an engine code folder. `cmake/` and the root `CMakeLists.txt` hold them all.

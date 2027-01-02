@@ -64,7 +64,7 @@ Most of the `source/engine/` folders here are not built. The outside data read t
 - **SEC-06 · MUST NOT** assert, crash or read past the end on bad input. Return a `Result`. An asserted file check is removed in `dist` builds. *Check: fuzz tests (not built).*
 - **SEC-07 · MUST NOT** cast bytes to a type outside the one checked function in `formats` or `gpu`. That function checks size and alignment first. Misaligned or short data is undefined behaviour. *Check: review.*
 - **SEC-08 · MUST NOT** use `strcpy`, `sprintf`, `alloca` or unchecked index arithmetic. Use `std::string_view`, `std::format_to_n` and `std::span`. They write past the buffer when the input is long. *Check: review.*
-- **SEC-09 · MUST** zero padding before bytes leave the program. Old memory, possibly a token, goes into the save or packet. *Check: layout `static_assert`; `-Wpadded` on format files.*
+- **SEC-09 · MUST** zero padding before bytes leave the program. Old memory, possibly a token, goes into the save or packet. *Check: layout `static_assert`; `-Wpadded` on format files (not set).*
 - **SEC-10 · MUST NOT** put a key, token or password in code, data, logs or packages. A player can read everything a game ships. *Check: review (no automated check yet).*
 - **SEC-11 · MUST** decide scores, purchases and accounts on a server you control. The client's owner can change any value.
 - **SEC-12 · MUST NOT** send data without the player's consent. Only `services` may send. Players' data is not yours to take.
