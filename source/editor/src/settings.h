@@ -84,6 +84,7 @@ namespace bfrost::editor
         f32 FontSize = 13.0F;
         u32 LogLines = 500;
         u32 UndoSteps = 256;
+        u32 SceneMegabytes = 16;
         f32 UiScale = 1.0F;
         f32 Volume = 1.0F;
         Theme Colours = Theme::Dark;

@@ -22,7 +22,7 @@ namespace bfrost::editor
         return std::ranges::find(texts, extension) != texts.end();
     }
 
-    TextFile ReadTextFile(const std::filesystem::path& file)
+    TextFile ReadTextFile(const std::filesystem::path& file, usize limit)
     {
         std::error_code unreadable;
         std::ifstream in;
@@ -36,11 +36,11 @@ namespace bfrost::editor
             return {.Problem = "This file cannot be read."};
         }
 
-        std::string bytes(TEXT_LIMIT + 1, '\0');
+        std::string bytes(limit + 1, '\0');
         in.read(bytes.data(), static_cast<std::streamsize>(bytes.size()));
         bytes.resize(static_cast<usize>(in.gcount()));
-        TextFile text{.IsCut = bytes.size() > TEXT_LIMIT};
-        bytes.resize(std::min(bytes.size(), TEXT_LIMIT));
+        TextFile text{.IsCut = bytes.size() > limit};
+        bytes.resize(std::min(bytes.size(), limit));
         if (bytes.find('\0') != std::string::npos)
         {
             return {.Problem = "This is not a text file."};
