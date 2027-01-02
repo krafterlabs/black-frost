@@ -16,15 +16,6 @@ namespace bfrost::tooling
 {
     namespace
     {
-        bool IsPrivate(const std::filesystem::path& path)
-        {
-            std::string name = path.filename().string();
-            std::ranges::transform(name, name.begin(),
-                                   [](unsigned char letter) { return static_cast<char>(std::tolower(letter)); });
-            return name == "user.ini" || name == "editoruser.ini" || name.starts_with(".env") ||
-                   name.ends_with(".pem") || name.ends_with(".key") || name.ends_with(".p12");
-        }
-
         bool CheckFiles(const std::filesystem::path& app, std::string_view home)
         {
             bool isClean = home.size() > 1;

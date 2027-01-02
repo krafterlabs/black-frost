@@ -351,7 +351,7 @@ Builds, tests and packages a game
 | Header | Functions | What they do |
 |---|---|---|
 | [`cooker.h`](../../source/tooling/assets/cooker.h) | `CookPack` | Turn a folder of source art into a pack |
-| [`readFile.h`](../../source/tooling/assets/readFile.h) | `ReadFile` | Read a whole file |
+| [`readFile.h`](../../source/tooling/assets/readFile.h) | `ReadFile`, `IsPrivate` | Read a whole file |
 | [`check.h`](../../source/tooling/package/check.h) | `CheckPackage` | Refuse a package with private files, home paths, missing licences or no stamp |
 | [`command.h`](../../source/tooling/package/command.h) | `ParseCommand` | Parse the words given to bfrostTool |
 | [`create.h`](../../source/tooling/package/create.h) | `Create` | Write a new game project from the installed template |

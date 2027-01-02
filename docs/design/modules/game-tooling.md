@@ -1,7 +1,7 @@
 ---
 title: "Game tooling: building and shipping a game"
 description: "How a game is made with the engine alone, and the tool that turns its folder into something to share."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # Game tooling: building and shipping a game
@@ -63,7 +63,7 @@ A step that fails stops the run and names the file.
 |---|---|---|
 | 1 | Configure | runs the one game `CMakeLists.txt`, the same for every game, which finds the engine package and checks `game.json` and the engine version |
 | 2 | Compile | builds `src/`, `shaders/` and `tests/` into `build/<kind>/` against the installed engine |
-| 3 | Cook | turns `assetsSrc/` into [`assets.pack`](formats.md#decision-packed-assets-are-converted-compressed-and-scrambled): `.glb`, or `.obj` with its `.mtl` colours, into `.mesh` (a `.glb` must be static triangles with flat colours), other files as they are; hidden files are left out |
+| 3 | Cook | turns `assetsSrc/` into [`assets.pack`](formats.md#decision-packed-assets-are-converted-compressed-and-scrambled): `.glb`, or `.obj` with its `.mtl` colours, into `.mesh` (a `.glb` must be static triangles with flat colours), other files as they are; hidden files and folders are left out, and a private file (a key, certificate, `.env` or personal settings) is refused |
 | 4 | Stage | copies only listed files into `build/stage/`: program, pack, `engine.ini` with the game's values over the engine's, licences, icon, version stamp, `Info.plist` |
 | 5 | Check | refuses `user.ini`, `.env*`, `.pem`, `.key` and `.p12` files, links, any file holding your home folder's path, a missing licence, a version stamp that does not match the program, and a program without the splash marker |
 | 6 | Package | moves the app to `dist/<Name>.app` and zips it to `dist/<Name>-mac.zip` with `ditto` |
