@@ -5,7 +5,7 @@ paths:
   - "source/adapters/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
-  - "source/tools/**/*.{h,cpp}"
+  - "source/tooling/**/*.{h,cpp}"
   - "tests/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
   - "games/**/*.{h,cpp}"
@@ -26,8 +26,8 @@ Design: [coding conventions](../../../docs/coding-conventions.md), [Check rules]
 
 ## Rules
 
-- **NAM-01 · MUST** name a C++ or shader file `camelCase`, after its main type: `PackReader` lives in `packReader.h`. A wrong case builds on macOS and fails on a case-sensitive disk. *Check: review (no automated check yet).*
-- **NAM-02 · MUST** name a folder and a `.cmake` file `camelCase`. Python files and folders are `snake_case`; other files are `kebab-case`. Include paths and module names follow the folder, and Python cannot import a hyphen. *Check: review (no automated check yet).*
+- **NAM-01 · MUST** name a C++ or shader file `camelCase`, after its main type: `PackReader` lives in `packReader.h`. A wrong case builds on macOS and fails on a case-sensitive disk. *Check: `tools/rules.py` for the case; review for the type.*
+- **NAM-02 · MUST** name a folder and a `.cmake` file `camelCase`. Python files and folders are `snake_case`; other files are `kebab-case`. Include paths and module names follow the folder, and Python cannot import a hyphen. *Check: `tools/rules.py`.*
 - **NAM-03 · MUST** write types, concepts, enum values, template parameters, functions and members in `PascalCase`. One form means a reader never checks which style a module chose. *Check: `readability-identifier-naming`.*
 
   ```cpp
@@ -83,6 +83,6 @@ Design: [coding conventions](../../../docs/coding-conventions.md), [Check rules]
 | Rule | Who | The code must carry |
 |---|---|---|
 | NAM-01, NAM-02 | `main.cpp`, `CMakeLists.txt`, `CMakePresets.json`, `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `SKILL.md`, `TODO.md`, `CODEOWNERS`, `__init__.py`, `__main__.py`, anything starting with `.`, a game's `assetsSrc/` | nothing |
-| NAM-03 | a name the language or a library requires: `begin`, `end`, `operator`, SDL names | nothing |
+| NAM-03 | a name the language or a library requires: `begin`, `end`, `operator`, GLFW names | nothing |
 
 Python identifiers follow PEP 8.

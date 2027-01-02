@@ -5,7 +5,7 @@ paths:
   - "source/adapters/**/*.{h,cpp}"
   - "source/editor/**/*.{h,cpp}"
   - "source/runtime/**/*.{h,cpp}"
-  - "source/tools/**/*.{h,cpp}"
+  - "source/tooling/**/*.{h,cpp}"
   - "tests/**/*.{h,cpp}"
   - "samples/**/*.{h,cpp}"
   - "games/**/*.{h,cpp}"

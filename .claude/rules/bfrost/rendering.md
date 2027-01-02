@@ -3,6 +3,7 @@ description: renderer and graphics device boundaries, GPU resources and HLSL; us
 paths:
   - "source/engine/systems/renderer/**"
   - "source/adapters/openGl/**"
+  - "source/adapters/raylib/**"
   - "**/*.hlsl"
 ---
 
@@ -19,7 +20,7 @@ Design: [own renderer](../../../docs/design/modules/own-renderer.md), [renderer]
 ```text
 source/engine/systems/renderer/
   include/renderer/  renderer.h  device/     (device/ not built)
-  src/
+  src/      (not built)
 source/adapters/openGl/              GLFW and OpenGL (not built)
 source/shaders/                      the engine's shaders
 games/<name>/shaders/                a game's own
@@ -31,7 +32,7 @@ games/<name>/shaders/                a game's own
 - **RND-01 · MUST** include OpenGL and GLFW only in `source/adapters/openGl/`. The types spread and no other back end is possible. *Check: private link; review until the adapter exists.*
 - **RND-02 · MUST NOT** make `renderer` depend on `assets` or `world`. `bindings` fills the `RenderFrame` and uploads loaded assets. Either side can then change and be tested alone. *Check: configure (the order in `engine.cmake`).*
 - **RND-03 · MUST NOT** block on the GPU. Poll a state or a ticket. A browser cannot block. *Check: web run.*
-- **RND-04 · MUST NOT** create a resource before the device is `Ready`. There is no device to create it on yet. *Check: GPU validation in develop.*
+- **RND-04 · MUST NOT** create a resource before the device is `Ready`. There is no device to create it on yet. *Check: GPU validation (not built).*
 - **RND-05 · MUST** handle an invalid id from `Create*`. A full table returns one instead of stopping. *Check: a test that fills the table.*
 - **RND-06 · MUST** pair every `Create` with a `Destroy` by its owner. Deletion is queued until the GPU is done. GPU memory is not freed by C++ scope, and each level leaks a bit more. *Check: object counts in the load loop test (not built).*
 - **RND-07 · MUST** copy bytes before `Create*` or `Replace` returns. The caller's view may die straight after the call. *Check: review.*
@@ -42,7 +43,7 @@ games/<name>/shaders/                a game's own
 
 ## Shaders
 
-- **SHD-01 · MUST** put an engine shader in `source/shaders/` and a game's in `games/<name>/shaders/`, named `camelCase`, with its entry points. Never write shader code in a C++ string; The build lists each stage by name in `cmake/engine.cmake`, and a stray shader is never compiled. *Check: the build compiles each listed stage; names by review.*
+- **SHD-01 · MUST** put an engine shader in `source/shaders/` and a game's in `games/<name>/shaders/`, named `camelCase`, with its entry points. Never write shader code in a C++ string; The engine's build lists each stage by name in `cmake/engine.cmake`, so a stray engine shader is never compiled; the game build compiles every `.hlsl` in the game's `shaders/`. *Check: the build compiles each stage; names by `tools/rules.py` for the case.*
 - **SHD-02 · MUST** share code by including it from a `common/` folder; a game may include the engine's. Never include another path's or feature's shader. Deleting a path must not break another, and the build rebuilds every user of an included file.
 - **SHD-03 · MUST** compute light in linear space and convert to sRGB once: in the tone-map pass, or by an sRGB target on the Low tier, which has no such pass. Blending and lighting are wrong on sRGB values. *Check: image test.*
 - **SHD-04 · MUST** output premultiplied alpha when blending. `Blend::Alpha` expects it; straight alpha leaves dark fringes. *Check: image test.*
@@ -60,7 +61,7 @@ games/<name>/shaders/                a game's own
   ```
 
 - **SHD-06 · SHOULD** group bindings by how often they change: frame, material, object. With explicit layouts. A change then rebinds only what moved. OpenGL 4.1 has no `binding =`, so the device sets each block's binding after linking.
-- **SHD-07 · MUST** keep the old shader when a reload fails. A typo must not blank the screen while you edit. *Check: broken-shader test ends `PipelineState::Failed`, not a crash.*
+- **SHD-07 · MUST** keep the old shader when a reload fails. A typo must not blank the screen while you edit. *Check: broken-shader test ends `PipelineState::Failed`, not a crash (not built).*
 - **SHD-08 · MUST** use only what OpenGL 4.1 and WebGL 2 both have: no compute or geometry shaders, storage buffers or more than 16 textures in one draw. The shader fails on a player's device. *Check: the shader compile and a run in a browser.*
 
 - **SHD-09 · MUST** keep one effect in one file, with `VertexMain` and `PixelMain` (no `VertexMain` where the library's own is used), and one struct for what passes between them. Old GLSL links the two stages by name, so two structs can fail to link. *Check: the shader compile.*
