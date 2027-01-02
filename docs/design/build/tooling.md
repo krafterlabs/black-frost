@@ -120,7 +120,7 @@ A commit runs a format check of the staged C++ files and then `check --staged`. 
 - Windows: never built. Linux: not a supported platform; `setup` installs no tools there, and `package` makes no zip.
 - Building and packaging games is `bfrostTool`'s job, not this tool's ([game tooling](../modules/game-tooling.md)). Nothing runs a game.
 - Cooking assets.
-- CI runs only the debug tests, on Linux.
+- CI runs only the debug tests, on Linux and Mac.
 - Tool versions are warned about, not enforced; LLVM is Clang 20 on Linux and newer on the Mac, and SPIRV-Cross cannot report its version.
 - CMake files have no formatter.
 - Nothing runs a web build in a browser.
@@ -185,6 +185,15 @@ Supersedes: [decision 131](#decision-the-macos-job-runs-only-when-more-than-docu
 - **Why:** you asked on 2026-12-30 for the cheapest check that the code compiles and its tests pass, since nothing is shipped. Rejected: the full check on macOS; the web compiler in CI or the dev container; a compiler cache, which adds storage.
 - **How:** the job installs only Clang, CMake, Ninja, the shader tools and the X11 and OpenGL headers; `setup --for build` fetches the libraries.
 - **Impact:** Mac, web, release and dist builds are no longer checked automatically, and CI runs no static analysis, format or script lint and draws no diagrams (changed by [137](../modules/app.md#decision-diagrams-are-generated-by-one-python-script-and-checked-everywhere): `rules.py` now checks them). `make check` on a Mac covers them, when someone runs it. So CI no longer builds the web, which [decision 130](#decision-the-dev-container-reads-formats-and-builds-native-only) assumed.
+
+## Decision: CI also compiles and runs the debug tests on a Mac
+
+Adds to [decision 134](#decision-ci-only-compiles-and-runs-the-debug-tests-on-linux).
+
+- **What:** a second job, `Build and tests on Mac`, runs `./bfrost test` on `macos-15`. It is skipped when the Linux job is.
+- **Why:** on 2027-01-02 two editor tests failed on your Mac after passing on Linux, and you asked for better testing. Rejected: testing by hand on the Mac only, which found it after the merge.
+- **How:** `setup --for build` installs what the runner lacks, as the release workflow already does.
+- **Impact:** a pull request that changes code waits for both jobs. Standard runners cost nothing on a public repository. Web, release and dist builds are still not checked automatically.
 
 ## Decision: the build job runs only when something it reads changed
 

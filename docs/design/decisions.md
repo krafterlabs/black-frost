@@ -186,6 +186,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 160 | [Drawing logic in the engine over a small graphics device](modules/own-renderer.md#decision-drawing-logic-in-the-engine-over-a-small-graphics-device) | While away; not built | 2026-12-31 |
 | 161 | [The editor saves what it made, and Stop starts the game again](modules/editor.md#decision-the-editor-saves-what-it-made-and-stop-starts-the-game-again) | While away | 2027-01-01 |
 | 162 | [A parent is a component the editor follows](modules/editor.md#decision-a-parent-is-a-component-the-editor-follows) | While away | 2027-01-01 |
+| 163 | [CI also compiles and runs the debug tests on a Mac](build/tooling.md#decision-ci-also-compiles-and-runs-the-debug-tests-on-a-mac) | Accepted | 2027-01-02 |
 
 ## Choices you still have to make
 
