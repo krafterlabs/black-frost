@@ -114,7 +114,8 @@ def require_clean(stage, source):
 def strip_debug(stage):
     flag = "-S" if sys.platform == "darwin" else "--strip-debug"
     programs = [path for path in (stage / "bin").iterdir() if path.name != "bfrostEdit"]
-    for path in [*sorted((stage / "debug").rglob("*.a")), *programs]:
+    libraries = [path for path in (stage / "debug").rglob("*") if path.suffix in (".a", ".so", ".dylib")]
+    for path in [*sorted(libraries), *programs]:
         project.run("strip", flag, path)
 
 

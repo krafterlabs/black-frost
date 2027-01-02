@@ -16,10 +16,10 @@ updatedAt: 2027-01-02
 
 | Thing | From | Becomes | Declared in |
 |---|---|---|---|
-| engine modules `base`, `math`, `platform`, `renderer`, `world`, `audio`, `assets`, `application` | `source/engine/<layer>/` | one static library each | `cmake/engine.cmake` |
+| engine modules `base`, `math`, `platform`, `renderer`, `world`, `audio`, `assets`, `application` | `source/engine/<layer>/` | one library each: shared in `debug` and `release`, static in `dist` and on the web ([decision](#decision-debug-and-release-build-the-engine-as-shared-libraries)) | `cmake/engine.cmake` |
 | shaders | `source/shaders/*.hlsl` | GLSL inside C++ headers, compiled into the raylib adapter | `cmake/engine.cmake` |
-| raylib adapter | `source/adapters/raylib/` | a static library, the only one that links raylib | `cmake/engine.cmake` |
-| runtime | `source/runtime/` | a static library that reads settings and runs a game | `cmake/engine.cmake` |
+| raylib adapter | `source/adapters/raylib/` | a library like the modules, the only one that links raylib | `cmake/engine.cmake` |
+| runtime | `source/runtime/` | a library like the modules that reads settings and runs a game | `cmake/engine.cmake` |
 | editor and Projects screen | `source/editor/` | `bfrost_editor` and `bfrostHub`, not in `dist` | `cmake/engine.cmake` |
 | `bfrostTool` | `source/tooling/` | the program that makes and packages games | `tools/runner.py` builds it |
 | games and samples | `games/`, `samples/` | not built | none |
@@ -210,3 +210,10 @@ Supersedes: [decision 134](#decision-ci-only-compiles-and-runs-the-debug-tests-o
 - **Why:** you asked on 2026-12-31 not to build when no code changed; a two-line `.gitattributes` change ran a full build. Rejected: a list of code folders, where a new folder would be skipped unnoticed.
 - **How:** the repository job's `git diff` leaves those paths out.
 - **Impact:** such a change is checked by `tools/rules.py` only, which already reads the documentation and diagrams.
+
+## Decision: debug and release build the engine as shared libraries
+
+- **What:** in `debug` and `release` on a native platform, every engine module, the raylib adapter, the runtime and the editor is a shared library. `dist`, which games ship as, and the web builds stay static.
+- **Why:** the standalone editor loads a game as a library, and the two must share one log and one world. You asked to start this step on 2027-01-02. Rejected: one combined library, which would need a second list of the engine's sources beside the modules; static libraries linked into both, which gives the editor and the game their own copies of the log.
+- **How:** `BFROST_LIBRARY_TYPE` in `cmake/settings.cmake` chooses the kind. Linux links with `--no-undefined`, so a missing link fails there as it does on a Mac. The installed programs find the libraries by a path beside themselves. A module that needs the adapter's code links it.
+- **Impact:** an editor or `debug` or `release` game no longer runs when moved away from the engine's libraries. On Linux a clean debug build of the engine took 80 s against 85 s, and a rebuild after one editor file 5 s against 4 s, without a compile cache. The build on a Mac is not measured.

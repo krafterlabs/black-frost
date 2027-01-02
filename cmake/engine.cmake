@@ -32,7 +32,7 @@ set(BFROST_RAYLIB ${PROJECT_SOURCE_DIR}/source/adapters/raylib)
 file(GLOB BFROST_RAYLIB_SOURCES CONFIGURE_DEPENDS
     ${BFROST_RAYLIB}/src/*.cpp
     ${BFROST_RAYLIB}/src/${BFROST_HOST}/*.cpp)
-add_library(bfrost_raylib STATIC ${BFROST_RAYLIB_SOURCES})
+add_library(bfrost_raylib ${BFROST_LIBRARY_TYPE} ${BFROST_RAYLIB_SOURCES})
 add_library(bfrost::raylib ALIAS bfrost_raylib)
 target_include_directories(bfrost_raylib PRIVATE ${BFROST_RAYLIB}/src)
 target_include_directories(bfrost_raylib SYSTEM PRIVATE ${PROJECT_SOURCE_DIR}/vendor/raylib/src/external)
@@ -41,20 +41,21 @@ target_link_libraries(bfrost_raylib
     PUBLIC bfrost::platform bfrost::renderer bfrost::audio
     PRIVATE raylib $<COMPILE_ONLY:bfrost::assets>)
 target_link_libraries(bfrost_assets PRIVATE bfrost::raylib)
+target_link_libraries(bfrost_assets INTERFACE $<LINK_ONLY:bfrost::raylib>)
 include(cmake/shaders.cmake)
 bfrost_add_shader(bfrost_raylib mesh_vertex mesh.hlsl vert VertexMain)
 bfrost_add_shader(bfrost_raylib mesh_pixel mesh.hlsl frag PixelMain)
 
 if(NOT BFROST_KIND STREQUAL "dist")
     file(GLOB_RECURSE BFROST_EDITOR_SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/source/editor/src/*.cpp)
-    add_library(bfrost_editor STATIC ${BFROST_EDITOR_SOURCES})
+    add_library(bfrost_editor ${BFROST_LIBRARY_TYPE} ${BFROST_EDITOR_SOURCES})
     add_library(bfrost::editor ALIAS bfrost_editor)
     target_include_directories(bfrost_editor PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)
     bfrost_warnings(bfrost_editor)
 endif()
 
 set(BFROST_SPLASH ${PROJECT_SOURCE_DIR}/docs/design/assets/splash)
-add_library(bfrost_runtime STATIC
+add_library(bfrost_runtime ${BFROST_LIBRARY_TYPE}
     ${PROJECT_SOURCE_DIR}/source/runtime/src/run.cpp
     ${PROJECT_SOURCE_DIR}/source/runtime/src/runSettings.cpp
     ${PROJECT_SOURCE_DIR}/source/runtime/src/splash.cpp)
@@ -82,7 +83,7 @@ target_include_directories(bfrost_runtime PRIVATE ${BFROST_GENERATED})
 if(TARGET bfrost::editor)
     target_link_libraries(bfrost_editor
         PUBLIC bfrost::runtime
-        PRIVATE bfrost_dearImgui bfrost_imGuizmo)
+        PRIVATE bfrost::raylib bfrost_dearImgui bfrost_imGuizmo)
     if(NOT EMSCRIPTEN)
         add_executable(bfrostHub ${PROJECT_SOURCE_DIR}/source/editor/hub/main.cpp)
         target_include_directories(bfrostHub PRIVATE ${PROJECT_SOURCE_DIR}/source/editor/src)

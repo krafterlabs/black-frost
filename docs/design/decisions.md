@@ -188,6 +188,7 @@ This page lists every costly decision. Its text is kept once, as a `## Decision:
 | 162 | [A parent is a component the editor follows](modules/editor.md#decision-a-parent-is-a-component-the-editor-follows) | While away | 2027-01-01 |
 | 163 | [CI also compiles and runs the debug tests on a Mac](build/tooling.md#decision-ci-also-compiles-and-runs-the-debug-tests-on-a-mac) | Accepted | 2027-01-02 |
 | 164 | [make run opens the editor, release is the default, and only tests run tests](build/tooling.md#decision-make-run-opens-the-editor-release-is-the-default-and-only-tests-run-tests) | Accepted | 2027-01-02 |
+| 166 | [Debug and release build the engine as shared libraries](build/tooling.md#decision-debug-and-release-build-the-engine-as-shared-libraries) | Accepted | 2027-01-02 |
 
 ## Choices you still have to make
 
