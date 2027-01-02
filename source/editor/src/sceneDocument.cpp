@@ -102,7 +102,7 @@ namespace bfrost::editor
         }
 
         const std::string text = SceneText(kept, scene.Models);
-        if (text.size() > TEXT_LIMIT)
+        if (text.size() > scene.Limit)
         {
             BFROST_LOG_WARN(Engine, "scene not saved: it is larger than a scene file may be bytes={}", text.size());
             return;
@@ -122,7 +122,7 @@ namespace bfrost::editor
             return;
         }
 
-        const TextFile file = ReadTextFile(scene.Project / FOLDER / FILE_NAME);
+        const TextFile file = ReadTextFile(scene.Project / FOLDER / FILE_NAME, scene.Limit);
         std::string text;
         for (const std::string& line : file.Lines)
         {

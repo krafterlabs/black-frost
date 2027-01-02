@@ -662,7 +662,7 @@
 <text x="1922" y="4618" text-anchor="middle">FontSize</text>
 <text x="1922" y="4634" text-anchor="middle">LogLines</text>
 <text x="1922" y="4650" text-anchor="middle">UndoSteps</text>
-<text x="1922" y="4666" text-anchor="middle">and 6 more</text>
+<text x="1922" y="4666" text-anchor="middle">and 7 more</text>
 <rect x="2180" y="4399" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="2238.8" y="4418" text-anchor="middle" font-weight="bold">GizmoSteps</text>
 <text x="2238.8" y="4434" text-anchor="middle">(see its box)</text>
@@ -1245,17 +1245,18 @@
 <rect x="632" y="11717" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="690.8" y="11736" text-anchor="middle" font-weight="bold">SceneEntity</text>
 <text x="690.8" y="11752" text-anchor="middle">(see its box)</text>
-<rect x="243.2" y="11845" width="268.8" height="174" rx="6" fill="#efe0fa" stroke="#555"/>
-<text x="377.6" y="11864" text-anchor="middle" font-weight="bold">SceneAccess</text>
-<text x="377.6" y="11880" text-anchor="middle">Saving and stopping touch the same</text>
-<text x="377.6" y="11896" text-anchor="middle">few things</text>
-<text x="377.6" y="11912" text-anchor="middle">——————————</text>
-<text x="377.6" y="11928" text-anchor="middle">World</text>
-<text x="377.6" y="11944" text-anchor="middle">Models</text>
-<text x="377.6" y="11960" text-anchor="middle">Edits</text>
-<text x="377.6" y="11976" text-anchor="middle">Entities</text>
-<text x="377.6" y="11992" text-anchor="middle">Project</text>
-<text x="377.6" y="12008" text-anchor="middle">Requests</text>
+<rect x="243.2" y="11837" width="268.8" height="190" rx="6" fill="#efe0fa" stroke="#555"/>
+<text x="377.6" y="11856" text-anchor="middle" font-weight="bold">SceneAccess</text>
+<text x="377.6" y="11872" text-anchor="middle">Saving and stopping touch the same</text>
+<text x="377.6" y="11888" text-anchor="middle">few things</text>
+<text x="377.6" y="11904" text-anchor="middle">——————————</text>
+<text x="377.6" y="11920" text-anchor="middle">World</text>
+<text x="377.6" y="11936" text-anchor="middle">Models</text>
+<text x="377.6" y="11952" text-anchor="middle">Edits</text>
+<text x="377.6" y="11968" text-anchor="middle">Entities</text>
+<text x="377.6" y="11984" text-anchor="middle">Project</text>
+<text x="377.6" y="12000" text-anchor="middle">Requests</text>
+<text x="377.6" y="12016" text-anchor="middle">and 1 more</text>
 <rect x="632" y="11797" width="117.6" height="46" rx="6" fill="#ffffff" stroke="#555" stroke-dasharray="5 4"/>
 <text x="690.8" y="11816" text-anchor="middle" font-weight="bold">Hierarchy</text>
 <text x="690.8" y="11832" text-anchor="middle">(see its box)</text>

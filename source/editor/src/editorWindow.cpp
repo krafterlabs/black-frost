@@ -312,7 +312,13 @@ namespace bfrost::editor
 
             SceneAccess Access(world::World& world, const application::DebugReport& report)
             {
-                return {world, report.Models, Edits, Entities, Builder.ProjectFolder(), Requests};
+                return {world,
+                        report.Models,
+                        Edits,
+                        Entities,
+                        Builder.ProjectFolder(),
+                        Requests,
+                        usize{Settings.SceneMegabytes} * 1024 * 1024};
             }
 
             void ShowBuild()

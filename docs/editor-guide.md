@@ -120,6 +120,7 @@ Besides these, the [tool keys](#move-turn-and-scale) and the Scene tab's keys, t
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
 - Undo takes back create, duplicate, delete, parenting and changes to name, transform, visibility, box tint and added components; one drag, of a number or of a gizmo, is one step. Stop and Open scene clear it.
+- `sceneMegabytes` in `config/editor.ini` is the largest scene that is saved or opened (16).
 - `undoSteps` in `config/editor.ini` sets how many steps are kept (256); File, Reload editor settings applies a change.
 
 ## Settings
