@@ -55,7 +55,7 @@ namespace bfrost::editor
 
         Command CommandOf(std::string_view id)
         {
-            constexpr std::array<std::pair<std::string_view, Command>, 13> commands{
+            constexpr std::array<std::pair<std::string_view, Command>, 15> commands{
                 {{"select", Command::ToolSelect},
                  {"move", Command::ToolMove},
                  {"rotate", Command::ToolRotate},
@@ -68,6 +68,8 @@ namespace bfrost::editor
                  {"play", Command::Play},
                  {"pause", Command::Pause},
                  {"step", Command::Step},
+                 {"stop", Command::Stop},
+                 {"save", Command::SaveScene},
                  {"layout", Command::ResetLayout}}};
             const auto found = std::ranges::find(commands, id, &std::pair<std::string_view, Command>::first);
             return found == commands.end() ? Command::None : found->second;
@@ -75,9 +77,10 @@ namespace bfrost::editor
 
         Command ShowGroups(const Look& look, ImVec2 from, f32 width, const MenuState& state)
         {
-            const std::array<ButtonSpec, 3> file{{{.Id = "save", .Icon = icon::SAVE, .Label = "Save"},
-                                                  {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
-                                                  {.Id = "redo", .Icon = icon::REDO, .State = When(state.CanRedo)}}};
+            const std::array<ButtonSpec, 3> file{
+                {{.Id = "save", .Icon = icon::SAVE, .Label = "Save", .State = When(state.HasProject)},
+                 {.Id = "undo", .Icon = icon::UNDO, .State = When(state.CanUndo)},
+                 {.Id = "redo", .Icon = icon::REDO, .State = When(state.CanRedo)}}};
             const GizmoState& held = state.Tools;
             const auto tool = [&](Tool kind, const char* id, const char* glyph, const char* name, const char* key)
             {
@@ -110,7 +113,7 @@ namespace bfrost::editor
                                                    .Fill = look.Colours.Play},
                                                   {.Id = "pause", .Icon = icon::PAUSE, .State = When(!state.IsPaused)},
                                                   {.Id = "step", .Icon = icon::STEP, .State = When(state.IsPaused)},
-                                                  {.Id = "stop", .Icon = icon::STOP}}};
+                                                  {.Id = "stop", .Icon = icon::STOP, .State = When(!state.IsStopped)}}};
             const std::array<ButtonSpec, 2> view{
                 {{.Id = "camera",
                   .Icon = icon::CAMERA,

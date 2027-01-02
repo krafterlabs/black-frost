@@ -33,7 +33,7 @@ namespace bfrost::editor
                 bool IsBuilt;
             };
 
-            for (const Shortcut shortcut : {Shortcut{"\u2318S", "save", false}, Shortcut{"\u2318Z", "undo", true},
+            for (const Shortcut shortcut : {Shortcut{"\u2318S", "save", true}, Shortcut{"\u2318Z", "undo", true},
                                             Shortcut{"\u2318.", "pause", true}})
             {
                 const f32 words = TextWidth(look, shortcut.Text, look.Small);
@@ -52,7 +52,7 @@ namespace bfrost::editor
         }
     }  // namespace
 
-    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused)
+    void ShowStatusBar(const Look& look, const std::string& selected, bool isPaused, bool isStopped)
     {
         const f32 height = look.Sizes.StatusHeight * look.Scale;
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, {0.0F, 0.0F});
@@ -69,7 +69,10 @@ namespace bfrost::editor
             f32 left = from.x + 10.0F * look.Scale;
             ImGui::GetWindowDrawList()->AddCircleFilled({left + 3.0F * look.Scale, top + 6.0F * look.Scale},
                                                         3.0F * look.Scale, Paint(look.Colours.Running));
-            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running, isPaused ? "Paused" : "Running") +
+            left = Words(look, left + 11.0F * look.Scale, top, look.Colours.Running,
+                         isStopped  ? "Stopped"
+                         : isPaused ? "Paused"
+                                    : "Running") +
                    gap;
             if (!selected.empty())
             {
@@ -78,8 +81,8 @@ namespace bfrost::editor
             }
 
             Words(look, left, top, look.Colours.Soft,
-                  isPaused ? "Edits change the running game only; nothing is saved"
-                           : "The running game may overwrite edits; nothing is saved");
+                  isStopped ? "Save keeps the entities you made; the game's own are not saved"
+                            : "Stop discards edits made while playing");
             Shortcuts(look, from.x + width - 10.0F * look.Scale, top);
         }
 

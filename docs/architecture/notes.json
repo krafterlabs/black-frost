@@ -864,6 +864,22 @@
      "The game must stop and step for editing",
      "Whether the game is paused and which editing keys were down"
    ],
+   "SceneEntity": [
+    "An entity must outlive the world it was in",
+    "The components one entity had"
+   ],
+   "Scene": [
+    "A file is used whole or not at all",
+    "The entities read from a scene, or why it was refused"
+   ],
+   "SceneAccess": [
+    "Saving and stopping touch the same few things",
+    "What the scene document works on in one frame"
+   ],
+   "SceneDocument": [
+    "Saving and Stop must agree on what the scene is",
+    "Saves, opens and restores the scene around Play"
+   ],
    "SceneEdits": [
      "Menu and key edits must share one history",
      "The edit queue, undo and the entities made in the editor"
@@ -1124,6 +1140,7 @@
   "source/tooling/package/settings.h": "Merge the game's settings over the engine's",
   "source/editor/src/imgui/theme.h": "Set every colour and size of the tool screens",
   "source/editor/src/picking.h": "Find the shape a click points at, and how large an entity is",
+  "source/editor/src/sceneFile.h": "Turn the editor's entities into a scene file and back",
   "source/editor/src/outline.h": "Name entities and group them for the hierarchy",
   "source/editor/src/settings.h": "Read the editor's settings",
   "source/editor/src/editorWindow.h": "Make the editor",

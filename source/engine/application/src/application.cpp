@@ -127,6 +127,12 @@ namespace bfrost::application
             Audio->SetVolume(*requests.Volume);
         }
 
+        if (requests.IsStopping)
+        {
+            Game->OnStop(Context);
+            World.ApplyDeferred();
+        }
+
         IsQuitWanted = requests.IsQuitting;
     }
 
@@ -156,7 +162,8 @@ namespace bfrost::application
                 .IsPauseDown = Window->IsDown(Button::Period),
                 .IsLookDown = Window->IsDown(Button::MouseRight),
                 .Fly = {axis(Button::D, Button::A), axis(Button::E, Button::Q), axis(Button::W, Button::S)},
-                .IsFrameDown = Window->IsDown(Button::F)};
+                .IsFrameDown = Window->IsDown(Button::F),
+                .IsSaveDown = Window->IsDown(Button::S)};
     }
 
     void Application::DrawWorld()

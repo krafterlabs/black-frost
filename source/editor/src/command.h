@@ -48,7 +48,10 @@ namespace bfrost::editor
         ToolRotate,
         ToolScale,
         ToggleSpace,
-        ToggleSnap
+        ToggleSnap,
+        SaveScene,
+        OpenScene,
+        Stop
     };
 
 }  // namespace bfrost::editor

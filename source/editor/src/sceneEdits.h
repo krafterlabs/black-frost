@@ -2,9 +2,11 @@
 
 #include "command.h"
 #include "panels/hierarchy.h"
+#include "sceneFile.h"
 
 #include <application/commands.h>
 
+#include <span>
 #include <vector>
 
 namespace bfrost::editor
@@ -19,6 +21,8 @@ namespace bfrost::editor
         void Apply(world::World& world, Hierarchy& entities);
         application::Commands& Queue() [[clang::lifetimebound]];
         bool IsMade(world::EntityId entity) const;
+        std::vector<SceneEntity> Kept(world::World& world) const;
+        void Replace(world::World& world, Hierarchy& entities, std::span<const SceneEntity> scene);
 
     private:
         void Keep(world::EntityId entity, Hierarchy& entities);

@@ -17,12 +17,15 @@ namespace bfrost::editor
         void Run(Command command);
         std::optional<f32> UpdateSeconds(f32 elapsed);
         bool IsPaused() const;
+        bool IsStopped() const;
 
     private:
         bool Paused = false;
+        bool Stopped = false;
         bool IsStepAsked = false;
         bool WasUndo = false;
         bool WasPause = false;
+        bool WasSave = false;
     };
 
 }  // namespace bfrost::editor

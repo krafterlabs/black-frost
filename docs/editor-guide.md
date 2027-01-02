@@ -6,7 +6,7 @@ updatedAt: 2027-01-02
 
 # Editor guide
 
-The editor runs your game inside a window and lets you look at it and change it while it runs. **Changes are not saved**, and a running game may overwrite what it moves itself, so pause first.
+The editor runs your game inside a window and lets you look at it and change it while it runs. **Only the entities you make in it are saved** ([below](#save-open-and-stop)), and a running game may overwrite what it moves itself, so pause first.
 
 ## Open it
 
@@ -56,15 +56,32 @@ The camera starts where the game's camera is. The game keeps running but gets no
 
 | Menu | Works today |
 |---|---|
-| File | reload editor settings, save or forget the layout, copy the assets path, open the project in your code editor, quit |
+| File | open and save the scene, reload editor settings, save or forget the layout, copy the assets path, open the project in your code editor, quit |
 | Edit | undo, redo, settings, copy entity name, transform or mesh name |
 | View | show or hide panels, toolbar and status bar |
 | Entity | find, select next or previous, create a box, duplicate, show or hide, delete (only entities you made here), frame selection |
-| Run | pause, play, step, build screen, build and test, package, run the packaged game, stop the build, game volume, log levels |
+| Run | pause, play, step, stop, build screen, build and test, package, run the packaged game, stop the build, game volume, log levels |
 | Window | statistics, all panels, reset layout |
 | Help | controls, about |
 
-Not built, and greyed: open and save scene, stop, the in-editor guide.
+Not built, and greyed: the in-editor guide.
+
+## Save, open and Stop
+
+![The editor stopped, with a saved box](images/editor-stop.jpg)
+
+| Do | How | What happens |
+|---|---|---|
+| Save | `Cmd` + `S`, **Save** in the toolbar, **File, Save scene** | the entities you made are written to `scenes/main.scene` in your project |
+| Open | **File, Open scene**; also done when the editor starts | the entities you made are replaced by the saved ones |
+| Stop | **Stop** in the toolbar, **Run, Stop** | the game goes back to its start screen and waits; the scene is as it was when you last pressed Play, saved or opened it |
+
+- Changes to the game's own entities (the jet, the water) are never saved.
+- Edits made while playing or paused are discarded at Stop. Edits made while stopped are kept.
+- Stop and Open clear undo. Nothing asks before they, or Quit, drop work you have not saved.
+- A copy of a mesh the game generated is saved as a box; the Console says which.
+- The packaged game does not read the scene file.
+- A scene file that cannot be read is reported in the Console and left as it is: Save is refused until you fix or move it.
 
 ## Move, turn and scale
 
@@ -90,8 +107,9 @@ Not built, and greyed: open and save scene, stop, the in-editor guide.
 | Run one update of 1/60 s while paused | none | Step |
 | Undo | `Cmd` + `Z` | Undo; Edit menu |
 | Redo | `Shift` + `Cmd` + `Z` | Redo; Edit menu |
+| Save the scene | `Cmd` + `S` | Save; File menu |
 
-Besides these, the [tool keys](#move-turn-and-scale) and the Scene tab's keys, there are no other keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Save and Stop in the toolbar; Lit, Wireframe and the grid above the picture; the camera icon and Speed above the Game view; and `Cmd` + `S` in the status bar. In the toolbar, Undo, Redo, the four tools, World, Snap, Play, Pause, Step, Editor camera and Reset layout work.
+Besides these, the [tool keys](#move-turn-and-scale) and the Scene tab's keys, there are no other keyboard shortcuts. These are not built and are greyed, with a `not built yet` tooltip: Lit, Wireframe and the grid above the picture; and the camera icon and Speed above the Game view. Every button in the toolbar works.
 
 - A paused game is drawn but not updated; its sounds are held until it runs again. The game gets no keys while `Cmd` or `Ctrl` is held.
 - Undo takes back changes to name, transform, visibility, box tint and added components; one drag, of a number or of a gizmo, is one step. It does not take back create, duplicate or delete, and deleting an entity drops its edits.
