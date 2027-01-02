@@ -1,7 +1,7 @@
 ---
 title: "editor: commands, panels and agents"
 description: "The command queue every outside edit goes through, the editor built on it, how it looks, and how agents drive it."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # editor: commands, panels and agents
@@ -60,7 +60,7 @@ Moving an entity is `Done`. A screenshot is `Pending` until the GPU readback com
 
 ## The editor
 
-The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. Stop brings back the scene you had before Play. It is built per game in the `debug` and `release` kinds.
+The editor is a program in `source/editor/` that runs the engine inside itself and draws its panels with Dear ImGui. Like everything outside the game, it reads directly and changes by command. It opens stopped: it runs the game for 30 updates so the game can load, then waits for Play. Stop brings back the scene you had before Play. Text is drawn at the screen's pixel density. It is built per game in the `debug` and `release` kinds.
 
 An editor that pauses, steps, stops and changes the running game is built. It saves the entities you make in it ([decision](#decision-the-editor-saves-what-it-made-and-stop-starts-the-game-again)); the engine's scene files and `control` are not built. `make edit GAME=<name>` (Mac, debug build) opens the game running inside it (also tried on Linux on 2027-01-01). For how to use it, see the [editor guide](../../editor-guide.md).
 

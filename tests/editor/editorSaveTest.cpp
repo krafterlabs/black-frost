@@ -215,6 +215,7 @@ namespace
         const EntityId water = editor.Scene.Create();
         editor.Scene.Add<Transform>(water, {.Position = {5.0F, 0.0F, 0.0F}});
         editor.Draw();
+        editor.Run(Command::Play);
         editor.Scene.Find<Transform>(water)->Position.x = 9.0F;
         editor.Run(Command::CreateEntity);
 
@@ -235,6 +236,7 @@ namespace
         const Project project{"bfrost scene saved stop"};
         Editor editor{project};
         editor.Draw();
+        editor.Run(Command::Play);
         editor.Run(Command::CreateEntity);
         editor.Run(Command::SaveScene);
         editor.Run(Command::CreateEntity);

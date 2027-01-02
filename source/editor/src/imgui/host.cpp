@@ -89,11 +89,12 @@ namespace bfrost::editor
         ImGui::DestroyContext(Context);
     }
 
-    void Host::Begin(const application::DebugPointer& pointer, Vec2 screen, f32 seconds)
+    void Host::Begin(const application::DebugPointer& pointer, Vec2 screen, f32 density, f32 seconds)
     {
         ImGui::SetCurrentContext(Context);
         ImGuiIO& io = ImGui::GetIO();
         io.DisplaySize = {std::max(screen.x, 1.0F), std::max(screen.y, 1.0F)};
+        io.DisplayFramebufferScale = {std::max(density, 1.0F), std::max(density, 1.0F)};
         io.DeltaTime = std::max(seconds, 0.0001F);
         io.AddMousePosEvent(pointer.IsAvailable ? pointer.At.x : -FLT_MAX,
                             pointer.IsAvailable ? pointer.At.y : -FLT_MAX);

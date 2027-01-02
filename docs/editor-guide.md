@@ -6,7 +6,7 @@ updatedAt: 2027-01-02
 
 # Editor guide
 
-The editor runs your game inside a window and lets you look at it and change it while it runs. **Only the entities you make in it are saved** ([below](#save-open-and-stop)), and a running game may overwrite what it moves itself, so pause first.
+The editor runs your game inside a window and lets you look at it and change it. It opens stopped, after running the game for its first half second so it can load; **Play** starts it. **Only the entities you make in it are saved** ([below](#save-open-and-stop)), and a running game may overwrite what it moves itself, so pause first.
 
 ## Open it
 

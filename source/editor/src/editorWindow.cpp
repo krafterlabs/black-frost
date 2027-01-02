@@ -117,7 +117,7 @@ namespace bfrost::editor
                       const application::DebugPointer& pointer, renderer::Renderer& renderer) override
             {
                 Statistics.Record(report.FrameSeconds);
-                Layer.Begin(pointer, report.Screen, report.FrameSeconds);
+                Layer.Begin(pointer, report.Screen, report.PixelDensity, report.FrameSeconds);
                 ReadKeys(pointer);
                 ShowBars(world);
                 Docks.Show(Style);
