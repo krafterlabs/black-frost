@@ -62,6 +62,11 @@ namespace
 
         void EndWorld() override {}
 
+        bfrost::f32 PixelDensity() const override
+        {
+            return 1.0F;
+        }
+
         bfrost::Vec2 ScreenSize() const override
         {
             return Record.Screen;

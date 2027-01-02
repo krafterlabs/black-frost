@@ -22,7 +22,7 @@
 <text x="359.6" y="170" text-anchor="middle">AddImage()</text>
 <text x="359.6" y="186" text-anchor="middle">DrawImage()</text>
 <text x="359.6" y="202" text-anchor="middle">BeginFrame()</text>
-<text x="359.6" y="218" text-anchor="middle">and 11 more</text>
+<text x="359.6" y="218" text-anchor="middle">and 12 more</text>
 <rect x="617.6" y="55" width="240" height="174" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="737.6" y="74" text-anchor="middle" font-weight="bold">Screen</text>
 <text x="737.6" y="90" text-anchor="middle">A test must see what was drawn</text>
