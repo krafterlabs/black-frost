@@ -112,6 +112,29 @@ namespace
         CHECK(mesh.Tints.size() == mesh.Corners.size());
     }
 
+    TEST_CASE("CookerPrivateFilesAreRefused")
+    {
+        const Folder folder{"private"};
+        folder.Write("server.PEM", "dummy");
+
+        const bool isCooked = folder.Cook();
+
+        CHECK_FALSE(isCooked);
+    }
+
+    TEST_CASE("CookerHiddenFoldersAreLeftOut")
+    {
+        const Folder folder{"hidden"};
+        std::filesystem::create_directories(folder.Root / "assetsSrc" / ".cache");
+        folder.Write(".cache/token.txt", "dummy");
+
+        const bool isCooked = folder.Cook();
+        const AssetPack pack = AssetPack::LoadFromFile(folder.Root / "assets.pack");
+
+        CHECK(isCooked);
+        CHECK(pack.Count() == 0);
+    }
+
     TEST_CASE("CookerNoSourcesMakesAnEmptyPack")
     {
         const Folder folder{"none"};

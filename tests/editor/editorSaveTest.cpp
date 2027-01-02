@@ -163,6 +163,24 @@ namespace
         CHECK(second.Scene.Find<Transform>(second.Alive()[0])->Position == Vec3{1.0F, 2.0F, 3.0F});
     }
 
+    TEST_CASE("ALargeSceneIsSavedAndComesBack")
+    {
+        const Project project{"bfrost scene large"};
+        Editor first{project};
+        first.Draw();
+        for (int made = 0; made < 2500; ++made)
+        {
+            first.Run(Command::CreateEntity);
+        }
+
+        first.Run(Command::SaveScene);
+        Editor second{project};
+        second.Draw();
+
+        CHECK(project.Saved().size() > bfrost::usize{256} * 1024);
+        CHECK(second.Alive().size() == 2500);
+    }
+
     TEST_CASE("CommandAndSSavesOnce")
     {
         const Project project{"bfrost scene keys"};

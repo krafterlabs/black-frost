@@ -281,8 +281,19 @@ namespace bfrost::tooling
                     return std::nullopt;
                 }
 
-                const bool isSkipped = path.filename().string().starts_with('.') || path.extension() == ".mtl" ||
-                                       !entry->is_regular_file(error);
+                const bool isHidden = path.filename().string().starts_with('.');
+                if (IsPrivate(path))
+                {
+                    BFROST_LOG_ERROR(Base, "private source refused file={}", path.string());
+                    return std::nullopt;
+                }
+
+                if (isHidden && entry->is_directory(error))
+                {
+                    entry.disable_recursion_pending();
+                }
+
+                const bool isSkipped = isHidden || path.extension() == ".mtl" || !entry->is_regular_file(error);
                 if (!isSkipped && !AddSource(entries, path, sources))
                 {
                     return std::nullopt;

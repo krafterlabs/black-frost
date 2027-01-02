@@ -23,6 +23,7 @@ namespace bfrost::editor
         Hierarchy& Entities;
         const std::filesystem::path& Project;
         application::EditorRequests& Requests;
+        usize Limit;
     };
 
     class SceneDocument

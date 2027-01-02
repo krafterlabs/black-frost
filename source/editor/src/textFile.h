@@ -20,6 +20,6 @@ namespace bfrost::editor
     };
 
     bool IsTextFile(const std::filesystem::path& file);
-    TextFile ReadTextFile(const std::filesystem::path& file);
+    TextFile ReadTextFile(const std::filesystem::path& file, usize limit = TEXT_LIMIT);
 
 }  // namespace bfrost::editor

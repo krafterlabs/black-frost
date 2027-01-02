@@ -1,3 +1,5 @@
+#include "raylibLog.h"
+
 #include <assets/assetPack.h>
 #include <raylib.h>
 #include <stb_image.h>
@@ -15,6 +17,7 @@ namespace bfrost::assets
 
     std::vector<unsigned char> Deflate(std::span<const unsigned char> raw)
     {
+        raylib::UseEngineLog();
         int size = 0;
         unsigned char* packed = CompressData(raw.data(), static_cast<int>(raw.size()), &size);
         std::vector<unsigned char> copy(packed, packed + size);
