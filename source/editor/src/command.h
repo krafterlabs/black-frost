@@ -51,7 +51,8 @@ namespace bfrost::editor
         ToggleSnap,
         SaveScene,
         OpenScene,
-        Stop
+        Stop,
+        Unparent
     };
 
 }  // namespace bfrost::editor

@@ -118,6 +118,8 @@ namespace bfrost::editor
             Item("Show or hide", Command::ToggleVisibility, chosen, state.HasMesh);
             Item("Delete", Command::DeleteEntity, chosen, state.IsMadeHere);
             Tooltip("Only an entity made in the editor can be deleted: the game keeps its own");
+            Item("Unparent", Command::Unparent, chosen, state.HasParent);
+            Tooltip("Drag a row onto another in the Hierarchy to set a parent: both must be made here");
             ImGui::Separator();
             Item("Frame selection", Command::FrameSelection, chosen, state.HasTransform, "F");
         }

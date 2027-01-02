@@ -5,6 +5,7 @@
 #include <platform/process.h>
 
 #include <algorithm>
+#include <array>
 #include <utility>
 
 namespace bfrost::application
@@ -114,7 +115,11 @@ namespace bfrost::application
                                  .Near = camera.Near,
                                  .Far = camera.Far,
                                  .Models = &Models};
-        IsPointerTaken = Editor->Draw(World, report, picture, ReadPointer(), *Renderer);
+        DebugPointer pointer = ReadPointer();
+        const bool isPasting = pointer.IsCommandDown && (pointer.TextKeys & BitOf(TextKey::Paste)) != 0;
+        PastedText = isPasting ? Window->Clipboard() : std::string();
+        pointer.Pasted = PastedText;
+        IsPointerTaken = Editor->Draw(World, report, picture, pointer, *Renderer);
         IsKeyboardTaken = Editor->IsTyping();
         const EditorRequests requests = Editor->TakeRequests();
         if (!requests.Clipboard.empty())
@@ -134,6 +139,31 @@ namespace bfrost::application
         }
 
         IsQuitWanted = requests.IsQuitting;
+    }
+
+    u32 Application::ReadTextKeys() const
+    {
+        using platform::Button;
+        constexpr std::array<std::pair<Button, TextKey>, 13> keys{{{Button::Left, TextKey::Left},
+                                                                   {Button::Right, TextKey::Right},
+                                                                   {Button::Home, TextKey::Home},
+                                                                   {Button::End, TextKey::End},
+                                                                   {Button::Delete, TextKey::Delete},
+                                                                   {Button::Enter, TextKey::Enter},
+                                                                   {Button::Escape, TextKey::Escape},
+                                                                   {Button::Tab, TextKey::Tab},
+                                                                   {Button::A, TextKey::SelectAll},
+                                                                   {Button::C, TextKey::Copy},
+                                                                   {Button::V, TextKey::Paste},
+                                                                   {Button::X, TextKey::Cut},
+                                                                   {Button::Z, TextKey::Undo}}};
+        u32 down = 0;
+        for (const auto& [button, key] : keys)
+        {
+            down |= Window->IsDown(button) ? BitOf(key) : 0U;
+        }
+
+        return down;
     }
 
     DebugPointer Application::ReadPointer() const
@@ -163,7 +193,8 @@ namespace bfrost::application
                 .IsLookDown = Window->IsDown(Button::MouseRight),
                 .Fly = {axis(Button::D, Button::A), axis(Button::E, Button::Q), axis(Button::W, Button::S)},
                 .IsFrameDown = Window->IsDown(Button::F),
-                .IsSaveDown = Window->IsDown(Button::S)};
+                .IsSaveDown = Window->IsDown(Button::S),
+                .TextKeys = ReadTextKeys()};
     }
 
     void Application::DrawWorld()

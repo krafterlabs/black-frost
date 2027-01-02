@@ -4,6 +4,7 @@
 #include "imgui/icons.h"
 
 #include <algorithm>
+#include <cstring>
 #include <format>
 #include <utility>
 
@@ -13,6 +14,7 @@ namespace bfrost::editor
     {
         constexpr f32 REFRESH_SECONDS = 0.5F;
         constexpr f32 EYE_WIDTH = 38.0F;
+        constexpr const char* PAYLOAD = "entity";
 
         void Column(const Look& look, ImDrawList& list, const Box& row, const char* glyph, u32 colour)
         {
@@ -145,6 +147,33 @@ namespace bfrost::editor
         IsFindWanted = true;
     }
 
+    std::optional<Adoption> Hierarchy::TakeDrop()
+    {
+        return std::exchange(Dropped, std::nullopt);
+    }
+
+    void Hierarchy::Drag(const OutlineEntry& entry)
+    {
+        if (ImGui::BeginDragDropSource())
+        {
+            ImGui::SetDragDropPayload(PAYLOAD, &entry.Entity, sizeof(entry.Entity));
+            ImGui::TextUnformatted(entry.Name.c_str());
+            ImGui::EndDragDropSource();
+        }
+
+        if (ImGui::BeginDragDropTarget())
+        {
+            if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload(PAYLOAD))
+            {
+                world::EntityId child;
+                std::memcpy(&child, payload->Data, sizeof(child));
+                Dropped = Adoption{.Child = child, .Parent = entry.Entity};
+            }
+
+            ImGui::EndDragDropTarget();
+        }
+    }
+
     void Hierarchy::Refresh(world::World& world, f32 seconds)
     {
         Age += seconds;
@@ -168,7 +197,11 @@ namespace bfrost::editor
         {
             if (row.Group.empty())
             {
-                Lines.push_back({.Group = nullptr, .Entry = &row.Entries.front()});
+                for (const OutlineEntry& entry : row.Entries)
+                {
+                    Lines.push_back({.Group = nullptr, .Entry = &entry});
+                }
+
                 continue;
             }
 
@@ -242,6 +275,11 @@ namespace bfrost::editor
         const bool isPressed =
             ImGui::InvisibleButton("row", {width - EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
         const bool isHovered = ImGui::IsItemHovered();
+        if (line.Group == nullptr)
+        {
+            Drag(entry);
+        }
+
         ImGui::SameLine();
         const bool isEyePressed =
             ImGui::InvisibleButton("eye", {EYE_WIDTH * look.Scale, look.Sizes.RowHeight * look.Scale});
@@ -268,7 +306,8 @@ namespace bfrost::editor
         const EntityKind kind = KindOf(look, world, entry.Entity);
         const u32 text = isPicked ? look.Colours.OnAccent : isHidden ? look.Colours.Dim : look.Colours.Text;
         const f32 top = Centred(look, from.y, look.Sizes.RowHeight, look.Text);
-        f32 left = from.x + (look.Sizes.Padding + (line.IsInside ? 16.0F : 0.0F)) * look.Scale;
+        const u32 depth = (line.IsInside ? 1U : 0U) + (line.Group != nullptr ? 0U : entry.Depth);
+        f32 left = from.x + (look.Sizes.Padding + 16.0F * static_cast<f32>(depth)) * look.Scale;
         if (line.Group != nullptr)
         {
             const bool isOpen = !Searched.empty() || Open.contains(line.Group->Group);

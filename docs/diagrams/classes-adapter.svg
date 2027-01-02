@@ -76,7 +76,7 @@
 <text x="381.2" y="698" text-anchor="middle">MouseDelta()</text>
 <text x="381.2" y="714" text-anchor="middle">MousePosition()</text>
 <text x="381.2" y="730" text-anchor="middle">MouseWheel()</text>
-<text x="381.2" y="746" text-anchor="middle">and 4 more</text>
+<text x="381.2" y="746" text-anchor="middle">and 5 more</text>
 <rect x="264.8" y="767" width="247.2" height="142" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="388.4" y="786" text-anchor="middle" font-weight="bold">ScreenConstants</text>
 <text x="388.4" y="802" text-anchor="middle">The background shader needs the</text>

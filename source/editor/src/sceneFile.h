@@ -18,6 +18,7 @@ namespace bfrost::editor
         std::optional<Transform> Place{};
         std::optional<world::Shape> Look{};
         std::optional<world::Name> Label{};
+        std::optional<usize> ParentAt{};
     };
 
     struct Scene

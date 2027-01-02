@@ -16,6 +16,7 @@ namespace bfrost::editor
     {
         constexpr const char* CONTENT_FOLDER = "assetsSrc";
         constexpr const char* SETTINGS_FOLDER = "config";
+        constexpr f64 RESCAN_SECONDS = 2.0;
         constexpr f32 BAR = 34.0F;
         constexpr f32 TILE_HEIGHT = 96.0F;
 
@@ -203,8 +204,9 @@ namespace bfrost::editor
     std::filesystem::path ContentBrowser::Show(const Look& look, const std::string& project)
     {
         std::filesystem::path opened;
-        if (Loaded != History.Current())
+        if (Loaded != History.Current() || ImGui::GetTime() - LoadedAt >= RESCAN_SECONDS)
         {
+            LoadedAt = ImGui::GetTime();
             Load();
         }
 

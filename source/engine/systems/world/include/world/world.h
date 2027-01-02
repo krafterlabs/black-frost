@@ -41,6 +41,12 @@ namespace bfrost::world
         std::string Text;
     };
 
+    struct Parent
+    {
+    public:
+        EntityId Of{};
+    };
+
     class World
     {
     public:

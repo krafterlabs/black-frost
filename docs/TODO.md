@@ -12,17 +12,16 @@ Next: milestone 2, the gate run, continuing at RR-11 in [Rime Run](design/game/r
 
 Waiting on the owner: the [Resume here](#resume-here) items, and the go-ahead and scope for the first of the [moves into the engine](design/build/engine-and-game.md#order-of-the-moves).
 
-The editor can change the running game, but saves nothing ([editor guide](editor-guide.md), ED-04). The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
+The editor can change the running game and saves what it made ([editor guide](editor-guide.md)). The game build system is built for Mac: `bfrostTool` tests and packages a game ([game tooling](design/modules/game-tooling.md), RV-31). Web games cannot be built or packaged yet. CI builds and tests `games/jetFighter` on Linux.
 
 ## Resume here
 
-State on 2027-01-02, with `master` at PR 176.
+State on 2027-01-02, after PR 177.
 
-1. **Editor stage 3** (ED-04: save, load, Stop) is on branch `claude/editor-3-179882893322532`, draft pull request [#165](https://github.com/krafterlabs/black-frost/pull/165). It waits for your choice of scene file format (OWN-29).
-2. **Editor stage 4** (ED-05: undo create and delete, parenting, content rescan, text-editing keys) is partly built on draft pull request [#177](https://github.com/krafterlabs/black-frost/pull/177), not merged.
-3. **Stage 5** (ED-06: wireframe and grid, shortcuts, command search) is not started.
-4. **Stage 6** (ED-07: recent projects, templates, folder picker) is not started.
-5. Only you can do: OWN-27 (renderer), OWN-28 (licence), OWN-29 (scene format), RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) questions, the splash on a Mac ([#45](https://github.com/krafterlabs/black-frost/issues/45)) and the Mac hand test (HT-01).
+1. **Scene files in YAML** (ED-12): save, Stop, undo and parenting are merged ([#165](https://github.com/krafterlabs/black-frost/pull/165), [#177](https://github.com/krafterlabs/black-frost/pull/177)). The file is still plain text.
+2. **Stage 5** (ED-06: wireframe and grid, shortcuts, command search) is not started.
+3. **Stage 6** (ED-07: recent projects, templates, folder picker) is not started.
+4. Only you can do: OWN-27 (renderer), OWN-28 (licence), RV-15 ([#44](https://github.com/krafterlabs/black-frost/issues/44)) questions, the splash on a Mac ([#45](https://github.com/krafterlabs/black-frost/issues/45)) and the Mac hand test (HT-01).
 
 ## How to use this list
 
@@ -61,13 +60,11 @@ The [editor guide](editor-guide.md) says what works today.
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
-| ED-04 ([#168](https://github.com/krafterlabs/black-frost/issues/168)) | Save and load a scene, and Stop | edits are lost when the editor closes, and Play cannot be undone | your format choice, then merge draft pull request 165 | P0 | Needs you | the scene file format. The design says JSON ([scene files](design/modules/world.md#scene-files)); the branch writes plain text | a saved scene opens with the same entities, and Stop restores the scene from before Play |
 
 ### P0: Your decisions
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
-| OWN-29 ([#168](https://github.com/krafterlabs/black-frost/issues/168)) | Choose the scene file format: JSON as designed, or the plain text already built (ED-04) (from [scene files](design/modules/world.md#scene-files)) | saved scenes keep whatever format is merged first | your choice | P0 | Needs you | your choice | the scene note says which |
 
 ## P1
 
@@ -87,7 +84,7 @@ The [editor guide](editor-guide.md) says what works today.
 
 | ID | What | Why | Needed | Priority | State | Owner decision | Done when |
 |---|---|---|---|---|---|---|---|
-| ED-05 ([#169](https://github.com/krafterlabs/black-frost/issues/169)) | Editor stage 4: undo create and delete, parenting, content rescan, text-editing keys | a deleted entity cannot be brought back, and new files do not show | finish the partly built stage with a test for each part | P1 | Open: partly built on draft pull request 177, not merged | none | each has an editor test and works in the guide |
+| ED-12 | Scene files in YAML | the owner prefers YAML for scenes | move `scenes/main.scene` to YAML with yaml-cpp | P1 | Needs you | whether C++ exceptions are allowed inside the yaml-cpp adapter | a saved scene is YAML and opens with the same entities |
 | HT-01 ([#172](https://github.com/krafterlabs/black-frost/issues/172)) | Hand test on a Mac: editor, packaged game, splash, sound, cockpit view, each game mode | tests and Linux virtual displays cannot judge look, sound or feel | your Mac | P1 | Needs you | your Mac | you have tried each and new faults are rows here |
 
 ### P1: Engine features the game needs
@@ -625,6 +622,7 @@ Each is covered by the rows named. None is edited from here.
 | S7-06: The Dear ImGui layer an editor needs: typed text, a game view in a texture, a saved layout | [editor](design/modules/editor.md#the-editor) | built in `source/editor/` (PR 149, 153); `bfrost_editorWindow_test` |
 | S7-07: Debug overlay over the game | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | replaced: its figures are the editor's Statistics panel |
 | S7-08: A release has no overlay | [decision 151](design/modules/editor.md#decision-the-debug-window-moves-into-the-editor) | replaced: the engine and runtime link no Dear ImGui, and the editor is not built in dist |
+| ED-04, ED-05 and OWN-29: save, open and Stop; undo of create and delete; parenting; content rescan; text keys | owner, 2027-01-02 | PR 165, PR 177 |
 | ED-09: move gizmo | owner, 2027-01-01 | PR 162; `bfrost_editorScene_test` |
 | ED-10: Scene view with the editor's own camera and click to select | owner, 2027-01-01 | PR 163 |
 | ED-11: rotate and scale gizmos, local axes and snap | owner, 2027-01-01 | PR 164 |

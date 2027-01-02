@@ -258,4 +258,60 @@ namespace
 
         CHECK(editor.Alive().size() == 1);
     }
+
+    TEST_CASE("UndoBringsBackADeletedEntityAndRemovesACreatedOne")
+    {
+        const Project project{"bfrost scene undo"};
+        Editor editor{project};
+        editor.Draw();
+        editor.Run(Command::CreateEntity);
+
+        editor.Run(Command::DeleteEntity);
+        const usize deleted = editor.Alive().size();
+        editor.Run(Command::Undo);
+        const usize back = editor.Alive().size();
+        editor.Run(Command::Undo);
+        const usize unmade = editor.Alive().size();
+        editor.Run(Command::Redo);
+        editor.Run(Command::SaveScene);
+
+        CHECK(deleted == 0);
+        CHECK(back == 1);
+        CHECK(unmade == 0);
+        CHECK(project.Saved().find("entities = 1") != std::string::npos);
+    }
+
+    TEST_CASE("UndoOfADuplicateRemovesTheCopy")
+    {
+        const Project project{"bfrost scene copy"};
+        Editor editor{project};
+        editor.Draw();
+        editor.Run(Command::CreateEntity);
+        editor.Run(Command::DuplicateEntity);
+
+        editor.Run(Command::Undo);
+
+        CHECK(editor.Alive().size() == 1);
+    }
+
+    TEST_CASE("ASavedParentComesBackAndUnparentIsUndone")
+    {
+        const Project project{"bfrost scene parent"};
+        std::filesystem::create_directories(project.Path / "scenes");
+        std::ofstream(project.File(), std::ios::binary)
+            << "[scene]\nversion = 1\nentities = 2\n[entity1]\nkind = entity\nname = Top\n"
+               "[entity2]\nkind = entity\nname = Below\nparent = 1\n";
+        Editor editor{project};
+        editor.Draw();
+        const std::vector<EntityId> alive = editor.Alive();
+        REQUIRE(alive.size() == 2);
+
+        editor.Run(Command::SelectPrevious);
+        editor.Run(Command::Unparent);
+        const EntityId loose = editor.Scene.Find<bfrost::world::Parent>(alive[1])->Of;
+        editor.Run(Command::Undo);
+
+        CHECK(loose == EntityId{});
+        CHECK(editor.Scene.Find<bfrost::world::Parent>(alive[1])->Of == alive[0]);
+    }
 }  // namespace

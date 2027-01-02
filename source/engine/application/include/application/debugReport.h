@@ -30,6 +30,28 @@ namespace bfrost::application
         ModelLibrary* Models = nullptr;
     };
 
+    enum class TextKey : u8
+    {
+        Left,
+        Right,
+        Home,
+        End,
+        Delete,
+        Enter,
+        Escape,
+        Tab,
+        SelectAll,
+        Copy,
+        Paste,
+        Cut,
+        Undo
+    };
+
+    constexpr u32 BitOf(TextKey key)
+    {
+        return 1U << static_cast<u32>(key);
+    }
+
     struct DebugPointer
     {
     public:
@@ -47,6 +69,8 @@ namespace bfrost::application
         Vec3 Fly{0.0F};
         bool IsFrameDown = false;
         bool IsSaveDown = false;
+        u32 TextKeys = 0;
+        std::string_view Pasted{};
     };
 
     struct EditorRequests

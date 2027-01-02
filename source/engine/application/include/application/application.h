@@ -47,6 +47,7 @@ namespace bfrost::application
         void DrawWorld();
         void DrawEditor(const renderer::Camera& camera, u32 picture, u64 frameStart, u64 elapsed);
         DebugPointer ReadPointer() const;
+        u32 ReadTextKeys() const;
 
     private:
         std::unique_ptr<platform::Window> Window;
@@ -61,6 +62,7 @@ namespace bfrost::application
         ModelLibrary Models{*Renderer, Assets, Editor != nullptr};
         Hud Overlay{*Renderer};
         GameContext Context{World, Input, *Renderer, *Audio, Assets, {}, Models};
+        std::string PastedText;
         u64 LastMicroseconds = 0;
         u64 StartMicroseconds = 0;
         f32 MaxFrameSeconds;
