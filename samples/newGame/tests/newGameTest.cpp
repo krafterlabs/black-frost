@@ -26,7 +26,7 @@ namespace
                                                  .Assets = pack,
                                                  .Camera = {},
                                                  .Models = models};
-        const auto game = newgame::CreateGame();
+        const auto game = bfrost::application::CreateGame();
         game->OnStart(context);
         state.Down.insert(bfrost::platform::Button::Right);
         input.Read(window);

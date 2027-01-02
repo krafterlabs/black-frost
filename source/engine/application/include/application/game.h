@@ -54,4 +54,6 @@ namespace bfrost::application
         virtual void OnDrawHud(Hud&) {}
     };
 
+    std::unique_ptr<Game> CreateGame();
+
 }  // namespace bfrost::application

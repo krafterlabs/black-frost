@@ -4,5 +4,5 @@
 
 int main()
 {
-    return bfrost::runtime::Run("Rime Run", rimerun::CreateJetFighter());
+    return bfrost::runtime::Run("Rime Run", bfrost::application::CreateGame());
 }

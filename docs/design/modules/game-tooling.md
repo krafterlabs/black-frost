@@ -37,7 +37,7 @@ No engine file and no hand-written `CMakeLists.txt`, preset or web page. Sources
 |---|---|
 | `name` | letters and digits, starting with a letter; names the program and the app |
 | `engine` | must be exactly the installed engine's version |
-| `src/mainModule.cpp` | calls `bfrost::runtime::Run` with the window title and the game; the title is in the code, not in `game.json` |
+| `src/mainModule.cpp` | calls `bfrost::runtime::Run` with the window title and `bfrost::application::CreateGame()`, which the game's other sources define; the title is in the code, not in `game.json` |
 | `shaders/<file>.hlsl` | its `PixelMain` becomes `#include <shaders/<file>_pixel.h>` and `bfrost::shaders::<FILE>_PIXEL`; game vertex shaders are not built |
 | game code | strict warnings, not errors |
 

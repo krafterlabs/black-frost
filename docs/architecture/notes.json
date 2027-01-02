@@ -1,5 +1,5 @@
 {
- "updatedAt": "2027-01-01",
+ "updatedAt": "2027-01-02",
  "modules": {
   "base": {
    "area": "Engine: core",
@@ -1116,6 +1116,7 @@
  },
  "headers": {
   "source/engine/application/include/application/debugReport.h": "Name the bit of a text editing key",
+  "source/engine/application/include/application/game.h": "Create the game, defined by each game",
   "source/editor/src/parenting.h": "Check who may be a parent, and move children with theirs",
   "games/jetFighter/src/combat/parts.h": "Steps shared by enemies, weapons and projectiles",
   "games/jetFighter/src/combat/sortie.h": "Start and step a sortie and ask it questions",

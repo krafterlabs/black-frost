@@ -379,9 +379,9 @@
     [
      "main",
      "Game",
-     "CreateJetFighter()",
+     "CreateGame()",
      "games/jetFighter/src/mainModule.cpp",
-     "CreateJetFighter"
+     "CreateGame"
     ],
     [
      "main",

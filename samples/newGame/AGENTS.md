@@ -16,7 +16,7 @@ bfrostTool package .
 | Path | Holds |
 |---|---|
 | `game.json` | `name` (letters and digits) and `engine` (the version it was made with; must equal the installed one, see `bfrostTool --version`) |
-| `src/mainModule.cpp` | `main`: calls `bfrost::runtime::Run(title, game)` |
+| `src/mainModule.cpp` | `main`: calls `bfrost::runtime::Run(title, bfrost::application::CreateGame())`; keep `CreateGame` outside this file |
 | `src/` | game code; every `.cpp` is built |
 | `tests/` | every `*Test.cpp` is a doctest program |
 | `assetsSrc/` | source assets; `.glb` or `.obj` becomes `.mesh` |

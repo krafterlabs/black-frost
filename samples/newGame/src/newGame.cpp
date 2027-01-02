@@ -50,3 +50,13 @@ namespace newgame
     }
 
 }  // namespace newgame
+
+namespace bfrost::application
+{
+
+    std::unique_ptr<Game> CreateGame()
+    {
+        return newgame::CreateGame();
+    }
+
+}  // namespace bfrost::application
