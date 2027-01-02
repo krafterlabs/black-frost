@@ -27,7 +27,7 @@
 <mxCell id="25" value="&lt;b&gt;Back ends&lt;/b&gt;" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#d6e8fa;strokeColor=#555555;fontSize=12;dashed=0" vertex="1" parent="1"><mxGeometry x="480" y="46" width="120" height="34" as="geometry"/></mxCell>
 <mxCell id="26" value="&lt;b&gt;Application&lt;/b&gt;" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#d8efd3;strokeColor=#555555;fontSize=12;dashed=0" vertex="1" parent="1"><mxGeometry x="695" y="46" width="120" height="34" as="geometry"/></mxCell>
 <mxCell id="27" value="&lt;b&gt;Game&lt;/b&gt;" style="rounded=1;html=1;whiteSpace=wrap;fillColor=#ffd9df;strokeColor=#555555;fontSize=12;dashed=0" vertex="1" parent="1"><mxGeometry x="910" y="46" width="120" height="34" as="geometry"/></mxCell>
-<mxCell id="28" value="CreateJetFighter()" style="text;html=1;align=center" vertex="1" parent="1"><mxGeometry x="475.2" y="90" width="129.6" height="18" as="geometry"/></mxCell>
+<mxCell id="28" value="CreateGame()" style="text;html=1;align=center" vertex="1" parent="1"><mxGeometry x="496.8" y="90" width="86.4" height="18" as="geometry"/></mxCell>
 <mxCell id="29" value="Run(title, game)" style="text;html=1;align=center" vertex="1" parent="1"><mxGeometry x="159.9" y="130" width="115.2" height="18" as="geometry"/></mxCell>
 <mxCell id="30" value="enter Resources folder (.app only)" style="text;html=1;align=left" vertex="1" parent="1"><mxGeometry x="361" y="180" width="244.8" height="18" as="geometry"/></mxCell>
 <mxCell id="31" value="LoadEngineSettings" style="text;html=1;align=left" vertex="1" parent="1"><mxGeometry x="361" y="220" width="129.6" height="18" as="geometry"/></mxCell>

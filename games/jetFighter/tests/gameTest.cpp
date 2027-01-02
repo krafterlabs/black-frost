@@ -149,7 +149,7 @@ namespace
         bfrost::application::InputActions input;
         bfrost::application::ModelLibrary models{renderer, pack};
         bfrost::application::GameContext context{world, input, renderer, audio, pack, {}, models};
-        const std::unique_ptr<bfrost::application::Game> game = rimerun::CreateJetFighter();
+        const std::unique_ptr<bfrost::application::Game> game = bfrost::application::CreateGame();
         bfrost::application::Hud hud{renderer};
         game->OnStart(context);
         for (int frame = 0; frame <= rimerun::LOADING_FRAMES; ++frame)

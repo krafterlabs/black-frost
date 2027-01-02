@@ -32,7 +32,7 @@
 <text x="755" y="67" text-anchor="middle" font-weight="bold">Application</text>
 <rect x="910" y="46" width="120" height="34" rx="6" fill="#ffd9df" stroke="#555"/>
 <text x="970" y="67" text-anchor="middle" font-weight="bold">Game</text>
-<text x="540" y="104" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">CreateJetFighter()</text>
+<text x="540" y="104" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">CreateGame()</text>
 <text x="217.5" y="144" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">Run(title, game)</text>
 <text x="361" y="194" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">enter Resources folder (.app only)</text>
 <text x="361" y="234" text-anchor="start" fill="#222" stroke="#fff" stroke-width="4" paint-order="stroke">LoadEngineSettings</text>

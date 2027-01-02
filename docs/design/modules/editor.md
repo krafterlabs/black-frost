@@ -547,3 +547,11 @@ Accepted on 2026-12-31 and built. Replaces [a Dear ImGui debug window](debug.md#
 - **How:** the editor remembers each child's place beside its parent, and takes it again whenever the child is moved by itself. Undoing a delete makes a new `EntityId`, which `Commands` writes into its history and into every `Parent`, and reports through `TakeRevived`. The scene file names a parent by its number in the file; a missing or looping one refuses the whole file.
 - **Impact:** a game does not move children. Only entities made in the editor take or give a parent. Shear from an uneven scale is not kept.
 
+## Decision: one editor app loads a game through one entry point
+
+Only the entry point is built.
+
+- **What:** one editor app is to open any project. Each game defines `bfrost::application::CreateGame()` outside `mainModule.cpp`; its own `main` and later the editor both call it. The editor app loading a game as a library is designed, not built.
+- **Why:** you approved the standalone editor on 2027-01-02: today a separate editor program is built for each game, and it starts the game when it opens. Rejected: keeping one editor program per game.
+- **How:** the steps are tracked in [#198](https://github.com/krafterlabs/black-frost/issues/198): entry point, one shared engine library for editor builds, loading the game library with a version check, building and reloading in the editor, and a Mac app.
+- **Impact:** a game that does not define `CreateGame` still runs and builds as before, but the standalone editor will not be able to open it.

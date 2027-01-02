@@ -13,3 +13,13 @@ namespace rimerun
     }
 
 }  // namespace rimerun
+
+namespace bfrost::application
+{
+
+    std::unique_ptr<Game> CreateGame()
+    {
+        return rimerun::CreateJetFighter();
+    }
+
+}  // namespace bfrost::application

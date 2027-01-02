@@ -1,7 +1,7 @@
 ---
 title: "Every class, struct and interface"
 description: "What each type and free function in source/ and games/ is for, and who uses it."
-updatedAt: 2027-01-01
+updatedAt: 2027-01-02
 ---
 
 # Every class, struct and interface
@@ -288,6 +288,7 @@ Looks inside a running game, and alone knows Dear ImGui
 | [`textFile.h`](../../source/editor/src/textFile.h) | `IsTextFile`, `ReadTextFile` | Read a text file within a limit |
 | [`textSearch.h`](../../source/editor/src/textSearch.h) | `Holds` | Match a search whatever its case |
 | [`debugReport.h`](../../source/engine/application/include/application/debugReport.h) | `BitOf` | Name the bit of a text editing key |
+| [`game.h`](../../source/engine/application/include/application/game.h) | `CreateGame` | Create the game, defined by each game |
 | [`run.h`](../../source/runtime/include/runtime/run.h) | `ResourceFolder`, `EnterResourceFolder`, `ReadWindow`, `ReadMaxFrameSeconds`, `Run` | Run a game; read the window and frame limit settings |
 | [`splash.h`](../../source/runtime/src/splash.h) | `AddSplash` | Wrap a game in the splash in optimised builds |
 

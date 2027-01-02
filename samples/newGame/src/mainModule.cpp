@@ -4,5 +4,5 @@
 
 int main()
 {
-    return bfrost::runtime::Run("New game", newgame::CreateGame());
+    return bfrost::runtime::Run("New game", bfrost::application::CreateGame());
 }
