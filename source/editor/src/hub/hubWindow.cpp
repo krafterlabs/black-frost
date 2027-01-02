@@ -46,7 +46,7 @@ namespace bfrost::editor
             bool Draw(world::World&, const application::DebugReport& report, u32,
                       const application::DebugPointer& pointer, renderer::Renderer& renderer) override
             {
-                Layer.Begin(pointer, report.Screen, report.FrameSeconds);
+                Layer.Begin(pointer, report.Screen, report.PixelDensity, report.FrameSeconds);
                 Running.Update();
                 ShowScreen();
                 Layer.End(renderer);

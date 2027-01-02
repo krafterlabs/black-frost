@@ -107,10 +107,8 @@ namespace
         CHECK(none == 0);
     }
 
-    TEST_CASE("RankFollowsTheHullLeftAndALossIsD")
+    TEST_CASE("RankFollowsTheHullLeftAfterAWin")
     {
-        const Sortie lost = Ended(Outcome::Lost, 100.0F);
-
         const char spotless = rimerun::RankOf(Ended(Outcome::Won, 90.0F));
         const char good = rimerun::RankOf(Ended(Outcome::Won, 70.0F));
         const char fair = rimerun::RankOf(Ended(Outcome::Won, 40.0F));
@@ -120,6 +118,14 @@ namespace
         CHECK(good == 'A');
         CHECK(fair == 'B');
         CHECK(poor == 'C');
-        CHECK(rimerun::RankOf(lost) == 'D');
+    }
+
+    TEST_CASE("ALostSortieRanksD")
+    {
+        const Sortie lost = Ended(Outcome::Lost, 100.0F);
+
+        const char rank = rimerun::RankOf(lost);
+
+        CHECK(rank == 'D');
     }
 }  // namespace

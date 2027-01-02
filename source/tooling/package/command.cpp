@@ -26,14 +26,15 @@ namespace bfrost::tooling
         }
 
         const bool isPackage = arguments[0] == "package";
-        if (!isPackage && arguments[0] != "test")
+        const bool isBuild = arguments[0] == "build";
+        if (!isPackage && !isBuild && arguments[0] != "test")
         {
             return std::nullopt;
         }
 
-        command.Wanted = isPackage ? Action::Package : Action::Test;
+        command.Wanted = isPackage ? Action::Package : isBuild ? Action::Build : Action::Test;
         command.Game = arguments[1];
-        command.Kind = isPackage ? "dist" : "debug";
+        command.Kind = isPackage ? "dist" : isBuild ? "release" : "debug";
         if (arguments.size() == 2)
         {
             return command;

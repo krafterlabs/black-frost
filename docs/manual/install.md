@@ -33,11 +33,11 @@ Put the `export` line in your shell profile: every build needs it. `llvm` provid
 git clone https://github.com/krafterlabs/black-frost
 cd black-frost
 make setup
-make install
+./bfrost install
 build/sdk/bin/bfrostTool --version
 ```
 
-`make setup` fetches the libraries and turns on the Git hooks. Warnings that a tool's version differs from the pinned one do not stop the build. `make install` builds all three [build kinds](assets-and-packaging.md#build-kinds) into `build/sdk/`; allow several minutes.
+`make setup` fetches the libraries and turns on the Git hooks. Warnings that a tool's version differs from the pinned one do not stop the build. `./bfrost install` builds all three [build kinds](assets-and-packaging.md#build-kinds) into `build/sdk/`; allow several minutes.
 
 ## 2b. From a release archive
 

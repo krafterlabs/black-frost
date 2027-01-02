@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def app_copy(run, tool, folder, name, config, program, into):
-    run(tool, "test", folder, "--config", config)
+    run(tool, "build", folder, "--config", config)
     app = folder / "build" / into / f"{name}.app"
     shutil.copytree(folder / "dist" / f"{name}.app", app, dirs_exist_ok=True)
     shutil.copy2(folder / "build" / config / "bin" / program, app / "Contents" / "MacOS" / program)
@@ -47,7 +47,7 @@ def main():
     try:
         run_program(tool, "package", game)
         name = json.loads((game / "game.json").read_text(encoding="utf-8"))["name"]
-        app = app_copy(run_program, tool, game, name, "debug", f"{name}Editor", "editorApp")
+        app = app_copy(run_program, tool, game, name, "release", f"{name}Editor", "editorApp")
         shared = sdk / "share" / "editor"
         copies = {path: path.relative_to(shared) for path in shared.rglob("*") if path.is_file()}
         add_editor_files(copies, game, app / "Contents" / "Resources", tool)

@@ -22,7 +22,7 @@ Later files win. A game reads the `config/` inside its app, or else in the folde
 
 ```ini
 [logLevels]
-game = trace
+game = info
 ```
 
 An unknown key in `user.ini` is logged. Engine values apply at the next start. The tables below are the comments of the two shared files.
@@ -43,9 +43,9 @@ Lowest level shown for each channel. Without a line, debug shows trace and up, r
 
 | Key | Values | Default | Meaning |
 |---|---|---|---|
-| `engine` | trace, info, warn, error or critical | trace | The `engine` channel. |
-| `base` | trace, info, warn, error or critical | trace | The `base` channel. |
-| `game` | trace, info, warn, error or critical | trace | The `game` channel. |
+| `engine` | trace, info, warn, error or critical | info | The `engine` channel. |
+| `base` | trace, info, warn, error or critical | info | The `base` channel. |
+| `game` | trace, info, warn, error or critical | info | The `game` channel. |
 
 ### `[window]`
 

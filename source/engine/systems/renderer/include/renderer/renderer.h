@@ -79,6 +79,7 @@ namespace bfrost::renderer
         virtual void EndWorld() = 0;
 
         virtual Vec2 ScreenSize() const = 0;
+        virtual f32 PixelDensity() const = 0;
         virtual void DrawText(std::string_view text, Vec2 at, f32 height, Color tint) = 0;
         virtual void DrawRect(Vec2 at, Vec2 size, Color tint) = 0;
         virtual void DrawImage(u32 image, Vec2 at, Vec2 size) = 0;

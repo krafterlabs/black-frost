@@ -10,6 +10,8 @@
 namespace bfrost::editor
 {
 
+    constexpr u32 OPENING_STEPS = 30;
+
     class Playback
     {
     public:
@@ -20,9 +22,9 @@ namespace bfrost::editor
         bool IsStopped() const;
 
     private:
-        bool Paused = false;
-        bool Stopped = false;
-        bool IsStepAsked = false;
+        bool Paused = true;
+        bool Stopped = true;
+        u32 StepsAsked = OPENING_STEPS;
         bool WasUndo = false;
         bool WasPause = false;
         bool WasSave = false;

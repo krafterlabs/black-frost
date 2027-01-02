@@ -27,6 +27,7 @@ public:
     std::vector<Placed> TextPlaces;
     std::vector<Placed> Rects;
     bfrost::u32 PixelUploads = 0;
+    bfrost::usize InkedPixels = 0;
     std::size_t Corners = 0;
     std::size_t Indices = 0;
     std::vector<bfrost::Color> Tints;
@@ -92,6 +93,11 @@ public:
         Seen.IsInPicture = false;
     }
 
+    bfrost::f32 PixelDensity() const override
+    {
+        return 1.0F;
+    }
+
     bfrost::Vec2 ScreenSize() const override
     {
         return Seen.Size;
@@ -118,6 +124,11 @@ public:
         }
 
         ++Seen.PixelUploads;
+        for (bfrost::usize alpha = 3; alpha < rgba.size(); alpha += 4)
+        {
+            Seen.InkedPixels += rgba[alpha] > 0 ? 1U : 0U;
+        }
+
         return image == 0 ? Seen.PixelUploads : image;
     }
 

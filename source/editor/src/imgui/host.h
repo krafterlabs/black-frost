@@ -20,7 +20,7 @@ namespace bfrost::editor
 
         Host(Host&&) = delete;
 
-        void Begin(const application::DebugPointer& pointer, Vec2 screen, f32 seconds);
+        void Begin(const application::DebugPointer& pointer, Vec2 screen, f32 density, f32 seconds);
         bool End(renderer::Renderer& renderer);
         std::string TakeCopied();
 

@@ -364,6 +364,8 @@ namespace
     TEST_CASE("EditorPauseKeysStopAndRestartTheGame")
     {
         Editor editor;
+        editor.Window->Run(bfrost::editor::Command::Play);
+        editor.Draw({});
 
         editor.Draw(PAUSE_KEYS);
         const bool isStopped = !Updates(editor);
@@ -377,6 +379,8 @@ namespace
     TEST_CASE("EditorHeldPauseKeysToggleOnce")
     {
         Editor editor;
+        editor.Window->Run(bfrost::editor::Command::Play);
+        editor.Draw({});
 
         editor.Draw(PAUSE_KEYS);
         editor.Draw(PAUSE_KEYS);
@@ -396,6 +400,8 @@ namespace
     TEST_CASE("EditorStepButtonAsksForOneUpdateWhilePaused")
     {
         Editor editor;
+        editor.Window->Run(bfrost::editor::Command::Play);
+        editor.Draw({});
         editor.Draw(PAUSE_KEYS);
         const bool isStopped = !Updates(editor);
 

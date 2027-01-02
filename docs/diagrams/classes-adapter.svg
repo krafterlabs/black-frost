@@ -51,7 +51,7 @@
 <text x="388.4" y="486" text-anchor="middle">SetFont()</text>
 <text x="388.4" y="502" text-anchor="middle">SetPicture()</text>
 <text x="388.4" y="518" text-anchor="middle">EndPicture()</text>
-<text x="388.4" y="534" text-anchor="middle">and 13 more</text>
+<text x="388.4" y="534" text-anchor="middle">and 14 more</text>
 <rect x="646.4" y="343" width="254.4" height="158" rx="6" fill="#d6e8fa" stroke="#555"/>
 <text x="773.6" y="362" text-anchor="middle" font-weight="bold">Picture</text>
 <text x="773.6" y="378" text-anchor="middle">The editor shows the game inside</text>

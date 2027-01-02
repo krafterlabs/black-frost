@@ -6,13 +6,13 @@ updatedAt: 2027-01-02
 
 # Editor guide
 
-The editor runs your game inside a window and lets you look at it and change it while it runs. **Only the entities you make in it are saved** ([below](#save-open-and-stop)), and a running game may overwrite what it moves itself, so pause first.
+The editor runs your game inside a window and lets you look at it and change it. It opens stopped, after running the game for its first half second so it can load; **Play** starts it. **Only the entities you make in it are saved** ([below](#save-open-and-stop)), and a running game may overwrite what it moves itself, so pause first.
 
 ## Open it
 
 | You have | Command |
 |---|---|
-| a clone | `./bfrost edit jetFighter`, `./bfrost edit ../mygame` or `make edit GAME=<name or folder>` |
+| a clone | `./bfrost edit jetFighter`, `./bfrost edit ../mygame`, or `make run` to pick from the Projects screen (`GAME=<name or folder>` opens one) |
 | an installed engine | `bfrostEdit ../mygame` |
 
 The command installs the engine, packages and tests the game, then opens it. The first start takes a few minutes.

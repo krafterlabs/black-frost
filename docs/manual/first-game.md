@@ -46,8 +46,9 @@ There is no build file to write: every source and test is found by its folder.
 ## Rime Run, the game in the repository
 
 ```bash
-make run GAME=jetFighter                   # the shipped (dist) build
-make run GAME=jetFighter CONFIG=release    # logs stay in the terminal, debug tools on
+make run                   # the editor's Projects screen
+make run game              # the game itself; logs stay in the terminal
+make run game CONFIG=dist  # the shipped build
 ```
 
 On the start screen choose with W and S or the arrows, start with Enter, mute with M. [All controls](../design/game/rime-run.md#controls). Best times are not kept yet.

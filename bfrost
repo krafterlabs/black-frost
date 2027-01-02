@@ -33,7 +33,7 @@ def parse(arguments):
     add("all", "set up everything, format, then run every check")
     add(
         "build",
-        "build and test: CONFIG=debug|release|dist (default debug), PLATFORM=web (default mac)",
+        "build: CONFIG=debug|release|dist (default release), PLATFORM=web (default mac)",
     )
     add("test", "compile and run the debug tests, the jet game's included: what CI runs")
     check = add("check", "every check")
@@ -41,10 +41,10 @@ def parse(arguments):
     check.add_argument("--staged", action="store_true", help="the quick check on what is staged: what a commit needs")
     add("install", "package the engine and build bfrostTool into build/sdk/")
     add("format", "format the C++ code")
-    add(
-        "run", "package and open a game: GAME=<name or folder>, CONFIG=debug|release adds the debug window"
-    ).add_argument("game")
-    add("edit", "open a game in the editor: GAME=<name or folder>, debug build").add_argument("game")
+    add("run", "package and open a game: GAME=<name or folder>, CONFIG=dist opens the packaged app").add_argument(
+        "game", nargs="?"
+    )
+    add("edit", "open a game in the editor: GAME=<name or folder>").add_argument("game", nargs="?")
     add("hub", "open the projects screen: new, open in the editor, move to the Trash")
     add("archive", "build the installable engine archive and its checksum into build/archive/").add_argument(
         "--tag", help="the release tag, which must be v<version>"
@@ -55,7 +55,7 @@ def parse(arguments):
     add("clean", "move bin/, bin-int/ and build/ to the Trash")
     options = parser.parse_args(arguments)
 
-    options.config = options.config or ("dist" if options.command == "run" else "debug")
+    options.config = options.config or "release"
     options.platform = options.platform or "mac"
     return options
 
@@ -76,7 +76,7 @@ def main(arguments=None):
         "smoke": lambda: release.smoke(options.made),
         "bump": lambda: print(f"now {release.bump(project.ROOT, options.part, release.titles_since(project.ROOT))}"),
         "run": lambda: runner.run(options.game, options.config),
-        "edit": lambda: runner.edit(options.game),
+        "edit": lambda: runner.edit(options.game, options.config),
         "hub": runner.hub,
     }
     try:

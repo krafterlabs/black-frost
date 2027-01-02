@@ -30,19 +30,19 @@ Test programs go to `bin/<Config>-<system>-<arch>/`, and CMake's files to `bin-i
 
 ## How a command runs
 
-`make <target>` runs `./bfrost <command>`, which calls a module in `tools/`.
+`make <target>` runs `./bfrost <command>`, which calls a module in `tools/`. `make run` is `edit`, and `make run game` is `run`.
 
 | Command | Steps |
 |---|---|
 | `setup` | fetch missing submodules; set `core.hooksPath` to `.githooks`; `brew install` the missing tools of the jobs; warn about [versions](#tools) that differ; configure the debug builds of those jobs |
-| `all` | `setup` for build, web and check; `format`; `check` |
-| `build` | print the profile and platform; fetch missing submodules; `cmake --preset` (through `emcmake` for web); copy `compile_commands.json` to `bin-int/editor/<platform>/`; `cmake --build`, with a check that each public header compiles alone; `ctest --parallel 8`, log in `bin-int/<name>/test.log` |
+| `build` | print the profile and platform; fetch missing submodules; `cmake --preset` (through `emcmake` for web); copy `compile_commands.json` to `bin-int/editor/<platform>/`; `cmake --build`, with a check that each public header compiles alone; release by default; no tests |
 | `test` | tooling tests; debug build and tests; `bfrostTool` and its tests; the jet game's tests, on a copy in `bin-int/tooling/`: what CI runs |
 | `check --quick` | version warnings; `rules.py`; `test`; `lint.sh` |
 | `check --staged` | copy what is staged to `build/staged/`, then `check --quick` there |
 | `check` | the quick check, then release and dist builds, web debug and dist builds, and `lint.sh web` |
 | `format` | `lint.sh format` |
-| `edit` | package the game, build and test its debug kind, open `<name>Editor` in a copy of the app; takes a game's name or folder |
+| `edit` | package the game, build its release kind, open `<name>Editor` in a copy of the app; takes a game's name or folder |
+| `run` | package the game and open it, release by default; `--config dist` opens the packaged app |
 | `archive [--tag vX.Y.Z]` | install, stage the engine archive, strip, check, pack with a SHA-256 in `build/archive/` |
 | `smoke <archive>` | install it in a clean folder; make, test, package and build the editor for a new game |
 | `bump <part>` | raise the version, the games' `engine` and `CHANGELOG.md` |
@@ -176,6 +176,13 @@ Supersedes: [decision 104](build-system.md#decision-a-python-tool-for-everything
 - **Why:** you asked on 2026-12-30 for cheaper GitHub Actions, and macOS minutes are the costly ones in a private repository. Rejected: `paths-ignore` on the whole workflow, which would also skip the repository rules that read the documentation; caching tools, which adds storage.
 - **How:** the repository job compares with the base commit and passes `code` to the build job. A base it cannot read counts as changed.
 - **Impact:** a documentation change is checked by `tools/rules.py` only. No artifact or cache is stored.
+
+## Decision: make run opens the editor, release is the default, and only tests run tests
+
+- **What:** `make run` opens the editor and `make run game` the game. `build`, `run` and `edit` default to release and run no tests. Tests run from `test`, `check`, the Git hooks and CI. The `all`, `install` and `edit` make targets are gone.
+- **Why:** you asked for this on 2027-01-02. Rejected: keeping tests in every build, which slows each run.
+- **How:** `make` picks `edit` or `run`; `bfrostTool build` compiles a game without testing it.
+- **Impact:** a broken test shows at commit, push or CI, not while running. `./bfrost all` and `./bfrost install` still exist.
 
 ## Decision: CI only compiles and runs the debug tests, on Linux
 

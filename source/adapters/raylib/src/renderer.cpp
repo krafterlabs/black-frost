@@ -233,6 +233,11 @@ namespace bfrost::raylib
                 EndMode3D();
             }
 
+            f32 PixelDensity() const override
+            {
+                return static_cast<f32>(GetRenderWidth()) / static_cast<f32>(std::max(GetScreenWidth(), 1));
+            }
+
             Vec2 ScreenSize() const override
             {
                 if (Offscreen.IsOpen())

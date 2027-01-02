@@ -33,11 +33,12 @@ With [the tools installed](docs/manual/install.md#1-tools) (on Linux also `expor
 ```bash
 git clone https://github.com/krafterlabs/black-frost
 cd black-frost
-make setup && make install
+make setup && ./bfrost install
 build/sdk/bin/bfrostTool new ../mygame
 build/sdk/bin/bfrostTool package ../mygame
 open ../mygame/dist/Mygame.app          # Linux: ../mygame/dist/Mygame.app/Contents/MacOS/Mygame
-make run GAME=jetFighter                # Rime Run
+make run                                # the editor: pick a project
+make run game                           # Rime Run itself
 ```
 
 ![Rime Run start screen](docs/images/game-menu.jpg)
@@ -78,14 +79,13 @@ Pictures were taken on Linux with software graphics on a virtual display, so fra
 
 | Command | What it does |
 |---|---|
-| `make build` | build and test the engine: `CONFIG=debug` (default), `release` or `dist`; `PLATFORM=web` |
+| `make build` | build the engine: `CONFIG=release` (default), `debug` or `dist`; `PLATFORM=web` |
 | `make test` | what CI runs: debug tests, the jet game's included |
 | `make setup FOR="build web check"` | install everything the Git hooks need |
-| `make all` | set up, format, then run every check |
 | `make check`, `format` | every check; format C++, Python and shell |
-| `make run GAME=<name or folder>` | install the engine, package and open a game; `CONFIG=release` keeps the logs in the terminal |
-| `make edit GAME=<name or folder>` | open a game in the editor (debug build) |
-| `make install`, `clean` | write the engine to `build/sdk/`; move outputs to the Trash (`clean` needs the `trash` command) |
+| `make run` | open the editor's Projects screen; `GAME=<name or folder>` opens that game (release build) |
+| `make run game` | open the game itself; `CONFIG=debug`, `release` (default) or `dist` |
+| `./bfrost install`, `make clean` | write the engine to `build/sdk/`; move outputs to the Trash (`clean` needs the `trash` command) |
 | `./bfrost archive`, `smoke <archive>` | build the engine archive; install it in a clean folder and try it |
 | `./bfrost bump patch` | raise the version and add the changelog section |
 

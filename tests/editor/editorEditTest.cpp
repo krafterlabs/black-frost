@@ -223,6 +223,7 @@ namespace
     TEST_CASE("MenuPausesStepsAndPlaysTheGame")
     {
         Editor editor;
+        editor.Run(Command::Play);
 
         editor.Run(Command::Pause);
         const bool isStopped = !editor.Window->UpdateSeconds(0.016F).has_value();
@@ -319,12 +320,42 @@ namespace
         CHECK_FALSE(editor.Scene.Find<Shape>(jet)->IsHidden);
     }
 
+    TEST_CASE("TheEditorRunsTheGameToLoadItThenStopsUntilPlay")
+    {
+        Editor editor;
+
+        bfrost::u32 openingFrames = 0;
+        while (openingFrames < 1000 && editor.Window->UpdateSeconds(0.5F).has_value())
+        {
+            ++openingFrames;
+        }
+
+        editor.Run(Command::Play);
+        const bool isPlayedRun = editor.Window->UpdateSeconds(0.5F).has_value();
+
+        CHECK(openingFrames == 30);
+        CHECK(isPlayedRun);
+    }
+
+    TEST_CASE("TextIsDrawnAtThePixelDensityOfTheScreen")
+    {
+        Editor usual;
+        Editor dense;
+        dense.Report.PixelDensity = 2.0F;
+
+        usual.Draw();
+        dense.Draw();
+
+        CHECK(2 * dense.Screen.InkedPixels > 3 * usual.Screen.InkedPixels);
+    }
+
     TEST_CASE("QWERChooseTheToolOnlyWhileTheGameIsPaused")
     {
         using bfrost::editor::Tool;
         Editor editor;
         editor.Draw();
 
+        editor.Run(Command::Play);
         editor.Type(U"e");
         const Tool running = editor.Window->Tools().Active;
         editor.Run(Command::Pause);

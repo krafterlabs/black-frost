@@ -19,6 +19,7 @@ int main(int count, char** values)
         BFROST_LOG_ERROR(Base, "use: bfrostTool --version");
         BFROST_LOG_ERROR(Base, "use: bfrostTool new <folder>");
         BFROST_LOG_ERROR(Base, "use: bfrostTool test <game> [--config debug|release|dist]");
+        BFROST_LOG_ERROR(Base, "use: bfrostTool build <game> [--config debug|release|dist]");
         BFROST_LOG_ERROR(Base, "use: bfrostTool package <game> [--platform mac]; web is not built");
         return 2;
     }
@@ -44,8 +45,9 @@ int main(int count, char** values)
         return 2;
     }
 
-    const bool isDone = command->Wanted == bfrost::tooling::Action::Package
-                            ? bfrost::tooling::Package(sdk, game)
+    const bool isDone = command->Wanted == bfrost::tooling::Action::Package ? bfrost::tooling::Package(sdk, game)
+                        : command->Wanted == bfrost::tooling::Action::Build
+                            ? bfrost::tooling::Compile(sdk, game, command->Kind)
                             : bfrost::tooling::Test(sdk, game, command->Kind);
     return isDone ? 0 : 1;
 }
