@@ -33,14 +33,14 @@ namespace bfrost::tooling
 
     bool Test(const std::filesystem::path& sdk, const std::filesystem::path& game, std::string_view kind)
     {
-        const long processors = std::max(1L, sysconf(_SC_NPROCESSORS_ONLN));
+        const long atOnce = std::max(1L, sysconf(_SC_NPROCESSORS_ONLN) / 2);
         const std::vector<std::string> test{"ctest",
                                             "--test-dir",
                                             (game / "build" / kind).string(),
                                             "--output-on-failure",
                                             "--no-tests=error",
                                             "--parallel",
-                                            std::to_string(processors)};
+                                            std::to_string(atOnce)};
 
         return Compile(sdk, game, kind) && RunProgram(test);
     }
